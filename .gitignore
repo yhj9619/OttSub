@@ -1,0 +1,26 @@
+# Local vibe-coding & personal notes (never commit)
+VIBE_CODING.md
+VIBE*.md
+PLATFORM_TECH.md
+*.local.md
+
+# Packaged extension & signing artifacts (attach .zip to GitHub Releases instead)
+*.zip
+*.crx
+*.pem
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Logs, temp, env, and optional tooling caches
+*.log
+*.tmp
+*.swp
+.env
+.env.*
+node_modules/
+__pycache__/

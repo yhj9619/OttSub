@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>개인정보처리방침 — OttSub / OttSubApp</title>
+  <link rel="icon" href="./assets/icon.png" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --soft: #f6f8fa;
+      --line: #d8dee4;
+      --text: #1f2328;
+      --muted: #59636e;
+      --link: #0969da;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Malgun Gothic', sans-serif;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding: 16px 0;
+    }
+    header .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .brand img { width: 22px; height: 22px; border-radius: 5px; }
+    main { padding: 36px 0 64px; }
+    h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+    .meta { color: var(--muted); font-size: 13.5px; margin: 0 0 28px; }
+    h2 {
+      margin: 28px 0 10px;
+      font-size: 17.5px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
+    }
+    p { margin: 0 0 12px; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    .note {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 14px;
+      margin: 18px 0;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 20px 0 36px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="./index.html">
+        <img src="./assets/icon.png" alt="" />
+        <span>OttSub / OttSubApp</span>
+      </a>
+      <nav style="display:flex; gap:16px; font-size:14px;">
+        <a href="./index.html">홈</a>
+        <a href="./privacy.html"><strong>개인정보처리방침</strong></a>
+        <a href="./terms.html">서비스 약관</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>개인정보처리방침 (Privacy Policy)</h1>
+    <p class="meta">최종 업데이트: 2026-12-04 · 서비스명: OttSub / OttSubApp</p>
+
+    <div class="note">
+      <strong>핵심 요약:</strong> OttSub / OttSubApp은 비로그인 상태에서 어떠한 개인정보도 수집하지 않으며, 로그인 시에도 클라우드 동기화에 필요한 최소 정보(이메일 및 사용자가 직접 저장한 단어장·표현 노트)만 안전하게 보관합니다. 사용자의 OTT 계정 정보, 결제 정보, 시청 영상·오디오 데이터 및 개인 API 키는 절대 수집하거나 외부 서버로 전송하지 않습니다.
+    </div>
+
+    <h2>1. 수집하는 정보 및 이용 목적</h2>
+    <ul>
+      <li><strong>비로그인(로컬 모드)</strong>: 별도의 개인정보를 수집하지 않습니다. 저장한 단어장, 표현 노트, 설정, 번역 캐시는 모두 사용자의 브라우저 로컬 저장소(<code>chrome.storage.local</code>)에만 보관됩니다.</li>
+      <li><strong>로그인(클라우드 동기화 모드 — 선택)</strong>:
+        <ul>
+          <li><strong>이메일 주소</strong> (이메일 회원가입 또는 Google OAuth 로그인 시): 사용자 식별 및 기기 간 데이터 동기화 목적</li>
+          <li><strong>사용자 학습 데이터</strong>: 사용자가 직접 저장한 단어장, 표현 노트(문장·번역·작품명·회차·타임스탬프), AI 복습 퀴즈 이력, 일반 UI 설정값</li>
+        </ul>
+      </li>
+      <li><strong>수집하지 않는 정보</strong>: Netflix·Disney+·YouTube·쿠팡플레이 계정 정보, 쿠키/비밀번호, 결제 정보, 브라우징 전체 이력, 개인 Gemini/DeepL API 키(API 키는 로그인 시에도 클라우드 DB에 업로드되지 않고 브라우저 로컬에만 저장됩니다).</li>
+    </ul>
+
+    <h2>2. 브라우저 권한 사용 안내</h2>
+    <ul>
+      <li><code>storage</code>: 단어장, 표현 노트, 사용자 설정 및 번역 캐시를 로컬에 저장하기 위해 사용합니다.</li>
+      <li><code>webRequest</code> 및 OTT 호스트 권한: 지원 OTT 플랫폼(Netflix, Disney+, YouTube, 쿠팡플레이)에서 자막 텍스트 트랙(WebVTT/TTML/JSON3 등)을 감지·표시하고 번역·사전 API를 호출하기 위해 사용합니다.</li>
+      <li><code>identity</code>: 사용자가 선택한 경우 Google OAuth 로그인 창을 통해 안전하게 인증하기 위해 사용합니다.</li>
+    </ul>
+
+    <h2>3. 제3자 서비스 연동</h2>
+    <ul>
+      <li><strong>Supabase</strong>: 로그인 인증 및 클라우드 DB 동기화(PostgreSQL, Row Level Security 적용으로 본인 계정 데이터만 접근 가능)</li>
+      <li><strong>Google 번역 / Free Dictionary API</strong>: 자막 단어 뜻·발음 조회 시 해당 단어 또는 자막 텍스트만 전송</li>
+      <li><strong>Gemini API / DeepL API (선택)</strong>: 사용자가 본인 API 키를 직접 입력한 경우에만 해당 서비스로 단어·문장 번역/해설 요청을 전송</li>
+    </ul>
+
+    <h2>4. 정보의 보관 기간 및 삭제</h2>
+    <p>사용자는 확장프로그램 내 단어장·표현 노트 화면에서 저장된 항목을 언제든 개별 삭제하거나 전체 삭제할 수 있으며, 로그아웃 시 로컬에 남은 데이터는 기기에 유지되고 클라우드 동기화가 중단됩니다.</p>
+    <p>클라우드 계정 및 서버에 저장된 모든 데이터의 영구 삭제를 원하시는 경우 아래 문의 이메일로 요청하시면 지체 없이 삭제 처리합니다.</p>
+    <p><strong>장기 미접속 계정 정리:</strong> 서비스 안정성과 클라우드 저장 공간 관리를 위해, 최종 로그인 또는 동기화일로부터 <strong>1년 이상 미접속한 계정</strong>의 클라우드 저장 데이터(단어장·표현 노트·설정·퀴즈 이력)는 사전 이메일 안내 후 삭제될 수 있습니다. (사용자 PC 브라우저 로컬에 남아 있는 데이터에는 영향을 주지 않습니다.)</p>
+
+    <h2>5. 제3자 제공 및 판매 금지</h2>
+    <p>OttSub / OttSubApp은 사용자의 개인정보 및 학습 데이터를 광고·마케팅 목적으로 제3자에게 판매, 대여 또는 제공하지 않습니다.</p>
+
+    <h2>6. 문의처</h2>
+    <p>개인정보 보호 및 데이터 삭제 문의: <a href="mailto:yoonhj9619@gmail.com">yoonhj9619@gmail.com</a></p>
+
+    <h2>English Summary (for Chrome Web Store &amp; Google OAuth Review)</h2>
+    <p>OttSub / OttSubApp is a browser extension for dual subtitles and vocabulary learning on supported OTT platforms. Without signing in, no personal data is collected and all data remains in local browser storage. When users optionally sign in via Email or Google OAuth (powered by Supabase Auth with PostgreSQL Row Level Security), we store only the user's email address and their explicitly saved vocabulary, expression notes, quiz history, and non-sensitive UI preferences for cross-device sync. Personal Gemini/DeepL API keys are never uploaded to our servers. We never sell or share user data with third parties. Cloud data of accounts inactive for more than 1 year may be deleted after prior email notice to maintain service storage hygiene (local browser data is unaffected). For account or data deletion requests, contact <a href="mailto:yoonhj9619@gmail.com">yoonhj9619@gmail.com</a>.</p>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>OttSub / OttSubApp</span>
+      <span><a href="./index.html">홈</a> · <a href="./terms.html">서비스 약관</a> · <a href="mailto:yoonhj9619@gmail.com">문의</a></span>
+    </div>
+  </footer>
+</body>
+</html>
