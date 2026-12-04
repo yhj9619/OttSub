@@ -99,6 +99,26 @@
       gap: 10px;
     }
 
+    .promo-video {
+      margin-top: 28px;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #0b1220;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .promo-video iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
     .btn {
       display: inline-block;
       padding: 9px 18px;
@@ -271,6 +291,16 @@
       <div class="actions">
         <a class="btn primary" href="#install">Chrome · Edge 스토어 설치 안내</a>
         <a class="btn" href="#features">주요 기능 보기</a>
+      </div>
+      <div class="promo-video">
+        <iframe
+          src="https://www.youtube.com/embed/S4mLvj-cMks"
+          title="OttSubApp 소개 영상"
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
       </div>
     </div>
 
