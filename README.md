@@ -5,4 +5,4 @@ Netflix · Disney+ · YouTube · 쿠팡플레이에서 다국어 이중 자막, 
 - **공식 안내 페이지**: https://yhj9619.github.io/OttSub/
 - **개인정보처리방침**: https://yhj9619.github.io/OttSub/privacy.html
 - **서비스 약관**: https://yhj9619.github.io/OttSub/terms.html
-- **문의**: yoonhj9619@gmail.com
+- **문의**: ottsubapp@gmail.com
