@@ -681,8 +681,11 @@
         <div class="opt-field">
           <label for="ai-gemini-model">사용 모델</label>
           <select class="select" id="ai-gemini-model">
-            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (빠름 · 무료 한도 넉넉)</option>
-            <option value="gemini-2.5-flash">Gemini 2.5 Flash (정밀 해설)</option>
+            <option value="auto">자동 추천 (최신 Flash-Lite 우선 · 자동 대체)</option>
+            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (빠름 · 무료 한도 넉넉)</option>
+            <option value="gemini-flash-lite-latest">Gemini Flash-Lite Latest (최신 경량 자동)</option>
+            <option value="gemini-flash-latest">Gemini Flash Latest (최신 정밀 해설)</option>
+            <option value="gemini-2.5-flash">Gemini 2.5 Flash (기존 계정 호환)</option>
           </select>
         </div>
         <div class="opt-field">
@@ -723,7 +726,9 @@
       var LS_UID = 'ottsub_cards_uid';
       var LS_AI_KEY = 'ottsub_web_gemini_key';
       var LS_AI_MODEL = 'ottsub_web_gemini_model';
+      var LS_AI_WORKING = 'ottsub_web_gemini_working_model';
       var LS_AI_SCOPE = 'ottsub_web_gemini_scope';
+      var VALID_GEMINI_MODELS = ['auto', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash'];
 
       var DEFAULT_PREFS = {
         theme: 'default',
@@ -1413,19 +1418,73 @@
         else if (mode === 'err') el.classList.add('is-err');
       }
 
+      function isModelUnavailableErr(status, msg) {
+        if (status === 404) return true;
+        return /(no longer available|not found|not supported|deprecated|model.*unavailable)/i.test(String(msg || ''));
+      }
+
+      function scoreDiscoveredModel(name) {
+        var n = String(name || '').toLowerCase();
+        var s = 0;
+        if (n.indexOf('flash-lite') !== -1) s += 60;
+        else if (n.indexOf('flash') !== -1) s += 45;
+        var m = /gemini-(\d+(?:\.\d+)?)/.exec(n);
+        if (m) s += parseFloat(m[1]) * 20;
+        if (n.indexOf('latest') !== -1) s += 15;
+        if (n.indexOf('preview') !== -1 || n.indexOf('exp') !== -1) s -= 40;
+        return s;
+      }
+
+      async function discoverWebGeminiModels(key) {
+        try {
+          var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {
+            headers: { 'x-goog-api-key': key }
+          });
+          if (!res.ok) return [];
+          var data = await res.json();
+          var list = Array.isArray(data && data.models) ? data.models : [];
+          var usable = list.filter(function (m) {
+            return m && typeof m.name === 'string' &&
+              Array.isArray(m.supportedGenerationMethods) &&
+              m.supportedGenerationMethods.indexOf('generateContent') !== -1 &&
+              /gemini/i.test(m.name) &&
+              !/embedding|imagen|veo|tts|audio|image|robotics|computer-use|vision|aqa/i.test(m.name);
+          }).map(function (m) { return m.name.replace(/^models\//, ''); });
+          usable.sort(function (a, b) { return scoreDiscoveredModel(b) - scoreDiscoveredModel(a); });
+          return usable.slice(0, 6);
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function buildGeminiTestQueue(selectedModel) {
+        var defaults = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash'];
+        var q = [];
+        if (selectedModel && selectedModel !== 'auto' && selectedModel !== 'gemini-2.5-flash-lite') {
+          q.push(selectedModel);
+        }
+        defaults.forEach(function (m) {
+          if (q.indexOf(m) === -1) q.push(m);
+        });
+        return q;
+      }
+
       function syncAiKeyUi() {
         var info = getStoredGeminiKey();
-        var model = 'gemini-2.5-flash-lite';
+        var model = 'auto';
         var scopePref = info.key ? info.scope : 'local';
         try {
           model = localStorage.getItem(LS_AI_MODEL) || sessionStorage.getItem(LS_AI_MODEL) || model;
           if (!info.key) scopePref = localStorage.getItem(LS_AI_SCOPE) || 'local';
         } catch (_) {}
+        if (model === 'gemini-2.5-flash-lite' || VALID_GEMINI_MODELS.indexOf(model) === -1) {
+          model = 'auto';
+        }
         var keyInp = document.getElementById('ai-gemini-key');
         var modelSel = document.getElementById('ai-gemini-model');
         var scopeSel = document.getElementById('ai-key-storage');
         if (keyInp) keyInp.value = info.key;
-        if (modelSel) modelSel.value = (model === 'gemini-2.5-flash' ? 'gemini-2.5-flash' : 'gemini-2.5-flash-lite');
+        if (modelSel) modelSel.value = model;
         if (scopeSel) scopeSel.value = scopePref === 'session' ? 'session' : 'local';
         if (info.key) {
           setAiKeyStatus('로컬 키 저장됨 (' + (info.scope === 'session' ? '이번 세션 전용' : '이 브라우저 유지') + ' · 클라우드 미전송)', 'ok');
@@ -1444,7 +1503,7 @@
 
       document.getElementById('ai-key-save-btn').addEventListener('click', function () {
         var key = (document.getElementById('ai-gemini-key').value || '').trim();
-        var model = document.getElementById('ai-gemini-model').value || 'gemini-2.5-flash-lite';
+        var model = document.getElementById('ai-gemini-model').value || 'auto';
         var scope = document.getElementById('ai-key-storage').value === 'session' ? 'session' : 'local';
         if (!key) {
           setAiKeyStatus('저장할 API 키를 먼저 입력해 주세요.', 'err');
@@ -1453,6 +1512,8 @@
         try {
           localStorage.removeItem(LS_AI_KEY);
           sessionStorage.removeItem(LS_AI_KEY);
+          localStorage.removeItem(LS_AI_WORKING);
+          sessionStorage.removeItem(LS_AI_WORKING);
           if (scope === 'session') sessionStorage.setItem(LS_AI_KEY, key);
           else localStorage.setItem(LS_AI_KEY, key);
           localStorage.setItem(LS_AI_MODEL, model);
@@ -1469,6 +1530,8 @@
         try {
           localStorage.removeItem(LS_AI_KEY);
           sessionStorage.removeItem(LS_AI_KEY);
+          localStorage.removeItem(LS_AI_WORKING);
+          sessionStorage.removeItem(LS_AI_WORKING);
         } catch (_) {}
         syncAiKeyUi();
         showToast('로컬 API 키가 삭제되었습니다');
@@ -1478,7 +1541,8 @@
         var btn = this;
         var typedKey = (document.getElementById('ai-gemini-key').value || '').trim();
         var key = typedKey || getStoredGeminiKey().key;
-        var model = document.getElementById('ai-gemini-model').value || 'gemini-2.5-flash-lite';
+        var selectedModel = document.getElementById('ai-gemini-model').value || 'auto';
+        var scope = document.getElementById('ai-key-storage').value === 'session' ? 'session' : 'local';
         if (!key) {
           setAiKeyStatus('테스트할 API 키를 입력하거나 먼저 저장해 주세요.', 'err');
           return;
@@ -1486,27 +1550,55 @@
         btn.disabled = true;
         setAiKeyStatus('Gemini API 연결 테스트 중...', '');
         try {
-          var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
-          var res = await fetch(url, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': key
-            },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: 'Reply with OK only.' }] }],
-              generationConfig: { maxOutputTokens: 16 }
-            })
-          });
-          if (!res.ok) {
+          var queue = buildGeminiTestQueue(selectedModel);
+          var discoveredTried = false;
+          var lastErr = '연결에 실패했습니다.';
+          var okModel = '';
+          for (var i = 0; i < queue.length; i++) {
+            var model = queue[i];
+            var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+            var res = await fetch(url, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': key
+              },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: 'Reply with OK only.' }] }],
+                generationConfig: { maxOutputTokens: 16 }
+              })
+            });
+            if (res.ok) {
+              okModel = model;
+              break;
+            }
             var errMsg = 'HTTP ' + res.status;
             try {
               var ej = await res.json();
               if (ej && ej.error && ej.error.message) errMsg = ej.error.message;
             } catch (_) {}
-            setAiKeyStatus('연결 실패: ' + errMsg, 'err');
+            lastErr = errMsg;
+            if (isModelUnavailableErr(res.status, errMsg) || res.status === 503) {
+              if (!discoveredTried && isModelUnavailableErr(res.status, errMsg)) {
+                discoveredTried = true;
+                var found = await discoverWebGeminiModels(key);
+                found.forEach(function (fm) {
+                  if (queue.indexOf(fm) === -1) queue.push(fm);
+                });
+              }
+              continue;
+            }
+            break;
+          }
+          if (!okModel) {
+            setAiKeyStatus('연결 실패: ' + lastErr, 'err');
           } else {
-            setAiKeyStatus('✓ Gemini API 연결 성공! (' + model + ')', 'ok');
+            try {
+              if (scope === 'session') sessionStorage.setItem(LS_AI_WORKING, okModel);
+              else localStorage.setItem(LS_AI_WORKING, okModel);
+              localStorage.setItem(LS_AI_MODEL, selectedModel);
+            } catch (_) {}
+            setAiKeyStatus('✓ Gemini API 연결 성공! (사용 모델: ' + okModel + ')', 'ok');
           }
         } catch (_) {
           setAiKeyStatus('네트워크 오류로 연결 테스트에 실패했습니다.', 'err');

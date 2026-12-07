@@ -1443,38 +1443,104 @@
 
       function getLocalGeminiConfig() {
         var key = '';
-        var model = 'gemini-2.5-flash-lite';
+        var model = 'auto';
+        var working = '';
         try { key = sessionStorage.getItem('ottsub_web_gemini_key') || localStorage.getItem('ottsub_web_gemini_key') || ''; } catch (_) {}
         try { model = localStorage.getItem('ottsub_web_gemini_model') || sessionStorage.getItem('ottsub_web_gemini_model') || model; } catch (_) {}
-        return { key: String(key || '').trim(), model: model === 'gemini-2.5-flash' ? 'gemini-2.5-flash' : 'gemini-2.5-flash-lite' };
+        try { working = sessionStorage.getItem('ottsub_web_gemini_working_model') || localStorage.getItem('ottsub_web_gemini_working_model') || ''; } catch (_) {}
+        if (model === 'gemini-2.5-flash-lite') model = 'auto';
+        return { key: String(key || '').trim(), model: String(model || 'auto'), working: String(working || '').trim() };
+      }
+
+      function isGeminiModelUnavailable(status, msg) {
+        if (status === 404) return true;
+        return /(no longer available|not found|not supported|deprecated|model.*unavailable)/i.test(String(msg || ''));
+      }
+
+      async function discoverWebGeminiModels(key) {
+        try {
+          var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {
+            headers: { 'x-goog-api-key': key }
+          });
+          if (!res.ok) return [];
+          var data = await res.json();
+          var list = Array.isArray(data && data.models) ? data.models : [];
+          return list.filter(function (m) {
+            return m && typeof m.name === 'string' &&
+              Array.isArray(m.supportedGenerationMethods) &&
+              m.supportedGenerationMethods.indexOf('generateContent') !== -1 &&
+              /gemini/i.test(m.name) &&
+              !/embedding|imagen|veo|tts|audio|image|robotics|computer-use|vision|aqa/i.test(m.name);
+          }).map(function (m) { return m.name.replace(/^models\//, ''); }).sort(function (a, b) {
+            var score = function (n) {
+              var s = 0;
+              var ln = n.toLowerCase();
+              if (ln.indexOf('flash-lite') !== -1) s += 60;
+              else if (ln.indexOf('flash') !== -1) s += 45;
+              var mv = /gemini-(\d+(?:\.\d+)?)/.exec(ln);
+              if (mv) s += parseFloat(mv[1]) * 20;
+              if (ln.indexOf('latest') !== -1) s += 15;
+              if (ln.indexOf('preview') !== -1 || ln.indexOf('exp') !== -1) s -= 40;
+              return s;
+            };
+            return score(b) - score(a);
+          }).slice(0, 6);
+        } catch (_) {
+          return [];
+        }
       }
 
       async function callGeminiApi(prompt, jsonMode) {
         var cfg = getLocalGeminiConfig();
         if (!cfg.key) throw new Error('로컬 Gemini API 키가 설정되지 않았습니다.');
-        var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(cfg.model) + ':generateContent';
+        var queue = [];
+        if (cfg.model && cfg.model !== 'auto') queue.push(cfg.model);
+        if (cfg.working && cfg.working !== 'gemini-2.5-flash-lite' && queue.indexOf(cfg.working) === -1) queue.push(cfg.working);
+        ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash'].forEach(function (m) {
+          if (queue.indexOf(m) === -1) queue.push(m);
+        });
         var genCfg = { temperature: jsonMode ? 0.45 : 0.5, maxOutputTokens: jsonMode ? 2200 : 700 };
         if (jsonMode) genCfg.responseMimeType = 'application/json';
-        var res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: genCfg
-          })
-        });
-        if (!res.ok) {
-          var detail = 'HTTP ' + res.status;
+        var discoveredTried = false;
+        var lastDetail = 'Gemini 호출 실패';
+        for (var i = 0; i < queue.length; i++) {
+          var model = queue[i];
+          var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+          var res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: genCfg
+            })
+          });
+          if (!res.ok) {
+            var detail = 'HTTP ' + res.status;
+            try {
+              var ej = await res.json();
+              if (ej && ej.error && ej.error.message) detail = ej.error.message;
+            } catch (_) {}
+            lastDetail = detail;
+            if (isGeminiModelUnavailable(res.status, detail) || res.status === 503) {
+              if (!discoveredTried && isGeminiModelUnavailable(res.status, detail)) {
+                discoveredTried = true;
+                var found = await discoverWebGeminiModels(cfg.key);
+                found.forEach(function (fm) { if (queue.indexOf(fm) === -1) queue.push(fm); });
+              }
+              continue;
+            }
+            throw new Error(detail);
+          }
           try {
-            var ej = await res.json();
-            if (ej && ej.error && ej.error.message) detail = ej.error.message;
+            if (sessionStorage.getItem('ottsub_web_gemini_key')) sessionStorage.setItem('ottsub_web_gemini_working_model', model);
+            else localStorage.setItem('ottsub_web_gemini_working_model', model);
           } catch (_) {}
-          throw new Error(detail);
+          var data = await res.json();
+          var cand = data && data.candidates && data.candidates[0];
+          var parts = cand && cand.content && cand.content.parts ? cand.content.parts : [];
+          return parts.map(function (p) { return p && p.text ? p.text : ''; }).join('').trim();
         }
-        var data = await res.json();
-        var cand = data && data.candidates && data.candidates[0];
-        var parts = cand && cand.content && cand.content.parts ? cand.content.parts : [];
-        return parts.map(function (p) { return p && p.text ? p.text : ''; }).join('').trim();
+        throw new Error(lastDetail);
       }
 
       function syncAiQuizBtnVisibility() {
