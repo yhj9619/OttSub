@@ -32,23 +32,80 @@
     }
     header {
       border-bottom: 1px solid var(--line);
-      padding: 16px 0;
+      padding: 10px 0;
+      background: var(--bg);
     }
     header .wrap {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px 12px;
+      gap: 12px;
+      min-height: 38px;
     }
-    header nav {
+    header nav.top {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px 16px;
-      font-size: 14px;
+      gap: 6px;
+      font-size: 13px;
     }
-    header nav a { white-space: nowrap; }
+    header nav.top a {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    header nav.top a:hover { background: var(--soft); border-color: #cbd5e1; color: var(--text); text-decoration: none; }
+    header nav.top a.nav-pill { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; font-weight: 600; }
+    header nav.top a.nav-pill:hover { background: #dbeafe; border-color: #93c5fd; }
+    .nav-sep { width: 1px; height: 18px; background: var(--line); margin: 0 2px; }
+    .menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+    .menu-toggle:hover { background: var(--soft); }
+    .mobile-drawer {
+      border-top: 1px solid var(--line);
+      background: #ffffff;
+      padding: 12px 16px 16px;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+    }
+    .mobile-drawer.is-hidden { display: none; }
+    .drawer-inner { width: min(760px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    .drawer-label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.03em; }
+    .drawer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .drawer-link {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .drawer-link:hover { background: #e2e8f0; text-decoration: none; }
+    .drawer-link.active { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; font-weight: 700; }
+    .drawer-sub { font-size: 11.5px; font-weight: 400; color: var(--muted); }
     .brand {
       display: inline-flex;
       align-items: center;
@@ -81,21 +138,12 @@
       justify-content: space-between;
       gap: 12px;
     }
+    @media (max-width: 760px) {
+      header nav.top { display: none; }
+      .menu-toggle { display: inline-flex; }
+    }
     @media (max-width: 600px) {
       .wrap { padding: 0 16px; }
-      header { padding: 12px 0 10px; }
-      header .wrap { gap: 8px; }
-      header nav {
-        width: 100%;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        gap: 14px;
-        font-size: 13.5px;
-        padding-bottom: 2px;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-      }
-      header nav::-webkit-scrollbar { display: none; }
       main { padding: 24px 0 48px; }
       h1 { font-size: 22px; }
     }
@@ -108,15 +156,33 @@
         <img src="./assets/icon.png" alt="" />
         <span>OttSub</span>
       </a>
-      <nav>
+      <nav class="top">
         <a href="./index.html">홈</a>
         <a href="./manual.html">사용 설명서</a>
         <a href="./faq.html">FAQ</a>
-        <a href="./study.html">모바일 복습</a>
-        <a href="./privacy.html">개인정보처리방침</a>
-        <a href="./terms.html"><strong>서비스 약관</strong></a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a href="./study.html" class="nav-pill">📖 모바일 복습</a>
+        <a href="./cards.html" class="nav-pill">🗂️ 카드 복습</a>
       </nav>
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
     </div>
+    <nav class="mobile-drawer is-hidden" id="mobile-drawer" aria-label="모바일 메뉴">
+      <div class="drawer-inner">
+        <div class="drawer-label">클라우드 복습 웹앱</div>
+        <div class="drawer-grid">
+          <a class="drawer-link" href="./study.html"><span>📖 모바일 복습</span><span class="drawer-sub">단어장 · 표현 노트 · 퀴즈</span></a>
+          <a class="drawer-link" href="./cards.html"><span>🗂️ 카드 복습</span><span class="drawer-sub">Anki 21종 테마 · SRS</span></a>
+        </div>
+        <div class="drawer-label">안내 및 정보</div>
+        <div class="drawer-grid">
+          <a class="drawer-link" href="./index.html"><span>🏠 홈</span></a>
+          <a class="drawer-link" href="./manual.html"><span>📘 사용 설명서</span></a>
+          <a class="drawer-link" href="./faq.html"><span>❓ FAQ</span></a>
+          <a class="drawer-link" href="./privacy.html"><span>🔒 개인정보처리방침</span></a>
+          <a class="drawer-link active" href="./terms.html"><span>📄 서비스 약관</span></a>
+        </div>
+      </div>
+    </nav>
   </header>
 
   <main class="wrap">
@@ -154,8 +220,31 @@
   <footer>
     <div class="wrap">
       <span>OttSub</span>
-      <span><a href="./index.html">홈</a> · <a href="./manual.html">사용 설명서</a> · <a href="./faq.html">FAQ</a> · <a href="./study.html">모바일 복습</a> · <a href="./privacy.html">개인정보처리방침</a> · <a href="mailto:ottsubapp@gmail.com">문의</a></span>
+      <span><a href="./index.html">홈</a> · <a href="./manual.html">사용 설명서</a> · <a href="./faq.html">FAQ</a> · <a href="./study.html">모바일 복습</a> · <a href="./cards.html">카드 복습</a> · <a href="./privacy.html">개인정보처리방침</a> · <a href="mailto:ottsubapp@gmail.com">문의</a></span>
     </div>
   </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById('menu-toggle');
+      var drawer = document.getElementById('mobile-drawer');
+      if (!btn || !drawer) return;
+      function close() {
+        drawer.classList.add('is-hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.textContent = '☰';
+      }
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = drawer.classList.contains('is-hidden');
+        drawer.classList.toggle('is-hidden', !open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.textContent = open ? '✕' : '☰';
+      });
+      document.addEventListener('click', function (e) {
+        if (!drawer.classList.contains('is-hidden') && !drawer.contains(e.target) && e.target !== btn) close();
+      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    })();
+  </script>
 </body>
 </html>

@@ -1,10 +1,12 @@
 {
+  "id": "./study.html",
   "name": "OttSub 모바일 복습",
-  "short_name": "OttSub 복습",
-  "description": "PC에서 OttSub으로 저장한 단어장·표현 노트를 스마트폰에서 클라우드 동기화로 복습하는 웹앱",
+  "short_name": "OttSub",
+  "description": "PC OttSub 확장프로그램과 클라우드로 연동해 스마트폰에서 단어장, 표현 노트, 21종 테마 Anki 카드를 복습하는 웹앱",
   "start_url": "./study.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#f8fafc",
   "theme_color": "#2563eb",
   "icons": [
@@ -12,6 +14,44 @@
       "src": "./assets/icon.png",
       "sizes": "128x128",
       "type": "image/png"
+    },
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "단어장 · 표현 노트",
+      "short_name": "단어장",
+      "url": "./study.html",
+      "icons": [
+        {
+          "src": "./assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Anki 테마 카드 복습",
+      "short_name": "카드 복습",
+      "url": "./cards.html",
+      "icons": [
+        {
+          "src": "./assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

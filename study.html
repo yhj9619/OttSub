@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="OttSub 복습" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://lvorikbdqsyiyowwukvd.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://lvorikbdqsyiyowwukvd.supabase.co; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="referrer" content="no-referrer" />
   <link rel="icon" type="image/png" href="./assets/icon.png" />
-  <link rel="apple-touch-icon" href="./assets/icon.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
@@ -104,6 +104,78 @@
       gap: 6px;
       flex-shrink: 0;
     }
+
+    .btn-nav-pill {
+      background: var(--cobalt-soft);
+      border-color: #bfdbfe;
+      color: var(--cobalt-dark);
+      font-weight: 700;
+    }
+    .btn-nav-pill:hover { background: #dbeafe; text-decoration: none; }
+
+    .menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+    .menu-toggle:hover { background: var(--soft); }
+
+    .mobile-drawer {
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      padding: 12px 16px 16px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+    .drawer-inner {
+      width: min(820px, 100%);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .drawer-group-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .drawer-link {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .drawer-link:hover { background: var(--soft); text-decoration: none; }
+    .drawer-link.active {
+      background: var(--cobalt-soft);
+      border-color: #93c5fd;
+      color: var(--cobalt-dark);
+    }
+    .drawer-sub { font-size: 11.5px; font-weight: 500; color: var(--muted); }
 
     .wrap {
       width: min(820px, 100%);
@@ -748,8 +820,71 @@
       color: var(--muted);
     }
 
+    .item-card {
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .item-card.is-removing {
+      opacity: 0;
+      transform: translateX(-16px);
+      pointer-events: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .modal-sheet {
+      width: min(420px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 16px 16px;
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.22);
+    }
+
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .modal-desc {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-danger-solid {
+      background: var(--red);
+      border-color: var(--red);
+      color: #ffffff;
+    }
+
+    .btn-danger-solid:hover {
+      background: #b91c1c;
+    }
+
     @media (min-width: 680px) {
       .quiz-opts { grid-template-columns: 1fr 1fr; }
+      .modal-backdrop { align-items: center; }
     }
 
     @media (max-width: 420px) {
@@ -776,17 +911,47 @@
         </div>
       </a>
       <div class="header-actions">
+        <a class="btn btn-sm btn-nav-pill" href="./cards.html">🗂️ 카드</a>
         <button type="button" class="btn btn-sm is-hidden" id="sync-btn">동기화</button>
-        <button type="button" class="btn btn-sm is-hidden" id="signout-btn">로그아웃</button>
-        <a class="btn btn-sm" href="./faq.html">FAQ</a>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
       </div>
     </div>
+    <nav class="mobile-drawer is-hidden" id="mobile-drawer" aria-label="사이트 메뉴">
+      <div class="drawer-inner">
+        <div class="drawer-group-label">클라우드 복습</div>
+        <div class="drawer-grid">
+          <a class="drawer-link active" href="./study.html">
+            <span>📖 모바일 복습</span>
+            <span class="drawer-sub">단어장 · 표현 노트 · 퀴즈</span>
+          </a>
+          <a class="drawer-link" href="./cards.html">
+            <span>🗂️ 카드 복습</span>
+            <span class="drawer-sub">Anki 21종 테마 · SRS</span>
+          </a>
+        </div>
+        <div class="drawer-group-label">안내 및 정보</div>
+        <div class="drawer-grid">
+          <a class="drawer-link" href="./index.html"><span>🏠 홈</span><span class="drawer-sub">OttSub 소개</span></a>
+          <a class="drawer-link" href="./manual.html"><span>📘 사용 설명서</span><span class="drawer-sub">기능 및 단축키</span></a>
+          <a class="drawer-link" href="./faq.html"><span>❓ FAQ</span><span class="drawer-sub">자주 묻는 질문</span></a>
+          <a class="drawer-link" href="./privacy.html"><span>🔒 개인정보처리방침</span></a>
+          <a class="drawer-link" href="./terms.html"><span>📄 서비스 약관</span></a>
+          <button type="button" class="drawer-link is-hidden" id="signout-btn" style="color: var(--red);">
+            <span>🚪 로그아웃</span>
+            <span class="drawer-sub">이 기기 세션 삭제</span>
+          </button>
+        </div>
+      </div>
+    </nav>
   </header>
 
   <main class="wrap">
     <div class="pwa-banner is-hidden" id="pwa-banner">
-      <span><strong>앱처럼 쓰기:</strong> Safari <code>공유 → 홈 화면에 추가</code> 또는 Chrome <code>앱 설치</code>를 누르면 바로 실행할 수 있어요.</span>
-      <button type="button" class="btn btn-sm" id="pwa-dismiss-btn">닫기</button>
+      <span id="pwa-banner-text"><strong>앱처럼 쓰기:</strong> Safari <code>공유 → 홈 화면에 추가</code> 또는 Chrome <code>앱 설치</code>를 누르면 바로 실행할 수 있어요.</span>
+      <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
+        <button type="button" class="btn btn-sm btn-primary is-hidden" id="pwa-install-btn">📲 앱 설치</button>
+        <button type="button" class="btn btn-sm" id="pwa-dismiss-btn">닫기</button>
+      </div>
     </div>
 
     <!-- Login View -->
@@ -920,6 +1085,17 @@
   </nav>
 
   <div class="toast is-hidden" id="toast" role="status"></div>
+
+  <div class="modal-backdrop is-hidden" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-sheet">
+      <h3 class="modal-title" id="confirm-title">항목 삭제</h3>
+      <p class="modal-desc" id="confirm-desc"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="confirm-cancel-btn">취소</button>
+        <button type="button" class="btn btn-danger-solid" id="confirm-ok-btn">삭제</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -1266,6 +1442,7 @@
       function mapVocabRow(r) {
         return {
           id: String(r.client_id || r.id),
+          rowId: r.id ? String(r.id) : '',
           word: String(r.word || ''),
           lang: normalizeLangKey(r.lang),
           pinyin: String(r.pinyin || ''),
@@ -1281,6 +1458,7 @@
       function mapSentenceRow(r) {
         return {
           id: String(r.client_id || r.id),
+          rowId: r.id ? String(r.id) : '',
           sentence: String(r.sentence || ''),
           translation: String(r.translation || ''),
           showTitle: String(r.show_title || ''),
@@ -1490,24 +1668,96 @@
         else showToast('수정 저장 실패: ' + res.error);
       }
 
-      async function deleteItem(kind, item) {
-        if (!window.confirm('이 항목을 삭제할까요? (PC 클라우드에서도 삭제됩니다)')) return;
+      function openConfirmModal(title, desc, okLabel) {
+        return new Promise(function (resolve) {
+          var modal = document.getElementById('confirm-modal');
+          var titleEl = document.getElementById('confirm-title');
+          var descEl = document.getElementById('confirm-desc');
+          var cancelBtn = document.getElementById('confirm-cancel-btn');
+          var okBtn = document.getElementById('confirm-ok-btn');
+          if (!modal || !cancelBtn || !okBtn) { resolve(false); return; }
+
+          titleEl.textContent = title || '확인';
+          descEl.textContent = desc || '';
+          okBtn.textContent = okLabel || '확인';
+          modal.classList.remove('is-hidden');
+
+          var settled = false;
+          function finish(ans) {
+            if (settled) return;
+            settled = true;
+            modal.classList.add('is-hidden');
+            okBtn.removeEventListener('click', onOk);
+            cancelBtn.removeEventListener('click', onCancel);
+            modal.removeEventListener('click', onBackdrop);
+            document.removeEventListener('keydown', onKey);
+            resolve(ans);
+          }
+          function onOk() { finish(true); }
+          function onCancel() { finish(false); }
+          function onBackdrop(e) { if (e.target === modal) finish(false); }
+          function onKey(e) { if (e.key === 'Escape') finish(false); }
+
+          okBtn.addEventListener('click', onOk);
+          cancelBtn.addEventListener('click', onCancel);
+          modal.addEventListener('click', onBackdrop);
+          document.addEventListener('keydown', onKey);
+        });
+      }
+
+      async function deleteItem(kind, item, cardEl) {
+        if (!item || item._deleting) return;
+        item._deleting = true;
+
+        var label = kind === 'sentences' ? (item.sentence || '') : (item.word || '');
+        if (label.length > 60) label = label.slice(0, 60) + '…';
+        var ok = await openConfirmModal(
+          '항목을 삭제할까요?',
+          (label ? '"' + label + '" — ' : '') + 'PC 클라우드에서도 함께 삭제됩니다.',
+          '삭제'
+        );
+        if (!ok) {
+          item._deleting = false;
+          return;
+        }
+
+        if (cardEl && cardEl.classList) {
+          cardEl.classList.add('is-removing');
+          await new Promise(function (r) { setTimeout(r, 160); });
+        }
+
+        var prevList = kind === 'sentences' ? state.sentences.slice() : state.vocab.slice();
+        var matchSame = function (x) {
+          if (item.rowId && x.rowId) return x.rowId === item.rowId;
+          return x.id === item.id;
+        };
         if (kind === 'sentences') {
-          state.sentences = state.sentences.filter(function (x) { return x.id !== item.id; });
+          state.sentences = state.sentences.filter(function (x) { return !matchSame(x); });
         } else {
-          state.vocab = state.vocab.filter(function (x) { return x.id !== item.id; });
+          state.vocab = state.vocab.filter(function (x) { return !matchSame(x); });
         }
         saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
         renderAll(true);
+        showToast('삭제됨');
+
         var s = await ensureSession();
         if (!s) return;
         var table = kind === 'sentences' ? 'sentence_items' : 'vocab_items';
-        var res = await restFetch(
-          table + '?client_id=eq.' + encodeURIComponent(item.id) + '&user_id=eq.' + encodeURIComponent(s.user.id),
-          { method: 'DELETE' }
-        );
-        if (res.ok) showToast('삭제됨');
-        else showToast('삭제 실패: ' + res.error);
+        var query = item.rowId
+          ? (table + '?id=eq.' + encodeURIComponent(item.rowId) + '&user_id=eq.' + encodeURIComponent(s.user.id))
+          : (table + '?client_id=eq.' + encodeURIComponent(item.id) + '&user_id=eq.' + encodeURIComponent(s.user.id));
+        var res = await restFetch(query, {
+          method: 'DELETE',
+          headers: { Prefer: 'return=representation' }
+        });
+        if (!res.ok) {
+          item._deleting = false;
+          if (kind === 'sentences') state.sentences = prevList;
+          else state.vocab = prevList;
+          saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
+          renderAll(true);
+          showToast('삭제 실패: ' + res.error);
+        }
       }
 
       function makeMaskClickHandler(el) {
@@ -1584,7 +1834,10 @@
           delBtn.className = 'icon-btn';
           delBtn.title = '삭제';
           delBtn.textContent = '✕';
-          delBtn.addEventListener('click', function () { deleteItem(kind, it); });
+          delBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            deleteItem(kind, it, card);
+          });
 
           acts.appendChild(spkBtn);
           acts.appendChild(doneBtn);
@@ -2039,6 +2292,42 @@
         }
       }
 
+      var deferredInstallPrompt = null;
+
+      function isStandaloneMode() {
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || Boolean(window.navigator.standalone);
+      }
+
+      function refreshPwaBanner() {
+        var textEl = document.getElementById('pwa-banner-text');
+        var installBtn = document.getElementById('pwa-install-btn');
+        if (!pwaBanner || !textEl || !installBtn) return;
+        if (isStandaloneMode()) {
+          pwaBanner.classList.add('is-hidden');
+          return;
+        }
+        var dismissed = false;
+        try { dismissed = Boolean(localStorage.getItem(LS_PWA_DISMISSED)); } catch (_) {}
+        if (dismissed) {
+          pwaBanner.classList.add('is-hidden');
+          return;
+        }
+        var ua = navigator.userAgent || '';
+        if (deferredInstallPrompt) {
+          textEl.textContent = '홈 화면에 설치하면 주소창 없이 앱처럼 바로 실행할 수 있어요.';
+          installBtn.classList.remove('is-hidden');
+          pwaBanner.classList.remove('is-hidden');
+        } else if (/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line/i.test(ua)) {
+          textEl.textContent = '인앱 브라우저에서는 앱 설치가 제한됩니다. 우측 메뉴에서 Chrome 또는 Safari로 열어 설치해 주세요.';
+          installBtn.classList.add('is-hidden');
+          pwaBanner.classList.remove('is-hidden');
+        } else if (/iPhone|iPad|iPod/i.test(ua) && !/CriOS|FxiOS/i.test(ua)) {
+          textEl.textContent = 'iPhone 앱 설치: 하단 공유(□↑) 버튼을 누른 뒤 "홈 화면에 추가"를 선택하세요.';
+          installBtn.classList.add('is-hidden');
+          pwaBanner.classList.remove('is-hidden');
+        }
+      }
+
       function showLoggedInUi() {
         authView.classList.add('is-hidden');
         appView.classList.remove('is-hidden');
@@ -2046,12 +2335,7 @@
         syncBtn.classList.remove('is-hidden');
         signoutBtn.classList.remove('is-hidden');
         headerSub.textContent = (state.session && state.session.user && state.session.user.email) || '동기화 중';
-
-        var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        var isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
-        if (isMobile && !isStandalone && !localStorage.getItem(LS_PWA_DISMISSED)) {
-          pwaBanner.classList.remove('is-hidden');
-        }
+        refreshPwaBanner();
       }
 
       function showLoggedOutUi() {
@@ -2069,6 +2353,36 @@
         pwaBanner.classList.add('is-hidden');
         try { localStorage.setItem(LS_PWA_DISMISSED, '1'); } catch (_) {}
       });
+
+      document.getElementById('pwa-install-btn').addEventListener('click', async function () {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try {
+          var choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            pwaBanner.classList.add('is-hidden');
+          }
+        } catch (_) {}
+        deferredInstallPrompt = null;
+        document.getElementById('pwa-install-btn').classList.add('is-hidden');
+      });
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        refreshPwaBanner();
+      });
+
+      window.addEventListener('appinstalled', function () {
+        deferredInstallPrompt = null;
+        if (pwaBanner) pwaBanner.classList.add('is-hidden');
+        showToast('OttSub 앱이 설치되었습니다!');
+      });
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+      }
+      refreshPwaBanner();
 
       document.getElementById('google-login-btn').addEventListener('click', async function () {
         var redirectTo = window.location.origin + window.location.pathname;
@@ -2141,7 +2455,34 @@
 
       syncBtn.addEventListener('click', function () { syncFromCloud(false); });
 
+      var menuToggle = document.getElementById('menu-toggle');
+      var mobileDrawer = document.getElementById('mobile-drawer');
+      function closeMenuDrawer() {
+        if (!mobileDrawer || !menuToggle) return;
+        mobileDrawer.classList.add('is-hidden');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.textContent = '☰';
+      }
+      if (menuToggle && mobileDrawer) {
+        menuToggle.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var open = mobileDrawer.classList.contains('is-hidden');
+          mobileDrawer.classList.toggle('is-hidden', !open);
+          menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          menuToggle.textContent = open ? '✕' : '☰';
+        });
+        document.addEventListener('click', function (e) {
+          if (!mobileDrawer.classList.contains('is-hidden') && !mobileDrawer.contains(e.target) && e.target !== menuToggle) {
+            closeMenuDrawer();
+          }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') closeMenuDrawer();
+        });
+      }
+
       signoutBtn.addEventListener('click', async function () {
+        closeMenuDrawer();
         var s = state.session;
         if (s && s.access_token) {
           await authFetch('/auth/v1/logout', {
