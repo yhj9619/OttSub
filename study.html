@@ -1453,7 +1453,7 @@
         var cfg = getLocalGeminiConfig();
         if (!cfg.key) throw new Error('로컬 Gemini API 키가 설정되지 않았습니다.');
         var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(cfg.model) + ':generateContent';
-        var genCfg = { temperature: jsonMode ? 0.4 : 0.5, maxOutputTokens: jsonMode ? 1400 : 700 };
+        var genCfg = { temperature: jsonMode ? 0.45 : 0.5, maxOutputTokens: jsonMode ? 2200 : 700 };
         if (jsonMode) genCfg.responseMimeType = 'application/json';
         var res = await fetch(url, {
           method: 'POST',
@@ -2306,20 +2306,72 @@
               var m = src === 'sentences' ? it.translation : it.korean;
               return (idx + 1) + '. ' + w + ' — 뜻: ' + m + (it.sentenceZh ? ' (예문: ' + it.sentenceZh + ')' : '');
             }).join('\n');
-            var prompt = '아래 외국어 학습 항목으로 4지선다 복습 문제를 각 1개씩(총 ' + sample.length + '문제) JSON 배열로만 만들어 주세요.\n' +
-              '각 항목 형식: {"question":"문맥 문장이나 상황 질문(빈칸 또는 뜻 맞히기)","choices":["선지1","선지2","선지3","선지4"],"answerIndex":0,"explanation":"짧은 한국어 해설","speak":"원어 발음 텍스트","lang":"zh"}\n' +
+            var prompt =
+              '당신은 한국인 학습자를 위한 외국어 뉘앙스·문맥 퀴즈 출제자입니다.\n' +
+              '아래 학습 항목으로 각각 1문제씩(총 ' + sample.length + '문제) 4지선다 복습 퀴즈를 JSON으로만 작성하세요.\n' +
+              '출제 규칙:\n' +
+              '1. "question": 대상 표현/단어가 들어갈 자연스러운 문맥 빈칸(____) 문장 또는 실제 회화 상황 질문(한국어 번역 힌트를 짧게 괄호로 병기 가능).\n' +
+              '2. "choices": 반드시 대상과 같은 언어·같은 품사(또는 문장 형태)의 4개 선지를 작성하세요.\n' +
+              '   오답 3개는 단순 무작위 단어가 아니라 학습자가 실제로 헷갈릴 만한 유의어(뉘앙스·연어 차이), 형태/발음이 비슷한 단어(유사 한자·철자), 또는 얼핏 그럴듯하지만 문맥에 어긋나는 표현으로 구성하세요.\n' +
+              '3. "answerIndex": 정답 선지 인덱스(0~3).\n' +
+              '4. "explanation": 정답이 왜 맞는지 + 가장 헷갈리는 오답과의 뉘앙스 차이를 한국어 1~2문장으로 핵심 설명.\n' +
+              '반환 JSON 형식: {"questions":[{"question":"...","choices":["선지1","선지2","선지3","선지4"],"answerIndex":0,"explanation":"...","speak":"원어 텍스트","lang":"zh"}]}\n' +
               '학습 항목:\n' + rows;
             var raw = await callGeminiApi(prompt, true);
-            var parsed = JSON.parse(raw);
-            if (!Array.isArray(parsed)) throw new Error('형식 오류');
-            state.quizQuestions = parsed.filter(function (q) {
+            var cleaned = String(raw || '').trim()
+              .replace(/^```(?:json)?\s*/i, '')
+              .replace(/\s*```$/i, '')
+              .trim();
+            var parsed;
+            try {
+              parsed = JSON.parse(cleaned);
+            } catch (_) {
+              var arrStart = cleaned.indexOf('[');
+              var arrEnd = cleaned.lastIndexOf(']');
+              var objStart = cleaned.indexOf('{');
+              var objEnd = cleaned.lastIndexOf('}');
+              if (arrStart !== -1 && arrEnd > arrStart && (objStart === -1 || arrStart < objStart)) {
+                parsed = JSON.parse(cleaned.slice(arrStart, arrEnd + 1));
+              } else if (objStart !== -1 && objEnd > objStart) {
+                parsed = JSON.parse(cleaned.slice(objStart, objEnd + 1));
+              } else {
+                throw new Error('JSON 응답 파싱 실패');
+              }
+            }
+            var rawQuestions = Array.isArray(parsed)
+              ? parsed
+              : (parsed && Array.isArray(parsed.questions) ? parsed.questions : null);
+            if (!rawQuestions) throw new Error('퀴즈 형식 오류');
+            state.quizQuestions = rawQuestions.filter(function (q) {
               return q && q.question && Array.isArray(q.choices) && q.choices.length >= 2;
             }).map(function (q, idx) {
+              var seenChoice = {};
+              var deduped = [];
+              q.choices.forEach(function (c) {
+                var s = String(c || '').trim();
+                if (!s || seenChoice[s]) return;
+                seenChoice[s] = true;
+                deduped.push(s);
+              });
+              var opts = deduped.slice(0, 4);
+              var rawAns = Math.min(Math.max(0, Number(q.answerIndex) || 0), Math.max(0, opts.length - 1));
+              var tagged = opts.map(function (text, i) { return { text: text, isAns: i === rawAns }; });
+              for (var k = tagged.length - 1; k > 0; k--) {
+                var rIdx = Math.floor(Math.random() * (k + 1));
+                var tmp = tagged[k];
+                tagged[k] = tagged[rIdx];
+                tagged[rIdx] = tmp;
+              }
+              var ansIdx = 0;
+              var shuffledChoices = tagged.map(function (t, i) {
+                if (t.isAns) ansIdx = i;
+                return t.text;
+              });
               return {
                 isAi: true,
                 question: String(q.question),
-                choices: q.choices.slice(0, 4).map(String),
-                answerIndex: Math.min(Math.max(0, Number(q.answerIndex) || 0), Math.min(q.choices.length, 4) - 1),
+                choices: shuffledChoices,
+                answerIndex: ansIdx,
                 explanation: String(q.explanation || ''),
                 speak: String(q.speak || (sample[idx] ? (src === 'sentences' ? sample[idx].sentence : sample[idx].word) : '')),
                 lang: String((sample[idx] && sample[idx].lang) || q.lang || 'en')

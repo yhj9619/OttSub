@@ -181,6 +181,42 @@
       padding: 14px 16px 0;
     }
 
+    .settings-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 5px;
+      margin-bottom: 14px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+    }
+
+    .settings-tab-btn {
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .settings-tab-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.7); }
+    .settings-tab-btn.is-active {
+      background: var(--cobalt);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
+    }
+    @media (max-width: 440px) {
+      .settings-tab-btn { font-size: 12.5px; padding: 8px 6px; }
+    }
+
     .panel {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -489,8 +525,14 @@
   </header>
 
   <main class="wrap">
+    <div class="settings-tabs" id="settings-tabs" role="tablist" aria-label="설정 카테고리">
+      <button type="button" class="settings-tab-btn is-active" data-stab="study" role="tab" aria-selected="true">🎯 학습 설정</button>
+      <button type="button" class="settings-tab-btn" data-stab="theme" role="tab" aria-selected="false">🎨 테마 · 디자인</button>
+      <button type="button" class="settings-tab-btn" data-stab="ai" role="tab" aria-selected="false">🔑 AI API 키</button>
+    </div>
+
     <!-- Section 1: Daily Study Limits & Mode -->
-    <section class="panel" aria-label="일일 학습량 및 복습 방식">
+    <section class="panel" id="panel-study" data-spanel="study" aria-label="일일 학습량 및 복습 방식">
       <div class="panel-head">
         <h2>🎯 일일 학습량 · 복습 방식</h2>
       </div>
@@ -550,7 +592,7 @@
     </section>
 
     <!-- Section 2: 21 Themes & Live Preview -->
-    <section class="panel" aria-label="21종 카드 테마 및 서식 꾸미기">
+    <section class="panel is-hidden" id="panel-theme" data-spanel="theme" aria-label="21종 카드 테마 및 서식 꾸미기">
       <div class="panel-head">
         <h2>🎨 카드 테마 (21종) · 실시간 미리보기</h2>
         <div style="display:flex; gap:6px;">
@@ -621,14 +663,12 @@
       </div>
     </section>
 
-    <section class="card" id="ai-settings-section">
-      <div class="sec-head">
-        <div>
-          <h2 class="sec-title">✨ AI API 키 설정 (이 기기 로컬 전용)</h2>
-          <p class="sec-desc">API 키는 클라우드에 절대 저장되지 않으며 현재 기기 브라우저에만 보관됩니다. 등록 시 <strong>모바일 복습</strong>·<strong>카드 복습</strong>에서 AI 해설과 AI 퀴즈 버튼이 열립니다.</p>
-        </div>
+    <section class="panel is-hidden" id="panel-ai" data-spanel="ai" aria-label="AI API 키 설정">
+      <div class="panel-head">
+        <h2>✨ AI API 키 설정 (이 기기 로컬 전용)</h2>
         <a class="btn btn-sm" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">키 발급 ↗</a>
       </div>
+      <p class="hint-note" style="margin-top:0; margin-bottom:12px;">API 키는 클라우드에 절대 저장되지 않으며 현재 기기 브라우저에만 보관됩니다. 등록 시 <strong>모바일 복습</strong>·<strong>카드 복습</strong>에서 AI 해설과 AI 퀴즈 버튼이 열립니다.</p>
 
       <div class="opt-grid">
         <div class="opt-field" style="grid-column: 1 / -1;">
@@ -1495,6 +1535,40 @@
         if (!mobileDrawer.classList.contains('is-hidden') && !mobileDrawer.contains(e.target) && e.target !== menuToggle) closeDrawer();
       });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+
+      // Settings Tab Switcher (#study | #theme | #ai)
+      function normalizeSettingsTab(raw) {
+        var k = String(raw || '').replace(/^#/, '').trim();
+        return (k === 'theme' || k === 'ai' || k === 'study') ? k : 'study';
+      }
+
+      function switchSettingsTab(tabKey, updateHash) {
+        var key = normalizeSettingsTab(tabKey);
+        Array.prototype.slice.call(document.querySelectorAll('#settings-tabs .settings-tab-btn')).forEach(function (btn) {
+          var active = btn.getAttribute('data-stab') === key;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        Array.prototype.slice.call(document.querySelectorAll('[data-spanel]')).forEach(function (p) {
+          p.classList.toggle('is-hidden', p.getAttribute('data-spanel') !== key);
+        });
+        var resetBtn = document.getElementById('reset-all-btn');
+        if (resetBtn) resetBtn.classList.toggle('is-hidden', key === 'ai');
+        if (key === 'theme') renderPreview();
+        if (updateHash) {
+          try { history.replaceState(null, '', '#' + key); } catch (_) {}
+        }
+      }
+
+      Array.prototype.slice.call(document.querySelectorAll('#settings-tabs .settings-tab-btn')).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchSettingsTab(btn.getAttribute('data-stab'), true);
+        });
+      });
+      window.addEventListener('hashchange', function () {
+        switchSettingsTab(window.location.hash, false);
+      });
+      switchSettingsTab(window.location.hash || 'study', false);
 
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
