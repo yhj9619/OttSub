@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>OttSub 학습 · 테마 설정 — 하루 목표 · 21종 카드 테마</title>
+  <meta name="description" content="OttSub 카드 복습의 하루 신규·복습 한도, 학습 방향, 21종 테마와 OttSub 카드 서식을 설정하고 클라우드에 저장합니다." />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="OttSub 설정" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://lvorikbdqsyiyowwukvd.supabase.co; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="referrer" content="no-referrer" />
+  <link rel="icon" type="image/png" href="./assets/icon.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --soft: #f1f5f9;
+      --line: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --cobalt: #2563eb;
+      --cobalt-dark: #1d4ed8;
+      --cobalt-soft: #eff6ff;
+      --red: #dc2626;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      word-break: keep-all;
+      overflow-x: clip;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+    }
+
+    a { color: var(--cobalt); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .is-hidden { display: none !important; }
+
+    /* Header & Drawer */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .app-header-inner {
+      width: min(880px, 100%);
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text);
+      min-width: 0;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand > div { min-width: 0; }
+    .brand-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand img { width: 26px; height: 26px; border-radius: 7px; flex-shrink: 0; }
+    .brand-sub {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:hover { background: var(--soft); text-decoration: none; }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; min-height: 34px; border-radius: 8px; }
+    .btn-primary { background: var(--cobalt); border-color: var(--cobalt); color: #ffffff; }
+    .btn-primary:hover { background: var(--cobalt-dark); color: #ffffff; }
+    .btn.is-active { background: var(--cobalt-soft); border-color: #93c5fd; color: var(--cobalt); }
+    .btn-nav-pill {
+      background: var(--cobalt-soft);
+      border-color: #bfdbfe;
+      color: var(--cobalt-dark);
+      font-weight: 700;
+    }
+    .btn-nav-pill:hover { background: #dbeafe; }
+
+    .menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+    .menu-toggle:hover { background: var(--soft); }
+
+    .mobile-drawer {
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      padding: 12px 16px 16px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+    .drawer-inner { width: min(880px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    .drawer-group-label { font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: 0.04em; padding: 2px 2px 0; }
+    .drawer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+    .drawer-link {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .drawer-link:hover { background: var(--soft); text-decoration: none; }
+    .drawer-link.active { background: var(--cobalt-soft); border-color: #93c5fd; color: var(--cobalt-dark); }
+    .drawer-sub { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+
+    .wrap {
+      width: min(880px, 100%);
+      margin: 0 auto;
+      padding: 14px 16px 0;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .panel-head h2 { margin: 0; font-size: 16px; }
+
+    .sec-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      margin: 14px 0 7px;
+    }
+
+    .opt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 12px;
+    }
+
+    .opt-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 16px;
+      outline: none;
+    }
+    .select:focus {
+      border-color: var(--cobalt);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-pill input { width: 16px; height: 16px; accent-color: var(--cobalt); }
+
+    .hint-note {
+      margin: 10px 0 0;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: var(--soft);
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Theme Grid */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 7px;
+    }
+
+    .theme-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .theme-btn:hover { border-color: #94a3b8; }
+    .theme-btn.is-active {
+      border-color: var(--cobalt);
+      background: var(--cobalt-soft);
+      color: var(--cobalt-dark);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+    }
+
+    .theme-swatch {
+      width: 100%;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Live Preview Canvas */
+    .card-canvas {
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      padding: 14px 12px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-box {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .card-box.is-sheet::before,
+    .card-box.is-sheet::after {
+      position: absolute;
+      box-sizing: border-box;
+      direction: ltr;
+      font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
+      font-size: 11px;
+      font-weight: normal;
+      overflow: hidden;
+      white-space: pre;
+      pointer-events: none;
+      user-select: none;
+      background-color: var(--sheet-head, #f4f4f4);
+      color: var(--sheet-head-text, #666666);
+      border-color: var(--sheet-line, #e0e0e0);
+    }
+
+    .card-box.is-sheet::before {
+      content: "A B C D E F G H I J K L M N";
+      top: 0; left: 0; right: 0; height: 24px; line-height: 23px;
+      text-align: left; padding-left: 76px; word-spacing: 69px;
+      background-image: linear-gradient(90deg, var(--sheet-line, #e0e0e0) 1px, transparent 1px);
+      background-size: 80px 100%; background-position: 40px 0;
+      border-bottom: 1px solid var(--sheet-line, #e0e0e0);
+    }
+
+    .card-box.is-sheet::after {
+      content: "1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 10\A 11\A 12\A 13\A 14\A 15\A 16\A 17\A 18\A 19\A 20";
+      top: 24px; left: 0; bottom: 0; width: 40px; line-height: 24px; text-align: center;
+      background-image: linear-gradient(var(--sheet-line, #e0e0e0) 1px, transparent 1px);
+      background-size: 100% 24px;
+      border-right: 1px solid var(--sheet-line, #e0e0e0);
+    }
+
+    .card-top-badges { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .ott-show-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .card-side-tag { font-size: 11px; font-weight: 800; letter-spacing: 0.04em; opacity: 0.72; }
+    .ott-main-row { display: flex; flex-direction: column; gap: 6px; }
+    .ott-main-row.is-center { align-items: center; text-align: center; }
+    .ott-word-line { font-weight: 800; line-height: 1.3; word-break: break-word; }
+    .ott-reading-line { font-weight: 600; line-height: 1.4; word-break: break-word; }
+    .ott-ko-line { font-weight: 700; line-height: 1.45; word-break: break-word; }
+    .card-divider { margin: 12px 0; width: 100%; }
+    .ott-example-box { margin-top: 8px; padding: 10px 12px; text-align: left; }
+    .ott-example-box.is-card { border-radius: 11px; background: rgba(127, 127, 127, 0.08); border: 1px solid rgba(127, 127, 127, 0.18); }
+    .ott-example-box.is-quote { border-left: 4px solid var(--cobalt); background: rgba(127, 127, 127, 0.05); border-radius: 0 10px 10px 0; }
+    .ott-example-box.is-plain { padding: 4px 0; }
+    .ott-sent-orig { line-height: 1.5; font-weight: 600; word-break: break-word; }
+    .ott-sent-ko { margin-top: 4px; line-height: 1.45; opacity: 0.85; word-break: break-word; }
+    .ott-hl-tint { background: rgba(250, 204, 21, 0.38); border-radius: 4px; padding: 0 3px; font-weight: 800; }
+    .ott-hl-underline { text-decoration: underline; text-decoration-thickness: 2.5px; text-underline-offset: 3px; font-weight: 800; }
+    .ott-hl-bold { color: #dc2626; font-weight: 900; }
+    .ott-tone-1 { color: #ef4444; }
+    .ott-tone-2 { color: #10b981; }
+    .ott-tone-3 { color: #3b82f6; }
+    .ott-tone-4 { color: #a855f7; }
+    .ott-tone-5 { opacity: 0.78; }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 90;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+    }
+
+    @media (max-width: 640px) {
+      .opt-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 440px) {
+      .app-header-inner { padding: 8px 12px; gap: 6px; }
+      .brand { font-size: 14.5px; gap: 7px; }
+      .brand img { width: 22px; height: 22px; }
+      .brand-sub { font-size: 11px; }
+      .header-actions { gap: 4px; }
+      .btn-sm { padding: 5px 8px; font-size: 12px; }
+      .wrap { padding: 12px 12px 0; }
+      .action-bar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <a class="brand" href="./cards.html">
+        <img src="./assets/icon.png" alt="OttSub" />
+        <div>
+          <div class="brand-title">OttSub 학습 · 테마 설정</div>
+          <div class="brand-sub" id="sync-status-sub">변경 시 자동 저장됩니다</div>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a class="btn btn-sm btn-nav-pill" href="./cards.html">← 카드 복습</a>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
+      </div>
+    </div>
+
+    <nav class="mobile-drawer is-hidden" id="mobile-drawer" aria-label="사이트 메뉴">
+      <div class="drawer-inner">
+        <div class="drawer-group-label">클라우드 복습</div>
+        <div class="drawer-grid">
+          <a class="drawer-link" href="./study.html"><span>📖 모바일 복습</span><span class="drawer-sub">단어장 · 표현 노트 · 퀴즈</span></a>
+          <a class="drawer-link" href="./cards.html"><span>🗂️ 카드 복습</span><span class="drawer-sub">21종 테마 · 간격 반복(SRS)</span></a>
+          <a class="drawer-link active" href="./settings.html"><span>⚙️ 학습 · 테마 설정</span><span class="drawer-sub">하루 학습량 · 21종 테마</span></a>
+        </div>
+        <div class="drawer-group-label">안내 및 정보</div>
+        <div class="drawer-grid">
+          <a class="drawer-link" href="./index.html"><span>🏠 홈</span></a>
+          <a class="drawer-link" href="./manual.html"><span>📘 사용 설명서</span></a>
+          <a class="drawer-link" href="./faq.html"><span>❓ FAQ</span></a>
+          <a class="drawer-link" href="./privacy.html"><span>🔒 개인정보처리방침</span></a>
+          <a class="drawer-link" href="./terms.html"><span>📄 서비스 약관</span></a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <!-- Section 1: Daily Study Limits & Mode -->
+    <section class="panel" aria-label="일일 학습량 및 복습 방식">
+      <div class="panel-head">
+        <h2>🎯 일일 학습량 · 복습 방식</h2>
+      </div>
+      <div class="opt-grid">
+        <div class="opt-field">
+          <label for="opt-daily-new">하루 신규 카드 한도</label>
+          <select class="select" id="opt-daily-new">
+            <option value="10">10장 (가볍게)</option>
+            <option value="20">20장 (표준 · 추천)</option>
+            <option value="30">30장 (집중)</option>
+            <option value="50">50장 (많이)</option>
+            <option value="0">제한 없음 (전체)</option>
+          </select>
+        </div>
+        <div class="opt-field">
+          <label for="opt-daily-review">하루 최대 복습량</label>
+          <select class="select" id="opt-daily-review">
+            <option value="30">30장</option>
+            <option value="50">50장</option>
+            <option value="100">100장 (추천)</option>
+            <option value="200">200장</option>
+            <option value="0">제한 없음 (전체)</option>
+          </select>
+        </div>
+        <div class="opt-field">
+          <label for="opt-study-mode">학습 방향 (앞면 → 뒷면)</label>
+          <select class="select" id="opt-study-mode">
+            <option value="word_to_ko">원어 보고 뜻 맞히기</option>
+            <option value="context_to_ko">자막 문맥 보고 뜻 맞히기</option>
+            <option value="ko_to_word">한국어 보고 원어 떠올리기</option>
+          </select>
+        </div>
+        <div class="opt-field">
+          <label for="opt-front-reading">앞면 병음 · 발음기호</label>
+          <select class="select" id="opt-front-reading">
+            <option value="hide">숨기기 (뒷면에서만)</option>
+            <option value="hint">눌러서 힌트로 보기</option>
+            <option value="show">바로 보여주기</option>
+          </select>
+        </div>
+        <div class="opt-field">
+          <label for="opt-front-sentence">앞면 자막 예문</label>
+          <select class="select" id="opt-front-sentence">
+            <option value="hide">숨기기 (뒷면에서만)</option>
+            <option value="hint">눌러서 힌트로 보기</option>
+            <option value="show">바로 보여주기</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="check-row">
+        <label class="check-pill"><input type="checkbox" id="opt-auto-tts" /> 🔊 카드 열 때 자동 발음 읽어주기</label>
+      </div>
+      <p class="hint-note">
+        <strong>간격 반복(SRS) 안내:</strong> <code>오늘의 복습 (SRS)</code>에서는 기한이 된 복습 카드를 먼저 출제하고, 남은 한도만큼 신규 카드를 섞어 보여줍니다. 목표를 다 마치면 카드 화면에서 <strong>+10장 더 공부하기</strong>로 이어서 복습할 수 있습니다.
+      </p>
+    </section>
+
+    <!-- Section 2: 21 Themes & Live Preview -->
+    <section class="panel" aria-label="21종 카드 테마 및 서식 꾸미기">
+      <div class="panel-head">
+        <h2>🎨 카드 테마 (21종) · 실시간 미리보기</h2>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-sm" id="preview-flip-btn">🔄 뒷면 보기</button>
+          <button type="button" class="btn btn-sm" id="preview-night-btn">🌙 다크</button>
+        </div>
+      </div>
+
+      <div class="card-canvas" id="preview-canvas"></div>
+
+      <div class="sec-label">기본 테마 (10종)</div>
+      <div class="theme-grid" id="theme-grid-basic"></div>
+
+      <div class="sec-label">한국 전통 테마 (11종)</div>
+      <div class="theme-grid" id="theme-grid-trad"></div>
+
+      <div class="sec-label">글꼴 · 예문 · 표시 상세</div>
+      <div class="opt-grid">
+        <div class="opt-field">
+          <label for="opt-card-font">카드 글꼴</label>
+          <select class="select" id="opt-card-font">
+            <option value="gothic">기본 고딕 (추천)</option>
+            <option value="serif">명조 (바탕체)</option>
+            <option value="mono">타자기체 (고정폭)</option>
+          </select>
+        </div>
+        <div class="opt-field">
+          <label for="opt-font-scale">글자 크기 배율</label>
+          <select class="select" id="opt-font-scale">
+            <option value="0.88">작게 (88%)</option>
+            <option value="1">보통 (100%)</option>
+            <option value="1.15">크게 (115%)</option>
+            <option value="1.3">아주 크게 (130%)</option>
+          </select>
+        </div>
+        <div class="opt-field">
+          <label for="opt-example-box">예문 상자 모양</label>
+          <select class="select" id="opt-example-box">
+            <option value="card">둥근 예문 박스 (추천)</option>
+            <option value="quote">왼쪽 세로선 인용형</option>
+            <option value="plain">깔끔한 여백 (박스 없음)</option>
+          </select>
+        </div>
+        <div class="opt-field">
+          <label for="opt-highlight-style">예문 속 단어 강조</label>
+          <select class="select" id="opt-highlight-style">
+            <option value="tint">은은한 형광펜</option>
+            <option value="underline">밑줄 + 굵게</option>
+            <option value="bold">강조색 + 굵게</option>
+            <option value="off">강조 안 함</option>
+          </select>
+        </div>
+        <div class="opt-field">
+          <label for="opt-tone-mode">중국어 성조 색상</label>
+          <select class="select" id="opt-tone-mode">
+            <option value="both">병음 + 한자 모두</option>
+            <option value="reading">병음에만</option>
+            <option value="off">사용 안 함</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="check-row">
+        <label class="check-pill"><input type="checkbox" id="opt-center-align" checked /> 가운데 정렬</label>
+        <label class="check-pill"><input type="checkbox" id="opt-show-badge" checked /> 🎬 작품명 배지</label>
+        <label class="check-pill"><input type="checkbox" id="opt-dict-link" checked /> 🌐 네이버 사전 링크</label>
+        <label class="check-pill"><input type="checkbox" id="opt-collapse-dict" checked /> 긴 사전 뜻 접기</label>
+      </div>
+    </section>
+
+    <div class="action-bar">
+      <button type="button" class="btn" id="reset-all-btn">기본값으로 초기화</button>
+      <a class="btn btn-primary" href="./cards.html">✓ 설정 완료 · 카드 복습하러 가기</a>
+    </div>
+  </main>
+
+  <div class="toast is-hidden" id="toast" role="status"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var SUPABASE_URL = 'https://lvorikbdqsyiyowwukvd.supabase.co';
+      var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx2b3Jpa2JkcXN5aXlvd3d1a3ZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMDM5MzgsImV4cCI6MjExMTg3OTkzOH0.7RcwrRGP85NdLEmTe6stDaiH-oeqYwuIK1NnBIgBh9A';
+
+      var LS_SESSION = 'ottsub_web_session';
+      var LS_CACHE = 'ottsub_web_cache';
+      var LS_PREFS = 'ottsub_cards_prefs';
+
+      var DEFAULT_PREFS = {
+        theme: 'default',
+        night: false,
+        dailyNewLimit: 20,
+        dailyReviewLimit: 100,
+        studyMode: 'word_to_ko',
+        cardFont: 'gothic',
+        frontReading: 'hide',
+        frontSentence: 'hint',
+        exampleBox: 'card',
+        highlightStyle: 'tint',
+        toneMode: 'both',
+        fontScale: 1,
+        centerAlign: true,
+        showBadge: true,
+        dictLink: true,
+        collapseDict: true,
+        autoTts: false,
+        updatedAt: 0
+      };
+
+      var FONT_PRESETS = {
+        gothic: "-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', 'Noto Sans KR', 'PingFang SC', 'Hiragino Sans', Roboto, 'Segoe UI', sans-serif",
+        serif: "'AppleMyungjo', 'Batang', 'Noto Serif CJK KR', 'Noto Serif KR', 'Songti SC', Georgia, 'Times New Roman', serif",
+        mono: "Menlo, Consolas, 'Droid Sans Mono', 'Courier New', 'Malgun Gothic', monospace"
+      };
+
+      var DECO_DEFAULTS = {
+        bgType: 'solid', bgColor: '#ffffff', bgColor2: '#dbeafe', bgDir: 'down', bgPattern: 'dots',
+        box: 'none', boxColor: '#ffffff', border: 'none', borderColor: '#cbd5e1',
+        divider: 'solid', dividerColor: '#cbd5e1', ornament: 'none',
+        textColor: '#202124', mutedColor: '#64748b'
+      };
+
+      var STRIPE_COLORS = {
+        obang: ['#1f4e9c', '#c8102e', '#f2b705', '#e3dccb', '#1a1a1a'],
+        dancheong: ['#1d3f8f', '#f4efe4', '#2e7d5b', '#e8b51a', '#b8321f', '#e8b51a', '#2e7d5b', '#f4efe4', '#1d3f8f'],
+        najeon: ['#e9f3f1', '#bfe3e6', '#d9c9ef', '#f3d6e4', '#c9eadb', '#f6efd9', '#c4d7f2']
+      };
+      var NIGHT_BLACK = '#777777';
+      var BANGWI_COLORS = { top: '#1a1a1a', right: '#1f4e9c', bottom: '#c8102e', left: '#fbfaf5' };
+      var BG_DIR_CSS = { down: 'to bottom', right: 'to right', diagonal: '135deg' };
+      var TAEGEUK_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'><g transform='rotate(33.7)'><circle r='50' fill='#0047a0'/><path fill='#cd2e3a' d='M-50 0A50 50 0 0 1 50 0A25 25 0 0 0 0 0A25 25 0 0 1-50 0Z'/></g></svg>";
+      var TAEGEUK_DATA_URI = 'url("data:image/svg+xml,' + encodeURIComponent(TAEGEUK_SVG) + '")';
+      var TRIGRAMS = [
+        { bars: [1, 1, 1], x: 'left', y: 'top' },
+        { bars: [0, 1, 0], x: 'right', y: 'top' },
+        { bars: [1, 0, 1], x: 'left', y: 'bottom' },
+        { bars: [0, 0, 0], x: 'right', y: 'bottom' }
+      ];
+
+      var THEMES = [
+        { id: 'default', name: '기본', group: 'basic', icon: '🤍', font: 'gothic', colors: ['#202124', '#1a73e8', '#5f6368'], deco: {} },
+        { id: 'flashcard', name: '링 단어장', group: 'basic', icon: '🏷️', font: 'gothic', colors: ['#0f172a', '#2563eb', '#64748b'], deco: { bgType: 'pattern', bgColor: '#f8f7f2', bgColor2: '#e2e8f0', bgPattern: 'lines', box: 'shadow', boxColor: '#ffffff', border: 'thin', borderColor: '#e2e8f0', divider: 'solid', dividerColor: '#cbd5e1', textColor: '#0f172a', mutedColor: '#64748b' } },
+        { id: 'sticky', name: '스티키 메모', group: 'basic', icon: '🟨', font: 'gothic', colors: ['#292524', '#b45309', '#78716c'], deco: { bgType: 'solid', bgColor: '#f4f4f5', box: 'shadow', boxColor: '#fef9c3', border: 'none', borderColor: '#fde047', divider: 'dashed', dividerColor: '#ca8a04', textColor: '#292524', mutedColor: '#78716c' } },
+        { id: 'forest', name: '포레스트', group: 'basic', icon: '🌿', font: 'gothic', colors: ['#1b382b', '#2d6a4f', '#52796f'], deco: { bgType: 'solid', bgColor: '#edf3ee', box: 'round', boxColor: '#ffffff', border: 'thin', borderColor: '#b7d5bf', divider: 'solid', dividerColor: '#a3c9ad', textColor: '#1b382b', mutedColor: '#52796f' } },
+        { id: 'paper', name: '종이 노트', group: 'basic', icon: '📒', font: 'gothic', colors: ['#3a3631', '#2f6496', '#6f6658'], deco: { bgType: 'pattern', bgColor: '#fcf7ea', bgColor2: '#d3e0ec', bgPattern: 'lines', border: 'left', borderColor: '#eba9a3', divider: 'dashed', dividerColor: '#c8bba2', textColor: '#3a3631', mutedColor: '#6f6658' } },
+        { id: 'pastel', name: '파스텔', group: 'basic', icon: '🌸', font: 'gothic', colors: ['#4a4358', '#b83d70', '#6b6480'], deco: { bgType: 'gradient', bgColor: '#fde4ec', bgColor2: '#dcebfd', bgDir: 'diagonal', box: 'shadow', boxColor: '#ffffff', divider: 'dashed', dividerColor: '#f1bfd0', textColor: '#4a4358', mutedColor: '#6b6480' } },
+        { id: 'dark', name: '고급 다크', group: 'basic', icon: '🖤', font: 'serif', colors: ['#f2ead8', '#e2bf68', '#a9aec0'], deco: { bgType: 'gradient', bgColor: '#161c2f', bgColor2: '#0b0f1b', bgDir: 'down', box: 'shadow', boxColor: '#1c2339', border: 'thin', borderColor: '#9c8240', divider: 'double', dividerColor: '#b8954a', textColor: '#f2ead8', mutedColor: '#a9aec0' } },
+        { id: 'chalk', name: '칠판', group: 'basic', icon: '🟩', font: 'gothic', colors: ['#f3f1e7', '#f6d76b', '#b9c8bc'], deco: { bgType: 'pattern', bgColor: '#2c4a3e', bgColor2: '#e8f0e8', bgPattern: 'fiber', border: 'thick', borderColor: '#8a5a36', divider: 'dashed', dividerColor: '#d9d6c4', textColor: '#f3f1e7', mutedColor: '#b9c8bc' } },
+        { id: 'ocean', name: '바다', group: 'basic', icon: '🌊', font: 'gothic', colors: ['#12324a', '#0b7a8a', '#587386'], deco: { bgType: 'gradient', bgColor: '#b5e3ec', bgColor2: '#4f8fc0', bgDir: 'down', box: 'shadow', boxColor: '#ffffff', divider: 'solid', dividerColor: '#a7d3e2', textColor: '#12324a', mutedColor: '#587386' } },
+        { id: 'sheet', name: '스프레드시트', group: 'basic', icon: '📊', font: 'gothic', colors: ['#1f1f1f', '#217346', '#595959'], deco: { bgType: 'solid', bgColor: '#ffffff', box: 'sheet', boxColor: '#ffffff', border: 'none', borderColor: '#217346', divider: 'solid', dividerColor: '#d4d4d4', textColor: '#1f1f1f', mutedColor: '#595959' } },
+        { id: 'hanji', name: '한지', group: 'trad', icon: '📜', font: 'serif', colors: ['#1f1a16', '#9e2a2b', '#6b5d4f'], deco: { bgType: 'pattern', bgColor: '#faf6ec', bgColor2: '#a08560', bgPattern: 'fiber', border: 'thin', borderColor: '#ddd0b6', divider: 'double', dividerColor: '#9e2a2b', textColor: '#1f1a16', mutedColor: '#6b5d4f' } },
+        { id: 'obang', name: '오방색', group: 'trad', icon: '🌈', font: 'gothic', colors: ['#1f4e9c', '#c8102e', '#6b6252'], deco: { bgType: 'solid', bgColor: '#fbf8f1', border: 'obang', borderColor: '#1f4e9c', divider: 'obang', dividerColor: '#c8102e', textColor: '#1a1a1a', mutedColor: '#6b6252' } },
+        { id: 'bangwi', name: '방위 오방색', group: 'trad', icon: '🧭', font: 'gothic', colors: ['#1f4e9c', '#c8102e', '#6b6252'], deco: { bgType: 'solid', bgColor: '#e8e2d2', box: 'round', boxColor: '#fdf6d6', border: 'bangwi', borderColor: '#1f4e9c', divider: 'solid', dividerColor: '#e0c35a', textColor: '#1a1a1a', mutedColor: '#6b6252' } },
+        { id: 'irworobong', name: '일월오봉도', group: 'trad', icon: '🌄', font: 'serif', colors: ['#2b2118', '#b8321f', '#6b5d4f'], deco: { bgType: 'solid', bgColor: '#23406e', box: 'shadow', boxColor: '#f8f3e6', border: 'thin', borderColor: '#c9a24a', ornament: 'irworobong', divider: 'double', dividerColor: '#c9a24a', textColor: '#2b2118', mutedColor: '#6b5d4f' } },
+        { id: 'dancheong', name: '단청', group: 'trad', icon: '🖌️', font: 'serif', colors: ['#2b2118', '#b8321f', '#6b5d4f'], deco: { bgType: 'solid', bgColor: '#2b5547', box: 'round', boxColor: '#f6efe0', border: 'dancheong', borderColor: '#b8321f', divider: 'dancheong', dividerColor: '#b8321f', textColor: '#2b2118', mutedColor: '#6b5d4f' } },
+        { id: 'taegeuk', name: '태극', group: 'trad', icon: '☯️', font: 'gothic', colors: ['#cd2e3a', '#0047a0', '#5f6368'], deco: { bgType: 'solid', bgColor: '#ffffff', border: 'thin', borderColor: '#d5d9e0', ornament: 'taegeuk', divider: 'solid', dividerColor: '#9fb3d1', textColor: '#1a1a1a', mutedColor: '#5f6368' } },
+        { id: 'jogakbo', name: '조각보', group: 'trad', icon: '🧵', font: 'gothic', colors: ['#3b3330', '#b5446e', '#7a6d66'], deco: { bgType: 'pattern', bgColor: '#f7f2e8', bgColor2: '#ffffff', bgPattern: 'jogakbo', box: 'shadow', boxColor: '#fffdf8', divider: 'dashed', dividerColor: '#e7a9b4', textColor: '#3b3330', mutedColor: '#7a6d66' } },
+        { id: 'celadon', name: '청자', group: 'trad', icon: '🏺', font: 'serif', colors: ['#1f3a31', '#2e6b5a', '#5d7a6e'], deco: { bgType: 'gradient', bgColor: '#d7e8de', bgColor2: '#a8c9b6', bgDir: 'down', box: 'shadow', boxColor: '#f3f8f3', border: 'thin', borderColor: '#86ad99', divider: 'double', dividerColor: '#86ad99', textColor: '#1f3a31', mutedColor: '#5d7a6e' } },
+        { id: 'najeon', name: '자개', group: 'trad', icon: '🐚', font: 'serif', colors: ['#f1ece4', '#f0b7c9', '#a9a4b0'], deco: { bgType: 'solid', bgColor: '#141216', box: 'shadow', boxColor: '#1c1a1f', border: 'najeon', borderColor: '#c4d7f2', divider: 'najeon', dividerColor: '#c4d7f2', textColor: '#f1ece4', mutedColor: '#a9a4b0' } },
+        { id: 'munsal', name: '문살', group: 'trad', icon: '🪟', font: 'serif', colors: ['#2b2118', '#8a3b1f', '#6b5d4f'], deco: { bgType: 'pattern', bgColor: '#efe3c8', bgColor2: '#8a5a36', bgPattern: 'munsal', box: 'round', boxColor: '#f8f2e4', border: 'thick', borderColor: '#7a5230', divider: 'solid', dividerColor: '#b08a5f', textColor: '#2b2118', mutedColor: '#6b5d4f' } },
+        { id: 'minhwa', name: '민화', group: 'trad', icon: '🌺', font: 'gothic', colors: ['#3d2b2b', '#c43d6b', '#7a6a62'], deco: { bgType: 'gradient', bgColor: '#fbe1e7', bgColor2: '#e9f3d6', bgDir: 'diagonal', box: 'shadow', boxColor: '#fffaf5', divider: 'dashed', dividerColor: '#e79bb1', textColor: '#3d2b2b', mutedColor: '#7a6a62' } }
+      ];
+
+      function clearChildren(el) { if (el) while (el.firstChild) el.removeChild(el.firstChild); }
+      function loadJson(key, fb) { try { var r = localStorage.getItem(key); return r ? JSON.parse(r) : fb; } catch (_) { return fb; } }
+      function saveJson(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {} }
+      function loadSessionStore() {
+        try { var ss = sessionStorage.getItem(LS_SESSION); if (ss) return JSON.parse(ss); } catch (_) {}
+        return loadJson(LS_SESSION, null);
+      }
+      function saveSessionStore(session) {
+        try {
+          if (sessionStorage.getItem(LS_SESSION)) sessionStorage.setItem(LS_SESSION, JSON.stringify(session));
+          else localStorage.setItem(LS_SESSION, JSON.stringify(session));
+        } catch (_) {}
+      }
+
+      function normalizeHex(val) {
+        var v = String(val || '').trim();
+        if (/^[0-9a-f]{3}$/i.test(v) || /^[0-9a-f]{6}$/i.test(v)) v = '#' + v;
+        if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+        return /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : '#ffffff';
+      }
+      function hexToRgb(hex) { var v = normalizeHex(hex); return [parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16)]; }
+      function getLuminance(hex) { var c = hexToRgb(hex); return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]; }
+      function isDarkColor(hex) { return getLuminance(hex) < 128; }
+      function mixHex(a, b, r) {
+        var ca = hexToRgb(a), cb = hexToRgb(b);
+        return '#' + ca.map(function (v, i) { var h = Math.round(v + (cb[i] - v) * r).toString(16); return h.length === 1 ? '0' + h : h; }).join('');
+      }
+      function hexToRgba(hex, a) { var c = hexToRgb(hex); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+      function hslToHex(h, s, l) {
+        var c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2, r = 0, g = 0, b = 0;
+        if (0 <= h && h < 60) { r = c; g = x; } else if (60 <= h && h < 120) { r = x; g = c; }
+        else if (120 <= h && h < 180) { g = c; b = x; } else if (180 <= h && h < 240) { g = x; b = c; }
+        else if (240 <= h && h < 300) { r = x; b = c; } else { r = c; b = x; }
+        var toH = function (v) { var t = Math.round((v + m) * 255).toString(16); return t.length === 1 ? '0' + t : t; };
+        return '#' + toH(r) + toH(g) + toH(b);
+      }
+      function toNightTone(hex, lightness, maxSat) {
+        var satCap = maxSat == null ? 0.35 : maxSat;
+        var rgb = hexToRgb(hex).map(function (v) { return v / 255; });
+        var mx = Math.max(rgb[0], rgb[1], rgb[2]), mn = Math.min(rgb[0], rgb[1], rgb[2]), d = mx - mn, l = (mx + mn) / 2;
+        var s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1)), h = 0;
+        if (d !== 0) {
+          if (mx === rgb[0]) h = ((rgb[1] - rgb[2]) / d) % 6;
+          else if (mx === rgb[1]) h = (rgb[2] - rgb[0]) / d + 2;
+          else h = (rgb[0] - rgb[1]) / d + 4;
+          h = Math.round(h * 60); if (h < 0) h += 360;
+        }
+        return hslToHex(h, Math.min(s, satCap), lightness);
+      }
+      function getNightFieldColor(hex) {
+        if (getLuminance(hex) >= 150) return normalizeHex(hex);
+        var rgb = hexToRgb(hex).map(function (v) { return v / 255; });
+        var mx = Math.max(rgb[0], rgb[1], rgb[2]), mn = Math.min(rgb[0], rgb[1], rgb[2]), l = (mx + mn) / 2;
+        var s = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1));
+        return toNightTone(hex, s < 0.25 ? 0.8 : 0.72, s < 0.25 ? 0.15 : 0.85);
+      }
+      function ensureContrast(color, bg, minR) {
+        var lum = function (hex) {
+          var c = hexToRgb(hex).map(function (v) { var x = v / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+          return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+        };
+        var res = color;
+        for (var i = 1; i <= 10; i++) {
+          var la = lum(res), lb = lum(bg);
+          if ((Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05) >= minR) break;
+          res = mixHex(color, '#ffffff', i * 0.1);
+        }
+        return res;
+      }
+
+      function getDecoLook(theme, isNight) {
+        var d = Object.assign({}, DECO_DEFAULTS, theme.deco || {});
+        var hasBox = d.box !== 'none';
+        var bgAvg = d.bgType === 'gradient' ? mixHex(d.bgColor, d.bgColor2, 0.5) : d.bgColor;
+        var surfaceDark = isDarkColor(hasBox ? d.boxColor : bgAvg);
+        var text = d.textColor;
+        if (surfaceDark && isDarkColor(text)) text = '#f1f5f9';
+        if (!surfaceDark && !isDarkColor(text)) text = '#202124';
+        var look = {
+          d: d, hasBox: hasBox, hasWrapper: hasBox || d.border !== 'none' || d.ornament !== 'none',
+          surfaceDark: surfaceDark, text: text, accent: theme.colors[1] || '#2563eb', muted: theme.colors[2] || d.mutedColor || '#64748b',
+          bgColor: d.bgColor, bgColor2: d.bgColor2, boxColor: d.boxColor, borderColor: d.borderColor, dividerColor: d.dividerColor,
+          isNight: isNight, shadow: '0 8px 24px rgba(15, 23, 42, 0.11)', ornamentLine: surfaceDark ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.5)'
+        };
+        if (!isNight) return look;
+        if (!isDarkColor(bgAvg)) {
+          look.bgColor = (d.bgType === 'solid' && d.bgColor === '#ffffff') ? '#23262d' : toNightTone(d.bgColor, d.bgType === 'gradient' ? 0.14 : 0.13);
+          if (d.bgType === 'gradient') look.bgColor2 = toNightTone(d.bgColor2, 0.09);
+          else if (d.bgType === 'pattern') look.bgColor2 = d.bgPattern === 'fiber' ? toNightTone(d.bgColor2, 0.7, 0.3) : toNightTone(d.bgColor2, 0.3, 0.3);
+        }
+        if (hasBox && !isDarkColor(d.boxColor)) {
+          look.boxColor = d.box === 'sheet' ? toNightTone(d.boxColor, 0.12, 0.05) : toNightTone(mixHex(d.boxColor, bgAvg, 0.5), 0.18);
+          look.shadow = '0 8px 26px rgba(0, 0, 0, 0.48)';
+        }
+        if (!surfaceDark) {
+          var ns = hasBox ? look.boxColor : look.bgColor;
+          look.text = '#f8fafc';
+          look.accent = ensureContrast(getNightFieldColor(look.accent), ns, 4.5);
+          look.muted = ensureContrast(getNightFieldColor(look.muted), ns, 3.8);
+          look.ornamentLine = 'rgba(255,255,255,0.45)';
+          look.borderColor = getLuminance(d.borderColor) >= 140 ? mixHex(d.borderColor, ns, 0.6) : mixHex(getNightFieldColor(d.borderColor), ns, 0.3);
+          look.dividerColor = d.dividerColor === DECO_DEFAULTS.dividerColor ? '#475569' : mixHex(getNightFieldColor(d.dividerColor), ns, 0.35);
+        }
+        return look;
+      }
+
+      function getPatternCss(pattern, color, base) {
+        if (pattern === 'jogakbo') {
+          var dark = isDarkColor(base);
+          var pals = ['#f3c9cf', '#cfe5da', '#f5e4ab', '#d8cfe8'].map(function (c) { return mixHex(c, base, dark ? 0.72 : 0.08); });
+          return {
+            image: ['linear-gradient(90deg,' + color + ' 0 2px,transparent 2px 35px,' + color + ' 35px 37px,transparent 37px)', 'linear-gradient(' + color + ' 0 2px,transparent 2px 43px,' + color + ' 43px 45px,transparent 45px)', 'conic-gradient(from 90deg at 36px 44px,' + pals[0] + ' 0 25%,' + pals[1] + ' 0 50%,' + pals[2] + ' 0 75%,' + pals[3] + ' 0)'].join(', '),
+            size: '96px 72px'
+          };
+        }
+        if (pattern === 'munsal') return { image: 'linear-gradient(' + color + ' 3px,transparent 3px),linear-gradient(90deg,' + color + ' 3px,transparent 3px)', size: '28px 40px' };
+        if (pattern === 'grid') return { image: 'linear-gradient(' + color + ' 1px,transparent 1px),linear-gradient(90deg,' + color + ' 1px,transparent 1px)', size: '22px 22px' };
+        if (pattern === 'lines') return { image: 'linear-gradient(transparent 31px,' + color + ' 31px)', size: '100% 32px' };
+        if (pattern === 'fiber') {
+          return {
+            image: ['repeating-linear-gradient(115deg,' + hexToRgba(color, 0.06) + ' 0 1px,transparent 1px 7px)', 'repeating-linear-gradient(35deg,' + hexToRgba(color, 0.05) + ' 0 1px,transparent 1px 11px)', 'radial-gradient(circle at 25% 20%,' + hexToRgba(color, 0.1) + ',transparent 45%)', 'radial-gradient(circle at 80% 75%,' + hexToRgba(color, 0.08) + ',transparent 50%)'].join(', '),
+            size: ''
+          };
+        }
+        return { image: 'radial-gradient(' + color + ' 1.2px,transparent 1.6px)', size: '18px 18px' };
+      }
+
+      function getStripeImage(kind, seg, night) {
+        var cols = (STRIPE_COLORS[kind] || []).map(function (c) { return (night && c === '#1a1a1a') ? NIGHT_BLACK : c; });
+        if (kind === 'obang') {
+          return 'linear-gradient(90deg,' + cols.map(function (c, i) { return c + ' ' + (i * (100 / cols.length)) + '% ' + ((i + 1) * (100 / cols.length)) + '%'; }).join(',') + ')';
+        }
+        return 'repeating-linear-gradient(90deg,' + cols.map(function (c, i) { return c + ' ' + (i * seg) + 'px ' + ((i + 1) * seg) + 'px'; }).join(',') + ')';
+      }
+
+      function getOrnamentLayers(kind, lineColor) {
+        if (kind === 'irworobong') {
+          var SKY = '#23406e', SUN = '#d23a2f', MOON = '#f3efe2', WATER = '#3f78ad', MOUNTAIN = '#2f7a6a';
+          var pxs = function (n) { return Number((n * 0.72).toFixed(2)) + 'px'; };
+          var band = '86px';
+          var layers = [
+            { img: 'radial-gradient(circle ' + pxs(15) + ' at 77% ' + pxs(32) + ',' + SUN + ' ' + pxs(14) + ',transparent ' + pxs(15) + ')', pos: 'left bottom', size: '100% ' + band },
+            { img: 'radial-gradient(circle ' + pxs(13) + ' at 23% ' + pxs(32) + ',' + MOON + ' ' + pxs(12) + ',transparent ' + pxs(13) + ')', pos: 'left bottom', size: '100% ' + band },
+            { img: 'radial-gradient(circle at 50% 100%,' + MOON + ' 0 ' + pxs(7) + ',' + WATER + ' ' + pxs(7) + ' ' + pxs(10) + ',transparent ' + pxs(10) + ')', pos: 'left 0 bottom ' + pxs(9), size: pxs(22) + ' ' + pxs(11), repeat: 'repeat-x' },
+            { img: 'linear-gradient(' + WATER + ',' + WATER + ')', pos: 'left bottom', size: '100% ' + pxs(10) }
+          ];
+          [
+            { cx: 50, w: 30, h: 88, color: mixHex(MOUNTAIN, '#000000', 0.15) },
+            { cx: 27, w: 28, h: 62, color: MOUNTAIN },
+            { cx: 73, w: 28, h: 62, color: MOUNTAIN },
+            { cx: 8, w: 26, h: 42, color: mixHex(MOUNTAIN, '#ffffff', 0.12) },
+            { cx: 92, w: 26, h: 42, color: mixHex(MOUNTAIN, '#ffffff', 0.12) }
+          ].forEach(function (pk) {
+            var posX = Number((((pk.cx - pk.w / 2) / (100 - pk.w)) * 100).toFixed(2)) + '%';
+            layers.push({ img: 'radial-gradient(ellipse 50% 100% at 50% 100%,' + pk.color + ' 99%,transparent 100%)', pos: posX + ' bottom', size: pk.w + '% ' + pxs(pk.h) });
+          });
+          layers.push({ img: 'linear-gradient(' + SKY + ',' + SKY + ')', pos: 'left bottom', size: '100% ' + band });
+          return layers;
+        }
+        if (kind === 'taegeuk') {
+          var out = [{ img: TAEGEUK_DATA_URI, pos: 'center top 10px', size: '22px 22px' }];
+          var W = 15, H = 3, GAP = 2, INSET = 10, HALF = 6;
+          var bar = 'linear-gradient(' + lineColor + ',' + lineColor + ')';
+          TRIGRAMS.forEach(function (tg) {
+            tg.bars.forEach(function (solid, row) {
+              var offY = tg.y === 'top' ? INSET + row * (H + GAP) : INSET + (2 - row) * (H + GAP);
+              var segs = solid ? [{ off: 0, w: W }] : [{ off: 0, w: HALF }, { off: W - HALF, w: HALF }];
+              segs.forEach(function (sg) {
+                var offX = tg.x === 'left' ? INSET + sg.off : INSET + (W - sg.off - sg.w);
+                out.push({ img: bar, pos: tg.x + ' ' + offX + 'px ' + tg.y + ' ' + offY + 'px', size: sg.w + 'px ' + H + 'px' });
+              });
+            });
+          });
+          return out;
+        }
+        return [];
+      }
+
+      function applyCanvasAndBoxTheme(canvasEl, boxEl, theme, isNight, cardFontKey) {
+        var look = getDecoLook(theme, isNight), d = look.d;
+        canvasEl.style.backgroundColor = d.bgType === 'gradient' ? look.bgColor2 : look.bgColor;
+        canvasEl.style.color = look.text;
+        canvasEl.style.fontFamily = FONT_PRESETS[cardFontKey] || FONT_PRESETS[theme.font] || FONT_PRESETS.gothic;
+        if (d.bgType === 'gradient') {
+          canvasEl.style.backgroundImage = 'linear-gradient(' + (BG_DIR_CSS[d.bgDir] || 'to bottom') + ',' + look.bgColor + ',' + look.bgColor2 + ')';
+          canvasEl.style.backgroundSize = '';
+        } else if (d.bgType === 'pattern') {
+          var pat = getPatternCss(d.bgPattern, look.bgColor2, look.bgColor);
+          canvasEl.style.backgroundImage = pat.image;
+          canvasEl.style.backgroundSize = pat.size || '';
+        } else {
+          canvasEl.style.backgroundImage = '';
+          canvasEl.style.backgroundSize = '';
+        }
+
+        boxEl.className = 'card-box';
+        boxEl.removeAttribute('style');
+        if (d.box === 'sheet') {
+          var darkBox = isDarkColor(look.boxColor);
+          var lineC = darkBox ? mixHex(look.boxColor, '#ffffff', 0.12) : mixHex(look.boxColor, '#000000', 0.12);
+          var headC = darkBox ? mixHex(look.boxColor, '#ffffff', 0.07) : mixHex(look.boxColor, '#000000', 0.045);
+          boxEl.classList.add('is-sheet');
+          boxEl.style.setProperty('--sheet-line', lineC);
+          boxEl.style.setProperty('--sheet-head', headC);
+          boxEl.style.setProperty('--sheet-head-text', darkBox ? '#a3a3a3' : '#666666');
+          boxEl.style.padding = '34px 12px 14px 50px';
+          boxEl.style.minHeight = '170px';
+          boxEl.style.overflow = 'hidden';
+          boxEl.style.backgroundColor = look.boxColor;
+          boxEl.style.backgroundImage = 'linear-gradient(' + lineC + ' 1px,transparent 1px),linear-gradient(90deg,' + lineC + ' 1px,transparent 1px)';
+          boxEl.style.backgroundSize = '80px 24px';
+          boxEl.style.backgroundPosition = '40px 24px';
+          boxEl.style.border = '1px solid ' + lineC;
+          boxEl.style.borderRadius = '6px';
+          return look;
+        }
+        if (look.hasBox) {
+          boxEl.style.padding = '18px 16px';
+          boxEl.style.borderRadius = '15px';
+          boxEl.style.backgroundColor = look.boxColor;
+          if (d.box === 'shadow') boxEl.style.boxShadow = look.shadow;
+        } else {
+          boxEl.style.padding = '14px 12px';
+          if (d.border === 'thin' || d.border === 'thick') boxEl.style.borderRadius = '10px';
+        }
+        if (d.border === 'thin') boxEl.style.border = '1px solid ' + look.borderColor;
+        else if (d.border === 'thick') boxEl.style.border = '3px solid ' + look.borderColor;
+        else if (d.border === 'left') { boxEl.style.borderLeft = '6px solid ' + look.borderColor; boxEl.style.borderRadius = look.hasBox ? '12px' : '4px'; }
+        else if (d.border === 'bangwi') {
+          boxEl.style.borderStyle = 'solid'; boxEl.style.borderWidth = '6px';
+          boxEl.style.borderColor = (look.isNight ? NIGHT_BLACK : BANGWI_COLORS.top) + ' ' + BANGWI_COLORS.right + ' ' + BANGWI_COLORS.bottom + ' ' + BANGWI_COLORS.left;
+          boxEl.style.borderRadius = '8px';
+        }
+        if (d.ornament === 'taegeuk') boxEl.style.paddingTop = '44px';
+        if (d.ornament === 'irworobong') boxEl.style.paddingBottom = '98px';
+
+        var layers = getOrnamentLayers(d.ornament, look.ornamentLine);
+        if (STRIPE_COLORS[d.border]) {
+          var stImg = getStripeImage(d.border, 12, look.isNight);
+          layers.push({ img: stImg, pos: 'left top', size: '100% 6px' }, { img: stImg, pos: 'left bottom', size: '100% 6px' });
+          if (!look.hasBox) { boxEl.style.paddingTop = '18px'; boxEl.style.paddingBottom = '18px'; }
+        }
+        if (layers.length) {
+          boxEl.style.backgroundImage = layers.map(function (l) { return l.img; }).join(', ');
+          boxEl.style.backgroundPosition = layers.map(function (l) { return l.pos; }).join(', ');
+          boxEl.style.backgroundSize = layers.map(function (l) { return l.size; }).join(', ');
+          boxEl.style.backgroundRepeat = layers.map(function (l) { return l.repeat || 'no-repeat'; }).join(', ');
+        }
+        return look;
+      }
+
+      function detectTone(s) {
+        if (/[āēīōūǖĀĒĪŌŪǕ]/.test(s)) return 1;
+        if (/[áéíóúǘÁÉÍÓÚǗ]/.test(s)) return 2;
+        if (/[ǎěǐǒǔǚǍĚǏǑǓǙ]/.test(s)) return 3;
+        if (/[àèìòùǜÀÈÌÒÙǛ]/.test(s)) return 4;
+        var m = String(s || '').match(/([1-4])$/);
+        return m ? parseInt(m[1], 10) : 5;
+      }
+      function appendToneReading(el, txt, on) {
+        if (!on) { el.textContent = txt; return; }
+        String(txt || '').split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part) || !/[A-Za-züÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ:]/.test(part)) el.appendChild(document.createTextNode(part));
+          else { var sp = document.createElement('span'); sp.className = 'ott-tone-' + detectTone(part); sp.textContent = part; el.appendChild(sp); }
+        });
+      }
+      function appendToneWord(el, word, rd, on) {
+        var chars = Array.from(String(word || '').trim()), syls = String(rd || '').trim().split(/\s+/).filter(Boolean);
+        if (!on || !/[\u4E00-\u9FFF]/.test(word) || !syls.length || chars.length !== syls.length) { el.textContent = word; return; }
+        chars.forEach(function (ch, i) { var sp = document.createElement('span'); sp.className = 'ott-tone-' + detectTone(syls[i]); sp.textContent = ch; el.appendChild(sp); });
+      }
+      function appendHighlighted(el, sent, word, hl) {
+        var text = String(sent || ''), target = String(word || '').trim();
+        if (!target || hl === 'off') { el.textContent = text; return; }
+        var cls = hl === 'underline' ? 'ott-hl-underline' : (hl === 'bold' ? 'ott-hl-bold' : 'ott-hl-tint');
+        var isLatin = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ0-9'’-]*$/.test(target);
+        var esc = target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        var re = isLatin ? new RegExp('(^|[^A-Za-zÀ-ÖØ-öø-ÿ0-9])(' + esc + ')(?=[^A-Za-zÀ-ÖØ-öø-ÿ0-9]|$)', 'gi') : new RegExp(esc, 'gi');
+        var last = 0, matched = false, m;
+        while ((m = re.exec(text)) !== null) {
+          matched = true;
+          if (m.index > last) el.appendChild(document.createTextNode(text.slice(last, m.index)));
+          if (isLatin && m[1]) el.appendChild(document.createTextNode(m[1]));
+          var sp = document.createElement('span'); sp.className = cls; sp.textContent = isLatin ? m[2] : m[0]; el.appendChild(sp);
+          last = m.index + m[0].length; if (m[0].length === 0) break;
+        }
+        if (!matched) { el.textContent = text; return; }
+        if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
+      }
+
+      var state = {
+        prefs: Object.assign({}, DEFAULT_PREFS),
+        previewBack: true,
+        remoteSettingsBase: null,
+        pushTimer: null,
+        sample: { word: '认真', pinyin: 'rèn zhēn', korean: '진지하다, 성실하다', sentenceZh: '你认真的时候其实挺好看的。', sentenceKo: '네가 진지할 때는 사실 꽤 멋있어.', showTitle: '창란결', lang: 'zh' }
+      };
+
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('is-hidden');
+        clearTimeout(el._t);
+        el._t = setTimeout(function () { el.classList.add('is-hidden'); }, 2000);
+      }
+
+      function buildThemeGrids() {
+        var basicWrap = document.getElementById('theme-grid-basic');
+        var tradWrap = document.getElementById('theme-grid-trad');
+        clearChildren(basicWrap);
+        clearChildren(tradWrap);
+        THEMES.forEach(function (th) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'theme-btn' + (state.prefs.theme === th.id ? ' is-active' : '');
+          btn.setAttribute('data-theme-id', th.id);
+          var sw = document.createElement('div');
+          sw.className = 'theme-swatch';
+          var look = getDecoLook(th, false);
+          sw.style.backgroundColor = look.hasBox ? look.boxColor : look.bgColor;
+          if (look.d.bgType === 'gradient' && !look.hasBox) sw.style.backgroundImage = 'linear-gradient(135deg,' + look.bgColor + ',' + look.bgColor2 + ')';
+          else if (STRIPE_COLORS[look.d.border]) sw.style.backgroundImage = getStripeImage(look.d.border, 6, false);
+          else if (look.d.border === 'bangwi') {
+            sw.style.borderWidth = '3px'; sw.style.borderStyle = 'solid';
+            sw.style.borderColor = BANGWI_COLORS.top + ' ' + BANGWI_COLORS.right + ' ' + BANGWI_COLORS.bottom + ' ' + BANGWI_COLORS.left;
+          }
+          var ico = document.createElement('span'); ico.textContent = th.icon; sw.appendChild(ico);
+          var lbl = document.createElement('span'); lbl.textContent = th.name;
+          btn.appendChild(sw); btn.appendChild(lbl);
+          btn.addEventListener('click', function () {
+            state.prefs.theme = th.id;
+            state.prefs.cardFont = th.font || 'gothic';
+            persistPrefs("'" + th.name + "' 테마 적용됨");
+          });
+          (th.group === 'trad' ? tradWrap : basicWrap).appendChild(btn);
+        });
+      }
+
+      function syncUiControls() {
+        Array.prototype.slice.call(document.querySelectorAll('.theme-btn')).forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-theme-id') === state.prefs.theme);
+        });
+        document.getElementById('opt-daily-new').value = String(state.prefs.dailyNewLimit != null ? state.prefs.dailyNewLimit : 20);
+        document.getElementById('opt-daily-review').value = String(state.prefs.dailyReviewLimit != null ? state.prefs.dailyReviewLimit : 100);
+        document.getElementById('opt-study-mode').value = state.prefs.studyMode;
+        document.getElementById('opt-front-reading').value = state.prefs.frontReading;
+        document.getElementById('opt-front-sentence').value = state.prefs.frontSentence;
+        document.getElementById('opt-auto-tts').checked = Boolean(state.prefs.autoTts);
+        document.getElementById('opt-card-font').value = state.prefs.cardFont;
+        document.getElementById('opt-font-scale').value = String(state.prefs.fontScale || 1);
+        document.getElementById('opt-example-box').value = state.prefs.exampleBox;
+        document.getElementById('opt-highlight-style').value = state.prefs.highlightStyle;
+        document.getElementById('opt-tone-mode').value = state.prefs.toneMode;
+        document.getElementById('opt-center-align').checked = Boolean(state.prefs.centerAlign);
+        document.getElementById('opt-show-badge').checked = Boolean(state.prefs.showBadge);
+        document.getElementById('opt-dict-link').checked = Boolean(state.prefs.dictLink);
+        document.getElementById('opt-collapse-dict').checked = Boolean(state.prefs.collapseDict);
+        var nb = document.getElementById('preview-night-btn');
+        nb.textContent = state.prefs.night ? '☀️ 라이트' : '🌙 다크';
+        nb.classList.toggle('is-active', Boolean(state.prefs.night));
+        document.getElementById('preview-flip-btn').textContent = state.previewBack ? '🔄 앞면 보기' : '🔄 뒷면 보기';
+      }
+
+      function renderPreview() {
+        var canvas = document.getElementById('preview-canvas');
+        clearChildren(canvas);
+        var theme = THEMES.find(function (t) { return t.id === state.prefs.theme; }) || THEMES[0];
+        var box = document.createElement('div');
+        var look = applyCanvasAndBoxTheme(canvas, box, theme, Boolean(state.prefs.night), state.prefs.cardFont);
+        var s = state.sample;
+        var scale = Number(state.prefs.fontScale) || 1;
+        var toneOn = /^zh/i.test(s.lang || 'zh') ? state.prefs.toneMode : 'off';
+
+        var top = document.createElement('div');
+        top.className = 'card-top-badges';
+        if (state.prefs.showBadge && s.showTitle) {
+          var badge = document.createElement('span');
+          badge.className = 'ott-show-badge';
+          badge.style.backgroundColor = hexToRgba(look.accent, look.surfaceDark || look.isNight ? 0.24 : 0.12);
+          badge.style.color = look.accent;
+          badge.textContent = '🎬 ' + s.showTitle;
+          top.appendChild(badge);
+        } else {
+          top.appendChild(document.createElement('span'));
+        }
+        var sideTag = document.createElement('span');
+        sideTag.className = 'card-side-tag';
+        sideTag.style.color = look.muted;
+        sideTag.textContent = state.previewBack ? '미리보기 · 뒷면' : '미리보기 · 앞면';
+        top.appendChild(sideTag);
+        box.appendChild(top);
+
+        var row = document.createElement('div');
+        row.className = 'ott-main-row' + (state.prefs.centerAlign ? ' is-center' : '');
+        var isKoFront = state.prefs.studyMode === 'ko_to_word';
+
+        if (isKoFront) {
+          var kf = document.createElement('div');
+          kf.className = 'ott-ko-line';
+          kf.style.fontSize = Math.round(20 * scale) + 'px';
+          kf.textContent = s.korean;
+          row.appendChild(kf);
+        } else {
+          var wf = document.createElement('div');
+          wf.className = 'ott-word-line';
+          wf.style.fontSize = Math.round(25 * scale) + 'px';
+          appendToneWord(wf, s.word, s.pinyin, toneOn === 'both');
+          row.appendChild(wf);
+          if (!state.previewBack && s.pinyin && state.prefs.frontReading === 'show') {
+            var rfp = document.createElement('div');
+            rfp.className = 'ott-reading-line';
+            rfp.style.fontSize = Math.round(14.5 * scale) + 'px';
+            rfp.style.color = look.muted;
+            appendToneReading(rfp, s.pinyin, toneOn !== 'off');
+            row.appendChild(rfp);
+          }
+          if (!state.previewBack && s.sentenceZh && (state.prefs.studyMode === 'context_to_ko' || state.prefs.frontSentence === 'show')) {
+            var fex = document.createElement('div');
+            fex.className = 'ott-example-box is-' + state.prefs.exampleBox;
+            if (state.prefs.exampleBox === 'quote') fex.style.borderLeftColor = look.accent;
+            var fso = document.createElement('div'); fso.className = 'ott-sent-orig'; fso.style.fontSize = Math.round(14.5 * scale) + 'px';
+            appendHighlighted(fso, s.sentenceZh, s.word, state.prefs.highlightStyle);
+            fex.appendChild(fso);
+            row.appendChild(fex);
+          }
+        }
+
+        if (state.previewBack) {
+          var hr = document.createElement('div');
+          hr.className = 'card-divider';
+          if (STRIPE_COLORS[look.d.divider]) {
+            hr.style.height = '5px'; hr.style.backgroundImage = getStripeImage(look.d.divider, 12, look.isNight); hr.style.border = 'none';
+          } else {
+            var lm = { solid: '1px solid ', dashed: '2px dashed ', double: '3px double ' };
+            hr.style.borderTop = (lm[look.d.divider] || '1px solid ') + look.dividerColor;
+          }
+          row.appendChild(hr);
+
+          if (isKoFront) {
+            var wb = document.createElement('div');
+            wb.className = 'ott-word-line';
+            wb.style.fontSize = Math.round(24 * scale) + 'px';
+            wb.style.color = look.accent;
+            appendToneWord(wb, s.word, s.pinyin, toneOn === 'both');
+            row.appendChild(wb);
+          }
+          if (s.pinyin) {
+            var rb = document.createElement('div');
+            rb.className = 'ott-reading-line';
+            rb.style.fontSize = Math.round(14.5 * scale) + 'px';
+            rb.style.color = look.muted;
+            appendToneReading(rb, s.pinyin, toneOn !== 'off');
+            row.appendChild(rb);
+          }
+          if (!isKoFront) {
+            var kb = document.createElement('div');
+            kb.className = 'ott-ko-line';
+            kb.style.fontSize = Math.round(19 * scale) + 'px';
+            kb.style.color = look.accent;
+            kb.textContent = s.korean;
+            row.appendChild(kb);
+          }
+          if (s.sentenceZh) {
+            var bex = document.createElement('div');
+            bex.className = 'ott-example-box is-' + state.prefs.exampleBox;
+            if (state.prefs.exampleBox === 'quote') bex.style.borderLeftColor = look.accent;
+            var bso = document.createElement('div'); bso.className = 'ott-sent-orig'; bso.style.fontSize = Math.round(14.5 * scale) + 'px';
+            appendHighlighted(bso, s.sentenceZh, s.word, state.prefs.highlightStyle);
+            bex.appendChild(bso);
+            if (s.sentenceKo) {
+              var bsk = document.createElement('div'); bsk.className = 'ott-sent-ko'; bsk.style.fontSize = Math.round(13 * scale) + 'px'; bsk.style.color = look.muted;
+              bsk.textContent = s.sentenceKo; bex.appendChild(bsk);
+            }
+            row.appendChild(bex);
+          }
+        }
+
+        box.appendChild(row);
+        box.addEventListener('click', function () {
+          state.previewBack = !state.previewBack;
+          syncUiControls();
+          renderPreview();
+        });
+        canvas.appendChild(box);
+      }
+
+      async function ensureSession() {
+        var s = loadSessionStore();
+        if (!s || !s.access_token) return null;
+        if (s.expires_at && Date.now() < s.expires_at - 60000) return s;
+        if (!s.refresh_token) return null;
+        try {
+          var res = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
+            method: 'POST',
+            headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refresh_token: s.refresh_token })
+          });
+          if (!res.ok) return null;
+          var data = await res.json();
+          if (!data || !data.access_token || !data.user) return null;
+          var next = { access_token: data.access_token, refresh_token: data.refresh_token || '', expires_at: Date.now() + (Number(data.expires_in) || 3600) * 1000, user: { id: data.user.id, email: data.user.email || '' } };
+          saveSessionStore(next);
+          return next;
+        } catch (_) { return null; }
+      }
+
+      async function pushPrefsToCloud() {
+        var s = await ensureSession();
+        if (!s || !s.user || !s.user.id) return;
+        try {
+          if (!state.remoteSettingsBase) {
+            var gRes = await fetch(SUPABASE_URL + '/rest/v1/user_settings?user_id=eq.' + encodeURIComponent(s.user.id) + '&limit=1', {
+              headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + s.access_token }
+            });
+            if (gRes.ok) {
+              var arr = await gRes.json();
+              state.remoteSettingsBase = (Array.isArray(arr) && arr[0] && arr[0].settings && typeof arr[0].settings === 'object') ? arr[0].settings : {};
+            } else {
+              state.remoteSettingsBase = {};
+            }
+          }
+          var base = Object.assign({}, state.remoteSettingsBase);
+          delete base.geminiApiKey;
+          delete base.deeplApiKey;
+          base.webCardsPrefs = state.prefs;
+          state.remoteSettingsBase = base;
+          var pRes = await fetch(SUPABASE_URL + '/rest/v1/user_settings?on_conflict=user_id', {
+            method: 'POST',
+            headers: {
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: 'Bearer ' + s.access_token,
+              'Content-Type': 'application/json',
+              Prefer: 'resolution=merge-duplicates,return=minimal'
+            },
+            body: JSON.stringify([{ user_id: s.user.id, settings: base, updated_at: new Date().toISOString() }])
+          });
+          if (pRes.ok) document.getElementById('sync-status-sub').textContent = '클라우드 설정 동기화됨';
+        } catch (_) {}
+      }
+
+      function persistPrefs(toastMsg) {
+        state.prefs.updatedAt = Date.now();
+        saveJson(LS_PREFS, state.prefs);
+        syncUiControls();
+        renderPreview();
+        clearTimeout(state.pushTimer);
+        state.pushTimer = setTimeout(pushPrefsToCloud, 700);
+        if (toastMsg) showToast(toastMsg);
+      }
+
+      function bindPref(id, key, transform) {
+        var el = document.getElementById(id);
+        el.addEventListener('change', function () {
+          var raw = el.type === 'checkbox' ? el.checked : el.value;
+          state.prefs[key] = transform ? transform(raw) : raw;
+          persistPrefs('설정 저장됨');
+        });
+      }
+
+      bindPref('opt-daily-new', 'dailyNewLimit', function (v) { return parseInt(v, 10) || 0; });
+      bindPref('opt-daily-review', 'dailyReviewLimit', function (v) { return parseInt(v, 10) || 0; });
+      bindPref('opt-study-mode', 'studyMode');
+      bindPref('opt-front-reading', 'frontReading');
+      bindPref('opt-front-sentence', 'frontSentence');
+      bindPref('opt-auto-tts', 'autoTts', Boolean);
+      bindPref('opt-card-font', 'cardFont');
+      bindPref('opt-font-scale', 'fontScale', parseFloat);
+      bindPref('opt-example-box', 'exampleBox');
+      bindPref('opt-highlight-style', 'highlightStyle');
+      bindPref('opt-tone-mode', 'toneMode');
+      bindPref('opt-center-align', 'centerAlign', Boolean);
+      bindPref('opt-show-badge', 'showBadge', Boolean);
+      bindPref('opt-dict-link', 'dictLink', Boolean);
+      bindPref('opt-collapse-dict', 'collapseDict', Boolean);
+
+      document.getElementById('preview-flip-btn').addEventListener('click', function () {
+        state.previewBack = !state.previewBack;
+        syncUiControls();
+        renderPreview();
+      });
+      document.getElementById('preview-night-btn').addEventListener('click', function () {
+        state.prefs.night = !state.prefs.night;
+        persistPrefs(state.prefs.night ? '다크 카드 켜짐' : '라이트 카드 켜짐');
+      });
+      document.getElementById('reset-all-btn').addEventListener('click', function () {
+        state.prefs = Object.assign({}, DEFAULT_PREFS);
+        persistPrefs('모든 설정을 기본값으로 되돌렸습니다');
+      });
+
+      // Hamburger drawer
+      var menuToggle = document.getElementById('menu-toggle');
+      var mobileDrawer = document.getElementById('mobile-drawer');
+      function closeDrawer() {
+        mobileDrawer.classList.add('is-hidden');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.textContent = '☰';
+      }
+      menuToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = mobileDrawer.classList.contains('is-hidden');
+        mobileDrawer.classList.toggle('is-hidden', !open);
+        menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        menuToggle.textContent = open ? '✕' : '☰';
+      });
+      document.addEventListener('click', function (e) {
+        if (!mobileDrawer.classList.contains('is-hidden') && !mobileDrawer.contains(e.target) && e.target !== menuToggle) closeDrawer();
+      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+      }
+
+      // Boot
+      (async function init() {
+        state.prefs = Object.assign({}, DEFAULT_PREFS, loadJson(LS_PREFS, {}));
+        var cached = loadJson(LS_CACHE, null);
+        if (cached && Array.isArray(cached.vocab)) {
+          var hit = cached.vocab.find(function (x) { return x && x.word && x.korean && x.sentenceZh; }) || cached.vocab[0];
+          if (hit && hit.word) state.sample = hit;
+        }
+        buildThemeGrids();
+        syncUiControls();
+        renderPreview();
+
+        var s = await ensureSession();
+        if (s && s.user && s.user.id) {
+          document.getElementById('sync-status-sub').textContent = (s.user.email || '로그인됨') + ' · 클라우드 자동 반영';
+          try {
+            var res = await fetch(SUPABASE_URL + '/rest/v1/user_settings?user_id=eq.' + encodeURIComponent(s.user.id) + '&limit=1', {
+              headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + s.access_token }
+            });
+            if (res.ok) {
+              var arr = await res.json();
+              if (Array.isArray(arr) && arr[0] && arr[0].settings && typeof arr[0].settings === 'object') {
+                state.remoteSettingsBase = arr[0].settings;
+                var rp = arr[0].settings.webCardsPrefs;
+                if (rp && (Number(rp.updatedAt) || 0) > (Number(state.prefs.updatedAt) || 0)) {
+                  state.prefs = Object.assign({}, DEFAULT_PREFS, rp);
+                  saveJson(LS_PREFS, state.prefs);
+                  syncUiControls();
+                  renderPreview();
+                }
+              }
+            }
+          } catch (_) {}
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>

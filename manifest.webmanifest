@@ -2,7 +2,7 @@
   "id": "./study.html",
   "name": "OttSub 모바일 복습",
   "short_name": "OttSub",
-  "description": "PC OttSub 확장프로그램과 클라우드로 연동해 스마트폰에서 단어장, 표현 노트, 21종 테마 Anki 카드를 복습하는 웹앱",
+  "description": "PC OttSub 확장프로그램과 클라우드로 연동해 스마트폰에서 단어장, 표현 노트, 21종 테마 간격 반복(SRS) 카드를 복습하는 웹앱",
   "start_url": "./study.html",
   "scope": "./",
   "display": "standalone",
@@ -42,7 +42,7 @@
       ]
     },
     {
-      "name": "Anki 테마 카드 복습",
+      "name": "테마 카드 복습 (SRS)",
       "short_name": "카드 복습",
       "url": "./cards.html",
       "icons": [

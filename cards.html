@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>OttSub 카드 복습 — Anki 스타일 21종 테마 · SRS 복습</title>
-  <meta name="description" content="PC OttSub 확장프로그램에서 저장한 단어와 자막 예문을 21종 테마 카드와 Anki식 간격 반복(SRS)으로 복습하는 웹앱" />
+  <title>OttSub 카드 복습 — 21종 테마 · 간격 반복(SRS) 복습</title>
+  <meta name="description" content="PC OttSub 확장프로그램에서 저장한 단어와 자막 예문을 21종 테마 카드와 간격 반복(SRS)으로 복습하는 웹앱" />
   <meta name="theme-color" content="#2563eb" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -361,113 +361,38 @@
       gap: 8px;
     }
 
-    /* Theme Studio Drawer */
-    .studio-panel {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
-    }
-
-    .studio-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--line);
-    }
-    .studio-head h2 { margin: 0; font-size: 15.5px; }
-
-    .studio-sec-label {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--muted);
-      margin: 12px 0 6px;
-    }
-
-    .theme-grid {
+    .dir-seg {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
-      gap: 7px;
-    }
-
-    .theme-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      grid-template-columns: repeat(3, 1fr);
       gap: 5px;
-      padding: 8px 6px;
-      border-radius: 10px;
-      border: 1.5px solid var(--line);
-      background: var(--bg);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-    }
-    .theme-btn:hover { border-color: #94a3b8; }
-    .theme-btn.is-active {
-      border-color: var(--cobalt);
-      background: var(--cobalt-soft);
-      color: var(--cobalt-dark);
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
-    }
-
-    .theme-swatch {
-      width: 100%;
-      height: 28px;
-      border-radius: 6px;
-      border: 1px solid rgba(15, 23, 42, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .opt-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px 10px;
       margin-top: 8px;
+      padding: 4px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 10px;
     }
 
-    .opt-field label {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 700;
+    .dir-seg-btn {
+      padding: 6px 6px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
       color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .check-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 14px;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--line);
-    }
-
-    .check-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12.8px;
-      font-weight: 600;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
       cursor: pointer;
-      user-select: none;
+      white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
     }
-    .check-pill input { width: 16px; height: 16px; accent-color: var(--cobalt); }
 
-    /* Anki Card Canvas & Card Box */
+    .dir-seg-btn.is-active {
+      background: var(--surface);
+      color: var(--cobalt-dark);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Card Canvas & Card Box */
     .stage-toolbar {
       display: flex;
       align-items: center;
@@ -796,7 +721,6 @@
 
     @media (max-width: 680px) {
       .deck-grid { grid-template-columns: 1fr 1fr; }
-      .opt-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 440px) {
@@ -819,7 +743,7 @@
         <img src="./assets/icon.png" alt="OttSub" />
         <div>
           <div class="brand-title">OttSub 카드 복습</div>
-          <div class="brand-sub" id="header-user-sub">21종 테마 · Anki 스타일 복습</div>
+          <div class="brand-sub" id="header-user-sub">21종 테마 · 간격 반복(SRS) 복습</div>
         </div>
       </a>
       <div class="header-actions">
@@ -839,7 +763,11 @@
           </a>
           <a class="drawer-link active" href="./cards.html">
             <span>🗂️ 카드 복습</span>
-            <span class="drawer-sub">Anki 21종 테마 · SRS</span>
+            <span class="drawer-sub">21종 테마 · 간격 반복(SRS)</span>
+          </a>
+          <a class="drawer-link" href="./settings.html">
+            <span>⚙️ 학습 · 테마 설정</span>
+            <span class="drawer-sub">하루 학습량 · 21종 테마</span>
           </a>
         </div>
         <div class="drawer-group-label">안내 및 정보</div>
@@ -870,7 +798,7 @@
     <!-- Login View -->
     <section class="auth-card" id="auth-view">
       <h1>OttSub 카드 복습 로그인</h1>
-      <p class="lead">PC Chrome·Edge 확장프로그램과 같은 계정으로 로그인하면 저장한 단어장·표현 노트를 21종 카드 테마와 Anki 스타일 간격 반복(SRS)으로 복습할 수 있습니다.</p>
+      <p class="lead">PC Chrome·Edge 확장프로그램과 같은 계정으로 로그인하면 저장한 단어장·표현 노트를 21종 카드 테마와 간격 반복(SRS)으로 복습할 수 있습니다.</p>
 
       <button type="button" class="google-btn" id="google-login-btn">
         <span class="g-badge">G</span>
@@ -925,12 +853,17 @@
             <option value="all">전체 카드</option>
           </select>
         </div>
+        <div class="dir-seg" id="dir-seg" role="tablist" aria-label="학습 방향 선택">
+          <button type="button" class="dir-seg-btn" data-mode="word_to_ko" role="tab">외국어 → 한국어</button>
+          <button type="button" class="dir-seg-btn" data-mode="context_to_ko" role="tab">자막 문맥 → 한국어</button>
+          <button type="button" class="dir-seg-btn" data-mode="ko_to_word" role="tab">한국어 → 외국어</button>
+        </div>
       </div>
 
-      <!-- Review & Theme Toolbar -->
+      <!-- Review Toolbar -->
       <div class="stage-toolbar">
         <div class="stage-toolbar-btns">
-          <button type="button" class="btn btn-sm" id="theme-toggle-btn" aria-expanded="false">🎨 테마</button>
+          <a class="btn btn-sm" href="./settings.html">⚙️ 설정</a>
           <button type="button" class="btn btn-sm" id="night-toggle-btn" title="다크 카드 미리보기">🌙</button>
           <button type="button" class="btn btn-sm" id="shuffle-btn">🔀 섞기</button>
           <button type="button" class="btn btn-sm" id="undo-btn" disabled>↩ 되돌리기</button>
@@ -938,101 +871,6 @@
         </div>
         <span class="stage-progress" id="queue-progress">0 / 0</span>
       </div>
-
-      <!-- Theme Studio Drawer -->
-      <section class="studio-panel is-hidden" id="theme-drawer" aria-label="카드 테마 및 구성 설정">
-        <div class="studio-head">
-          <h2>🎨 카드 테마 · OttSub 서식 꾸미기</h2>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="btn btn-sm" id="reset-theme-btn">기본값</button>
-            <button type="button" class="btn btn-sm btn-primary" id="close-theme-btn">완료</button>
-          </div>
-        </div>
-
-        <div class="studio-sec-label">기본 테마 (10종)</div>
-        <div class="theme-grid" id="theme-grid-basic"></div>
-
-        <div class="studio-sec-label">한국 전통 테마 (11종)</div>
-        <div class="theme-grid" id="theme-grid-trad"></div>
-
-        <div class="studio-sec-label">글꼴 · 구성 · OttSub 옵션</div>
-        <div class="opt-grid">
-          <div class="opt-field">
-            <label for="opt-study-mode">학습 방향</label>
-            <select class="select" id="opt-study-mode">
-              <option value="word_to_ko">원어 보고 뜻 맞히기</option>
-              <option value="context_to_ko">자막 문맥 보고 뜻 맞히기</option>
-              <option value="ko_to_word">한국어 보고 원어 떠올리기</option>
-            </select>
-          </div>
-          <div class="opt-field">
-            <label for="opt-card-font">카드 글꼴</label>
-            <select class="select" id="opt-card-font">
-              <option value="gothic">기본 고딕 (추천)</option>
-              <option value="serif">명조 (바탕체)</option>
-              <option value="mono">타자기체 (고정폭)</option>
-            </select>
-          </div>
-          <div class="opt-field">
-            <label for="opt-front-reading">앞면 병음·발음기호</label>
-            <select class="select" id="opt-front-reading">
-              <option value="hide">숨기기 (뒷면에서만)</option>
-              <option value="hint">눌러서 힌트로 보기</option>
-              <option value="show">바로 보여주기</option>
-            </select>
-          </div>
-          <div class="opt-field">
-            <label for="opt-front-sentence">앞면 자막 예문</label>
-            <select class="select" id="opt-front-sentence">
-              <option value="hide">숨기기 (뒷면에서만)</option>
-              <option value="hint">눌러서 힌트로 보기</option>
-              <option value="show">바로 보여주기</option>
-            </select>
-          </div>
-          <div class="opt-field">
-            <label for="opt-example-box">예문 상자 모양</label>
-            <select class="select" id="opt-example-box">
-              <option value="card">둥근 예문 박스 (추천)</option>
-              <option value="quote">왼쪽 세로선 인용형</option>
-              <option value="plain">깔끔한 여백 (박스 없음)</option>
-            </select>
-          </div>
-          <div class="opt-field">
-            <label for="opt-highlight-style">예문 속 단어 강조</label>
-            <select class="select" id="opt-highlight-style">
-              <option value="tint">은은한 형광펜</option>
-              <option value="underline">밑줄 + 굵게</option>
-              <option value="bold">강조색 + 굵게</option>
-              <option value="off">강조 안 함</option>
-            </select>
-          </div>
-          <div class="opt-field">
-            <label for="opt-tone-mode">중국어 성조 색상</label>
-            <select class="select" id="opt-tone-mode">
-              <option value="both">병음 + 한자 모두</option>
-              <option value="reading">병음에만</option>
-              <option value="off">사용 안 함</option>
-            </select>
-          </div>
-          <div class="opt-field">
-            <label for="opt-font-scale">글자 크기 배율</label>
-            <select class="select" id="opt-font-scale">
-              <option value="0.88">작게 (88%)</option>
-              <option value="1">보통 (100%)</option>
-              <option value="1.15">크게 (115%)</option>
-              <option value="1.3">아주 크게 (130%)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="check-row">
-          <label class="check-pill"><input type="checkbox" id="opt-center-align" checked /> 가운데 정렬</label>
-          <label class="check-pill"><input type="checkbox" id="opt-show-badge" checked /> 🎬 작품명 배지</label>
-          <label class="check-pill"><input type="checkbox" id="opt-dict-link" checked /> 🌐 네이버 사전</label>
-          <label class="check-pill"><input type="checkbox" id="opt-collapse-dict" checked /> 긴 사전 뜻 접기</label>
-          <label class="check-pill"><input type="checkbox" id="opt-auto-tts" /> 🔊 카드 열 때 자동 발음</label>
-        </div>
-      </section>
 
       <!-- Themed Card Stage -->
       <div class="card-canvas" id="card-canvas"></div>
@@ -1056,6 +894,7 @@
       var LS_SRS = 'ottsub_cards_srs';
       var LS_LEGACY_SRS = 'ottsub_web_srs';
       var LS_PREFS = 'ottsub_cards_prefs';
+      var LS_DAILY = 'ottsub_cards_daily';
       var LS_PWA_DISMISSED = 'ottsub_pwa_dismissed';
       var SS_PKCE_VERIFIER = 'ottsub_pkce_verifier';
       var SS_REMEMBER = 'ottsub_remember_pref';
@@ -1663,6 +1502,8 @@
       var DEFAULT_PREFS = {
         theme: 'default',
         night: false,
+        dailyNewLimit: 20,
+        dailyReviewLimit: 100,
         studyMode: 'word_to_ko',
         cardFont: 'gothic',
         frontReading: 'hide',
@@ -1679,11 +1520,34 @@
         updatedAt: 0
       };
 
+      function getTodayKey() {
+        var now = new Date();
+        var m = String(now.getMonth() + 1).padStart(2, '0');
+        var d = String(now.getDate()).padStart(2, '0');
+        return now.getFullYear() + '-' + m + '-' + d;
+      }
+
+      function normalizeDaily(rec) {
+        var today = getTodayKey();
+        if (!rec || typeof rec !== 'object' || rec.date !== today) {
+          return { date: today, newDone: 0, reviewDone: 0, bonusNew: 0, bonusReview: 0, u: 0 };
+        }
+        return {
+          date: today,
+          newDone: Number(rec.newDone) || 0,
+          reviewDone: Number(rec.reviewDone) || 0,
+          bonusNew: Number(rec.bonusNew) || 0,
+          bonusReview: Number(rec.bonusReview) || 0,
+          u: Number(rec.u) || 0
+        };
+      }
+
       var state = {
         session: null,
         vocab: [],
         sentences: [],
         srs: {},
+        daily: normalizeDaily(null),
         prefs: Object.assign({}, DEFAULT_PREFS),
         remoteSettingsBase: {},
         lastSyncedAt: '',
@@ -1693,11 +1557,11 @@
         scopeMode: 'due',
         queue: [],
         qIndex: 0,
+        cappedOverflow: 0,
         flipped: false,
         hintReadingOpen: false,
         hintSentOpen: false,
         dictExpanded: false,
-        doneToday: 0,
         undoStack: [],
         pushTimer: null
       };
@@ -1941,6 +1805,7 @@
         delete base.deeplApiKey;
         base.webCardsPrefs = state.prefs;
         base.webCardsSrs = state.srs;
+        base.webCardsDaily = state.daily;
         state.remoteSettingsBase = base;
         await restFetch('user_settings?on_conflict=user_id', {
           method: 'POST',
@@ -1977,7 +1842,16 @@
               if ((Number(rp.updatedAt) || 0) > (Number(state.prefs.updatedAt) || 0)) {
                 state.prefs = Object.assign({}, DEFAULT_PREFS, rp);
                 saveJson(LS_PREFS, state.prefs);
-                syncThemeStudioUi();
+                syncNightToggleBtn();
+                syncDirSegUi();
+              }
+            }
+            if (remoteSettings.webCardsDaily && typeof remoteSettings.webCardsDaily === 'object') {
+              var rd = normalizeDaily(remoteSettings.webCardsDaily);
+              var ld = normalizeDaily(state.daily);
+              if (rd.date === ld.date && rd.u > ld.u) {
+                state.daily = rd;
+                saveJson(LS_DAILY, state.daily);
               }
             }
             if (remoteSettings.webCardsSrs && typeof remoteSettings.webCardsSrs === 'object') {
@@ -1998,21 +1872,25 @@
         }
       }
 
-      // ===== Anki SM-2 Engine =====
+      // ===== SM-2 Spaced Repetition Engine =====
+      function getSrsKey(id) {
+        return state.prefs.studyMode === 'ko_to_word' ? (String(id) + '::rev') : String(id);
+      }
+
       function isCardDue(item) {
         if (!item || item.mastered) return false;
-        var rec = state.srs[item.id];
+        var rec = state.srs[getSrsKey(item.id)];
         if (!rec || !rec.d) return true;
         return Date.now() >= rec.d;
       }
 
       function isCardNew(item) {
-        return !item.mastered && !state.srs[item.id];
+        return !item.mastered && !state.srs[getSrsKey(item.id)];
       }
 
-      function computeNextSrs(id, rating) {
+      function computeNextSrs(srsKey, rating) {
         var now = Date.now();
-        var prev = normalizeSrsRecord(state.srs[id]) || { r: 0, iv: 0, e: 2.5, d: 0, u: 0 };
+        var prev = normalizeSrsRecord(state.srs[srsKey]) || { r: 0, iv: 0, e: 2.5, d: 0, u: 0 };
         var ease = prev.e || 2.5;
         var iv = prev.iv || 0;
         var reps = prev.r || 0;
@@ -2052,15 +1930,39 @@
         return { record: { r: reps, iv: iv, e: Number(ease.toFixed(2)), d: dueAt, u: now }, label: label };
       }
 
+      function getRemainingQuota() {
+        state.daily = normalizeDaily(state.daily);
+        var nLim = Number(state.prefs.dailyNewLimit);
+        var rLim = Number(state.prefs.dailyReviewLimit);
+        var remNew = nLim > 0 ? Math.max(0, nLim + state.daily.bonusNew - state.daily.newDone) : Infinity;
+        var remRev = rLim > 0 ? Math.max(0, rLim + state.daily.bonusReview - state.daily.reviewDone) : Infinity;
+        return { remNew: remNew, remRev: remRev };
+      }
+
       function getFilteredPool() {
         var list = state.source === 'sentences' ? state.sentences : state.vocab;
-        return list.filter(function (it) {
+        var base = list.filter(function (it) {
           if (state.langFilter !== 'all' && it.lang !== state.langFilter) return false;
           if (state.showFilter !== 'all' && (it.showTitle || '(작품 미지정)') !== state.showFilter) return false;
-          if (state.scopeMode === 'due') return isCardDue(it);
-          if (state.scopeMode === 'new') return isCardNew(it);
           return true;
         });
+        state.cappedOverflow = 0;
+        if (state.scopeMode === 'new') return base.filter(isCardNew);
+        if (state.scopeMode !== 'due') return base;
+
+        var quota = getRemainingQuota();
+        var dueRevs = [];
+        var newCards = [];
+        base.forEach(function (it) {
+          if (it.mastered) return;
+          var rec = state.srs[getSrsKey(it.id)];
+          if (!rec) newCards.push(it);
+          else if (!rec.d || Date.now() >= rec.d) dueRevs.push(it);
+        });
+        var takeRevs = quota.remRev === Infinity ? dueRevs : dueRevs.slice(0, quota.remRev);
+        var takeNews = quota.remNew === Infinity ? newCards : newCards.slice(0, quota.remNew);
+        state.cappedOverflow = (dueRevs.length - takeRevs.length) + (newCards.length - takeNews.length);
+        return takeRevs.concat(takeNews);
       }
 
       function rebuildQueue(shuffleIt) {
@@ -2081,24 +1983,33 @@
 
       function renderDeckControls() {
         var list = state.source === 'sentences' ? state.sentences : state.vocab;
-        var newCnt = 0, dueCnt = 0, doneCnt = 0;
+        state.daily = normalizeDaily(state.daily);
+        var newCnt = 0, dueCnt = 0;
         var langMap = {};
         var showMap = {};
         list.forEach(function (it) {
           langMap[it.lang] = (langMap[it.lang] || 0) + 1;
           showMap[it.showTitle || '(작품 미지정)'] = true;
-          if (it.mastered) doneCnt++;
-          else if (!state.srs[it.id]) newCnt++;
-          else if (Date.now() >= state.srs[it.id].d) dueCnt++;
+          if (it.mastered) return;
+          var rec = state.srs[getSrsKey(it.id)];
+          if (!rec) newCnt++;
+          else if (!rec.d || Date.now() >= rec.d) dueCnt++;
         });
+
+        var quota = getRemainingQuota();
+        var todayNew = quota.remNew === Infinity ? newCnt : Math.min(newCnt, quota.remNew);
+        var todayRev = quota.remRev === Infinity ? dueCnt : Math.min(dueCnt, quota.remRev);
+        var todayTotal = state.daily.newDone + state.daily.reviewDone;
+        var nLimLbl = state.prefs.dailyNewLimit > 0 ? state.prefs.dailyNewLimit : '∞';
+        var rLimLbl = state.prefs.dailyReviewLimit > 0 ? state.prefs.dailyReviewLimit : '∞';
 
         var pills = document.getElementById('stats-pills');
         clearChildren(pills);
         [
-          ['신규 ' + newCnt, 'is-new'],
-          ['복습 대기 ' + dueCnt, 'is-due'],
-          ['오늘 완료 ' + state.doneToday, 'is-done'],
-          ['전체 ' + list.length, '']
+          ['오늘 신규 ' + todayNew, 'is-new'],
+          ['오늘 복습 ' + todayRev, 'is-due'],
+          ['오늘 완료 ' + todayTotal, 'is-done'],
+          ['목표 ' + nLimLbl + '/' + rLimLbl, '']
         ].forEach(function (p) {
           var sp = document.createElement('span');
           sp.className = 'stat-pill' + (p[1] ? ' ' + p[1] : '');
@@ -2136,75 +2047,20 @@
         state.showFilter = showSel.value;
       }
 
-      // ===== Render Theme Studio =====
-      function buildThemeGrids() {
-        var basicWrap = document.getElementById('theme-grid-basic');
-        var tradWrap = document.getElementById('theme-grid-trad');
-        clearChildren(basicWrap);
-        clearChildren(tradWrap);
-
-        THEMES.forEach(function (th) {
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'theme-btn' + (state.prefs.theme === th.id ? ' is-active' : '');
-          btn.setAttribute('data-theme-id', th.id);
-
-          var sw = document.createElement('div');
-          sw.className = 'theme-swatch';
-          var look = getDecoLook(th, false);
-          sw.style.backgroundColor = look.hasBox ? look.boxColor : look.bgColor;
-          if (look.d.bgType === 'gradient' && !look.hasBox) {
-            sw.style.backgroundImage = 'linear-gradient(135deg,' + look.bgColor + ',' + look.bgColor2 + ')';
-          } else if (look.d.border === 'obang' || look.d.border === 'dancheong' || look.d.border === 'najeon') {
-            sw.style.backgroundImage = getStripeImage(look.d.border, 6, false);
-          } else if (look.d.border === 'bangwi') {
-            sw.style.borderWidth = '3px';
-            sw.style.borderStyle = 'solid';
-            sw.style.borderColor = BANGWI_COLORS.top + ' ' + BANGWI_COLORS.right + ' ' + BANGWI_COLORS.bottom + ' ' + BANGWI_COLORS.left;
-          }
-          var ico = document.createElement('span');
-          ico.textContent = th.icon;
-          sw.appendChild(ico);
-
-          var lbl = document.createElement('span');
-          lbl.textContent = th.name;
-
-          btn.appendChild(sw);
-          btn.appendChild(lbl);
-          btn.addEventListener('click', function () {
-            state.prefs.theme = th.id;
-            state.prefs.cardFont = th.font || 'gothic';
-            state.prefs.updatedAt = Date.now();
-            saveJson(LS_PREFS, state.prefs);
-            syncThemeStudioUi();
-            renderCardStage();
-            scheduleSettingsPush();
-            showToast("'" + th.name + "' 테마 적용됨");
-          });
-          (th.group === 'trad' ? tradWrap : basicWrap).appendChild(btn);
-        });
-      }
-
-      function syncThemeStudioUi() {
-        Array.prototype.slice.call(document.querySelectorAll('.theme-btn')).forEach(function (b) {
-          b.classList.toggle('is-active', b.getAttribute('data-theme-id') === state.prefs.theme);
-        });
-        document.getElementById('opt-study-mode').value = state.prefs.studyMode;
-        document.getElementById('opt-card-font').value = state.prefs.cardFont;
-        document.getElementById('opt-front-reading').value = state.prefs.frontReading;
-        document.getElementById('opt-front-sentence').value = state.prefs.frontSentence;
-        document.getElementById('opt-example-box').value = state.prefs.exampleBox;
-        document.getElementById('opt-highlight-style').value = state.prefs.highlightStyle;
-        document.getElementById('opt-tone-mode').value = state.prefs.toneMode;
-        document.getElementById('opt-font-scale').value = String(state.prefs.fontScale || 1);
-        document.getElementById('opt-center-align').checked = Boolean(state.prefs.centerAlign);
-        document.getElementById('opt-show-badge').checked = Boolean(state.prefs.showBadge);
-        document.getElementById('opt-dict-link').checked = Boolean(state.prefs.dictLink);
-        document.getElementById('opt-collapse-dict').checked = Boolean(state.prefs.collapseDict);
-        document.getElementById('opt-auto-tts').checked = Boolean(state.prefs.autoTts);
+      function syncNightToggleBtn() {
         var nightBtn = document.getElementById('night-toggle-btn');
+        if (!nightBtn) return;
         nightBtn.textContent = state.prefs.night ? '☀️' : '🌙';
         nightBtn.classList.toggle('is-active', Boolean(state.prefs.night));
+      }
+
+      function syncDirSegUi() {
+        var cur = state.prefs.studyMode || 'word_to_ko';
+        Array.prototype.slice.call(document.querySelectorAll('#dir-seg .dir-seg-btn')).forEach(function (btn) {
+          var active = btn.getAttribute('data-mode') === cur;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
       }
 
       // ===== Render Current Card Stage =====
@@ -2228,9 +2084,46 @@
           var doneBox = document.createElement('div');
           doneBox.className = 'empty-box';
           var hasItems = (state.source === 'sentences' ? state.sentences.length : state.vocab.length) > 0;
-          doneBox.textContent = !hasItems
-            ? '아직 저장된 항목이 없습니다. PC 확장프로그램에서 로그인 후 단어나 표현을 저장해 보세요.'
-            : (state.scopeMode === 'due' ? '🎉 오늘의 복습 큐를 모두 마쳤습니다! "전체 카드"로 전환하면 다시 볼 수 있어요.' : '조건에 맞는 카드가 없습니다.');
+          var msgEl = document.createElement('div');
+          var doneTotal = state.daily.newDone + state.daily.reviewDone;
+          if (!hasItems) {
+            msgEl.textContent = '아직 저장된 항목이 없습니다. PC 확장프로그램에서 로그인 후 단어나 표현을 저장해 보세요.';
+          } else if (state.scopeMode === 'due' && state.cappedOverflow > 0) {
+            msgEl.textContent = '🎉 오늘의 학습 목표를 달성했습니다! (오늘 완료 ' + doneTotal + '장 · 남은 대기 카드 ' + state.cappedOverflow + '장)';
+          } else if (state.scopeMode === 'due') {
+            msgEl.textContent = '🎉 오늘의 복습 큐를 모두 마쳤습니다! "전체 카드"로 전환하면 다시 볼 수 있어요.';
+          } else {
+            msgEl.textContent = '조건에 맞는 카드가 없습니다.';
+          }
+          doneBox.appendChild(msgEl);
+
+          if (hasItems && state.scopeMode === 'due' && state.cappedOverflow > 0) {
+            var extraRow = document.createElement('div');
+            extraRow.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px;';
+            var moreBtn = document.createElement('button');
+            moreBtn.type = 'button';
+            moreBtn.className = 'btn btn-primary';
+            moreBtn.textContent = '+10장 더 공부하기';
+            moreBtn.addEventListener('click', function () {
+              state.daily = normalizeDaily(state.daily);
+              state.daily.bonusNew += 10;
+              state.daily.bonusReview += 10;
+              state.daily.u = Date.now();
+              saveJson(LS_DAILY, state.daily);
+              scheduleSettingsPush();
+              rebuildQueue(false);
+              renderAll();
+              showToast('오늘 학습 한도를 10장 추가했습니다');
+            });
+            var setLink = document.createElement('a');
+            setLink.className = 'btn';
+            setLink.href = './settings.html';
+            setLink.textContent = '⚙️ 학습량 설정';
+            extraRow.appendChild(moreBtn);
+            extraRow.appendChild(setLink);
+            doneBox.appendChild(extraRow);
+          }
+
           canvas.appendChild(doneBox);
           masterBtn.disabled = true;
           return;
@@ -2518,7 +2411,7 @@
             ['good', '보통'],
             ['easy', '쉬움']
           ].forEach(function (pair) {
-            var preview = computeNextSrs(item.id, pair[0]);
+            var preview = computeNextSrs(getSrsKey(item.id), pair[0]);
             var b = document.createElement('button');
             b.type = 'button';
             b.className = 'srs-btn ' + pair[0];
@@ -2549,28 +2442,35 @@
         var item = state.queue[state.qIndex];
         if (!item) return;
 
+        state.daily = normalizeDaily(state.daily);
+        var sk = getSrsKey(item.id);
+        var wasNew = !state.srs[sk];
         state.undoStack.push({
-          id: item.id,
-          prevSrs: state.srs[item.id] ? Object.assign({}, state.srs[item.id]) : null,
+          id: sk,
+          wasNew: wasNew,
+          prevSrs: state.srs[sk] ? Object.assign({}, state.srs[sk]) : null,
           prevQueue: state.queue.slice(),
           prevIndex: state.qIndex,
-          prevDone: state.doneToday
+          prevDaily: Object.assign({}, state.daily)
         });
         if (state.undoStack.length > 20) state.undoStack.shift();
 
-        var next = computeNextSrs(item.id, rating);
-        state.srs[item.id] = next.record;
+        var next = computeNextSrs(sk, rating);
+        state.srs[sk] = next.record;
         saveJson(LS_SRS, state.srs);
-        scheduleSettingsPush();
 
         if (rating === 'again') {
           var insertAt = Math.min(state.queue.length, state.qIndex + 4);
           state.queue.splice(insertAt, 0, item);
           state.qIndex++;
         } else {
-          state.doneToday++;
+          if (wasNew) state.daily.newDone++;
+          else state.daily.reviewDone++;
+          state.daily.u = Date.now();
+          saveJson(LS_DAILY, state.daily);
           state.qIndex++;
         }
+        scheduleSettingsPush();
         state.flipped = false;
         state.hintReadingOpen = false;
         state.hintSentOpen = false;
@@ -2590,9 +2490,10 @@
         else delete state.srs[snap.id];
         state.queue = snap.prevQueue;
         state.qIndex = snap.prevIndex;
-        state.doneToday = snap.prevDone;
+        if (snap.prevDaily) state.daily = snap.prevDaily;
         state.flipped = true;
         saveJson(LS_SRS, state.srs);
+        saveJson(LS_DAILY, state.daily);
         scheduleSettingsPush();
         renderDeckControls();
         renderCardStage();
@@ -2635,7 +2536,7 @@
         document.getElementById('app-view').classList.add('is-hidden');
         document.getElementById('sync-btn').classList.add('is-hidden');
         document.getElementById('signout-btn').classList.add('is-hidden');
-        document.getElementById('header-user-sub').textContent = '21종 테마 · Anki 스타일 복습';
+        document.getElementById('header-user-sub').textContent = '21종 테마 · 간격 반복(SRS) 복습';
       }
 
       // ===== Event Wiring =====
@@ -2659,61 +2560,14 @@
         }
       });
 
-      var themeBtn = document.getElementById('theme-toggle-btn');
-      var themeDrawer = document.getElementById('theme-drawer');
-      themeBtn.addEventListener('click', function () {
-        var willOpen = themeDrawer.classList.contains('is-hidden');
-        themeDrawer.classList.toggle('is-hidden', !willOpen);
-        themeBtn.classList.toggle('is-active', willOpen);
-        themeBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-      });
-      document.getElementById('close-theme-btn').addEventListener('click', function () {
-        themeDrawer.classList.add('is-hidden');
-        themeBtn.classList.remove('is-active');
-        themeBtn.setAttribute('aria-expanded', 'false');
-      });
-      document.getElementById('reset-theme-btn').addEventListener('click', function () {
-        state.prefs = Object.assign({}, DEFAULT_PREFS, { updatedAt: Date.now() });
-        saveJson(LS_PREFS, state.prefs);
-        syncThemeStudioUi();
-        renderCardStage();
-        scheduleSettingsPush();
-        showToast('테마 설정을 기본값으로 되돌렸습니다');
-      });
-
       document.getElementById('night-toggle-btn').addEventListener('click', function () {
         state.prefs.night = !state.prefs.night;
         state.prefs.updatedAt = Date.now();
         saveJson(LS_PREFS, state.prefs);
-        syncThemeStudioUi();
+        syncNightToggleBtn();
         renderCardStage();
         scheduleSettingsPush();
       });
-
-      function bindPref(id, key, transform) {
-        var el = document.getElementById(id);
-        el.addEventListener('change', function () {
-          var raw = el.type === 'checkbox' ? el.checked : el.value;
-          state.prefs[key] = transform ? transform(raw) : raw;
-          state.prefs.updatedAt = Date.now();
-          saveJson(LS_PREFS, state.prefs);
-          renderCardStage();
-          scheduleSettingsPush();
-        });
-      }
-      bindPref('opt-study-mode', 'studyMode');
-      bindPref('opt-card-font', 'cardFont');
-      bindPref('opt-front-reading', 'frontReading');
-      bindPref('opt-front-sentence', 'frontSentence');
-      bindPref('opt-example-box', 'exampleBox');
-      bindPref('opt-highlight-style', 'highlightStyle');
-      bindPref('opt-tone-mode', 'toneMode');
-      bindPref('opt-font-scale', 'fontScale', parseFloat);
-      bindPref('opt-center-align', 'centerAlign', Boolean);
-      bindPref('opt-show-badge', 'showBadge', Boolean);
-      bindPref('opt-dict-link', 'dictLink', Boolean);
-      bindPref('opt-collapse-dict', 'collapseDict', Boolean);
-      bindPref('opt-auto-tts', 'autoTts', Boolean);
 
       document.getElementById('deck-source').addEventListener('change', function () {
         state.source = this.value;
@@ -2737,6 +2591,26 @@
         state.scopeMode = this.value;
         rebuildQueue(false);
         renderCardStage();
+      });
+
+      var DIR_LABELS = {
+        word_to_ko: '외국어 → 한국어 모드',
+        context_to_ko: '자막 문맥 → 한국어 모드',
+        ko_to_word: '한국어 → 외국어 모드 (역방향 SRS)'
+      };
+      Array.prototype.slice.call(document.querySelectorAll('#dir-seg .dir-seg-btn')).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.getAttribute('data-mode') || 'word_to_ko';
+          if (state.prefs.studyMode === mode) return;
+          state.prefs.studyMode = mode;
+          state.prefs.updatedAt = Date.now();
+          saveJson(LS_PREFS, state.prefs);
+          syncDirSegUi();
+          scheduleSettingsPush();
+          rebuildQueue(false);
+          renderAll();
+          showToast(DIR_LABELS[mode] || '학습 방향 변경됨');
+        });
       });
 
       document.getElementById('shuffle-btn').addEventListener('click', function () {
@@ -2920,6 +2794,7 @@
       // Boot
       (async function init() {
         state.prefs = Object.assign({}, DEFAULT_PREFS, loadJson(LS_PREFS, {}));
+        state.daily = normalizeDaily(loadJson(LS_DAILY, null));
         var storedSrs = loadJson(LS_SRS, null);
         if (!storedSrs) {
           var legacy = loadJson(LS_LEGACY_SRS, {});
@@ -2930,8 +2805,8 @@
           });
         }
         state.srs = storedSrs || {};
-        buildThemeGrids();
-        syncThemeStudioUi();
+        syncNightToggleBtn();
+        syncDirSegUi();
 
         var remCb = document.getElementById('remember-me');
         try { if (remCb && sessionStorage.getItem(SS_REMEMBER) === '0') remCb.checked = false; } catch (_) {}

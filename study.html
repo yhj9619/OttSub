@@ -390,6 +390,36 @@
       font-size: 13px;
     }
 
+    .view-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .view-seg-btn {
+      padding: 9px 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .view-seg-btn.is-active {
+      background: var(--surface);
+      color: var(--cobalt-dark);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
     .stats-pills {
       display: flex;
       flex-wrap: wrap;
@@ -931,7 +961,11 @@
           </a>
           <a class="drawer-link" href="./cards.html">
             <span>🗂️ 카드 복습</span>
-            <span class="drawer-sub">Anki 21종 테마 · SRS</span>
+            <span class="drawer-sub">21종 테마 · 간격 반복(SRS)</span>
+          </a>
+          <a class="drawer-link" href="./settings.html">
+            <span>⚙️ 학습 · 테마 설정</span>
+            <span class="drawer-sub">하루 학습량 · 21종 테마</span>
           </a>
         </div>
         <div class="drawer-group-label">안내 및 정보</div>
@@ -994,6 +1028,11 @@
 
     <!-- Logged-in App View -->
     <section class="is-hidden" id="app-view">
+      <div class="view-seg" id="view-seg" role="tablist" aria-label="목록 전환">
+        <button type="button" class="view-seg-btn is-active" id="seg-vocab-btn" role="tab" aria-selected="true">📖 단어장 (0)</button>
+        <button type="button" class="view-seg-btn" id="seg-sent-btn" role="tab" aria-selected="false">💬 표현 노트 (0)</button>
+      </div>
+
       <div class="stats-strip">
         <div class="stats-pills" id="stats-pills"></div>
         <span id="last-synced-label" style="color: var(--muted); font-size: 12px;"></span>
@@ -1584,6 +1623,11 @@
         });
 
         document.getElementById('last-synced-label').textContent = state.lastSyncedAt ? ('동기화 ' + state.lastSyncedAt) : '';
+
+        var segVocab = document.getElementById('seg-vocab-btn');
+        var segSent = document.getElementById('seg-sent-btn');
+        if (segVocab) segVocab.textContent = '📖 단어장 (' + state.vocab.length + ')';
+        if (segSent) segSent.textContent = '💬 표현 노트 (' + sCount + ')';
 
         // Language chips from current list
         var list = getActiveList();
@@ -2268,6 +2312,18 @@
         Array.prototype.slice.call(document.querySelectorAll('.nav-tab')).forEach(function (b) {
           b.classList.toggle('is-active', b.getAttribute('data-tab') === tab);
         });
+        var segWrap = document.getElementById('view-seg');
+        var segVocab = document.getElementById('seg-vocab-btn');
+        var segSent = document.getElementById('seg-sent-btn');
+        if (segWrap) segWrap.classList.toggle('is-hidden', tab !== 'vocab' && tab !== 'sentences');
+        if (segVocab) {
+          segVocab.classList.toggle('is-active', tab === 'vocab');
+          segVocab.setAttribute('aria-selected', tab === 'vocab' ? 'true' : 'false');
+        }
+        if (segSent) {
+          segSent.classList.toggle('is-active', tab === 'sentences');
+          segSent.setAttribute('aria-selected', tab === 'sentences' ? 'true' : 'false');
+        }
         document.getElementById('tab-list').classList.toggle('is-hidden', tab !== 'vocab' && tab !== 'sentences');
         document.getElementById('tab-flashcard').classList.toggle('is-hidden', tab !== 'flashcard');
         document.getElementById('tab-quiz').classList.toggle('is-hidden', tab !== 'quiz');
@@ -2586,6 +2642,11 @@
           switchTab(btn.getAttribute('data-tab'));
         });
       });
+
+      var segVocabBtn = document.getElementById('seg-vocab-btn');
+      var segSentBtn = document.getElementById('seg-sent-btn');
+      if (segVocabBtn) segVocabBtn.addEventListener('click', function () { switchTab('vocab'); });
+      if (segSentBtn) segSentBtn.addEventListener('click', function () { switchTab('sentences'); });
 
       // Boot: handle OAuth PKCE/hash redirect or restore cached session
       (async function init() {

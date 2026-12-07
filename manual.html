@@ -651,7 +651,8 @@
         <div class="drawer-label">클라우드 복습 웹앱</div>
         <div class="drawer-grid">
           <a class="drawer-link" href="./study.html"><span>📖 모바일 복습</span><span class="drawer-sub">단어장 · 표현 노트 · 퀴즈</span></a>
-          <a class="drawer-link" href="./cards.html"><span>🗂️ 카드 복습</span><span class="drawer-sub">Anki 21종 테마 · SRS</span></a>
+          <a class="drawer-link" href="./cards.html"><span>🗂️ 카드 복습</span><span class="drawer-sub">21종 테마 · 간격 반복(SRS)</span></a>
+          <a class="drawer-link" href="./settings.html"><span>⚙️ 학습 · 테마 설정</span><span class="drawer-sub">하루 학습량 · 21종 테마</span></a>
         </div>
         <div class="drawer-label">안내 및 정보</div>
         <div class="drawer-grid">
@@ -673,7 +674,7 @@
         <span class="badge neutral">Netflix · Disney+ · YouTube · 쿠팡플레이</span>
       </div>
       <h1>OttSub 사용 설명서</h1>
-      <p>이중 자막과 호버 사전, 단축키, 분리 자막 창(PiP), Gemini · DeepL API 연결부터 단어장·표현 노트·Anki 내보내기까지 모든 기능을 한눈에 정리했습니다.</p>
+      <p>이중 자막과 호버 사전, 단축키, 분리 자막 창(PiP), Gemini · DeepL API 연결부터 단어장·표현 노트·Anki 내보내기, 모바일 웹앱·21종 테마 카드 복습까지 모든 기능을 한눈에 정리했습니다.</p>
     </div>
   </div>
 
@@ -689,7 +690,8 @@
         <li><a href="#vocab">6. 단어장 활용</a></li>
         <li><a href="#expressions">7. 표현 노트 활용</a></li>
         <li><a href="#sync-anki">8. 동기화 · 백업 · Anki</a></li>
-        <li><a href="#faq">9. 자주 묻는 질문 (FAQ)</a></li>
+        <li><a href="#mobile-cards">9. 모바일 웹앱 · 카드 복습</a></li>
+        <li><a href="#faq">10. 자주 묻는 질문 (FAQ)</a></li>
       </ul>
     </aside>
 
@@ -705,7 +707,8 @@
           <li><a href="#vocab">6. 단어장 활용</a></li>
           <li><a href="#expressions">7. 표현 노트 활용</a></li>
           <li><a href="#sync-anki">8. 동기화 · 백업 · Anki</a></li>
-          <li><a href="#faq">9. 자주 묻는 질문 (FAQ)</a></li>
+          <li><a href="#mobile-cards">9. 모바일 웹앱 · 카드 복습</a></li>
+          <li><a href="#faq">10. 자주 묻는 질문 (FAQ)</a></li>
         </ul>
       </details>
 
@@ -1127,9 +1130,53 @@
         <p>내보낸 Anki 파일을 카드 템플릿과 함께 손쉽게 다듬으려면 <a href="https://yhj9619.github.io/MechaWanzi/anki/ottSubEditor.html" target="_blank" rel="noopener noreferrer">OttSub 전용 Anki 에디터 ↗</a>를 이용해 보세요.</p>
       </section>
 
-      <!-- 9. FAQ -->
+      <!-- 9. 모바일 웹앱 · 카드 복습 -->
+      <section id="mobile-cards">
+        <h2>9. 모바일 웹앱 · 카드 복습 (SRS)</h2>
+        <p class="sub">PC 확장프로그램에서 클라우드 로그인 후 저장한 단어장과 표현 노트를 스마트폰·태블릿에서 그대로 복습하고, 홈 화면에 앱처럼 설치(PWA)할 수 있습니다.</p>
+
+        <div class="grid-2">
+          <div class="card">
+            <h4>모바일 복습 (단어장 · 표현 노트 · 퀴즈)</h4>
+            <ul>
+              <li><a href="./study.html"><strong>모바일 복습 (study.html)</strong></a> 상단의 <code>📖 단어장</code> | <code>💬 표현 노트</code> 탭으로 두 목록을 즉시 전환하며 관리할 수 있습니다.</li>
+              <li>언어·작품·암기 상태 필터, 검색, 한국어 뜻 인라인 수정, <code>원문 가리기 / 뜻 가리기</code>, 연속 듣기, 4지선다·받아쓰기 퀴즈를 지원합니다.</li>
+              <li>항목을 삭제하면 확인 후 카드가 바로 사라지며 클라우드에서도 함께 삭제됩니다.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>카드 복습 (21종 테마 · 간격 반복 SRS)</h4>
+            <ul>
+              <li><a href="./cards.html"><strong>카드 복습 (cards.html)</strong></a>에서는 덱 필터 아래 <code>외국어 → 한국어</code> | <code>자막 문맥 → 한국어</code> | <code>한국어 → 외국어</code> 3단 버튼으로 방향을 즉시 바꿀 수 있습니다.</li>
+              <li><strong>방향별 복습 일정 분리</strong>: 인식 학습(<code>외→한</code>·<code>문맥→한</code>)과 회상 학습(<code>한→외</code>)의 SRS 일정이 별도로 기록되어 서로 섞이지 않습니다.</li>
+              <li><code>다시(1분) / 어려움 / 보통 / 쉬움</code> 4단계 평가, <code>↩ 되돌리기</code>, <code>🌙</code> 다크 전환, PC 키보드 단축키(<kbd>Space</kbd>·<kbd>1</kbd>~<kbd>4</kbd>·<kbd>R</kbd>·<kbd>Z</kbd>)를 지원합니다.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h4>학습량 · 테마 설정 전용 페이지</h4>
+            <ul>
+              <li><a href="./settings.html"><strong>학습 · 테마 설정 (settings.html)</strong></a>에서 <strong>하루 신규 카드 한도</strong>(기본 20장)와 <strong>하루 최대 복습량</strong>(기본 100장)을 정할 수 있습니다.</li>
+              <li><code>오늘의 복습 (SRS)</code>에서는 기한이 된 복습 카드를 먼저 출제하고 남은 한도만큼 신규 카드를 섞어 보여주며, 목표 달성 시 <strong>+10장 더 공부하기</strong>로 이어서 학습할 수 있습니다.</li>
+              <li>기본 테마 10종 + 한국 전통 테마 11종(<strong>총 21종</strong>), 글꼴·크기·예문 상자·단어 강조·중국어 성조 색상·자동 발음(TTS)을 실시간 미리보기로 꾸미고 클라우드에 자동 동기화합니다.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>앱처럼 설치(PWA) &amp; 로그인 공유</h4>
+            <ul>
+              <li><strong>Android Chrome · PC Chrome/Edge</strong>: 접속 시 나타나는 <strong>📲 앱 설치</strong> 버튼을 누르면 브라우저 설정에 들어가지 않아도 즉시 설치됩니다.</li>
+              <li><strong>iPhone (iOS Safari)</strong>: Safari 하단 <strong>공유(□↑) → 홈 화면에 추가</strong>를 선택하세요.</li>
+              <li><strong>로그인 공유</strong>: <code>이 기기에서 로그인 유지</code> 상태로 한 번 로그인하면 같은 브라우저 내 <code>study.html</code> · <code>cards.html</code> · <code>settings.html</code> 세션을 자동으로 공유합니다. <em>(카카오톡 등 인앱 브라우저는 Chrome/Safari로 열어 사용하세요.)</em></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. FAQ -->
       <section id="faq">
-        <h2>9. 자주 묻는 질문 (FAQ)</h2>
+        <h2>10. 자주 묻는 질문 (FAQ)</h2>
 
         <details class="faq-item">
           <summary>확장프로그램을 설치·업데이트한 직후 자막이나 버튼이 보이지 않아요.</summary>
@@ -1173,7 +1220,7 @@
   <footer>
     <div class="wrap">
       <span>OttSub · 사전 데이터: <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener noreferrer">CC-CEDICT</a> · <a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noopener noreferrer">JMdict/EDRDG</a> (CC BY-SA 4.0)</span>
-      <span><a href="./index.html">홈</a> · <a href="./faq.html">FAQ</a> · <a href="./study.html">모바일 복습</a> · <a href="./privacy.html">개인정보처리방침</a> · <a href="./terms.html">서비스 약관</a> · <a href="mailto:ottsubapp@gmail.com">문의</a></span>
+      <span><a href="./index.html">홈</a> · <a href="./faq.html">FAQ</a> · <a href="./study.html">모바일 복습</a> · <a href="./cards.html">카드 복습</a> · <a href="./settings.html">설정</a> · <a href="./privacy.html">개인정보처리방침</a> · <a href="./terms.html">서비스 약관</a> · <a href="mailto:ottsubapp@gmail.com">문의</a></span>
     </div>
   </footer>
 

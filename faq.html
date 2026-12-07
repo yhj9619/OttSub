@@ -551,7 +551,8 @@
         <div class="drawer-label">클라우드 복습 웹앱</div>
         <div class="drawer-grid">
           <a class="drawer-link" href="./study.html"><span>📖 모바일 복습</span><span class="drawer-sub">단어장 · 표현 노트 · 퀴즈</span></a>
-          <a class="drawer-link" href="./cards.html"><span>🗂️ 카드 복습</span><span class="drawer-sub">Anki 21종 테마 · SRS</span></a>
+          <a class="drawer-link" href="./cards.html"><span>🗂️ 카드 복습</span><span class="drawer-sub">21종 테마 · 간격 반복(SRS)</span></a>
+          <a class="drawer-link" href="./settings.html"><span>⚙️ 학습 · 테마 설정</span><span class="drawer-sub">하루 학습량 · 21종 테마</span></a>
         </div>
         <div class="drawer-label">안내 및 정보</div>
         <div class="drawer-grid">
@@ -569,11 +570,11 @@
     <div class="wrap">
       <div class="badge-row">
         <span class="badge">OttSub FAQ</span>
-        <span class="badge neutral">설치 · 자막 · 사전 · Gemini · PiP · 단어장</span>
+        <span class="badge neutral">설치 · 자막 · 사전 · Gemini · PiP · 모바일 · 카드 복습</span>
       </div>
       <h1>자주 묻는 질문 (FAQ)</h1>
       <div class="head-sub-row">
-        <p>사용 중 자주 막히는 부분과 Gemini 한도, PiP 복원, 단어장·Anki 활용 팁을 빠르게 찾아보세요.</p>
+        <p>사용 중 자주 막히는 부분과 Gemini 한도, PiP 복원, 모바일 PWA · 카드 복습 · 단어장 활용 팁을 빠르게 찾아보세요.</p>
         <a class="btn" href="./manual.html">사용 설명서 보기</a>
       </div>
 
@@ -583,7 +584,7 @@
             type="search"
             class="search-input"
             id="faq-search"
-            placeholder="궁금한 키워드를 검색하세요 (예: 429, PiP, 싱크, 한도, 단축키, Anki, 로그인)..."
+            placeholder="궁금한 키워드를 검색하세요 (예: 429, PiP, 카드, 테마, 학습량, 앱 설치, 로그인)..."
             aria-label="FAQ 검색"
           />
           <button type="button" class="search-clear" id="faq-search-clear">지우기</button>
@@ -595,7 +596,7 @@
           <button type="button" class="cat-pill" data-cat="playback">자막 · 재생 · 단축키 <span class="cnt" data-cnt="playback"></span></button>
           <button type="button" class="cat-pill" data-cat="dict-ai">사전 · 번역 · AI <span class="cnt" data-cnt="dict-ai"></span></button>
           <button type="button" class="cat-pill" data-cat="layout">PiP · 사이드바 <span class="cnt" data-cnt="layout"></span></button>
-          <button type="button" class="cat-pill" data-cat="vocab">단어장 · 동기화 · Anki <span class="cnt" data-cnt="vocab"></span></button>
+          <button type="button" class="cat-pill" data-cat="vocab">단어장 · 카드 · 동기화 <span class="cnt" data-cnt="vocab"></span></button>
           <button type="button" class="cat-pill" data-cat="account">보안 · 계정 · 문의 <span class="cnt" data-cnt="account"></span></button>
         </div>
       </div>
@@ -604,7 +605,7 @@
 
   <main class="wrap faq-main">
     <div class="toolbar">
-      <span id="faq-result-count">전체 26개 질문</span>
+      <span id="faq-result-count">전체 31개 질문</span>
       <div class="toolbar-actions">
         <button type="button" class="btn" id="faq-expand-all">모두 펼치기</button>
         <button type="button" class="btn" id="faq-collapse-all">모두 접기</button>
@@ -633,7 +634,7 @@
         <div class="faq-ans">
           <ul>
             <li><strong>영상 시청 · 이중 자막 수집 (PC 확장프로그램)</strong>: Windows/macOS의 <strong>Google Chrome, Microsoft Edge</strong>에서 Netflix · Disney+ · YouTube · 쿠팡플레이를 지원합니다.</li>
-            <li><strong>모바일 스마트폰 복습 (iOS · Android 웹앱)</strong>: 모바일 Chrome과 네이티브 OTT 앱 정책상 영상 위 확장 자막은 PC 전용이지만, PC에서 저장한 단어장과 표현 노트는 <a href="./study.html"><strong>모바일 복습 웹앱 (study.html)</strong></a>에서 클라우드 로그인 후 플래시카드(SRS)·연속 듣기·퀴즈로 바로 복습할 수 있습니다.</li>
+            <li><strong>모바일 스마트폰 복습 (iOS · Android 웹앱)</strong>: 모바일 Chrome과 네이티브 OTT 앱 정책상 영상 위 확장 자막은 PC 전용이지만, PC에서 저장한 단어장과 표현 노트는 <a href="./study.html"><strong>모바일 복습 (study.html)</strong></a>(상단 <code>단어장 / 표현 노트</code> 탭 · 퀴즈), <a href="./cards.html"><strong>카드 복습 (cards.html)</strong></a>(21종 테마 간격 반복 SRS), <a href="./settings.html"><strong>학습 · 테마 설정 (settings.html)</strong></a>에서 바로 이어서 복습할 수 있습니다.</li>
           </ul>
           <p>터치스크린 노트북(또는 확장 지원 모바일 브라우저의 YouTube 웹)에서는 단어를 <strong>한 번 탭하면 뜻·발음 보기</strong>, <strong>두 번 탭하면 단어장 저장</strong>으로 동작합니다.</p>
         </div>
@@ -652,6 +653,17 @@
         <div class="faq-ans">
           <p>가능합니다. 브라우저 툴바의 OttSub 아이콘을 열어 <strong>플랫폼별 사용</strong>에서 <code>Netflix</code>, <code>Disney+</code>, <code>YouTube</code>, <code>쿠팡플레이</code>를 각각 켜고 끌 수 있습니다.</p>
           <p>끈 사이트에서는 OttSub 아이콘과 자막이 화면에서 완전히 사라집니다.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-pwa-install" data-cat="install" data-keywords="모바일 앱 설치 PWA 홈 화면 아이콘 바로가기 아이폰 사파리 크롬 카톡 인앱">
+        <summary>스마트폰 홈 화면에 앱처럼 설치하려면 어떻게 하나요?</summary>
+        <div class="faq-ans">
+          <ul>
+            <li><strong>Android Chrome · PC Chrome/Edge</strong>: <a href="./study.html">모바일 복습</a>, <a href="./cards.html">카드 복습</a>, 또는 <a href="./index.html">홈</a>에 접속하면 상단·메인에 <strong>📲 앱 설치</strong> 버튼이 자동으로 뜹니다. 누르면 브라우저 설정 메뉴에 들어가지 않아도 홈 화면·바탕화면에 즉시 설치됩니다.</li>
+            <li><strong>iPhone / iPad (iOS Safari)</strong>: Apple 정책상 자동 설치 팝업이 지원되지 않으므로 Safari 하단 <strong>공유(□↑) → 홈 화면에 추가</strong>를 선택해 설치해 주세요.</li>
+            <li><strong>카카오톡·네이버·인스타그램 인앱 브라우저</strong>: 인앱 브라우저는 앱 설치와 세션 유지를 제한하므로, 우측 메뉴에서 <code>Chrome으로 열기</code> 또는 <code>Safari로 열기</code>를 선택한 뒤 설치·로그인하는 것을 권장합니다.</li>
+          </ul>
         </div>
       </details>
     </div>
@@ -805,9 +817,9 @@
       </details>
     </div>
 
-    <!-- 5. 단어장 · 동기화 · Anki -->
+    <!-- 5. 단어장 · 카드 · 동기화 -->
     <div class="faq-group" data-group="vocab">
-      <h2 class="faq-group-title">단어장 · 동기화 · Anki <span class="faq-group-tag">Study &amp; Export</span></h2>
+      <h2 class="faq-group-title">단어장 · 카드 · 동기화 <span class="faq-group-tag">Study &amp; Export</span></h2>
 
       <details class="faq-item" id="q-vocab-vs-note" data-cat="vocab" data-keywords="단어장 표현 노트 차이 저장 B 버튼">
         <summary>단어장과 표현 노트는 어떻게 다른가요?</summary>
@@ -840,6 +852,32 @@
           <p>카드 템플릿을 바로 손보고 싶다면 <a href="https://yhj9619.github.io/MechaWanzi/anki/ottSubEditor.html" target="_blank" rel="noopener noreferrer">OttSub 전용 Anki 에디터 ↗</a>를 함께 사용해 보세요.</p>
         </div>
       </details>
+
+      <details class="faq-item" id="q-cards-daily-limit" data-cat="vocab" data-keywords="오늘의 복습 기준 학습량 신규 한도 복습 한도 20장 100장 더 공부하기">
+        <summary>카드 복습의 '오늘의 복습 (SRS)'은 어떤 기준이며, 하루 학습량을 조절할 수 있나요?</summary>
+        <div class="faq-ans">
+          <p><code>✓ 외움</code> 표시가 되지 않은 카드 중 <strong>복습 기한(<code>dueAt</code>)이 지난 복습 카드</strong>를 먼저 출제하고, 남은 한도만큼 <strong>신규 카드</strong>를 합쳐 오늘의 큐를 만듭니다.</p>
+          <ul>
+            <li>기본 한도는 <strong>하루 신규 20장 · 최대 복습 100장</strong>이며, <a href="./settings.html"><strong>학습 · 테마 설정 (settings.html)</strong></a>에서 10~200장 또는 <strong>제한 없음</strong>으로 바꿀 수 있습니다.</li>
+            <li>오늘 목표를 모두 끝낸 뒤에도 더 공부하고 싶다면 완료 화면의 <strong>+10장 더 공부하기</strong> 버튼을 누르면 즉시 10장이 추가됩니다.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-cards-direction-srs" data-cat="vocab" data-keywords="학습 방향 외국어 한국어 자막 문맥 역방향 SRS 따로">
+        <summary>'외국어 → 한국어'와 '한국어 → 외국어' 방향을 바꿔 공부하면 복습 기록이 섞이나요?</summary>
+        <div class="faq-ans">
+          <p>섞이지 않습니다. <a href="./cards.html">카드 복습</a> 상단의 <strong><code>외국어 → 한국어</code> | <code>자막 문맥 → 한국어</code> | <code>한국어 → 외국어</code></strong> 버튼을 누르면 즉시 방향을 전환해 연습할 수 있으며, <strong>인식용(<code>외→한</code>·<code>문맥→한</code>)</strong>과 <strong>말하기/회상용(<code>한→외</code>)</strong>의 간격 반복(SRS) 일정은 별도로 기록됩니다.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-cards-themes" data-cat="vocab" data-keywords="테마 21종 한지 단청 다크모드 성조 강조 예문 상자 설정">
+        <summary>카드 테마(21종)와 글꼴·예문 스타일은 어디서 바꿀 수 있나요?</summary>
+        <div class="faq-ans">
+          <p>복습 중에는 카드 화면이 깔끔하게 유지되도록 테마·상세 설정을 <a href="./settings.html"><strong>학습 · 테마 설정 페이지</strong></a>로 분리했습니다. 카드 화면 도구 모음의 <strong>⚙️ 설정</strong> 버튼이나 상단 <code>☰</code> 메뉴에서 바로 이동할 수 있습니다.</p>
+          <p>기본 테마 10종 + 한국 전통 테마 11종(한지·오방색·일월오봉도·단청·태극 등 <strong>총 21종</strong>), 글꼴·크기, 예문 속 단어 강조, 중국어 성조 색상, 자동 발음을 미리보기로 확인하며 바꿀 수 있고 로그인 상태에서는 클라우드에 자동 저장됩니다.</p>
+        </div>
+      </details>
     </div>
 
     <!-- 6. 보안 · 계정 · 문의 -->
@@ -867,6 +905,14 @@
           <p>문제가 발생한 OTT 사이트명(또는 영상 정보)과 증상을 적어 <a href="mailto:ottsubapp@gmail.com">ottsubapp@gmail.com</a>으로 보내주시면 확인 후 빠르게 답변·개선하겠습니다.</p>
         </div>
       </details>
+
+      <details class="faq-item" id="q-mobile-login-share" data-cat="account" data-keywords="모바일 복습 카드 복습 로그인 공유 세션 각각 로그인 유지">
+        <summary>모바일 복습(단어장)과 카드 복습에서 각각 로그인해야 하나요?</summary>
+        <div class="faq-ans">
+          <p>아니요. <a href="./study.html">모바일 복습</a>, <a href="./cards.html">카드 복습</a>, <a href="./settings.html">설정 페이지</a>는 모두 같은 세션 저장소(<code>ottsub_web_session</code>)를 공유합니다. <strong>이 기기에서 로그인 유지</strong>를 켠 상태로 한쪽에서 한 번만 로그인하면 다른 화면으로 이동해도 추가 로그인 없이 바로 이어집니다.</p>
+          <p><em>※ 단, 로그인 유지를 끄고 새 탭을 열었거나, 일반 Safari/카카오톡 인앱 브라우저와 "홈 화면에 추가"한 앱은 저장소가 분리되므로 설치한 앱 안에서 한 번 로그인해 두세요.</em></p>
+        </div>
+      </details>
     </div>
 
     <div class="contact-cta">
@@ -884,7 +930,7 @@
   <footer>
     <div class="wrap">
       <span>OttSub · 사전 데이터: <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener noreferrer">CC-CEDICT</a> · <a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noopener noreferrer">JMdict/EDRDG</a> (CC BY-SA 4.0)</span>
-      <span><a href="./index.html">홈</a> · <a href="./manual.html">사용 설명서</a> · <a href="./study.html">모바일 복습</a> · <a href="./privacy.html">개인정보처리방침</a> · <a href="./terms.html">서비스 약관</a> · <a href="mailto:ottsubapp@gmail.com">문의</a></span>
+      <span><a href="./index.html">홈</a> · <a href="./manual.html">사용 설명서</a> · <a href="./study.html">모바일 복습</a> · <a href="./cards.html">카드 복습</a> · <a href="./settings.html">설정</a> · <a href="./privacy.html">개인정보처리방침</a> · <a href="./terms.html">서비스 약관</a> · <a href="mailto:ottsubapp@gmail.com">문의</a></span>
     </div>
   </footer>
 
