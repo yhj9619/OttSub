@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="OttSub 카드" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://lvorikbdqsyiyowwukvd.supabase.co; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://lvorikbdqsyiyowwukvd.supabase.co https://generativelanguage.googleapis.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="referrer" content="no-referrer" />
   <link rel="icon" type="image/png" href="./assets/icon.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
@@ -652,6 +652,21 @@
     .ott-tone-4 { color: #a855f7; }
     .ott-tone-5 { opacity: 0.78; }
 
+    .ott-ai-box {
+      margin-top: 12px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: rgba(37, 99, 235, 0.1);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: keep-all;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
     /* Answer & Rating Controls */
     .review-controls {
       margin-top: 12px;
@@ -895,6 +910,7 @@
       var LS_LEGACY_SRS = 'ottsub_web_srs';
       var LS_PREFS = 'ottsub_cards_prefs';
       var LS_DAILY = 'ottsub_cards_daily';
+      var LS_UID = 'ottsub_cards_uid';
       var LS_PWA_DISMISSED = 'ottsub_pwa_dismissed';
       var SS_PKCE_VERIFIER = 'ottsub_pkce_verifier';
       var SS_REMEMBER = 'ottsub_remember_pref';
@@ -1563,7 +1579,8 @@
         hintSentOpen: false,
         dictExpanded: false,
         undoStack: [],
-        pushTimer: null
+        pushTimer: null,
+        aiCache: {}
       };
 
       // ===== Storage & Auth Helpers =====
@@ -1609,13 +1626,45 @@
         saveJson(LS_CACHE, data);
       }
 
+      function clearCardLocalStorage() {
+        clearTimeout(state.pushTimer);
+        saveJson(LS_PREFS, null);
+        saveJson(LS_SRS, null);
+        saveJson(LS_LEGACY_SRS, null);
+        saveJson(LS_DAILY, null);
+        try { localStorage.removeItem(LS_UID); } catch (_) {}
+      }
+
       function clearAllAuthStorage() {
         saveSessionStore(null);
         saveJson(LS_CACHE, null);
+        clearCardLocalStorage();
         try {
           sessionStorage.removeItem(SS_PKCE_VERIFIER);
           sessionStorage.removeItem(SS_REMEMBER);
         } catch (_) {}
+      }
+
+      function resetCardMemoryState() {
+        state.prefs = Object.assign({}, DEFAULT_PREFS);
+        state.srs = {};
+        state.daily = normalizeDaily(null);
+        state.remoteSettingsBase = {};
+        state.undoStack = [];
+        syncNightToggleBtn();
+        syncDirSegUi();
+      }
+
+      function ensureCardAccountScope(uid) {
+        if (!uid) return;
+        var prevUid = '';
+        try { prevUid = localStorage.getItem(LS_UID) || ''; } catch (_) {}
+        if (prevUid && prevUid !== uid) {
+          clearCardLocalStorage();
+          saveJson(LS_CACHE, null);
+          resetCardMemoryState();
+        }
+        try { localStorage.setItem(LS_UID, uid); } catch (_) {}
       }
 
       function showToast(msg) {
@@ -1754,11 +1803,52 @@
         };
       }
 
+      function getLocalGeminiConfig() {
+        var key = '';
+        var model = 'gemini-2.5-flash-lite';
+        try { key = sessionStorage.getItem('ottsub_web_gemini_key') || localStorage.getItem('ottsub_web_gemini_key') || ''; } catch (_) {}
+        try { model = localStorage.getItem('ottsub_web_gemini_model') || sessionStorage.getItem('ottsub_web_gemini_model') || model; } catch (_) {}
+        return { key: String(key || '').trim(), model: model === 'gemini-2.5-flash' ? 'gemini-2.5-flash' : 'gemini-2.5-flash-lite' };
+      }
+
+      async function fetchGeminiCardExplain(item, isSent) {
+        var cfg = getLocalGeminiConfig();
+        if (!cfg.key) throw new Error('로컬 API 키가 없습니다.');
+        var targetTxt = isSent ? item.sentence : item.word;
+        var meanTxt = isSent ? item.translation : item.korean;
+        var ctxTxt = !isSent && item.sentenceZh ? ('\n예문: ' + item.sentenceZh + (item.sentenceKo ? ' (' + item.sentenceKo + ')' : '')) : '';
+        var prompt = '한국인 외국어 학습자를 위해 아래 ' + (LANG_LABELS[item.lang] || item.lang) + ' 표현을 간결하게 해설해 주세요.\n' +
+          '대상: ' + targetTxt + (item.pinyin ? ' [' + item.pinyin + ']' : '') + '\n뜻: ' + (meanTxt || '미입력') + ctxTxt +
+          '\n\n형식:\n1. 핵심 의미·어감\n2. 문법/표현 포인트\n3. 짧은 활용 예문 1개 (원문 + 한국어)';
+        var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(cfg.model) + ':generateContent';
+        var res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.4, maxOutputTokens: 650 }
+          })
+        });
+        if (!res.ok) {
+          var detail = 'HTTP ' + res.status;
+          try {
+            var ej = await res.json();
+            if (ej && ej.error && ej.error.message) detail = ej.error.message;
+          } catch (_) {}
+          throw new Error(detail);
+        }
+        var data = await res.json();
+        var cand = data && data.candidates && data.candidates[0];
+        var parts = cand && cand.content && cand.content.parts ? cand.content.parts : [];
+        return parts.map(function (p) { return p && p.text ? p.text : ''; }).join('').trim() || '응답이 비어 있습니다.';
+      }
+
       function mapSentenceRow(r) {
         return {
           id: String(r.client_id || r.id),
           rowId: r.id ? String(r.id) : '',
           sentence: String(r.sentence || ''),
+          pinyin: String(r.pinyin || ''),
           translation: String(r.translation || ''),
           showTitle: String(r.show_title || ''),
           episodeInfo: String(r.episode_info || ''),
@@ -1792,6 +1882,20 @@
         return out;
       }
 
+      function mergeDailyRecords(localDaily, remoteDaily) {
+        var l = normalizeDaily(localDaily);
+        var r = normalizeDaily(remoteDaily);
+        if (r.date !== l.date) return r.date >= l.date ? r : l;
+        return {
+          date: l.date,
+          newDone: Math.max(l.newDone, r.newDone),
+          reviewDone: Math.max(l.reviewDone, r.reviewDone),
+          bonusNew: Math.max(l.bonusNew, r.bonusNew),
+          bonusReview: Math.max(l.bonusReview, r.bonusReview),
+          u: Math.max(l.u, r.u)
+        };
+      }
+
       function scheduleSettingsPush() {
         clearTimeout(state.pushTimer);
         state.pushTimer = setTimeout(pushSettingsToCloud, 1200);
@@ -1799,19 +1903,38 @@
 
       async function pushSettingsToCloud() {
         var s = await ensureSession();
-        if (!s || !s.user || !s.user.id) return;
-        var base = Object.assign({}, state.remoteSettingsBase || {});
+        if (!s || !s.user || !s.user.id) return false;
+        var stRes = await restFetch('user_settings?user_id=eq.' + encodeURIComponent(s.user.id) + '&limit=1');
+        if (!stRes.ok) return false;
+        var remote = (Array.isArray(stRes.data) && stRes.data[0] && stRes.data[0].settings && typeof stRes.data[0].settings === 'object')
+          ? stRes.data[0].settings
+          : {};
+        var base = Object.assign({}, remote);
         delete base.geminiApiKey;
         delete base.deeplApiKey;
+
+        var rp = remote.webCardsPrefs && typeof remote.webCardsPrefs === 'object' ? remote.webCardsPrefs : null;
+        if (rp && (!state.prefs.updatedAt || (Number(rp.updatedAt) || 0) > (Number(state.prefs.updatedAt) || 0))) {
+          state.prefs = Object.assign({}, DEFAULT_PREFS, rp);
+          saveJson(LS_PREFS, state.prefs);
+          syncNightToggleBtn();
+          syncDirSegUi();
+        }
+        state.srs = mergeSrsMaps(state.srs, remote.webCardsSrs);
+        state.daily = mergeDailyRecords(state.daily, remote.webCardsDaily);
+        saveJson(LS_SRS, state.srs);
+        saveJson(LS_DAILY, state.daily);
+
         base.webCardsPrefs = state.prefs;
         base.webCardsSrs = state.srs;
         base.webCardsDaily = state.daily;
         state.remoteSettingsBase = base;
-        await restFetch('user_settings?on_conflict=user_id', {
+        var pRes = await restFetch('user_settings?on_conflict=user_id', {
           method: 'POST',
           headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
           body: [{ user_id: s.user.id, settings: base, updated_at: new Date().toISOString() }]
         });
+        return Boolean(pRes && pRes.ok);
       }
 
       async function syncFromCloud(quiet) {
@@ -1847,12 +1970,8 @@
               }
             }
             if (remoteSettings.webCardsDaily && typeof remoteSettings.webCardsDaily === 'object') {
-              var rd = normalizeDaily(remoteSettings.webCardsDaily);
-              var ld = normalizeDaily(state.daily);
-              if (rd.date === ld.date && rd.u > ld.u) {
-                state.daily = rd;
-                saveJson(LS_DAILY, state.daily);
-              }
+              state.daily = mergeDailyRecords(state.daily, remoteSettings.webCardsDaily);
+              saveJson(LS_DAILY, state.daily);
             }
             if (remoteSettings.webCardsSrs && typeof remoteSettings.webCardsSrs === 'object') {
               state.srs = mergeSrsMaps(state.srs, remoteSettings.webCardsSrs);
@@ -2275,7 +2394,7 @@
           mainWrap.appendChild(makeWordEl());
           mainWrap.appendChild(makeActionsEl());
 
-          if (!isSent && item.pinyin && !state.flipped && state.prefs.frontReading !== 'hide') {
+          if (item.pinyin && !state.flipped && state.prefs.frontReading !== 'hide') {
             if (state.prefs.frontReading === 'show' || state.hintReadingOpen) {
               mainWrap.appendChild(makeReadingEl());
             } else {
@@ -2321,10 +2440,10 @@
 
           if (mode === 'ko_to_word') {
             mainWrap.appendChild(makeWordEl());
-            if (!isSent && item.pinyin) mainWrap.appendChild(makeReadingEl());
+            if (item.pinyin) mainWrap.appendChild(makeReadingEl());
             mainWrap.appendChild(makeActionsEl());
           } else {
-            if (!isSent && item.pinyin) mainWrap.appendChild(makeReadingEl());
+            if (item.pinyin) mainWrap.appendChild(makeReadingEl());
             var ansKo = document.createElement('div');
             ansKo.className = 'ott-ko-line';
             ansKo.style.fontSize = Math.round(21 * scale) + 'px';
@@ -2385,6 +2504,53 @@
             metaLine.style.color = look.muted;
             metaLine.textContent = [item.episodeInfo, item.timestamp].filter(Boolean).join(' · ');
             mainWrap.appendChild(metaLine);
+          }
+
+          if (getLocalGeminiConfig().key) {
+            var aiBoxEl = document.createElement('div');
+            aiBoxEl.className = 'ott-ai-box is-hidden';
+            aiBoxEl.addEventListener('click', function (e) { e.stopPropagation(); });
+            var aiBtnRow = document.createElement('div');
+            aiBtnRow.className = 'ott-inline-actions';
+            aiBtnRow.style.marginTop = '10px';
+            var aiCardBtn = document.createElement('button');
+            aiCardBtn.type = 'button';
+            aiCardBtn.className = 'ott-mini-btn';
+            aiCardBtn.textContent = '✨ AI 해설';
+            if (state.aiCache[item.id]) {
+              aiBoxEl.textContent = state.aiCache[item.id];
+              aiBoxEl.classList.remove('is-hidden');
+              aiCardBtn.textContent = '✨ AI 해설 접기';
+            }
+            aiCardBtn.addEventListener('click', async function (e) {
+              e.stopPropagation();
+              if (!aiBoxEl.classList.contains('is-hidden') && state.aiCache[item.id]) {
+                aiBoxEl.classList.add('is-hidden');
+                aiCardBtn.textContent = '✨ AI 해설';
+                return;
+              }
+              aiBoxEl.classList.remove('is-hidden');
+              if (state.aiCache[item.id]) {
+                aiBoxEl.textContent = state.aiCache[item.id];
+                aiCardBtn.textContent = '✨ AI 해설 접기';
+                return;
+              }
+              aiCardBtn.disabled = true;
+              aiBoxEl.textContent = '✨ Gemini 해설 생성 중...';
+              try {
+                var txt = await fetchGeminiCardExplain(item, isSent);
+                state.aiCache[item.id] = txt;
+                aiBoxEl.textContent = txt;
+                aiCardBtn.textContent = '✨ AI 해설 접기';
+              } catch (err) {
+                aiBoxEl.textContent = '해설 실패: ' + ((err && err.message) || '오류');
+              } finally {
+                aiCardBtn.disabled = false;
+              }
+            });
+            aiBtnRow.appendChild(aiCardBtn);
+            mainWrap.appendChild(aiBtnRow);
+            mainWrap.appendChild(aiBoxEl);
           }
         }
 
@@ -2621,7 +2787,9 @@
       document.getElementById('undo-btn').addEventListener('click', undoLastRating);
       document.getElementById('master-btn').addEventListener('click', toggleCurrentMastered);
       document.getElementById('sync-btn').addEventListener('click', function () {
-        pushSettingsToCloud().then(function () { return syncFromCloud(false); });
+        syncFromCloud(false).then(function (ok) {
+          if (ok) return pushSettingsToCloud();
+        });
       });
 
       document.addEventListener('keydown', function (e) {
@@ -2674,6 +2842,7 @@
         var s = buildSession(res.data);
         state.session = s;
         saveSessionStore(s);
+        if (s && s.user && s.user.id) ensureCardAccountScope(s.user.id);
         setAuthStatus('', false);
         showLoggedInUi();
         await syncFromCloud(true);
@@ -2696,6 +2865,7 @@
           var s = buildSession(res.data);
           state.session = s;
           saveSessionStore(s);
+          if (s && s.user && s.user.id) ensureCardAccountScope(s.user.id);
           setAuthStatus('', false);
           showLoggedInUi();
           await syncFromCloud(true);
@@ -2711,6 +2881,7 @@
         state.sentences = [];
         state.queue = [];
         clearAllAuthStorage();
+        resetCardMemoryState();
         showLoggedOutUi();
         showToast('로그아웃됨');
       });
@@ -2866,6 +3037,7 @@
 
         var valid = await ensureSession();
         if (valid) {
+          if (valid.user && valid.user.id) ensureCardAccountScope(valid.user.id);
           var cached = getRememberMe() ? loadJson(LS_CACHE, null) : null;
           if (cached) {
             state.vocab = Array.isArray(cached.vocab) ? cached.vocab : [];

@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="OttSub 설정" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://lvorikbdqsyiyowwukvd.supabase.co; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://lvorikbdqsyiyowwukvd.supabase.co https://generativelanguage.googleapis.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="referrer" content="no-referrer" />
   <link rel="icon" type="image/png" href="./assets/icon.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
@@ -402,6 +402,24 @@
       margin-top: 4px;
     }
 
+    .ai-key-input {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 16px;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .ai-key-input:focus { outline: 2px solid rgba(37, 99, 235, 0.25); border-color: var(--cobalt); }
+    .ai-input-row { display: flex; gap: 6px; align-items: center; }
+    .ai-btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+    .ai-status { margin-top: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.45; }
+    .ai-status.is-ok { color: #15803d; }
+    .ai-status.is-err { color: var(--red); }
+
     .toast {
       position: fixed;
       left: 50%;
@@ -603,6 +621,47 @@
       </div>
     </section>
 
+    <section class="card" id="ai-settings-section">
+      <div class="sec-head">
+        <div>
+          <h2 class="sec-title">✨ AI API 키 설정 (이 기기 로컬 전용)</h2>
+          <p class="sec-desc">API 키는 클라우드에 절대 저장되지 않으며 현재 기기 브라우저에만 보관됩니다. 등록 시 <strong>모바일 복습</strong>·<strong>카드 복습</strong>에서 AI 해설과 AI 퀴즈 버튼이 열립니다.</p>
+        </div>
+        <a class="btn btn-sm" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">키 발급 ↗</a>
+      </div>
+
+      <div class="opt-grid">
+        <div class="opt-field" style="grid-column: 1 / -1;">
+          <label for="ai-gemini-key">Gemini API 키 (Google AI Studio)</label>
+          <div class="ai-input-row">
+            <input type="password" class="ai-key-input" id="ai-gemini-key" autocomplete="off" spellcheck="false" placeholder="AIza... (입력 시 이 기기에만 저장)" />
+            <button type="button" class="btn btn-sm" id="ai-key-toggle-btn" style="flex-shrink:0;">👁 보기</button>
+          </div>
+        </div>
+        <div class="opt-field">
+          <label for="ai-gemini-model">사용 모델</label>
+          <select class="select" id="ai-gemini-model">
+            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (빠름 · 무료 한도 넉넉)</option>
+            <option value="gemini-2.5-flash">Gemini 2.5 Flash (정밀 해설)</option>
+          </select>
+        </div>
+        <div class="opt-field">
+          <label for="ai-key-storage">보관 범위</label>
+          <select class="select" id="ai-key-storage">
+            <option value="local">이 브라우저에 유지 (localStorage)</option>
+            <option value="session">이번 탭 세션만 유지 (닫으면 삭제)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="ai-btn-row">
+        <button type="button" class="btn btn-primary btn-sm" id="ai-key-save-btn">키 저장</button>
+        <button type="button" class="btn btn-sm" id="ai-key-test-btn">연결 테스트</button>
+        <button type="button" class="btn btn-sm" id="ai-key-clear-btn" style="color: var(--red);">로컬 키 삭제</button>
+      </div>
+      <div class="ai-status" id="ai-key-status">등록된 로컬 API 키가 없습니다. (없어도 복습·퀴즈는 모두 동작합니다)</div>
+    </section>
+
     <div class="action-bar">
       <button type="button" class="btn" id="reset-all-btn">기본값으로 초기화</button>
       <a class="btn btn-primary" href="./cards.html">✓ 설정 완료 · 카드 복습하러 가기</a>
@@ -621,6 +680,10 @@
       var LS_SESSION = 'ottsub_web_session';
       var LS_CACHE = 'ottsub_web_cache';
       var LS_PREFS = 'ottsub_cards_prefs';
+      var LS_UID = 'ottsub_cards_uid';
+      var LS_AI_KEY = 'ottsub_web_gemini_key';
+      var LS_AI_MODEL = 'ottsub_web_gemini_model';
+      var LS_AI_SCOPE = 'ottsub_web_gemini_scope';
 
       var DEFAULT_PREFS = {
         theme: 'default',
@@ -1208,20 +1271,21 @@
         var s = await ensureSession();
         if (!s || !s.user || !s.user.id) return;
         try {
-          if (!state.remoteSettingsBase) {
-            var gRes = await fetch(SUPABASE_URL + '/rest/v1/user_settings?user_id=eq.' + encodeURIComponent(s.user.id) + '&limit=1', {
-              headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + s.access_token }
-            });
-            if (gRes.ok) {
-              var arr = await gRes.json();
-              state.remoteSettingsBase = (Array.isArray(arr) && arr[0] && arr[0].settings && typeof arr[0].settings === 'object') ? arr[0].settings : {};
-            } else {
-              state.remoteSettingsBase = {};
-            }
-          }
-          var base = Object.assign({}, state.remoteSettingsBase);
+          var gRes = await fetch(SUPABASE_URL + '/rest/v1/user_settings?user_id=eq.' + encodeURIComponent(s.user.id) + '&limit=1', {
+            headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + s.access_token }
+          });
+          if (!gRes.ok) return;
+          var arr = await gRes.json();
+          var remote = (Array.isArray(arr) && arr[0] && arr[0].settings && typeof arr[0].settings === 'object') ? arr[0].settings : {};
+          var base = Object.assign({}, remote);
           delete base.geminiApiKey;
           delete base.deeplApiKey;
+          if (remote.webCardsPrefs && (Number(remote.webCardsPrefs.updatedAt) || 0) > (Number(state.prefs.updatedAt) || 0)) {
+            state.prefs = Object.assign({}, DEFAULT_PREFS, remote.webCardsPrefs);
+            saveJson(LS_PREFS, state.prefs);
+            syncUiControls();
+            renderPreview();
+          }
           base.webCardsPrefs = state.prefs;
           state.remoteSettingsBase = base;
           var pRes = await fetch(SUPABASE_URL + '/rest/v1/user_settings?on_conflict=user_id', {
@@ -1287,6 +1351,131 @@
         persistPrefs('모든 설정을 기본값으로 되돌렸습니다');
       });
 
+      // Local-only Gemini API Key Management (never uploaded to Supabase)
+      function getStoredGeminiKey() {
+        try {
+          var sk = sessionStorage.getItem(LS_AI_KEY);
+          if (sk) return { key: sk, scope: 'session' };
+        } catch (_) {}
+        try {
+          var lk = localStorage.getItem(LS_AI_KEY);
+          if (lk) return { key: lk, scope: 'local' };
+        } catch (_) {}
+        return { key: '', scope: 'local' };
+      }
+
+      function setAiKeyStatus(msg, mode) {
+        var el = document.getElementById('ai-key-status');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('is-ok', 'is-err');
+        if (mode === 'ok') el.classList.add('is-ok');
+        else if (mode === 'err') el.classList.add('is-err');
+      }
+
+      function syncAiKeyUi() {
+        var info = getStoredGeminiKey();
+        var model = 'gemini-2.5-flash-lite';
+        var scopePref = info.key ? info.scope : 'local';
+        try {
+          model = localStorage.getItem(LS_AI_MODEL) || sessionStorage.getItem(LS_AI_MODEL) || model;
+          if (!info.key) scopePref = localStorage.getItem(LS_AI_SCOPE) || 'local';
+        } catch (_) {}
+        var keyInp = document.getElementById('ai-gemini-key');
+        var modelSel = document.getElementById('ai-gemini-model');
+        var scopeSel = document.getElementById('ai-key-storage');
+        if (keyInp) keyInp.value = info.key;
+        if (modelSel) modelSel.value = (model === 'gemini-2.5-flash' ? 'gemini-2.5-flash' : 'gemini-2.5-flash-lite');
+        if (scopeSel) scopeSel.value = scopePref === 'session' ? 'session' : 'local';
+        if (info.key) {
+          setAiKeyStatus('로컬 키 저장됨 (' + (info.scope === 'session' ? '이번 세션 전용' : '이 브라우저 유지') + ' · 클라우드 미전송)', 'ok');
+        } else {
+          setAiKeyStatus('등록된 로컬 API 키가 없습니다. (없어도 일반 복습·퀴즈는 모두 동작합니다)', '');
+        }
+      }
+
+      document.getElementById('ai-key-toggle-btn').addEventListener('click', function () {
+        var inp = document.getElementById('ai-gemini-key');
+        if (!inp) return;
+        var show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        this.textContent = show ? '🙈 숨김' : '👁 보기';
+      });
+
+      document.getElementById('ai-key-save-btn').addEventListener('click', function () {
+        var key = (document.getElementById('ai-gemini-key').value || '').trim();
+        var model = document.getElementById('ai-gemini-model').value || 'gemini-2.5-flash-lite';
+        var scope = document.getElementById('ai-key-storage').value === 'session' ? 'session' : 'local';
+        if (!key) {
+          setAiKeyStatus('저장할 API 키를 먼저 입력해 주세요.', 'err');
+          return;
+        }
+        try {
+          localStorage.removeItem(LS_AI_KEY);
+          sessionStorage.removeItem(LS_AI_KEY);
+          if (scope === 'session') sessionStorage.setItem(LS_AI_KEY, key);
+          else localStorage.setItem(LS_AI_KEY, key);
+          localStorage.setItem(LS_AI_MODEL, model);
+          localStorage.setItem(LS_AI_SCOPE, scope);
+        } catch (_) {
+          setAiKeyStatus('브라우저 저장소 접근에 실패했습니다.', 'err');
+          return;
+        }
+        syncAiKeyUi();
+        showToast('로컬 Gemini API 키가 저장되었습니다');
+      });
+
+      document.getElementById('ai-key-clear-btn').addEventListener('click', function () {
+        try {
+          localStorage.removeItem(LS_AI_KEY);
+          sessionStorage.removeItem(LS_AI_KEY);
+        } catch (_) {}
+        syncAiKeyUi();
+        showToast('로컬 API 키가 삭제되었습니다');
+      });
+
+      document.getElementById('ai-key-test-btn').addEventListener('click', async function () {
+        var btn = this;
+        var typedKey = (document.getElementById('ai-gemini-key').value || '').trim();
+        var key = typedKey || getStoredGeminiKey().key;
+        var model = document.getElementById('ai-gemini-model').value || 'gemini-2.5-flash-lite';
+        if (!key) {
+          setAiKeyStatus('테스트할 API 키를 입력하거나 먼저 저장해 주세요.', 'err');
+          return;
+        }
+        btn.disabled = true;
+        setAiKeyStatus('Gemini API 연결 테스트 중...', '');
+        try {
+          var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+          var res = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': key
+            },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: 'Reply with OK only.' }] }],
+              generationConfig: { maxOutputTokens: 16 }
+            })
+          });
+          if (!res.ok) {
+            var errMsg = 'HTTP ' + res.status;
+            try {
+              var ej = await res.json();
+              if (ej && ej.error && ej.error.message) errMsg = ej.error.message;
+            } catch (_) {}
+            setAiKeyStatus('연결 실패: ' + errMsg, 'err');
+          } else {
+            setAiKeyStatus('✓ Gemini API 연결 성공! (' + model + ')', 'ok');
+          }
+        } catch (_) {
+          setAiKeyStatus('네트워크 오류로 연결 테스트에 실패했습니다.', 'err');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+      syncAiKeyUi();
+
       // Hamburger drawer
       var menuToggle = document.getElementById('menu-toggle');
       var mobileDrawer = document.getElementById('mobile-drawer');
@@ -1325,6 +1514,18 @@
 
         var s = await ensureSession();
         if (s && s.user && s.user.id) {
+          var prevUid = '';
+          try { prevUid = localStorage.getItem(LS_UID) || ''; } catch (_) {}
+          if (prevUid && prevUid !== s.user.id) {
+            ['ottsub_cards_prefs', 'ottsub_cards_srs', 'ottsub_cards_daily', 'ottsub_web_srs', 'ottsub_web_cache'].forEach(function (k) {
+              try { localStorage.removeItem(k); } catch (_) {}
+            });
+            state.prefs = Object.assign({}, DEFAULT_PREFS);
+            state.remoteSettingsBase = null;
+            syncUiControls();
+            renderPreview();
+          }
+          try { localStorage.setItem(LS_UID, s.user.id); } catch (_) {}
           document.getElementById('sync-status-sub').textContent = (s.user.email || '로그인됨') + ' · 클라우드 자동 반영';
           try {
             var res = await fetch(SUPABASE_URL + '/rest/v1/user_settings?user_id=eq.' + encodeURIComponent(s.user.id) + '&limit=1', {
@@ -1335,7 +1536,7 @@
               if (Array.isArray(arr) && arr[0] && arr[0].settings && typeof arr[0].settings === 'object') {
                 state.remoteSettingsBase = arr[0].settings;
                 var rp = arr[0].settings.webCardsPrefs;
-                if (rp && (Number(rp.updatedAt) || 0) > (Number(state.prefs.updatedAt) || 0)) {
+                if (rp && (!state.prefs.updatedAt || (Number(rp.updatedAt) || 0) > (Number(state.prefs.updatedAt) || 0))) {
                   state.prefs = Object.assign({}, DEFAULT_PREFS, rp);
                   saveJson(LS_PREFS, state.prefs);
                   syncUiControls();

@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="OttSub 복습" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://lvorikbdqsyiyowwukvd.supabase.co; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://lvorikbdqsyiyowwukvd.supabase.co https://generativelanguage.googleapis.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="referrer" content="no-referrer" />
   <link rel="icon" type="image/png" href="./assets/icon.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
@@ -785,6 +785,47 @@
       margin-top: 8px;
     }
 
+    .ai-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .ai-chip-btn:hover { background: #dbeafe; }
+
+    .ai-explain-box {
+      margin-top: 9px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #0f172a;
+      white-space: pre-wrap;
+      word-break: keep-all;
+    }
+
+    .ai-quiz-exp {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text);
+      word-break: keep-all;
+    }
+
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -1096,6 +1137,7 @@
             </select>
             <button type="button" class="btn btn-sm is-active" id="quiz-mode-mc">4지선다</button>
             <button type="button" class="btn btn-sm" id="quiz-mode-dict">받아쓰기</button>
+            <button type="button" class="btn btn-sm is-hidden" id="quiz-mode-ai">✨ AI 퀴즈</button>
           </div>
           <div style="display:flex; gap:6px; align-items:center;">
             <span id="quiz-score" style="font-size:13px; font-weight:700; color:var(--cobalt);"></span>
@@ -1245,7 +1287,10 @@
         quizQuestions: [],
         quizIdx: 0,
         quizCorrect: 0,
-        quizAnswered: 0
+        quizAnswered: 0,
+        quizLoading: false,
+        quizError: '',
+        aiExplainCache: {}
       };
 
       var authView = document.getElementById('auth-view');
@@ -1320,6 +1365,9 @@
       function clearAllAuthStorage() {
         saveSessionStore(null);
         saveJson(LS_CACHE, null);
+        ['ottsub_cards_prefs', 'ottsub_cards_srs', 'ottsub_cards_daily', 'ottsub_web_srs', 'ottsub_cards_uid'].forEach(function (k) {
+          try { localStorage.removeItem(k); } catch (_) {}
+        });
         try {
           sessionStorage.removeItem(SS_PKCE_VERIFIER);
           sessionStorage.removeItem(SS_REMEMBER);
@@ -1390,6 +1438,54 @@
           window.speechSynthesis.speak(u);
         } catch (_) {
           if (onEnd) onEnd();
+        }
+      }
+
+      function getLocalGeminiConfig() {
+        var key = '';
+        var model = 'gemini-2.5-flash-lite';
+        try { key = sessionStorage.getItem('ottsub_web_gemini_key') || localStorage.getItem('ottsub_web_gemini_key') || ''; } catch (_) {}
+        try { model = localStorage.getItem('ottsub_web_gemini_model') || sessionStorage.getItem('ottsub_web_gemini_model') || model; } catch (_) {}
+        return { key: String(key || '').trim(), model: model === 'gemini-2.5-flash' ? 'gemini-2.5-flash' : 'gemini-2.5-flash-lite' };
+      }
+
+      async function callGeminiApi(prompt, jsonMode) {
+        var cfg = getLocalGeminiConfig();
+        if (!cfg.key) throw new Error('로컬 Gemini API 키가 설정되지 않았습니다.');
+        var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(cfg.model) + ':generateContent';
+        var genCfg = { temperature: jsonMode ? 0.4 : 0.5, maxOutputTokens: jsonMode ? 1400 : 700 };
+        if (jsonMode) genCfg.responseMimeType = 'application/json';
+        var res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: genCfg
+          })
+        });
+        if (!res.ok) {
+          var detail = 'HTTP ' + res.status;
+          try {
+            var ej = await res.json();
+            if (ej && ej.error && ej.error.message) detail = ej.error.message;
+          } catch (_) {}
+          throw new Error(detail);
+        }
+        var data = await res.json();
+        var cand = data && data.candidates && data.candidates[0];
+        var parts = cand && cand.content && cand.content.parts ? cand.content.parts : [];
+        return parts.map(function (p) { return p && p.text ? p.text : ''; }).join('').trim();
+      }
+
+      function syncAiQuizBtnVisibility() {
+        var aiBtn = document.getElementById('quiz-mode-ai');
+        if (!aiBtn) return;
+        var hasKey = Boolean(getLocalGeminiConfig().key);
+        aiBtn.classList.toggle('is-hidden', !hasKey);
+        if (!hasKey && state.quizMode === 'ai') {
+          state.quizMode = 'mc';
+          document.getElementById('quiz-mode-mc').classList.add('is-active');
+          aiBtn.classList.remove('is-active');
         }
       }
 
@@ -1504,6 +1600,7 @@
           id: String(r.client_id || r.id),
           rowId: r.id ? String(r.id) : '',
           sentence: String(r.sentence || ''),
+          pinyin: String(r.pinyin || ''),
           translation: String(r.translation || ''),
           showTitle: String(r.show_title || ''),
           episodeInfo: String(r.episode_info || ''),
@@ -1853,7 +1950,7 @@
           makeMaskClickHandler(primaryEl);
           head.appendChild(primaryEl);
 
-          if (kind === 'vocab' && it.pinyin) {
+          if (it.pinyin) {
             var rdEl = document.createElement('div');
             rdEl.className = 'card-reading' + (state.maskOrig ? ' is-masked' : '');
             rdEl.textContent = it.pinyin;
@@ -1944,7 +2041,54 @@
           var langBadge = document.createElement('span');
           langBadge.textContent = LANG_LABELS[it.lang] || it.lang;
           meta.appendChild(langBadge);
+
+          var aiBox = null;
+          if (getLocalGeminiConfig().key) {
+            var aiExpBtn = document.createElement('button');
+            aiExpBtn.type = 'button';
+            aiExpBtn.className = 'ai-chip-btn';
+            aiExpBtn.textContent = '✨ AI 해설';
+            aiExpBtn.addEventListener('click', async function () {
+              if (!aiBox) return;
+              if (!aiBox.classList.contains('is-hidden') && aiBox.dataset.loaded === '1') {
+                aiBox.classList.add('is-hidden');
+                return;
+              }
+              aiBox.classList.remove('is-hidden');
+              if (state.aiExplainCache[it.id]) {
+                aiBox.textContent = state.aiExplainCache[it.id];
+                aiBox.dataset.loaded = '1';
+                return;
+              }
+              aiExpBtn.disabled = true;
+              aiBox.textContent = '✨ Gemini 해설 생성 중...';
+              try {
+                var targetTxt = kind === 'sentences' ? it.sentence : it.word;
+                var meanTxt = kind === 'sentences' ? it.translation : it.korean;
+                var ctxTxt = kind === 'vocab' && it.sentenceZh ? ('\n예문: ' + it.sentenceZh + (it.sentenceKo ? ' (' + it.sentenceKo + ')' : '')) : '';
+                var prompt = '한국인 외국어 학습자를 위해 아래 ' + (LANG_LABELS[it.lang] || it.lang) + ' 표현을 간결하고 실용적으로 설명해 주세요.\n' +
+                  '대상: ' + targetTxt + (it.pinyin ? ' [' + it.pinyin + ']' : '') + '\n뜻: ' + (meanTxt || '미입력') + ctxTxt +
+                  '\n\n형식:\n1. 핵심 의미·어감\n2. 문법/표현 포인트\n3. 짧은 활용 예문 1개 (원문 + 한국어)';
+                var reply = await callGeminiApi(prompt, false);
+                state.aiExplainCache[it.id] = reply || '응답이 비어 있습니다.';
+                aiBox.textContent = state.aiExplainCache[it.id];
+                aiBox.dataset.loaded = '1';
+              } catch (err) {
+                aiBox.textContent = '해설 생성 실패: ' + ((err && err.message) || '오류');
+              } finally {
+                aiExpBtn.disabled = false;
+              }
+            });
+            meta.appendChild(aiExpBtn);
+          }
+
           card.appendChild(meta);
+
+          if (getLocalGeminiConfig().key) {
+            aiBox = document.createElement('div');
+            aiBox.className = 'ai-explain-box is-hidden';
+            card.appendChild(aiBox);
+          }
 
           container.appendChild(card);
         });
@@ -2006,7 +2150,7 @@
         fEl.textContent = frontTxt;
         box.appendChild(fEl);
 
-        if (src === 'vocab' && item.pinyin) {
+        if (item.pinyin) {
           var rEl = document.createElement('div');
           rEl.className = 'fc-reading';
           rEl.textContent = item.pinyin;
@@ -2133,17 +2277,66 @@
         return a;
       }
 
-      function buildQuiz() {
+      async function buildQuiz() {
+        syncAiQuizBtnVisibility();
         var src = document.getElementById('quiz-source').value;
         var pool = getFilteredItems(src).filter(function (it) {
           var front = src === 'sentences' ? it.sentence : it.word;
           var back = src === 'sentences' ? it.translation : it.korean;
           return Boolean(front && back);
         });
-        state.quizQuestions = shuffleCopy(pool).slice(0, 10);
         state.quizIdx = 0;
         state.quizCorrect = 0;
         state.quizAnswered = 0;
+        state.quizError = '';
+
+        if (state.quizMode === 'ai') {
+          var sample = shuffleCopy(pool).slice(0, 5);
+          state.quizQuestions = [];
+          if (!sample.length) {
+            state.quizLoading = false;
+            renderQuiz();
+            return;
+          }
+          state.quizLoading = true;
+          renderQuiz();
+          try {
+            var rows = sample.map(function (it, idx) {
+              var w = src === 'sentences' ? it.sentence : it.word;
+              var m = src === 'sentences' ? it.translation : it.korean;
+              return (idx + 1) + '. ' + w + ' — 뜻: ' + m + (it.sentenceZh ? ' (예문: ' + it.sentenceZh + ')' : '');
+            }).join('\n');
+            var prompt = '아래 외국어 학습 항목으로 4지선다 복습 문제를 각 1개씩(총 ' + sample.length + '문제) JSON 배열로만 만들어 주세요.\n' +
+              '각 항목 형식: {"question":"문맥 문장이나 상황 질문(빈칸 또는 뜻 맞히기)","choices":["선지1","선지2","선지3","선지4"],"answerIndex":0,"explanation":"짧은 한국어 해설","speak":"원어 발음 텍스트","lang":"zh"}\n' +
+              '학습 항목:\n' + rows;
+            var raw = await callGeminiApi(prompt, true);
+            var parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) throw new Error('형식 오류');
+            state.quizQuestions = parsed.filter(function (q) {
+              return q && q.question && Array.isArray(q.choices) && q.choices.length >= 2;
+            }).map(function (q, idx) {
+              return {
+                isAi: true,
+                question: String(q.question),
+                choices: q.choices.slice(0, 4).map(String),
+                answerIndex: Math.min(Math.max(0, Number(q.answerIndex) || 0), Math.min(q.choices.length, 4) - 1),
+                explanation: String(q.explanation || ''),
+                speak: String(q.speak || (sample[idx] ? (src === 'sentences' ? sample[idx].sentence : sample[idx].word) : '')),
+                lang: String((sample[idx] && sample[idx].lang) || q.lang || 'en')
+              };
+            });
+          } catch (err) {
+            state.quizError = 'AI 퀴즈 생성 실패: ' + ((err && err.message) || '오류');
+            state.quizQuestions = [];
+          } finally {
+            state.quizLoading = false;
+            renderQuiz();
+          }
+          return;
+        }
+
+        state.quizLoading = false;
+        state.quizQuestions = shuffleCopy(pool).slice(0, 10);
         renderQuiz();
       }
 
@@ -2155,6 +2348,30 @@
 
         var qs = state.quizQuestions;
         scoreEl.textContent = qs.length ? (state.quizCorrect + ' / ' + state.quizAnswered) : '';
+
+        if (state.quizLoading) {
+          var loadBox = document.createElement('div');
+          loadBox.className = 'empty-box';
+          loadBox.textContent = '✨ Gemini가 문맥 기반 AI 복습 퀴즈를 출제 중입니다...';
+          stage.appendChild(loadBox);
+          return;
+        }
+
+        if (state.quizError) {
+          var errBox = document.createElement('div');
+          errBox.className = 'empty-box';
+          errBox.textContent = state.quizError;
+          var retryBtn = document.createElement('button');
+          retryBtn.type = 'button';
+          retryBtn.className = 'btn btn-primary btn-sm';
+          retryBtn.style.marginTop = '10px';
+          retryBtn.textContent = '다시 시도';
+          retryBtn.addEventListener('click', buildQuiz);
+          errBox.appendChild(document.createElement('br'));
+          errBox.appendChild(retryBtn);
+          stage.appendChild(errBox);
+          return;
+        }
 
         if (!qs.length) {
           var empty = document.createElement('div');
@@ -2183,6 +2400,78 @@
         }
 
         var q = qs[state.quizIdx];
+        if (q.isAi) {
+          var aiMeta = document.createElement('div');
+          aiMeta.style.cssText = 'font-size:12.5px;color:var(--muted);text-align:center;';
+          aiMeta.textContent = '✨ AI 문제 ' + (state.quizIdx + 1) + ' / ' + qs.length;
+          stage.appendChild(aiMeta);
+
+          var aiQEl = document.createElement('div');
+          aiQEl.className = 'quiz-q';
+          aiQEl.style.fontSize = '17px';
+          aiQEl.style.lineHeight = '1.5';
+          aiQEl.textContent = q.question;
+          stage.appendChild(aiQEl);
+
+          if (q.speak) {
+            var aiSub = document.createElement('div');
+            aiSub.className = 'quiz-sub';
+            var aiSpk = document.createElement('button');
+            aiSpk.type = 'button';
+            aiSpk.className = 'btn btn-sm';
+            setSpeakerButtonContent(aiSpk, '원어 발음 듣기');
+            aiSpk.addEventListener('click', function () { speakText(q.speak, q.lang); });
+            aiSub.appendChild(aiSpk);
+            stage.appendChild(aiSub);
+          }
+
+          var aiOpts = document.createElement('div');
+          aiOpts.className = 'quiz-opts';
+          var aiLocked = false;
+          var expDiv = document.createElement('div');
+          expDiv.className = 'ai-quiz-exp is-hidden';
+          var nextWrap = document.createElement('div');
+          nextWrap.style.cssText = 'margin-top:10px;text-align:center;';
+          nextWrap.className = 'is-hidden';
+          var nextAiBtn = document.createElement('button');
+          nextAiBtn.type = 'button';
+          nextAiBtn.className = 'btn btn-primary btn-sm';
+          nextAiBtn.textContent = state.quizIdx + 1 < qs.length ? '다음 문제 →' : '결과 보기 →';
+          nextAiBtn.addEventListener('click', function () {
+            state.quizIdx++;
+            renderQuiz();
+          });
+          nextWrap.appendChild(nextAiBtn);
+
+          q.choices.forEach(function (ch, cIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'quiz-opt';
+            btn.textContent = ch;
+            btn.addEventListener('click', function () {
+              if (aiLocked) return;
+              aiLocked = true;
+              state.quizAnswered++;
+              var ok = cIdx === q.answerIndex;
+              if (ok) state.quizCorrect++;
+              Array.prototype.slice.call(aiOpts.children).forEach(function (b, bi) {
+                if (bi === q.answerIndex) b.classList.add('is-correct');
+                else if (b === btn && !ok) b.classList.add('is-wrong');
+              });
+              scoreEl.textContent = state.quizCorrect + ' / ' + state.quizAnswered;
+              if (q.explanation) {
+                expDiv.textContent = (ok ? '✓ 정답! ' : '✗ 오답 · ') + q.explanation;
+                expDiv.classList.remove('is-hidden');
+              }
+              nextWrap.classList.remove('is-hidden');
+            });
+            aiOpts.appendChild(btn);
+          });
+          stage.appendChild(aiOpts);
+          stage.appendChild(expDiv);
+          stage.appendChild(nextWrap);
+          return;
+        }
         var front = src === 'sentences' ? q.sentence : q.word;
         var answer = src === 'sentences' ? q.translation : q.korean;
 
@@ -2628,14 +2917,24 @@
         state.quizMode = 'mc';
         this.classList.add('is-active');
         document.getElementById('quiz-mode-dict').classList.remove('is-active');
+        document.getElementById('quiz-mode-ai').classList.remove('is-active');
         buildQuiz();
       });
       document.getElementById('quiz-mode-dict').addEventListener('click', function () {
         state.quizMode = 'dict';
         this.classList.add('is-active');
         document.getElementById('quiz-mode-mc').classList.remove('is-active');
+        document.getElementById('quiz-mode-ai').classList.remove('is-active');
         buildQuiz();
       });
+      document.getElementById('quiz-mode-ai').addEventListener('click', function () {
+        state.quizMode = 'ai';
+        this.classList.add('is-active');
+        document.getElementById('quiz-mode-mc').classList.remove('is-active');
+        document.getElementById('quiz-mode-dict').classList.remove('is-active');
+        buildQuiz();
+      });
+      syncAiQuizBtnVisibility();
 
       Array.prototype.slice.call(document.querySelectorAll('.nav-tab')).forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -2722,6 +3021,16 @@
 
         var valid = await ensureSession();
         if (valid) {
+          if (valid.user && valid.user.id) {
+            var prevUid = '';
+            try { prevUid = localStorage.getItem('ottsub_cards_uid') || ''; } catch (_) {}
+            if (prevUid && prevUid !== valid.user.id) {
+              ['ottsub_cards_prefs', 'ottsub_cards_srs', 'ottsub_cards_daily', 'ottsub_web_srs', 'ottsub_web_cache'].forEach(function (k) {
+                try { localStorage.removeItem(k); } catch (_) {}
+              });
+            }
+            try { localStorage.setItem('ottsub_cards_uid', valid.user.id); } catch (_) {}
+          }
           var cached = getRememberMe() ? loadJson(LS_CACHE, null) : null;
           if (cached) {
             state.vocab = Array.isArray(cached.vocab) ? cached.vocab : [];
