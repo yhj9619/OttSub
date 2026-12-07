@@ -1538,7 +1538,8 @@
           var data = await res.json();
           var cand = data && data.candidates && data.candidates[0];
           var parts = cand && cand.content && cand.content.parts ? cand.content.parts : [];
-          return parts.map(function (p) { return p && p.text ? p.text : ''; }).join('').trim();
+          var nonThought = parts.filter(function (p) { return p && !p.thought && p.text; }).map(function (p) { return p.text; }).join('').trim();
+          return nonThought || parts.map(function (p) { return p && p.text ? p.text : ''; }).join('').trim();
         }
         throw new Error(lastDetail);
       }
