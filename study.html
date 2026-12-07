@@ -81,6 +81,11 @@
     }
 
     .brand > div { min-width: 0; }
+    .brand-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     .brand img {
       width: 26px;
@@ -906,7 +911,7 @@
       <a class="brand" href="./index.html">
         <img src="./assets/icon.png" alt="OttSub" />
         <div>
-          <div>OttSub 모바일 복습</div>
+          <div class="brand-title">OttSub 모바일 복습</div>
           <div class="brand-sub" id="header-user-sub">PC 확장과 클라우드 자동 연동</div>
         </div>
       </a>
