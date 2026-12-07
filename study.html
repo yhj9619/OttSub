@@ -173,6 +173,8 @@
       text-align: left;
       font-family: inherit;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .drawer-link:hover { background: var(--soft); text-decoration: none; }
     .drawer-link.active {
@@ -598,12 +600,21 @@
     .card-meta {
       margin-top: 8px;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
       font-size: 12px;
       color: var(--muted);
+    }
+
+    .card-meta-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      margin-left: auto;
+      white-space: nowrap;
     }
 
     .show-tag {
@@ -612,6 +623,8 @@
       border-radius: 999px;
       background: var(--soft);
       border: 1px solid var(--line);
+      flex: 0 1 auto;
+      min-width: 0;
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -798,6 +811,8 @@
       font-weight: 700;
       font-family: inherit;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .ai-chip-btn:hover { background: #dbeafe; }
 
@@ -2159,11 +2174,15 @@
           if (kind === 'sentences' && it.episodeInfo) metaTxt += ' · ' + it.episodeInfo;
           if (kind === 'sentences' && it.timestamp) metaTxt += ' · ' + it.timestamp;
           tag.textContent = metaTxt;
+          tag.title = metaTxt;
           meta.appendChild(tag);
+
+          var metaRight = document.createElement('div');
+          metaRight.className = 'card-meta-right';
 
           var langBadge = document.createElement('span');
           langBadge.textContent = LANG_LABELS[it.lang] || it.lang;
-          meta.appendChild(langBadge);
+          metaRight.appendChild(langBadge);
 
           var aiBox = null;
           if (getLocalGeminiConfig().key) {
@@ -2202,9 +2221,10 @@
                 aiExpBtn.disabled = false;
               }
             });
-            meta.appendChild(aiExpBtn);
+            metaRight.appendChild(aiExpBtn);
           }
 
+          meta.appendChild(metaRight);
           card.appendChild(meta);
 
           if (getLocalGeminiConfig().key) {
