@@ -3,6 +3,9 @@
 Netflix · Disney+ · YouTube · 쿠팡플레이에서 다국어 이중 자막, 마우스 호버 즉시 사전, 클라우드 동기화 단어장·표현 노트를 제공하는 Chrome · Microsoft Edge 확장 프로그램의 공식 웹페이지 저장소입니다.
 
 - **공식 안내 페이지**: https://yhj9619.github.io/OttSub/
+- **사용 설명서**: https://yhj9619.github.io/OttSub/manual.html
+- **자주 묻는 질문 (FAQ)**: https://yhj9619.github.io/OttSub/faq.html
+- **모바일 복습 웹앱**: https://yhj9619.github.io/OttSub/study.html
 - **소개 영상 (YouTube)**: https://youtu.be/MXD-oMK5a8o
 - **개인정보처리방침**: https://yhj9619.github.io/OttSub/privacy.html
 - **서비스 약관**: https://yhj9619.github.io/OttSub/terms.html

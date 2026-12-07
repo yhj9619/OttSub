@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>OttSub 모바일 복습 — 클라우드 단어장 · 표현 노트 · 퀴즈</title>
+  <meta name="description" content="PC OttSub 확장프로그램과 클라우드로 연동해 스마트폰에서 단어장, 표현 노트, 플래시카드·연속 듣기, 퀴즈를 복습하는 모바일 웹앱" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="OttSub 복습" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://lvorikbdqsyiyowwukvd.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="referrer" content="no-referrer" />
+  <link rel="icon" type="image/png" href="./assets/icon.png" />
+  <link rel="apple-touch-icon" href="./assets/icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --soft: #f1f5f9;
+      --line: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --cobalt: #2563eb;
+      --cobalt-dark: #1d4ed8;
+      --cobalt-soft: #eff6ff;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --nav-h: 64px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      word-break: keep-all;
+      overflow-x: clip;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 18px);
+    }
+
+    a { color: var(--cobalt); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .app-header-inner {
+      width: min(820px, 100%);
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text);
+      min-width: 0;
+    }
+
+    .brand > div { min-width: 0; }
+
+    .brand img {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .wrap {
+      width: min(820px, 100%);
+      margin: 0 auto;
+      padding: 14px 16px 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:hover { background: var(--soft); }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; min-height: 32px; border-radius: 8px; }
+    .btn-primary { background: var(--cobalt); border-color: var(--cobalt); color: #ffffff; }
+    .btn-primary:hover { background: var(--cobalt-dark); }
+    .btn-success { background: var(--green); border-color: var(--green); color: #ffffff; }
+    .btn-danger { color: var(--red); border-color: #fecaca; background: #fff5f5; }
+    .btn-ghost { border-color: transparent; background: transparent; color: var(--muted); }
+    .btn.is-active { background: var(--cobalt-soft); border-color: #93c5fd; color: var(--cobalt); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .is-hidden { display: none !important; }
+
+    .pwa-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      background: var(--cobalt-soft);
+      border: 1px solid #bfdbfe;
+      font-size: 12.8px;
+      color: #1e3a8a;
+    }
+
+    .auth-card {
+      max-width: 440px;
+      margin: 22px auto;
+      padding: 24px 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+
+    .auth-card h1 {
+      margin: 0 0 6px;
+      font-size: 21px;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-card p.lead {
+      margin: 0 0 18px;
+      font-size: 13.8px;
+      color: var(--muted);
+    }
+
+    .google-btn {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 14.5px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .google-btn:hover { background: var(--soft); }
+
+    .g-badge {
+      display: inline-flex;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      background: #eff6ff;
+      color: #2563eb;
+      border: 1px solid #bfdbfe;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--cobalt);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .auth-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .remember-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--cobalt);
+      cursor: pointer;
+    }
+
+    .auth-note {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--soft);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      background: var(--soft);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .status-msg.is-error {
+      background: var(--red-soft);
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .stats-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .stats-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .stat-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--soft);
+      color: var(--text);
+    }
+
+    .stat-pill.due { background: var(--cobalt-soft); color: var(--cobalt); }
+    .stat-pill.done { background: var(--green-soft); color: var(--green); }
+
+    .chip-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .chip-scroll::-webkit-scrollbar { display: none; }
+
+    .lang-chip {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lang-chip.is-active {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #ffffff;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .filter-search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .study-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+
+    .item-card.is-mastered {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-head {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .card-word {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .card-sentence {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .card-reading {
+      font-size: 13px;
+      color: var(--cobalt);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .icon-btn:hover { background: var(--soft); }
+    .icon-btn.is-done { background: var(--green-soft); border-color: #86efac; color: var(--green); }
+
+    .card-ko {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--soft);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .card-ko:empty::before {
+      content: '탭하여 뜻 입력...';
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .card-ctx {
+      margin-top: 8px;
+      padding-left: 9px;
+      border-left: 2px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .card-meta {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .show-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .is-masked {
+      filter: blur(6px);
+      user-select: none;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .is-masked.is-peeked {
+      filter: none;
+    }
+
+    .study-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .study-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .flashcard-box {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 24px 18px;
+      text-align: center;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      cursor: pointer;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+    }
+
+    .fc-front {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .fc-front.is-sentence {
+      font-size: 20px;
+    }
+
+    .fc-reading {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--cobalt);
+    }
+
+    .fc-back {
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+      width: 100%;
+    }
+
+    .fc-ko {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--cobalt-dark);
+    }
+
+    .fc-ctx {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .fc-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .srs-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .srs-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .srs-btn.again { color: var(--red); border-color: #fecaca; background: #fff5f5; }
+    .srs-btn.good { color: var(--cobalt); border-color: #bfdbfe; background: var(--cobalt-soft); }
+    .srs-btn.easy { color: var(--green); border-color: #bbf7d0; background: #f0fdf4; }
+
+    .fc-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 8px;
+    }
+
+    .quiz-q {
+      font-size: 22px;
+      font-weight: 800;
+      text-align: center;
+      margin: 12px 0 6px;
+    }
+
+    .quiz-sub {
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .quiz-opts {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quiz-opt.is-correct {
+      background: var(--green-soft);
+      border-color: #86efac;
+      color: #14532d;
+    }
+
+    .quiz-opt.is-wrong {
+      background: var(--red-soft);
+      border-color: #fecaca;
+      color: #7f1d1d;
+    }
+
+    .dict-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .bottom-nav-inner {
+      width: min(820px, 100%);
+      height: var(--nav-h);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .nav-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-tab .nav-ico {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .nav-tab.is-active {
+      color: var(--cobalt);
+      font-weight: 800;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 14px);
+      transform: translateX(-50%);
+      z-index: 80;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      pointer-events: none;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 36px 16px;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    @media (min-width: 680px) {
+      .quiz-opts { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 420px) {
+      .app-header-inner { padding: 8px 12px; gap: 6px; }
+      .brand { font-size: 14.5px; gap: 7px; }
+      .brand img { width: 22px; height: 22px; }
+      .brand-sub { font-size: 11px; }
+      .header-actions { gap: 4px; }
+      .btn-sm { padding: 5px 8px; font-size: 12px; }
+      .wrap { padding: 12px 12px 0; }
+      .filter-grid { gap: 6px; }
+      .srs-btn { padding: 9px 4px; font-size: 12.5px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <a class="brand" href="./index.html">
+        <img src="./assets/icon.png" alt="OttSub" />
+        <div>
+          <div>OttSub 모바일 복습</div>
+          <div class="brand-sub" id="header-user-sub">PC 확장과 클라우드 자동 연동</div>
+        </div>
+      </a>
+      <div class="header-actions">
+        <button type="button" class="btn btn-sm is-hidden" id="sync-btn">동기화</button>
+        <button type="button" class="btn btn-sm is-hidden" id="signout-btn">로그아웃</button>
+        <a class="btn btn-sm" href="./faq.html">FAQ</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="pwa-banner is-hidden" id="pwa-banner">
+      <span><strong>앱처럼 쓰기:</strong> Safari <code>공유 → 홈 화면에 추가</code> 또는 Chrome <code>앱 설치</code>를 누르면 바로 실행할 수 있어요.</span>
+      <button type="button" class="btn btn-sm" id="pwa-dismiss-btn">닫기</button>
+    </div>
+
+    <!-- Login View -->
+    <section class="auth-card" id="auth-view">
+      <h1>OttSub 클라우드 로그인</h1>
+      <p class="lead">PC Chrome·Edge 확장프로그램에서 로그인한 같은 계정으로 접속하면 저장한 단어장과 표현 노트를 스마트폰에서 바로 복습할 수 있습니다.</p>
+
+      <button type="button" class="google-btn" id="google-login-btn">
+        <span class="g-badge">G</span>
+        <span>Google 계정으로 계속하기</span>
+      </button>
+
+      <div class="divider"><span>또는 이메일로 로그인</span></div>
+
+      <form class="field-stack" id="email-auth-form">
+        <input type="email" class="input" id="email-input" placeholder="이메일 주소" autocomplete="email" required />
+        <input type="password" class="input" id="password-input" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" required />
+        <div class="auth-btns">
+          <button type="submit" class="btn btn-primary" id="email-signin-btn">로그인</button>
+          <button type="button" class="btn" id="email-signup-btn">회원가입</button>
+        </div>
+      </form>
+
+      <label class="remember-row">
+        <input type="checkbox" id="remember-me" checked />
+        <span>이 기기에서 로그인 유지 (공용 PC에서는 체크 해제)</span>
+      </label>
+
+      <div class="status-msg is-hidden" id="auth-status"></div>
+
+      <div class="auth-note">
+        <strong>안내:</strong> 영상 시청 중 이중 자막·단어 저장은 PC용 Chrome·Edge 확장프로그램에서 동작하며, 이 페이지는 저장된 데이터를 모바일·태블릿에서 양방향 동기화로 복습하기 위한 웹앱입니다. (<a href="./manual.html">사용 설명서</a>)
+      </div>
+    </section>
+
+    <!-- Logged-in App View -->
+    <section class="is-hidden" id="app-view">
+      <div class="stats-strip">
+        <div class="stats-pills" id="stats-pills"></div>
+        <span id="last-synced-label" style="color: var(--muted); font-size: 12px;"></span>
+      </div>
+
+      <!-- List Filter Controls (used on vocab & sentences tabs) -->
+      <div id="list-controls">
+        <div class="chip-scroll" id="lang-chips"></div>
+        <div class="filter-grid">
+          <select class="select" id="show-filter" aria-label="작품 필터">
+            <option value="all">전체 작품</option>
+          </select>
+          <select class="select" id="mastery-filter" aria-label="암기 상태 필터">
+            <option value="all">전체 상태</option>
+            <option value="due">오늘의 복습 (SRS)</option>
+            <option value="learning">복습 중 (미암기)</option>
+            <option value="mastered">외움 ✓</option>
+          </select>
+        </div>
+        <div class="filter-search-row">
+          <input type="search" class="input" id="search-input" placeholder="단어, 뜻, 예문, 작품명 검색..." />
+          <button type="button" class="btn btn-sm is-hidden" id="reset-filter-btn">초기화</button>
+        </div>
+        <div class="study-toggles" id="study-toggles">
+          <button type="button" class="btn btn-sm" id="mask-orig-btn">원문 가리기</button>
+          <button type="button" class="btn btn-sm" id="mask-ko-btn">뜻 가리기</button>
+          <span id="filtered-count-label" style="margin-left: auto; font-size: 12.5px; color: var(--muted);"></span>
+        </div>
+      </div>
+
+      <!-- Tab: Vocab & Sentences -->
+      <div id="tab-list">
+        <div class="card-list" id="card-list"></div>
+      </div>
+
+      <!-- Tab: Flashcards -->
+      <div class="is-hidden study-panel" id="tab-flashcard">
+        <div class="study-bar">
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select class="select" id="fc-source" style="width:auto; padding:6px 10px; font-size:13px;">
+              <option value="vocab">단어장 덱</option>
+              <option value="sentences">표현 노트 덱</option>
+            </select>
+            <span id="fc-progress" style="font-size:13px; color:var(--muted); font-weight:700;"></span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-sm" id="fc-autoplay-btn">▶ 연속 듣기</button>
+            <button type="button" class="btn btn-sm" id="fc-shuffle-btn">섞기</button>
+          </div>
+        </div>
+        <div id="fc-stage"></div>
+      </div>
+
+      <!-- Tab: Quiz -->
+      <div class="is-hidden study-panel" id="tab-quiz">
+        <div class="study-bar">
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select class="select" id="quiz-source" style="width:auto; padding:6px 10px; font-size:13px;">
+              <option value="vocab">단어장 퀴즈</option>
+              <option value="sentences">표현 노트 퀴즈</option>
+            </select>
+            <button type="button" class="btn btn-sm is-active" id="quiz-mode-mc">4지선다</button>
+            <button type="button" class="btn btn-sm" id="quiz-mode-dict">받아쓰기</button>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span id="quiz-score" style="font-size:13px; font-weight:700; color:var(--cobalt);"></span>
+            <button type="button" class="btn btn-sm" id="quiz-new-btn">새 문제</button>
+          </div>
+        </div>
+        <div id="quiz-stage"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav is-hidden" id="bottom-nav" aria-label="하단 메뉴">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-tab is-active" data-tab="vocab">
+        <span class="nav-ico">📖</span>
+        <span>단어장</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="sentences">
+        <span class="nav-ico">💬</span>
+        <span>표현 노트</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="flashcard">
+        <span class="nav-ico">🗂️</span>
+        <span>플래시카드</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="quiz">
+        <span class="nav-ico">✏️</span>
+        <span>퀴즈</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="toast is-hidden" id="toast" role="status"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var SUPABASE_URL = 'https://lvorikbdqsyiyowwukvd.supabase.co';
+      var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx2b3Jpa2JkcXN5aXlvd3d1a3ZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMDM5MzgsImV4cCI6MjExMTg3OTkzOH0.7RcwrRGP85NdLEmTe6stDaiH-oeqYwuIK1NnBIgBh9A';
+
+      var LS_SESSION = 'ottsub_web_session';
+      var LS_CACHE = 'ottsub_web_cache';
+      var LS_SRS = 'ottsub_web_srs';
+      var LS_PWA_DISMISSED = 'ottsub_pwa_dismissed';
+      var SS_PKCE_VERIFIER = 'ottsub_pkce_verifier';
+      var SS_REMEMBER = 'ottsub_remember_pref';
+
+      function clearChildren(el) {
+        if (!el) return;
+        while (el.firstChild) el.removeChild(el.firstChild);
+      }
+
+      function createSpeakerSvg() {
+        var ns = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', '16');
+        svg.setAttribute('height', '16');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        var poly = document.createElementNS(ns, 'polygon');
+        poly.setAttribute('points', '11 5 6 9 2 9 2 15 6 15 11 19 11 5');
+        var p1 = document.createElementNS(ns, 'path');
+        p1.setAttribute('d', 'M15.54 8.46a5 5 0 0 1 0 7.07');
+        var p2 = document.createElementNS(ns, 'path');
+        p2.setAttribute('d', 'M19.07 4.93a10 10 0 0 1 0 14.14');
+        svg.appendChild(poly);
+        svg.appendChild(p1);
+        svg.appendChild(p2);
+        return svg;
+      }
+
+      function setSpeakerButtonContent(btn, labelText) {
+        clearChildren(btn);
+        btn.appendChild(createSpeakerSvg());
+        if (labelText) {
+          var sp = document.createElement('span');
+          sp.textContent = labelText;
+          btn.appendChild(sp);
+        }
+      }
+
+      var LANG_LABELS = {
+        all: '전체',
+        'zh-Hans': '중국어(간체)',
+        'zh-Hant': '중국어(번체)',
+        zh: '중국어',
+        ja: '일본어',
+        en: '영어',
+        es: '스페인어',
+        fr: '프랑스어',
+        de: '독일어',
+        other: '기타'
+      };
+
+      var TTS_LOCALE = {
+        'zh-hans': 'zh-CN',
+        'zh-cn': 'zh-CN',
+        'zh-hant': 'zh-TW',
+        'zh-tw': 'zh-TW',
+        zh: 'zh-CN',
+        ja: 'ja-JP',
+        en: 'en-US',
+        es: 'es-ES',
+        fr: 'fr-FR',
+        de: 'de-DE',
+        it: 'it-IT',
+        pt: 'pt-BR',
+        ru: 'ru-RU'
+      };
+
+      var state = {
+        session: null,
+        vocab: [],
+        sentences: [],
+        srs: {},
+        activeTab: 'vocab',
+        langFilter: 'all',
+        showFilter: 'all',
+        masteryFilter: 'all',
+        search: '',
+        maskOrig: false,
+        maskKo: false,
+        lastSyncedAt: '',
+        fcIndex: 0,
+        fcFlipped: false,
+        fcOrder: [],
+        autoplay: false,
+        autoplayTimer: null,
+        quizMode: 'mc',
+        quizQuestions: [],
+        quizIdx: 0,
+        quizCorrect: 0,
+        quizAnswered: 0
+      };
+
+      var authView = document.getElementById('auth-view');
+      var appView = document.getElementById('app-view');
+      var bottomNav = document.getElementById('bottom-nav');
+      var syncBtn = document.getElementById('sync-btn');
+      var signoutBtn = document.getElementById('signout-btn');
+      var headerSub = document.getElementById('header-user-sub');
+      var authStatus = document.getElementById('auth-status');
+      var pwaBanner = document.getElementById('pwa-banner');
+
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('is-hidden');
+        clearTimeout(el._t);
+        el._t = setTimeout(function () { el.classList.add('is-hidden'); }, 2300);
+      }
+
+      function setAuthStatus(msg, isError) {
+        if (!msg) {
+          authStatus.classList.add('is-hidden');
+          authStatus.textContent = '';
+          return;
+        }
+        authStatus.textContent = msg;
+        authStatus.classList.toggle('is-error', Boolean(isError));
+        authStatus.classList.remove('is-hidden');
+      }
+
+      function loadJson(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function getRememberMe() {
+        try {
+          var pref = sessionStorage.getItem(SS_REMEMBER);
+          if (pref === '0') return false;
+          if (pref === '1') return true;
+        } catch (_) {}
+        var el = document.getElementById('remember-me');
+        return el ? Boolean(el.checked) : true;
+      }
+
+      function saveSessionStore(session) {
+        try { localStorage.removeItem(LS_SESSION); } catch (_) {}
+        try { sessionStorage.removeItem(LS_SESSION); } catch (_) {}
+        if (!session) return;
+        var store = getRememberMe() ? localStorage : sessionStorage;
+        try { store.setItem(LS_SESSION, JSON.stringify(session)); } catch (_) {}
+      }
+
+      function loadSessionStore() {
+        try {
+          var ss = sessionStorage.getItem(LS_SESSION);
+          if (ss) return JSON.parse(ss);
+        } catch (_) {}
+        return loadJson(LS_SESSION, null);
+      }
+
+      function saveCacheStore(data) {
+        try { localStorage.removeItem(LS_CACHE); } catch (_) {}
+        if (!data || !getRememberMe()) return;
+        saveJson(LS_CACHE, data);
+      }
+
+      function clearAllAuthStorage() {
+        saveSessionStore(null);
+        saveJson(LS_CACHE, null);
+        try {
+          sessionStorage.removeItem(SS_PKCE_VERIFIER);
+          sessionStorage.removeItem(SS_REMEMBER);
+        } catch (_) {}
+      }
+
+      function base64UrlEncode(bytes) {
+        var bin = '';
+        for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      async function generatePkcePair() {
+        if (!window.crypto || !window.crypto.getRandomValues || !window.crypto.subtle) {
+          return null;
+        }
+        var raw = new Uint8Array(48);
+        window.crypto.getRandomValues(raw);
+        var verifier = base64UrlEncode(raw);
+        var encoded = new TextEncoder().encode(verifier);
+        var digest = await window.crypto.subtle.digest('SHA-256', encoded);
+        var challenge = base64UrlEncode(new Uint8Array(digest));
+        return { verifier: verifier, challenge: challenge };
+      }
+
+      function saveJson(key, val) {
+        try {
+          if (val === null) localStorage.removeItem(key);
+          else localStorage.setItem(key, JSON.stringify(val));
+        } catch (_) {}
+      }
+
+      function normalizeLangKey(lang) {
+        var s = String(lang || '').trim();
+        if (!s) return 'other';
+        var low = s.toLowerCase();
+        if (low === 'zh-hans' || low === 'zh-cn' || low === 'zh-sg') return 'zh-Hans';
+        if (low === 'zh-hant' || low === 'zh-tw' || low === 'zh-hk') return 'zh-Hant';
+        var base = low.split(/[-_]/)[0];
+        if (LANG_LABELS[base]) return base;
+        return LANG_LABELS[s] ? s : 'other';
+      }
+
+      function getTtsLocale(lang) {
+        var low = String(lang || '').trim().toLowerCase().replace(/_/g, '-');
+        if (TTS_LOCALE[low]) return TTS_LOCALE[low];
+        var base = low.split('-')[0];
+        return TTS_LOCALE[base] || 'en-US';
+      }
+
+      function speakText(text, lang, onEnd) {
+        if (!text || !('speechSynthesis' in window)) {
+          if (onEnd) onEnd();
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(String(text));
+          u.lang = getTtsLocale(lang);
+          u.rate = 0.95;
+          if (onEnd) {
+            var done = false;
+            var finish = function () { if (!done) { done = true; onEnd(); } };
+            u.onend = finish;
+            u.onerror = finish;
+            setTimeout(finish, 6000);
+          }
+          window.speechSynthesis.speak(u);
+        } catch (_) {
+          if (onEnd) onEnd();
+        }
+      }
+
+      function buildSession(data) {
+        if (!data || !data.access_token || !data.user || !data.user.id) return null;
+        return {
+          access_token: data.access_token,
+          refresh_token: data.refresh_token || '',
+          expires_at: Date.now() + (Number(data.expires_in) || 3600) * 1000,
+          user: { id: data.user.id, email: data.user.email || '' }
+        };
+      }
+
+      function extractAuthError(json, status) {
+        if (json && typeof json === 'object') {
+          var m = json.error_description || json.msg || json.message || json.error || '';
+          if (typeof m === 'string' && m.trim()) {
+            if (/invalid login credentials/i.test(m)) return '이메일 또는 비밀번호가 올바르지 않습니다.';
+            if (/email not confirmed/i.test(m)) return '이메일 인증이 필요합니다. 메일함을 확인해 주세요.';
+            if (/user already registered/i.test(m)) return '이미 가입된 이메일입니다. 로그인해 주세요.';
+            if (/password should be at least/i.test(m)) return '비밀번호는 최소 6자 이상 입력해 주세요.';
+            return m.trim();
+          }
+        }
+        return '요청 실패 (HTTP ' + (status || 'ERR') + ')';
+      }
+
+      async function authFetch(path, opts) {
+        var res = await fetch(SUPABASE_URL + path, {
+          method: (opts && opts.method) || 'GET',
+          headers: Object.assign({
+            apikey: SUPABASE_ANON_KEY,
+            'Content-Type': 'application/json'
+          }, (opts && opts.headers) || {}),
+          body: opts && opts.body ? JSON.stringify(opts.body) : undefined
+        });
+        var data = null;
+        try { data = await res.json(); } catch (_) {}
+        if (!res.ok) {
+          return { ok: false, status: res.status, error: extractAuthError(data, res.status) };
+        }
+        return { ok: true, data: data };
+      }
+
+      async function ensureSession() {
+        var s = state.session || loadSessionStore();
+        if (!s || !s.access_token) return null;
+        if (s.expires_at && Date.now() < s.expires_at - 60000) {
+          state.session = s;
+          return s;
+        }
+        if (!s.refresh_token) return null;
+        var res = await authFetch('/auth/v1/token?grant_type=refresh_token', {
+          method: 'POST',
+          body: { refresh_token: s.refresh_token }
+        });
+        if (!res.ok) {
+          state.session = null;
+          saveSessionStore(null);
+          return null;
+        }
+        var next = buildSession(res.data);
+        state.session = next;
+        saveSessionStore(next);
+        return next;
+      }
+
+      async function restFetch(path, opts) {
+        var s = await ensureSession();
+        if (!s) return { ok: false, error: '로그인이 만료되었습니다. 다시 로그인해 주세요.' };
+        var res = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
+          method: (opts && opts.method) || 'GET',
+          headers: Object.assign({
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: 'Bearer ' + s.access_token,
+            'Content-Type': 'application/json'
+          }, (opts && opts.headers) || {}),
+          body: opts && opts.body !== undefined ? JSON.stringify(opts.body) : undefined
+        });
+        if (!res.ok) {
+          var detail = 'HTTP ' + res.status;
+          try {
+            var j = await res.json();
+            if (j && (j.message || j.hint)) detail = j.message || j.hint;
+          } catch (_) {}
+          return { ok: false, status: res.status, error: detail };
+        }
+        if (res.status === 204) return { ok: true, data: null };
+        var txt = await res.text();
+        if (!txt) return { ok: true, data: null };
+        try { return { ok: true, data: JSON.parse(txt) }; } catch (_) { return { ok: true, data: null }; }
+      }
+
+      function mapVocabRow(r) {
+        return {
+          id: String(r.client_id || r.id),
+          word: String(r.word || ''),
+          lang: normalizeLangKey(r.lang),
+          pinyin: String(r.pinyin || ''),
+          korean: String(r.korean || ''),
+          sentenceZh: String(r.sentence_zh || ''),
+          sentenceKo: String(r.sentence_ko || ''),
+          showTitle: String(r.show_title || ''),
+          mastered: Boolean(r.mastered),
+          savedAt: r.saved_at || ''
+        };
+      }
+
+      function mapSentenceRow(r) {
+        return {
+          id: String(r.client_id || r.id),
+          sentence: String(r.sentence || ''),
+          translation: String(r.translation || ''),
+          showTitle: String(r.show_title || ''),
+          episodeInfo: String(r.episode_info || ''),
+          timestamp: String(r.timestamp_text || ''),
+          sourceUrl: String(r.source_url || ''),
+          lang: normalizeLangKey(r.lang),
+          mastered: Boolean(r.mastered),
+          savedAt: r.saved_at || ''
+        };
+      }
+
+      async function syncFromCloud(quiet) {
+        syncBtn.disabled = true;
+        syncBtn.textContent = '동기화 중...';
+        try {
+          var results = await Promise.all([
+            restFetch('vocab_items?select=*&order=saved_at.desc&limit=5000'),
+            restFetch('sentence_items?select=*&order=saved_at.desc&limit=5000')
+          ]);
+          var vRes = results[0];
+          var sRes = results[1];
+          if (!vRes.ok || !sRes.ok) {
+            if (!quiet) showToast((vRes.error || sRes.error || '동기화 실패'));
+            return false;
+          }
+          state.vocab = (Array.isArray(vRes.data) ? vRes.data : []).map(mapVocabRow);
+          state.sentences = (Array.isArray(sRes.data) ? sRes.data : []).map(mapSentenceRow);
+          state.lastSyncedAt = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+          saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
+          if (!quiet) showToast('클라우드 동기화 완료');
+          renderAll();
+          return true;
+        } finally {
+          syncBtn.disabled = false;
+          syncBtn.textContent = '동기화';
+        }
+      }
+
+      function isSrsDue(id, mastered) {
+        if (mastered) return false;
+        var rec = state.srs[id];
+        if (!rec || !rec.dueAt) return true;
+        return Date.now() >= rec.dueAt;
+      }
+
+      function recordSrs(id, rating) {
+        var now = Date.now();
+        var prev = state.srs[id] || { reps: 0, intervalDays: 0 };
+        var nextDays = 0;
+        var nextReps = prev.reps || 0;
+        if (rating === 'again') {
+          nextReps = 0;
+          nextDays = 0;
+        } else if (rating === 'good') {
+          nextReps += 1;
+          nextDays = nextReps === 1 ? 1 : (nextReps === 2 ? 3 : Math.round((prev.intervalDays || 3) * 2.2));
+        } else {
+          nextReps += 2;
+          nextDays = Math.max(4, Math.round((prev.intervalDays || 2) * 3));
+        }
+        state.srs[id] = {
+          reps: nextReps,
+          intervalDays: nextDays,
+          dueAt: nextDays > 0 ? now + nextDays * 86400000 : now + 60000
+        };
+        saveJson(LS_SRS, state.srs);
+      }
+
+      function getActiveList(kind) {
+        var resolved = kind;
+        if (!resolved) {
+          if (state.activeTab === 'sentences') resolved = 'sentences';
+          else if (state.activeTab === 'flashcard') resolved = document.getElementById('fc-source').value;
+          else if (state.activeTab === 'quiz') resolved = document.getElementById('quiz-source').value;
+          else resolved = 'vocab';
+        }
+        return resolved === 'sentences' ? state.sentences : state.vocab;
+      }
+
+      function getFilteredItems(kind) {
+        var items = getActiveList(kind);
+        var q = state.search.trim().toLowerCase();
+        return items.filter(function (it) {
+          if (state.langFilter !== 'all' && it.lang !== state.langFilter) return false;
+          if (state.showFilter !== 'all' && (it.showTitle || '(작품 미지정)') !== state.showFilter) return false;
+          if (state.masteryFilter === 'mastered' && !it.mastered) return false;
+          if (state.masteryFilter === 'learning' && it.mastered) return false;
+          if (state.masteryFilter === 'due' && !isSrsDue(it.id, it.mastered)) return false;
+          if (q) {
+            var blob = [
+              it.word, it.pinyin, it.korean, it.sentenceZh, it.sentenceKo,
+              it.sentence, it.translation, it.showTitle, it.episodeInfo
+            ].join(' ').toLowerCase();
+            if (blob.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderStatsAndFilters() {
+        var statsPills = document.getElementById('stats-pills');
+        clearChildren(statsPills);
+        var vDue = state.vocab.filter(function (x) { return isSrsDue(x.id, x.mastered); }).length;
+        var vDone = state.vocab.filter(function (x) { return x.mastered; }).length;
+        var sCount = state.sentences.length;
+
+        [
+          ['단어 ' + state.vocab.length, ''],
+          ['오늘 복습 ' + vDue, 'due'],
+          ['외움 ' + vDone, 'done'],
+          ['표현 ' + sCount, '']
+        ].forEach(function (pair) {
+          var sp = document.createElement('span');
+          sp.className = 'stat-pill' + (pair[1] ? ' ' + pair[1] : '');
+          sp.textContent = pair[0];
+          statsPills.appendChild(sp);
+        });
+
+        document.getElementById('last-synced-label').textContent = state.lastSyncedAt ? ('동기화 ' + state.lastSyncedAt) : '';
+
+        // Language chips from current list
+        var list = getActiveList();
+        var langCounts = { all: list.length };
+        var showSet = {};
+        list.forEach(function (it) {
+          langCounts[it.lang] = (langCounts[it.lang] || 0) + 1;
+          var st = it.showTitle || '(작품 미지정)';
+          showSet[st] = true;
+        });
+
+        var chipsWrap = document.getElementById('lang-chips');
+        clearChildren(chipsWrap);
+        var keys = ['all'].concat(Object.keys(langCounts).filter(function (k) { return k !== 'all'; }));
+        if (!langCounts[state.langFilter]) state.langFilter = 'all';
+        keys.forEach(function (k) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'lang-chip' + (state.langFilter === k ? ' is-active' : '');
+          b.textContent = (LANG_LABELS[k] || k) + ' (' + (langCounts[k] || 0) + ')';
+          b.addEventListener('click', function () {
+            state.langFilter = k;
+            renderAll();
+          });
+          chipsWrap.appendChild(b);
+        });
+
+        var showSel = document.getElementById('show-filter');
+        var prevShow = state.showFilter;
+        clearChildren(showSel);
+        var allOpt = document.createElement('option');
+        allOpt.value = 'all';
+        allOpt.textContent = '전체 작품';
+        showSel.appendChild(allOpt);
+        Object.keys(showSet).sort().forEach(function (st) {
+          var o = document.createElement('option');
+          o.value = st;
+          o.textContent = st;
+          showSel.appendChild(o);
+        });
+        showSel.value = showSet[prevShow] ? prevShow : 'all';
+        state.showFilter = showSel.value;
+
+        var hasFilter = state.langFilter !== 'all' || state.showFilter !== 'all' || state.masteryFilter !== 'all' || state.search.trim() !== '';
+        document.getElementById('reset-filter-btn').classList.toggle('is-hidden', !hasFilter);
+        document.getElementById('mask-orig-btn').classList.toggle('is-active', state.maskOrig);
+        document.getElementById('mask-ko-btn').classList.toggle('is-active', state.maskKo);
+      }
+
+      async function toggleMastered(kind, item) {
+        var nextVal = !item.mastered;
+        item.mastered = nextVal;
+        saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
+        renderAll(true);
+        var s = await ensureSession();
+        if (!s) return;
+        var table = kind === 'sentences' ? 'sentence_items' : 'vocab_items';
+        var res = await restFetch(
+          table + '?client_id=eq.' + encodeURIComponent(item.id) + '&user_id=eq.' + encodeURIComponent(s.user.id),
+          { method: 'PATCH', body: { mastered: nextVal, updated_at: new Date().toISOString() } }
+        );
+        if (!res.ok) showToast('클라우드 저장 실패: ' + res.error);
+      }
+
+      async function updateKoreanText(kind, item, nextText) {
+        var clean = String(nextText || '').trim();
+        if (kind === 'sentences') {
+          if (clean === item.translation) return;
+          item.translation = clean;
+        } else {
+          if (clean === item.korean) return;
+          item.korean = clean;
+        }
+        saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
+        renderAll(true);
+        var s = await ensureSession();
+        if (!s) return;
+        var table = kind === 'sentences' ? 'sentence_items' : 'vocab_items';
+        var body = kind === 'sentences'
+          ? { translation: clean, updated_at: new Date().toISOString() }
+          : { korean: clean, updated_at: new Date().toISOString() };
+        var res = await restFetch(
+          table + '?client_id=eq.' + encodeURIComponent(item.id) + '&user_id=eq.' + encodeURIComponent(s.user.id),
+          { method: 'PATCH', body: body }
+        );
+        if (res.ok) showToast('수정 내용이 클라우드에 저장됨');
+        else showToast('수정 저장 실패: ' + res.error);
+      }
+
+      async function deleteItem(kind, item) {
+        if (!window.confirm('이 항목을 삭제할까요? (PC 클라우드에서도 삭제됩니다)')) return;
+        if (kind === 'sentences') {
+          state.sentences = state.sentences.filter(function (x) { return x.id !== item.id; });
+        } else {
+          state.vocab = state.vocab.filter(function (x) { return x.id !== item.id; });
+        }
+        saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
+        renderAll(true);
+        var s = await ensureSession();
+        if (!s) return;
+        var table = kind === 'sentences' ? 'sentence_items' : 'vocab_items';
+        var res = await restFetch(
+          table + '?client_id=eq.' + encodeURIComponent(item.id) + '&user_id=eq.' + encodeURIComponent(s.user.id),
+          { method: 'DELETE' }
+        );
+        if (res.ok) showToast('삭제됨');
+        else showToast('삭제 실패: ' + res.error);
+      }
+
+      function makeMaskClickHandler(el) {
+        el.addEventListener('click', function (e) {
+          if (el.classList.contains('is-masked')) {
+            e.stopPropagation();
+            el.classList.toggle('is-peeked');
+          }
+        });
+      }
+
+      function renderListTab() {
+        var kind = state.activeTab === 'sentences' ? 'sentences' : 'vocab';
+        var filtered = getFilteredItems(kind);
+        document.getElementById('filtered-count-label').textContent = filtered.length + '개';
+
+        var container = document.getElementById('card-list');
+        clearChildren(container);
+
+        if (filtered.length === 0) {
+          var empty = document.createElement('div');
+          empty.className = 'empty-box';
+          empty.textContent = getActiveList(kind).length === 0
+            ? '아직 동기화된 항목이 없습니다. PC 확장프로그램에서 로그인 후 단어나 문장을 저장해 보세요.'
+            : '필터 조건에 맞는 항목이 없습니다.';
+          container.appendChild(empty);
+          return;
+        }
+
+        filtered.slice(0, 200).forEach(function (it) {
+          var card = document.createElement('div');
+          card.className = 'item-card' + (it.mastered ? ' is-mastered' : '');
+
+          var top = document.createElement('div');
+          top.className = 'card-top';
+
+          var head = document.createElement('div');
+          head.className = 'card-head';
+
+          var mainText = kind === 'sentences' ? it.sentence : it.word;
+          var primaryEl = document.createElement('div');
+          primaryEl.className = (kind === 'sentences' ? 'card-sentence' : 'card-word') + (state.maskOrig ? ' is-masked' : '');
+          primaryEl.textContent = mainText;
+          makeMaskClickHandler(primaryEl);
+          head.appendChild(primaryEl);
+
+          if (kind === 'vocab' && it.pinyin) {
+            var rdEl = document.createElement('div');
+            rdEl.className = 'card-reading' + (state.maskOrig ? ' is-masked' : '');
+            rdEl.textContent = it.pinyin;
+            makeMaskClickHandler(rdEl);
+            head.appendChild(rdEl);
+          }
+
+          var acts = document.createElement('div');
+          acts.className = 'card-actions';
+
+          var spkBtn = document.createElement('button');
+          spkBtn.type = 'button';
+          spkBtn.className = 'icon-btn';
+          spkBtn.title = '발음 듣기';
+          setSpeakerButtonContent(spkBtn, '');
+          spkBtn.addEventListener('click', function () { speakText(mainText, it.lang); });
+
+          var doneBtn = document.createElement('button');
+          doneBtn.type = 'button';
+          doneBtn.className = 'icon-btn' + (it.mastered ? ' is-done' : '');
+          doneBtn.title = it.mastered ? '외움 해제' : '외움 표시';
+          doneBtn.textContent = '✓';
+          doneBtn.addEventListener('click', function () { toggleMastered(kind, it); });
+
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'icon-btn';
+          delBtn.title = '삭제';
+          delBtn.textContent = '✕';
+          delBtn.addEventListener('click', function () { deleteItem(kind, it); });
+
+          acts.appendChild(spkBtn);
+          acts.appendChild(doneBtn);
+          acts.appendChild(delBtn);
+
+          top.appendChild(head);
+          top.appendChild(acts);
+          card.appendChild(top);
+
+          var koEl = document.createElement('div');
+          koEl.className = 'card-ko' + (state.maskKo ? ' is-masked' : '');
+          koEl.textContent = kind === 'sentences' ? it.translation : it.korean;
+          koEl.title = '탭하여 뜻 수정';
+          koEl.addEventListener('click', function () {
+            if (koEl.classList.contains('is-masked') && !koEl.classList.contains('is-peeked')) {
+              koEl.classList.add('is-peeked');
+              return;
+            }
+            var cur = kind === 'sentences' ? it.translation : it.korean;
+            var edited = window.prompt('한국어 뜻 수정 (클라우드 반영)', cur);
+            if (edited !== null) updateKoreanText(kind, it, edited);
+          });
+          card.appendChild(koEl);
+
+          if (kind === 'vocab' && (it.sentenceZh || it.sentenceKo)) {
+            var ctx = document.createElement('div');
+            ctx.className = 'card-ctx';
+            if (it.sentenceZh) {
+              var cz = document.createElement('div');
+              cz.className = state.maskOrig ? 'is-masked' : '';
+              cz.textContent = it.sentenceZh;
+              makeMaskClickHandler(cz);
+              ctx.appendChild(cz);
+            }
+            if (it.sentenceKo) {
+              var ck = document.createElement('div');
+              ck.className = state.maskKo ? 'is-masked' : '';
+              ck.textContent = it.sentenceKo;
+              makeMaskClickHandler(ck);
+              ctx.appendChild(ck);
+            }
+            card.appendChild(ctx);
+          }
+
+          var meta = document.createElement('div');
+          meta.className = 'card-meta';
+          var tag = document.createElement('span');
+          tag.className = 'show-tag';
+          var metaTxt = it.showTitle || '작품 미지정';
+          if (kind === 'sentences' && it.episodeInfo) metaTxt += ' · ' + it.episodeInfo;
+          if (kind === 'sentences' && it.timestamp) metaTxt += ' · ' + it.timestamp;
+          tag.textContent = metaTxt;
+          meta.appendChild(tag);
+
+          var langBadge = document.createElement('span');
+          langBadge.textContent = LANG_LABELS[it.lang] || it.lang;
+          meta.appendChild(langBadge);
+          card.appendChild(meta);
+
+          container.appendChild(card);
+        });
+      }
+
+      // Flashcards
+      function stopAutoplay() {
+        state.autoplay = false;
+        clearTimeout(state.autoplayTimer);
+        state.autoplayTimer = null;
+        var btn = document.getElementById('fc-autoplay-btn');
+        if (btn) {
+          btn.textContent = '▶ 연속 듣기';
+          btn.classList.remove('is-active');
+        }
+      }
+
+      function rebuildFlashcardOrder() {
+        var src = document.getElementById('fc-source').value;
+        var items = getFilteredItems(src);
+        state.fcOrder = items.slice();
+        state.fcIndex = 0;
+        state.fcFlipped = false;
+      }
+
+      function renderFlashcard() {
+        var src = document.getElementById('fc-source').value;
+        var deck = state.fcOrder;
+        var stage = document.getElementById('fc-stage');
+        var prog = document.getElementById('fc-progress');
+        clearChildren(stage);
+
+        if (!deck || deck.length === 0) {
+          prog.textContent = '0 / 0';
+          var empty = document.createElement('div');
+          empty.className = 'empty-box';
+          empty.textContent = '플래시카드로 복습할 항목이 없습니다. 필터를 변경하거나 먼저 동기화해 주세요.';
+          stage.appendChild(empty);
+          stopAutoplay();
+          return;
+        }
+
+        if (state.fcIndex >= deck.length) state.fcIndex = 0;
+        var item = deck[state.fcIndex];
+        prog.textContent = (state.fcIndex + 1) + ' / ' + deck.length;
+
+        var frontTxt = src === 'sentences' ? item.sentence : item.word;
+        var backTxt = src === 'sentences' ? item.translation : item.korean;
+
+        var box = document.createElement('div');
+        box.className = 'flashcard-box';
+        box.addEventListener('click', function () {
+          state.fcFlipped = !state.fcFlipped;
+          renderFlashcard();
+        });
+
+        var fEl = document.createElement('div');
+        fEl.className = 'fc-front' + (src === 'sentences' ? ' is-sentence' : '');
+        fEl.textContent = frontTxt;
+        box.appendChild(fEl);
+
+        if (src === 'vocab' && item.pinyin) {
+          var rEl = document.createElement('div');
+          rEl.className = 'fc-reading';
+          rEl.textContent = item.pinyin;
+          box.appendChild(rEl);
+        }
+
+        var spk = document.createElement('button');
+        spk.type = 'button';
+        spk.className = 'btn btn-sm';
+        setSpeakerButtonContent(spk, '발음 듣기');
+        spk.addEventListener('click', function (e) {
+          e.stopPropagation();
+          speakText(frontTxt, item.lang);
+        });
+        box.appendChild(spk);
+
+        if (state.fcFlipped) {
+          var back = document.createElement('div');
+          back.className = 'fc-back';
+          var ko = document.createElement('div');
+          ko.className = 'fc-ko';
+          ko.textContent = backTxt || '(뜻 미입력)';
+          back.appendChild(ko);
+
+          if (src === 'vocab' && (item.sentenceZh || item.sentenceKo)) {
+            var cx = document.createElement('div');
+            cx.className = 'fc-ctx';
+            cx.textContent = [item.sentenceZh, item.sentenceKo].filter(Boolean).join(' / ');
+            back.appendChild(cx);
+          } else if (item.showTitle) {
+            var sh = document.createElement('div');
+            sh.className = 'fc-ctx';
+            sh.textContent = item.showTitle + (item.episodeInfo ? ' · ' + item.episodeInfo : '');
+            back.appendChild(sh);
+          }
+          box.appendChild(back);
+        } else {
+          var hint = document.createElement('div');
+          hint.className = 'fc-hint';
+          hint.textContent = '카드를 탭하면 한국어 뜻이 나타납니다';
+          box.appendChild(hint);
+        }
+        stage.appendChild(box);
+
+        var srsRow = document.createElement('div');
+        srsRow.className = 'srs-row';
+        [
+          ['again', '다시 (금방)'],
+          ['good', '좋음 (1~3일)'],
+          ['easy', '쉬움 (외움 ✓)']
+        ].forEach(function (cfg) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'srs-btn ' + cfg[0];
+          b.textContent = cfg[1];
+          b.addEventListener('click', function () {
+            recordSrs(item.id, cfg[0]);
+            if (cfg[0] === 'easy' && !item.mastered) toggleMastered(src, item);
+            else if (cfg[0] === 'again' && item.mastered) toggleMastered(src, item);
+            state.fcIndex = (state.fcIndex + 1) % deck.length;
+            state.fcFlipped = false;
+            renderFlashcard();
+          });
+          srsRow.appendChild(b);
+        });
+        stage.appendChild(srsRow);
+
+        var nav = document.createElement('div');
+        nav.className = 'fc-nav';
+        var prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'btn';
+        prevBtn.textContent = '← 이전';
+        prevBtn.addEventListener('click', function () {
+          stopAutoplay();
+          state.fcIndex = (state.fcIndex - 1 + deck.length) % deck.length;
+          state.fcFlipped = false;
+          renderFlashcard();
+        });
+        var nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'btn';
+        nextBtn.textContent = '다음 →';
+        nextBtn.addEventListener('click', function () {
+          stopAutoplay();
+          state.fcIndex = (state.fcIndex + 1) % deck.length;
+          state.fcFlipped = false;
+          renderFlashcard();
+        });
+        nav.appendChild(prevBtn);
+        nav.appendChild(nextBtn);
+        stage.appendChild(nav);
+      }
+
+      function stepAutoplay() {
+        if (!state.autoplay || !state.fcOrder.length) return;
+        var src = document.getElementById('fc-source').value;
+        var item = state.fcOrder[state.fcIndex];
+        var frontTxt = src === 'sentences' ? item.sentence : item.word;
+        state.fcFlipped = false;
+        renderFlashcard();
+        speakText(frontTxt, item.lang, function () {
+          if (!state.autoplay) return;
+          state.autoplayTimer = setTimeout(function () {
+            if (!state.autoplay) return;
+            state.fcFlipped = true;
+            renderFlashcard();
+            state.autoplayTimer = setTimeout(function () {
+              if (!state.autoplay) return;
+              state.fcIndex = (state.fcIndex + 1) % state.fcOrder.length;
+              stepAutoplay();
+            }, 1800);
+          }, 900);
+        });
+      }
+
+      // Local Quiz (Multiple choice & Dictation)
+      function shuffleCopy(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+      }
+
+      function buildQuiz() {
+        var src = document.getElementById('quiz-source').value;
+        var pool = getFilteredItems(src).filter(function (it) {
+          var front = src === 'sentences' ? it.sentence : it.word;
+          var back = src === 'sentences' ? it.translation : it.korean;
+          return Boolean(front && back);
+        });
+        state.quizQuestions = shuffleCopy(pool).slice(0, 10);
+        state.quizIdx = 0;
+        state.quizCorrect = 0;
+        state.quizAnswered = 0;
+        renderQuiz();
+      }
+
+      function renderQuiz() {
+        var src = document.getElementById('quiz-source').value;
+        var stage = document.getElementById('quiz-stage');
+        var scoreEl = document.getElementById('quiz-score');
+        clearChildren(stage);
+
+        var qs = state.quizQuestions;
+        scoreEl.textContent = qs.length ? (state.quizCorrect + ' / ' + state.quizAnswered) : '';
+
+        if (!qs.length) {
+          var empty = document.createElement('div');
+          empty.className = 'empty-box';
+          empty.textContent = '퀴즈를 만들 수 있는 항목(원문+뜻)이 부족합니다.';
+          stage.appendChild(empty);
+          return;
+        }
+
+        if (state.quizIdx >= qs.length) {
+          var done = document.createElement('div');
+          done.className = 'empty-box';
+          var title = document.createElement('div');
+          title.style.cssText = 'font-size:19px;font-weight:800;color:var(--text);margin-bottom:6px;';
+          title.textContent = '퀴즈 완료! (' + state.quizCorrect + ' / ' + qs.length + '점)';
+          var again = document.createElement('button');
+          again.type = 'button';
+          again.className = 'btn btn-primary';
+          again.style.marginTop = '10px';
+          again.textContent = '다시 풀기';
+          again.addEventListener('click', buildQuiz);
+          done.appendChild(title);
+          done.appendChild(again);
+          stage.appendChild(done);
+          return;
+        }
+
+        var q = qs[state.quizIdx];
+        var front = src === 'sentences' ? q.sentence : q.word;
+        var answer = src === 'sentences' ? q.translation : q.korean;
+
+        var meta = document.createElement('div');
+        meta.style.cssText = 'font-size:12.5px;color:var(--muted);text-align:center;';
+        meta.textContent = '문제 ' + (state.quizIdx + 1) + ' / ' + qs.length + (q.showTitle ? ' · ' + q.showTitle : '');
+        stage.appendChild(meta);
+
+        if (state.quizMode === 'mc') {
+          var qEl = document.createElement('div');
+          qEl.className = 'quiz-q';
+          qEl.textContent = front;
+          stage.appendChild(qEl);
+
+          var sub = document.createElement('div');
+          sub.className = 'quiz-sub';
+          var spBtn = document.createElement('button');
+          spBtn.type = 'button';
+          spBtn.className = 'btn btn-sm';
+          setSpeakerButtonContent(spBtn, '발음 듣기');
+          spBtn.addEventListener('click', function () { speakText(front, q.lang); });
+          sub.appendChild(spBtn);
+          stage.appendChild(sub);
+
+          var allPool = getActiveList(src).map(function (it) {
+            return src === 'sentences' ? it.translation : it.korean;
+          }).filter(function (m) { return m && m !== answer; });
+          var distractors = shuffleCopy(Array.from(new Set(allPool))).slice(0, 3);
+          var choices = shuffleCopy([answer].concat(distractors));
+
+          var optsWrap = document.createElement('div');
+          optsWrap.className = 'quiz-opts';
+          var locked = false;
+
+          choices.forEach(function (ch) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'quiz-opt';
+            btn.textContent = ch;
+            btn.addEventListener('click', function () {
+              if (locked) return;
+              locked = true;
+              state.quizAnswered++;
+              var ok = ch === answer;
+              if (ok) state.quizCorrect++;
+              Array.prototype.slice.call(optsWrap.children).forEach(function (b) {
+                if (b.textContent === answer) b.classList.add('is-correct');
+                else if (b === btn && !ok) b.classList.add('is-wrong');
+              });
+              scoreEl.textContent = state.quizCorrect + ' / ' + state.quizAnswered;
+              setTimeout(function () {
+                state.quizIdx++;
+                renderQuiz();
+              }, 950);
+            });
+            optsWrap.appendChild(btn);
+          });
+          stage.appendChild(optsWrap);
+        } else {
+          var dPrompt = document.createElement('div');
+          dPrompt.className = 'quiz-q';
+          dPrompt.textContent = answer;
+          stage.appendChild(dPrompt);
+
+          var dSub = document.createElement('div');
+          dSub.className = 'quiz-sub';
+          var listenBtn = document.createElement('button');
+          listenBtn.type = 'button';
+          listenBtn.className = 'btn btn-primary';
+          setSpeakerButtonContent(listenBtn, '원어 발음 듣기');
+          listenBtn.addEventListener('click', function () { speakText(front, q.lang); });
+          dSub.appendChild(listenBtn);
+          stage.appendChild(dSub);
+
+          var row = document.createElement('div');
+          row.className = 'dict-row';
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'input';
+          inp.placeholder = '들리는 원어를 입력하세요...';
+          var chkBtn = document.createElement('button');
+          chkBtn.type = 'button';
+          chkBtn.className = 'btn btn-primary';
+          chkBtn.style.flexShrink = '0';
+          chkBtn.textContent = '확인';
+          var fb = document.createElement('div');
+          fb.style.cssText = 'margin-top:10px;font-size:13.5px;font-weight:700;text-align:center;';
+
+          var submitDict = function () {
+            if (inp.disabled) return;
+            inp.disabled = true;
+            chkBtn.disabled = true;
+            state.quizAnswered++;
+            var norm = function (s) { return String(s || '').trim().replace(/[\s.,!?'"。、「」！？]/g, '').toLowerCase(); };
+            var ok = norm(inp.value) === norm(front);
+            if (ok) {
+              state.quizCorrect++;
+              fb.style.color = 'var(--green)';
+              fb.textContent = '정답! (' + front + ')';
+            } else {
+              fb.style.color = 'var(--red)';
+              fb.textContent = '정답: ' + front;
+            }
+            scoreEl.textContent = state.quizCorrect + ' / ' + state.quizAnswered;
+            setTimeout(function () {
+              state.quizIdx++;
+              renderQuiz();
+            }, 1300);
+          };
+
+          chkBtn.addEventListener('click', submitDict);
+          inp.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); submitDict(); }
+          });
+
+          row.appendChild(inp);
+          row.appendChild(chkBtn);
+          stage.appendChild(row);
+          stage.appendChild(fb);
+          speakText(front, q.lang);
+        }
+      }
+
+      function switchTab(tab) {
+        if (tab !== 'flashcard') stopAutoplay();
+        state.activeTab = tab;
+        Array.prototype.slice.call(document.querySelectorAll('.nav-tab')).forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-tab') === tab);
+        });
+        document.getElementById('tab-list').classList.toggle('is-hidden', tab !== 'vocab' && tab !== 'sentences');
+        document.getElementById('tab-flashcard').classList.toggle('is-hidden', tab !== 'flashcard');
+        document.getElementById('tab-quiz').classList.toggle('is-hidden', tab !== 'quiz');
+        document.getElementById('study-toggles').classList.toggle('is-hidden', tab !== 'vocab' && tab !== 'sentences');
+
+        renderStatsAndFilters();
+        if (tab === 'flashcard') {
+          rebuildFlashcardOrder();
+          renderFlashcard();
+        } else if (tab === 'quiz') {
+          buildQuiz();
+        } else {
+          renderListTab();
+        }
+      }
+
+      function renderAll(keepStudyOrder) {
+        renderStatsAndFilters();
+        if (state.activeTab === 'vocab' || state.activeTab === 'sentences') {
+          renderListTab();
+        } else if (state.activeTab === 'flashcard') {
+          if (!keepStudyOrder) rebuildFlashcardOrder();
+          renderFlashcard();
+        } else if (state.activeTab === 'quiz') {
+          if (!keepStudyOrder) buildQuiz();
+          else renderQuiz();
+        }
+      }
+
+      function showLoggedInUi() {
+        authView.classList.add('is-hidden');
+        appView.classList.remove('is-hidden');
+        bottomNav.classList.remove('is-hidden');
+        syncBtn.classList.remove('is-hidden');
+        signoutBtn.classList.remove('is-hidden');
+        headerSub.textContent = (state.session && state.session.user && state.session.user.email) || '동기화 중';
+
+        var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        var isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+        if (isMobile && !isStandalone && !localStorage.getItem(LS_PWA_DISMISSED)) {
+          pwaBanner.classList.remove('is-hidden');
+        }
+      }
+
+      function showLoggedOutUi() {
+        stopAutoplay();
+        authView.classList.remove('is-hidden');
+        appView.classList.add('is-hidden');
+        bottomNav.classList.add('is-hidden');
+        syncBtn.classList.add('is-hidden');
+        signoutBtn.classList.add('is-hidden');
+        headerSub.textContent = 'PC 확장과 클라우드 자동 연동';
+      }
+
+      // Wire events
+      document.getElementById('pwa-dismiss-btn').addEventListener('click', function () {
+        pwaBanner.classList.add('is-hidden');
+        try { localStorage.setItem(LS_PWA_DISMISSED, '1'); } catch (_) {}
+      });
+
+      document.getElementById('google-login-btn').addEventListener('click', async function () {
+        var redirectTo = window.location.origin + window.location.pathname;
+        var remEl = document.getElementById('remember-me');
+        try { sessionStorage.setItem(SS_REMEMBER, (!remEl || remEl.checked) ? '1' : '0'); } catch (_) {}
+        var authUrl = SUPABASE_URL + '/auth/v1/authorize?provider=google&redirect_to=' +
+          encodeURIComponent(redirectTo) + '&prompt=select_account';
+        try {
+          var pkce = await generatePkcePair();
+          if (pkce) {
+            sessionStorage.setItem(SS_PKCE_VERIFIER, pkce.verifier);
+            authUrl += '&code_challenge=' + encodeURIComponent(pkce.challenge) + '&code_challenge_method=s256';
+          }
+        } catch (_) {}
+        window.location.href = authUrl;
+      });
+
+      document.getElementById('email-auth-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var remEl = document.getElementById('remember-me');
+        try { sessionStorage.setItem(SS_REMEMBER, (!remEl || remEl.checked) ? '1' : '0'); } catch (_) {}
+        var email = document.getElementById('email-input').value.trim();
+        var password = document.getElementById('password-input').value;
+        setAuthStatus('로그인 중...', false);
+        var res = await authFetch('/auth/v1/token?grant_type=password', {
+          method: 'POST',
+          body: { email: email, password: password }
+        });
+        if (!res.ok) {
+          setAuthStatus(res.error, true);
+          return;
+        }
+        var s = buildSession(res.data);
+        state.session = s;
+        saveSessionStore(s);
+        setAuthStatus('', false);
+        showLoggedInUi();
+        await syncFromCloud(false);
+      });
+
+      document.getElementById('email-signup-btn').addEventListener('click', async function () {
+        var remEl = document.getElementById('remember-me');
+        try { sessionStorage.setItem(SS_REMEMBER, (!remEl || remEl.checked) ? '1' : '0'); } catch (_) {}
+        var email = document.getElementById('email-input').value.trim();
+        var password = document.getElementById('password-input').value;
+        if (!email || password.length < 6) {
+          setAuthStatus('이메일과 6자 이상의 비밀번호를 입력해 주세요.', true);
+          return;
+        }
+        setAuthStatus('회원가입 처리 중...', false);
+        var res = await authFetch('/auth/v1/signup', {
+          method: 'POST',
+          body: { email: email, password: password }
+        });
+        if (!res.ok) {
+          setAuthStatus(res.error, true);
+          return;
+        }
+        if (res.data && res.data.access_token) {
+          var s = buildSession(res.data);
+          state.session = s;
+          saveSessionStore(s);
+          setAuthStatus('', false);
+          showLoggedInUi();
+          await syncFromCloud(false);
+        } else {
+          setAuthStatus('인증 메일을 발송했습니다. 메일 확인 후 로그인해 주세요.', false);
+        }
+      });
+
+      syncBtn.addEventListener('click', function () { syncFromCloud(false); });
+
+      signoutBtn.addEventListener('click', async function () {
+        var s = state.session;
+        if (s && s.access_token) {
+          await authFetch('/auth/v1/logout', {
+            method: 'POST',
+            headers: { Authorization: 'Bearer ' + s.access_token }
+          }).catch(function () {});
+        }
+        state.session = null;
+        state.vocab = [];
+        state.sentences = [];
+        clearAllAuthStorage();
+        showLoggedOutUi();
+      });
+
+      document.getElementById('show-filter').addEventListener('change', function (e) {
+        state.showFilter = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('mastery-filter').addEventListener('change', function (e) {
+        state.masteryFilter = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('search-input').addEventListener('input', function (e) {
+        state.search = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('reset-filter-btn').addEventListener('click', function () {
+        state.langFilter = 'all';
+        state.showFilter = 'all';
+        state.masteryFilter = 'all';
+        state.search = '';
+        document.getElementById('mastery-filter').value = 'all';
+        document.getElementById('search-input').value = '';
+        renderAll();
+      });
+
+      document.getElementById('mask-orig-btn').addEventListener('click', function () {
+        state.maskOrig = !state.maskOrig;
+        renderAll();
+      });
+
+      document.getElementById('mask-ko-btn').addEventListener('click', function () {
+        state.maskKo = !state.maskKo;
+        renderAll();
+      });
+
+      document.getElementById('fc-source').addEventListener('change', function () {
+        stopAutoplay();
+        renderStatsAndFilters();
+        rebuildFlashcardOrder();
+        renderFlashcard();
+      });
+
+      document.getElementById('fc-shuffle-btn').addEventListener('click', function () {
+        stopAutoplay();
+        state.fcOrder = shuffleCopy(state.fcOrder);
+        state.fcIndex = 0;
+        state.fcFlipped = false;
+        renderFlashcard();
+      });
+
+      document.getElementById('fc-autoplay-btn').addEventListener('click', function () {
+        if (state.autoplay) {
+          stopAutoplay();
+        } else {
+          state.autoplay = true;
+          this.textContent = '⏹ 정지';
+          this.classList.add('is-active');
+          stepAutoplay();
+        }
+      });
+
+      document.getElementById('quiz-source').addEventListener('change', function () {
+        renderStatsAndFilters();
+        buildQuiz();
+      });
+      document.getElementById('quiz-new-btn').addEventListener('click', buildQuiz);
+      document.getElementById('quiz-mode-mc').addEventListener('click', function () {
+        state.quizMode = 'mc';
+        this.classList.add('is-active');
+        document.getElementById('quiz-mode-dict').classList.remove('is-active');
+        buildQuiz();
+      });
+      document.getElementById('quiz-mode-dict').addEventListener('click', function () {
+        state.quizMode = 'dict';
+        this.classList.add('is-active');
+        document.getElementById('quiz-mode-mc').classList.remove('is-active');
+        buildQuiz();
+      });
+
+      Array.prototype.slice.call(document.querySelectorAll('.nav-tab')).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      // Boot: handle OAuth PKCE/hash redirect or restore cached session
+      (async function init() {
+        state.srs = loadJson(LS_SRS, {});
+        var remCheckbox = document.getElementById('remember-me');
+        try {
+          if (remCheckbox && sessionStorage.getItem(SS_REMEMBER) === '0') {
+            remCheckbox.checked = false;
+          }
+        } catch (_) {}
+
+        var searchParams = window.location.search ? new URLSearchParams(window.location.search) : null;
+        var qErr = searchParams ? (searchParams.get('error_description') || searchParams.get('error')) : '';
+        var authCode = searchParams ? searchParams.get('code') : '';
+        if (qErr) {
+          setAuthStatus('Google 로그인 오류: ' + qErr, true);
+          try { history.replaceState(null, '', window.location.pathname); } catch (_) {}
+        } else if (authCode) {
+          setAuthStatus('Google 보안 로그인 확인 중...', false);
+          try { history.replaceState(null, '', window.location.pathname); } catch (_) {}
+          var verifier = '';
+          try {
+            verifier = sessionStorage.getItem(SS_PKCE_VERIFIER) || '';
+            sessionStorage.removeItem(SS_PKCE_VERIFIER);
+          } catch (_) {}
+          if (verifier) {
+            var pkceRes = await authFetch('/auth/v1/token?grant_type=pkce', {
+              method: 'POST',
+              body: { auth_code: authCode, code_verifier: verifier }
+            });
+            if (pkceRes.ok) {
+              var ps = buildSession(pkceRes.data);
+              state.session = ps;
+              saveSessionStore(ps);
+            } else {
+              setAuthStatus((pkceRes && pkceRes.error) || 'Google PKCE 인증에 실패했습니다.', true);
+            }
+          } else {
+            setAuthStatus('보안 검증 정보가 만료되었습니다. 다시 로그인해 주세요.', true);
+          }
+        }
+
+        var hash = window.location.hash ? window.location.hash.slice(1) : '';
+        if (hash) {
+          var hp = new URLSearchParams(hash);
+          var errDesc = hp.get('error_description') || hp.get('error');
+          if (errDesc) {
+            setAuthStatus('Google 로그인 오류: ' + errDesc, true);
+            try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+          } else {
+            var accessToken = hp.get('access_token');
+            if (accessToken) {
+              setAuthStatus('Google 계정 확인 중...', false);
+              try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+              var uRes = await authFetch('/auth/v1/user', {
+                headers: { Authorization: 'Bearer ' + accessToken }
+              });
+              if (uRes.ok && uRes.data && uRes.data.id) {
+                var s = buildSession({
+                  access_token: accessToken,
+                  refresh_token: hp.get('refresh_token') || '',
+                  expires_in: hp.get('expires_in') || 3600,
+                  user: uRes.data
+                });
+                state.session = s;
+                saveSessionStore(s);
+              } else {
+                setAuthStatus((uRes && uRes.error) || 'Google 사용자 정보를 불러오지 못했습니다.', true);
+              }
+            }
+          }
+        }
+
+        var valid = await ensureSession();
+        if (valid) {
+          var cached = getRememberMe() ? loadJson(LS_CACHE, null) : null;
+          if (cached) {
+            state.vocab = Array.isArray(cached.vocab) ? cached.vocab : [];
+            state.sentences = Array.isArray(cached.sentences) ? cached.sentences : [];
+            state.lastSyncedAt = cached.lastSyncedAt || '';
+          }
+          setAuthStatus('', false);
+          showLoggedInUi();
+          renderAll();
+          await syncFromCloud(true);
+        } else {
+          showLoggedOutUi();
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>

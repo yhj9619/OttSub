@@ -1,0 +1,17 @@
+{
+  "name": "OttSub 모바일 복습",
+  "short_name": "OttSub 복습",
+  "description": "PC에서 OttSub으로 저장한 단어장·표현 노트를 스마트폰에서 클라우드 동기화로 복습하는 웹앱",
+  "start_url": "./study.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./assets/icon.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    }
+  ]
+}

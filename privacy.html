@@ -38,8 +38,17 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 10px 12px;
     }
+    header nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 14px;
+    }
+    header nav a { white-space: nowrap; }
     .brand {
       display: inline-flex;
       align-items: center;
@@ -80,6 +89,24 @@
       justify-content: space-between;
       gap: 12px;
     }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 16px; }
+      header { padding: 12px 0 10px; }
+      header .wrap { gap: 8px; }
+      header nav {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 14px;
+        font-size: 13.5px;
+        padding-bottom: 2px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      header nav::-webkit-scrollbar { display: none; }
+      main { padding: 24px 0 48px; }
+      h1 { font-size: 22px; }
+    }
   </style>
 </head>
 <body>
@@ -89,8 +116,11 @@
         <img src="./assets/icon.png" alt="" />
         <span>OttSub</span>
       </a>
-      <nav style="display:flex; gap:16px; font-size:14px;">
+      <nav>
         <a href="./index.html">홈</a>
+        <a href="./manual.html">사용 설명서</a>
+        <a href="./faq.html">FAQ</a>
+        <a href="./study.html">모바일 복습</a>
         <a href="./privacy.html"><strong>개인정보처리방침</strong></a>
         <a href="./terms.html">서비스 약관</a>
       </nav>
@@ -149,7 +179,7 @@
   <footer>
     <div class="wrap">
       <span>OttSub</span>
-      <span><a href="./index.html">홈</a> · <a href="./terms.html">서비스 약관</a> · <a href="mailto:ottsubapp@gmail.com">문의</a></span>
+      <span><a href="./index.html">홈</a> · <a href="./manual.html">사용 설명서</a> · <a href="./faq.html">FAQ</a> · <a href="./study.html">모바일 복습</a> · <a href="./terms.html">서비스 약관</a> · <a href="mailto:ottsubapp@gmail.com">문의</a></span>
     </div>
   </footer>
 </body>

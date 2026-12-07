@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>자주 묻는 질문 (FAQ) — OttSub</title>
+  <meta name="description" content="OttSub 자주 묻는 질문(FAQ): 설치, 자막·싱크·단축키, 중국어·일본어 내장 사전, Gemini API 무료 한도 및 429 해제 시간, 분리 자막 창(PiP), 단어장·표현 노트·Anki 안내" />
+  <link rel="icon" type="image/png" href="./assets/icon.png" />
+  <style>
+    :root {
+      --text: #1f2328;
+      --muted: #59636e;
+      --line: #d8dee4;
+      --bg: #ffffff;
+      --soft: #f6f8fa;
+      --accent: #0969da;
+      --cobalt: #2563eb;
+      --cobalt-soft: #eff6ff;
+      --warn-bg: #fff8c5;
+      --warn-line: #d4a72c;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 15.5px;
+      line-height: 1.75;
+      word-break: keep-all;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .wrap {
+      width: min(860px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    header.site {
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+    }
+
+    header.site .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 56px;
+      padding: 10px 0;
+      gap: 10px 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .brand:hover { text-decoration: none; }
+    .brand img { width: 24px; height: 24px; border-radius: 6px; }
+
+    nav.top {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    nav.top a {
+      font-size: 14px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    nav.top a:hover { color: var(--text); text-decoration: none; }
+    nav.top a.active { color: var(--text); font-weight: 700; }
+
+    .page-head {
+      padding: 40px 0 28px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, var(--soft) 0%, #ffffff 100%);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+      border: 1px solid #bfdbfe;
+    }
+
+    .badge.neutral {
+      background: var(--bg);
+      color: var(--muted);
+      border-color: var(--line);
+    }
+
+    .page-head h1 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+
+    .head-sub-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .head-sub-row p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 600px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 7px 14px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--bg);
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--soft);
+      text-decoration: none;
+    }
+
+    .btn.primary {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #ffffff;
+    }
+
+    .btn.primary:hover {
+      background: #1d4ed8;
+    }
+
+    .controls {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 76px 11px 14px;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--cobalt);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      padding: 4px 9px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .search-clear.is-visible { display: inline-block; }
+    .search-clear:hover { color: var(--text); background: #eaeef2; }
+
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cat-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .cat-pill:hover {
+      background: var(--soft);
+      color: var(--text);
+    }
+
+    .cat-pill.is-active {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #ffffff;
+    }
+
+    .cat-pill .cnt {
+      opacity: 0.78;
+      font-weight: 500;
+      margin-left: 3px;
+    }
+
+    main.faq-main {
+      padding: 26px 0 68px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .faq-group {
+      margin-bottom: 30px;
+    }
+
+    .faq-group.is-hidden {
+      display: none;
+    }
+
+    .faq-group-title {
+      margin: 0 0 10px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .faq-group-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+
+    details.faq-item {
+      margin: 8px 0;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 0 16px;
+      background: var(--bg);
+      scroll-margin-top: 20px;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    details.faq-item.is-hidden {
+      display: none;
+    }
+
+    details.faq-item[open] {
+      border-color: #bfdbfe;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.06);
+    }
+
+    details.faq-item summary {
+      cursor: pointer;
+      padding: 13px 0;
+      font-weight: 600;
+      font-size: 15.2px;
+      list-style: none;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    details.faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.faq-item summary::after {
+      content: '+';
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      line-height: 20px;
+      text-align: center;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+      margin-top: 1px;
+    }
+
+    details.faq-item[open] summary {
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 12px;
+      color: var(--cobalt);
+    }
+
+    details.faq-item[open] summary::after {
+      content: '−';
+      background: var(--cobalt-soft);
+      border-color: #bfdbfe;
+      color: var(--cobalt);
+    }
+
+    .faq-ans {
+      padding-bottom: 14px;
+      font-size: 14.8px;
+      color: var(--text);
+    }
+
+    .faq-ans p { margin: 0 0 9px; }
+    .faq-ans p:last-child { margin-bottom: 0; }
+    .faq-ans ul, .faq-ans ol { margin: 4px 0 10px; padding-left: 20px; }
+    .faq-ans li { margin: 4px 0; }
+
+    kbd {
+      display: inline-block;
+      min-width: 22px;
+      padding: 1px 6px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 12.2px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+      text-align: center;
+      background: var(--soft);
+      border: 1px solid #cbd5e1;
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      vertical-align: middle;
+    }
+
+    code {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 13px;
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      background: var(--soft);
+      margin-bottom: 28px;
+    }
+
+    .empty-state.is-visible {
+      display: block;
+    }
+
+    .empty-state p {
+      margin: 0 0 14px;
+      color: var(--muted);
+    }
+
+    .contact-cta {
+      margin-top: 28px;
+      padding: 18px 20px;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      background: var(--cobalt-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .contact-cta h2 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      color: #1e3a8a;
+    }
+
+    .contact-cta p {
+      margin: 0;
+      font-size: 14px;
+      color: #1e40af;
+    }
+
+    .contact-cta .cta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 24px 0 40px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    footer .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .wrap { width: min(860px, calc(100% - 32px)); }
+      header.site .wrap { padding: 10px 0 8px; gap: 8px; }
+      nav.top {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 14px;
+        padding-bottom: 2px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      nav.top::-webkit-scrollbar { display: none; }
+      nav.top a { font-size: 13.5px; }
+      .page-head { padding: 28px 0 22px; }
+      .page-head h1 { font-size: 24px; }
+      .toolbar { align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <a class="brand" href="./index.html">
+        <img src="./assets/icon.png" alt="OttSub" />
+        <span>OttSub</span>
+      </a>
+      <nav class="top">
+        <a href="./index.html">홈</a>
+        <a href="./manual.html">사용 설명서</a>
+        <a href="./faq.html" class="active">FAQ</a>
+        <a href="./study.html">모바일 복습</a>
+        <a href="./privacy.html">개인정보처리방침</a>
+        <a href="./terms.html">서비스 약관</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-head">
+    <div class="wrap">
+      <div class="badge-row">
+        <span class="badge">OttSub FAQ</span>
+        <span class="badge neutral">설치 · 자막 · 사전 · Gemini · PiP · 단어장</span>
+      </div>
+      <h1>자주 묻는 질문 (FAQ)</h1>
+      <div class="head-sub-row">
+        <p>사용 중 자주 막히는 부분과 Gemini 한도, PiP 복원, 단어장·Anki 활용 팁을 빠르게 찾아보세요.</p>
+        <a class="btn" href="./manual.html">사용 설명서 보기</a>
+      </div>
+
+      <div class="controls">
+        <div class="search-wrap">
+          <input
+            type="search"
+            class="search-input"
+            id="faq-search"
+            placeholder="궁금한 키워드를 검색하세요 (예: 429, PiP, 싱크, 한도, 단축키, Anki, 로그인)..."
+            aria-label="FAQ 검색"
+          />
+          <button type="button" class="search-clear" id="faq-search-clear">지우기</button>
+        </div>
+
+        <div class="cat-pills" id="cat-pills" role="tablist" aria-label="FAQ 카테고리">
+          <button type="button" class="cat-pill is-active" data-cat="all">전체 <span class="cnt" data-cnt="all"></span></button>
+          <button type="button" class="cat-pill" data-cat="install">설치 · 시작 <span class="cnt" data-cnt="install"></span></button>
+          <button type="button" class="cat-pill" data-cat="playback">자막 · 재생 · 단축키 <span class="cnt" data-cnt="playback"></span></button>
+          <button type="button" class="cat-pill" data-cat="dict-ai">사전 · 번역 · AI <span class="cnt" data-cnt="dict-ai"></span></button>
+          <button type="button" class="cat-pill" data-cat="layout">PiP · 사이드바 <span class="cnt" data-cnt="layout"></span></button>
+          <button type="button" class="cat-pill" data-cat="vocab">단어장 · 동기화 · Anki <span class="cnt" data-cnt="vocab"></span></button>
+          <button type="button" class="cat-pill" data-cat="account">보안 · 계정 · 문의 <span class="cnt" data-cnt="account"></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap faq-main">
+    <div class="toolbar">
+      <span id="faq-result-count">전체 26개 질문</span>
+      <div class="toolbar-actions">
+        <button type="button" class="btn" id="faq-expand-all">모두 펼치기</button>
+        <button type="button" class="btn" id="faq-collapse-all">모두 접기</button>
+      </div>
+    </div>
+
+    <div class="empty-state" id="faq-empty">
+      <p>검색어 또는 선택한 카테고리에 해당하는 질문이 없습니다.</p>
+      <button type="button" class="btn primary" id="faq-reset-btn">필터 · 검색 초기화</button>
+    </div>
+
+    <!-- 1. 설치 · 시작 -->
+    <div class="faq-group" data-group="install">
+      <h2 class="faq-group-title">설치 · 시작 <span class="faq-group-tag">Install</span></h2>
+
+      <details class="faq-item" id="q-free" data-cat="install" data-keywords="무료 유료 요금 결제 가입">
+        <summary>OttSub은 무료인가요? 회원가입이나 API 키가 꼭 필요한가요?</summary>
+        <div class="faq-ans">
+          <p><strong>기본 기능은 모두 완전 무료</strong>이며, 회원가입이나 API 키 없이 설치 즉시 사용할 수 있습니다.</p>
+          <p>이중 자막, 단어 호버 사전(Google 번역 + 중국어/일본어 내장 사전), 발음 듣기, 단축키, 배속 조절, 대본 사이드바, 분리 자막 창(PiP), 단어장·표현 노트·Anki 내보내기 모두 무료로 열려 있습니다. Google/이메일 로그인(클라우드 동기화)과 개인 Gemini/DeepL API 키 연결은 원할 때만 선택해 쓰시면 됩니다.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-platforms" data-cat="install" data-keywords="브라우저 크롬 엣지 넷플릭스 디즈니 유튜브 쿠팡플레이 모바일 터치 스마트폰 아이폰 안드로이드">
+        <summary>어떤 브라우저와 OTT 사이트를 지원하나요? 모바일에서도 사용할 수 있나요?</summary>
+        <div class="faq-ans">
+          <ul>
+            <li><strong>영상 시청 · 이중 자막 수집 (PC 확장프로그램)</strong>: Windows/macOS의 <strong>Google Chrome, Microsoft Edge</strong>에서 Netflix · Disney+ · YouTube · 쿠팡플레이를 지원합니다.</li>
+            <li><strong>모바일 스마트폰 복습 (iOS · Android 웹앱)</strong>: 모바일 Chrome과 네이티브 OTT 앱 정책상 영상 위 확장 자막은 PC 전용이지만, PC에서 저장한 단어장과 표현 노트는 <a href="./study.html"><strong>모바일 복습 웹앱 (study.html)</strong></a>에서 클라우드 로그인 후 플래시카드(SRS)·연속 듣기·퀴즈로 바로 복습할 수 있습니다.</li>
+          </ul>
+          <p>터치스크린 노트북(또는 확장 지원 모바일 브라우저의 YouTube 웹)에서는 단어를 <strong>한 번 탭하면 뜻·발음 보기</strong>, <strong>두 번 탭하면 단어장 저장</strong>으로 동작합니다.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-after-install" data-cat="install" data-keywords="안보여요 작동 업데이트 새로고침 F5 아이콘">
+        <summary>설치하거나 업데이트한 직후 자막이나 OttSub 아이콘이 보이지 않아요.</summary>
+        <div class="faq-ans">
+          <p>확장프로그램 설치 또는 업데이트 이전에 <strong>이미 열려 있던 OTT 탭</strong>은 <kbd>F5</kbd>로 한 번 새로고침해야 새 스크립트가 적용됩니다.</p>
+          <p>새로고침 후에도 보이지 않는다면 브라우저 우측 상단 퍼즐 아이콘(확장프로그램) → <strong>OttSub</strong> 팝업에서 상단 전체 스위치가 켜져 있는지와 아래 <strong>플랫폼별 사용</strong>에서 해당 사이트가 켜져 있는지 확인해 주세요.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-site-toggle" data-cat="install" data-keywords="끄기 특정 사이트 유튜브만 끄기 숨기기">
+        <summary>유튜브에서는 끄고 넷플릭스에서만 쓰고 싶어요.</summary>
+        <div class="faq-ans">
+          <p>가능합니다. 브라우저 툴바의 OttSub 아이콘을 열어 <strong>플랫폼별 사용</strong>에서 <code>Netflix</code>, <code>Disney+</code>, <code>YouTube</code>, <code>쿠팡플레이</code>를 각각 켜고 끌 수 있습니다.</p>
+          <p>끈 사이트에서는 OttSub 아이콘과 자막이 화면에서 완전히 사라집니다.</p>
+        </div>
+      </details>
+    </div>
+
+    <!-- 2. 자막 · 재생 · 단축키 -->
+    <div class="faq-group" data-group="playback">
+      <h2 class="faq-group-title">자막 · 재생 · 단축키 <span class="faq-group-tag">Subtitles &amp; Controls</span></h2>
+
+      <details class="faq-item" id="q-no-subtitle" data-cat="playback" data-keywords="자막 안나옴 트랙 다시 감지 언어 잘못됨 srt vtt 로컬">
+        <summary>자막이 화면에 안 나오거나 다른 언어 자막이 잡혀요.</summary>
+        <div class="faq-ans">
+          <ol>
+            <li>먼저 영상 자체 플레이어 설정에서 자막(CC) 트랙이 존재하는지 확인해 주세요.</li>
+            <li>영상 우측 상단 <strong>OttSub 아이콘</strong>을 열어 <strong>주/보조 자막 트랙</strong>을 직접 선택하거나 <strong>트랙 다시 감지</strong> 버튼을 눌러 보세요.</li>
+            <li>자주 보는 언어가 있다면 툴바 팝업의 <strong>선호 주 자막 언어</strong>를 <code>자동 감지</code> 대신 해당 언어로 지정해 두면 더 정확합니다.</li>
+            <li>영상에 원하는 자막이 없다면 패널 하단에서 보유 중인 로컬 자막 파일(<code>.srt</code>, <code>.vtt</code>)을 직접 불러올 수도 있습니다.</li>
+          </ol>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-sync" data-cat="playback" data-keywords="싱크 타이밍 빠름 느림 어긋남 밀림 0.2s 0.5s">
+        <summary>자막 타이밍(싱크)이 소리보다 빠르거나 느려요.</summary>
+        <div class="faq-ans">
+          <p>영상 우측 상단 OttSub 패널의 <strong>싱크 미세조정</strong>(<code>-0.5s</code> / <code>-0.2s</code> / <code>+0.2s</code> / <code>+0.5s</code>) 버튼을 눌러 현재 영상 자막 타이밍을 즉시 맞출 수 있습니다.</p>
+          <p>로컬 자막(<code>.srt</code>/<code>.vtt</code>)을 불러온 경우에도 동일하게 실시간으로 오프셋을 조정할 수 있습니다.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-auto-translate" data-cat="playback" data-keywords="한국어 자막 없음 자동번역 보조자막 H">
+        <summary>영상에 한국어 자막이 없으면 보조 자막은 어떻게 표시되나요?</summary>
+        <div class="faq-ans">
+          <p>한국어 자막 트랙이 없는 영상에서는 OttSub이 원어 자막을 <strong>자동으로 번역해 한국어 보조 자막으로 채워 줍니다</strong>.</p>
+          <p>기본값은 무료인 Google 번역을 사용하며, 원하면 팝업의 번역 엔진 설정에서 <code>자막 자동번역에도 AI 사용 (여러 줄 묶음 번역)</code> 옵션을 켜서 한 번에 25줄씩 문맥을 묶어 번역할 수도 있습니다.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-shortcuts" data-cat="playback" data-keywords="단축키 A S D P H B 대괄호 검색창 입력">
+        <summary>단축키(A/S/D, P, H, B, [ / ] / \)가 안 먹을 때가 있어요.</summary>
+        <div class="faq-ans">
+          <ul>
+            <li><strong>입력창 포커스 중</strong>: YouTube 검색창, 댓글 입력칸, 대본 사이드바 검색창에 커서가 들어가 있을 때는 타이핑을 방해하지 않도록 단축키가 자동으로 비활성화됩니다. 영상 빈 곳을 한 번 클릭한 뒤 눌러 주세요.</li>
+            <li><strong>한/영 키 상태</strong>: OttSub은 물리 키 위치(<code>KeyA</code>, <code>KeyS</code> 등) 기준으로 동작하므로 한글 입력 상태에서도 바로 작동합니다.</li>
+            <li><strong>PiP 창 사용 중</strong>: 분리 자막 창(PiP)에서는 <kbd>Space</kbd>(재생/일시정지)와 <kbd>←</kbd>/<kbd>→</kbd>(5초 이동)도 지원됩니다.</li>
+          </ul>
+          <p><a href="./manual.html#shortcuts">사용 설명서 단축키 표 자세히 보기 →</a></p>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-speed" data-cat="playback" data-keywords="배속 속도 0.25 3.0 음정 광고 1.0x">
+        <summary>배속 조절은 어디까지 되나요? 광고 구간에서 배속이 풀리나요?</summary>
+        <div class="faq-ans">
+          <p><code>0.25x ~ 3.0x</code> 범위에서 <kbd>[</kbd> / <kbd>]</kbd> 키로 <code>0.1x</code> 단위 미세 조절, <kbd>\</kbd> 키로 <code>1.0x</code> 초기화를 할 수 있으며 음정(피치)이 유지됩니다. (팝업에서 <code>0.5x ~ 1.5x</code> 프리셋 원클릭 가능)</p>
+          <p>또한 재생 에러를 막기 위해 광고가 재생되는 동안에는 배속이 자동으로 <code>1.0x</code>로 안전하게 보호되고, 광고가 끝나면 설정한 속도로 복원됩니다.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-overlap" data-cat="playback" data-keywords="원본 자막 겹침 두개 이중 화면자막숨김">
+        <summary>OTT 자체 자막과 OttSub 자막이 화면에 겹쳐서 두 번 나와요.</summary>
+        <div class="faq-ans">
+          <p>OttSub은 자체 자막 위에 이중 자막을 띄우기 때문에, 플랫폼 기본 자막(예: 유튜브 CC 버튼, 넷플릭스 자막 메뉴)이 켜져 있으면 둘이 겹쳐 보일 수 있습니다.</p>
+          <p>이럴 때는 대본 사이드바 상단 또는 설정 패널의 <strong>화면 자막 숨김</strong> 토글을 활용하거나, OTT 플레이어 자체 자막 표시를 조정해 보세요.</p>
+        </div>
+      </details>
+    </div>
+
+    <!-- 3. 사전 · 번역 · AI -->
+    <div class="faq-group" data-group="dict-ai">
+      <h2 class="faq-group-title">사전 · 번역 · AI <span class="faq-group-tag">Dictionary &amp; Gemini</span></h2>
+
+      <details class="faq-item" id="q-need-gemini" data-cat="dict-ai" data-keywords="Google Gemini 차이 API 키 꼭 필요 중국어 일본어 내장 사전">
+        <summary>Gemini API 키가 없으면 단어 뜻 품질이 떨어지나요?</summary>
+        <div class="faq-ans">
+          <p>아니요, <strong>Google 기본 상태에서도 충분한 학습 품질</strong>을 제공합니다. 특히 중국어와 일본어는 Google 무료 번역의 어색한 직역을 피하기 위해 고빈도 어휘 <strong>내장 사전(중국어 약 3.3만 단어 · 일본어 약 2.5만 단어)</strong>과 <strong>조사·허사 문법 사전</strong>을 확장프로그램 안에 직접 탑재해 네트워크 지연 없이 바로 뜻을 보여줍니다.</p>
+          <p>다만 문맥에 따른 <strong><code>✨ 문장 해설</code>(의역·직역·문법·말투)</strong>, <strong><code>🎯 유의어·예문</code></strong>, 단어장 <strong><code>AI 뜻 보강</code></strong>, <strong><code>AI 복습 퀴즈</code></strong> 기능까지 쓰고 싶으실 때만 무료 Gemini API 키를 연결하시면 됩니다.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-gemini-limit" data-cat="dict-ai" data-keywords="429 한도 초과 과금 요금 무료 몇시간 초기화 17:00 16:00 태평양 시간">
+        <summary>Gemini API 무료 한도는 어느 정도이고, 한도 초과(429)가 뜨면 언제 다시 쓸 수 있나요?</summary>
+        <div class="faq-ans">
+          <p>Google AI Studio 무료 티어는 Flash 계열 기준 대략 <strong>분당 약 10~15회(RPM), 하루 수백~약 1,000회 내외(RPD)</strong>가 제공되며, 결제 카드를 등록하지 않았다면 한도를 넘겨도 <strong>절대 요금이 청구되지 않습니다</strong>.</p>
+          <ul>
+            <li><strong>분당 한도에 걸린 경우</strong>: 보통 <strong>수십 초 ~ 최대 1분 뒤</strong> 바로 해제됩니다. 화면에도 <code>한도초과 · 약 24초 후</code>처럼 남은 대기 시간이 표시됩니다.</li>
+            <li><strong>일일 한도에 걸린 경우</strong>: Google 기준 <strong>태평양 시간 자정(00:00 PT)</strong>, 즉 <strong>한국시간 매일 오후 5시(17:00)</strong>(미국 서머타임 기간 3월 중순~11월 초에는 <strong>오후 4시(16:00)</strong>)에 일괄 초기화됩니다.
+              <br />예시: <strong>밤 11시</strong>에 한도에 걸리면 다음 날 오후 5시까지 <strong>약 18시간 뒤</strong>, <strong>오후 2시</strong>에 걸리면 당일 오후 5시까지 <strong>약 3시간 뒤</strong>부터 다시 사용 가능합니다. 화면에도 <code>일일 한도초과 · 오늘 17:00 초기화</code>처럼 안내됩니다.</li>
+          </ul>
+          <p>한도가 풀리기 전까지는 영상 학습이 끊기지 않도록 자동으로 Google 무료 번역으로 전환됩니다. 정확한 내 계정 실시간 사용량은 <a href="https://aistudio.google.com/usage" target="_blank" rel="noopener noreferrer">Google AI Studio 사용량 페이지 ↗</a>에서 확인할 수 있습니다.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-token-saver" data-cat="dict-ai" data-keywords="토큰 절약 모드 묶음 번역 한도 아끼기 추천 설정">
+        <summary>Gemini API 무료 한도를 최대한 아끼면서 오래 쓰는 추천 설정은 뭔가요?</summary>
+        <div class="faq-ans">
+          <ol>
+            <li>팝업 → <strong>번역 엔진 설정</strong>에서 <strong><code>토큰 절약 모드 (클릭 시에만 API 번역)</code></strong>를 켜세요. 평소 호버는 Google/내장 사전(토큰 0)으로 보고, 꼭 필요한 단어만 <code>✨ Gemini 번역</code> 버튼을 눌러 토큰을 쓰게 됩니다.</li>
+            <li>아래 <strong><code>자막 자동번역에도 AI 사용 (여러 줄 묶음 번역)</code></strong>은 <strong>꺼짐(OFF)</strong> 상태(기본값)로 두세요.</li>
+          </ol>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-hanja" data-cat="dict-ai" data-keywords="한자음 한국 한자음 중국어 일본어 신자체 병음 성조">
+        <summary>중국어·일본어 단어 옆에 한글로 적힌 한자음은 무엇인가요?</summary>
+        <div class="faq-ans">
+          <p>한국어 한자음 표기 기능입니다(예: 중국어 <code>学习 → 학습</code>, 일본어 <code>約束 → 약속</code>, 신자체 <code>経済 → 경제</code>). 한국어와 한자 뿌리가 같은 어휘를 직관적으로 외울 수 있도록 돕습니다.</p>
+          <p>조사·허사(예: <code>了</code>)나 한자 음과 뜻이 완전히 다른 일본어 당자어(<code>今日</code>, <code>流石</code> 등)에서는 헷갈리지 않도록 자동으로 생략됩니다.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-chips" data-cat="dict-ai" data-keywords="뜻 시안 칩 다성어 병음 선택 문맥 일치">
+        <summary>단어 뜻이 여러 개 칩으로 뜨는데 바꿀 수 있나요? 다성어 발음은요?</summary>
+        <div class="faq-ans">
+          <p>네. OttSub은 자막의 한국어 문맥과 일치하는 뜻을 우선 선택해 주고, 다른 뜻 후보도 클릭 가능한 칩으로 함께 보여줍니다. 원하는 뜻 칩을 클릭하면 즉시 그 뜻으로 바뀌고 기억해 두며, 이미 단어장에 저장한 단어라면 단어장 뜻도 함께 갱신됩니다.</p>
+          <p>중국어 다성어(예: <code>乐 lè / yuè</code>) 역시 발음 칩을 클릭해 상황에 맞는 성조·병음을 고를 수 있습니다.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-ja-deinflect" data-cat="dict-ai" data-keywords="일본어 활용형 원형 복원 테루 知ってる 食べちゃった">
+        <summary>일본어 동사가 '~고 있다(てる)'나 과거·부정형으로 변형되어 있을 때도 사전이 나오나요?</summary>
+        <div class="faq-ans">
+          <p>네. 일본어 어절 병합기와 활용형 원형 복원기가 <code>知ってる → 知る</code>, <code>食べちゃった → 食べる</code>, <code>行きました → 行く</code>, <code>高かった → 高い</code>처럼 원래 기본형을 자동으로 역추적해 내장 일한 사전의 뜻과 히라가나 읽기, 원형 정보를 함께 보여줍니다.</p>
+        </div>
+      </details>
+    </div>
+
+    <!-- 4. PiP · 사이드바 -->
+    <div class="faq-group" data-group="layout">
+      <h2 class="faq-group-title">PiP · 사이드바 <span class="faq-group-tag">Layouts</span></h2>
+
+      <details class="faq-item" id="q-pip-f5" data-cat="layout" data-keywords="PiP 분리 자막 창 새로고침 F5 위치 크기 복원">
+        <summary>분리 자막 창(PiP)을 띄운 상태에서 F5 새로고침을 하면 닫히고 위치도 바뀌나요?</summary>
+        <div class="faq-ans">
+          <p>브라우저 보안 정책(사용자 제스처 필수) 때문에 페이지를 새로고침하면 기존 PiP 창은 한 번 닫힙니다. 하지만 새로고침 직후 영상 상단에 <strong><code>↗ 분리 자막 창(PiP) 다시 열기</code></strong> 버튼이 자동으로 뜹니다.</p>
+          <p>이 버튼을 클릭하면 같은 탭에서 <strong>직전에 옮겨 두었던 창 위치와 크기 그대로</strong> 복원됩니다.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-pip-hide" data-cat="layout" data-keywords="PiP 영상 위 자막 중복 숨김">
+        <summary>분리 자막 창(PiP)을 열면 영상 위 자막은 자동으로 숨겨지나요?</summary>
+        <div class="faq-ans">
+          <p>네. 분리 자막 창(PiP)을 열면 영상 위 기본 자막은 중복되지 않도록 자동으로 숨겨지고, PiP 창을 닫으면 영상 위 자막이 다시 나타납니다.</p>
+          <p>우측 대본 사이드바만 보면서 학습할 때는 사이드바 상단 <strong>화면 자막 숨김</strong> 토글로 영상 위 자막을 끄실 수 있습니다.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-pip-ai" data-cat="layout" data-keywords="PiP 문장해설 유의어 예문 3단 배치">
+        <summary>분리 자막 창(PiP)에서도 Gemini 문장 해설이나 유의어·예문을 볼 수 있나요?</summary>
+        <div class="faq-ans">
+          <p>네, 모두 동일하게 지원됩니다. PiP 하단은 좌(<code>듣기</code> · <code>☆ 저장</code>) / 중(단어 뜻 시안 + <code>✨ Gemini</code> · <code>🎯 유의어·예문</code>) / 우(<code>☆ 문장 B</code> · <code>✨ 문장해설</code>) 3단 구조로 배치되어 있으며, AI 해설을 읽는 동안에는 호버 일시정지가 유지됩니다.</p>
+          <p><a href="./manual.html#layouts">시청 모드 및 PiP 배치도 보기 →</a></p>
+        </div>
+      </details>
+    </div>
+
+    <!-- 5. 단어장 · 동기화 · Anki -->
+    <div class="faq-group" data-group="vocab">
+      <h2 class="faq-group-title">단어장 · 동기화 · Anki <span class="faq-group-tag">Study &amp; Export</span></h2>
+
+      <details class="faq-item" id="q-vocab-vs-note" data-cat="vocab" data-keywords="단어장 표현 노트 차이 저장 B 버튼">
+        <summary>단어장과 표현 노트는 어떻게 다른가요?</summary>
+        <div class="faq-ans">
+          <ul>
+            <li><strong>단어장</strong>: 자막 속 <strong>개별 단어</strong>를 클릭해 발음·사전 뜻·예문과 함께 모으는 공간입니다. SRS 복습(<code>다시/좋음/쉬움</code>), 연속 듣기, 로컬 퀴즈(4지선다·받아쓰기), AI 뜻 보강/퀴즈를 지원합니다.</li>
+            <li><strong>표현 노트</strong>: 통째로 외우고 싶은 <strong>문장(대사)</strong>을 <kbd>B</kbd> 키, <code>☆</code> 버튼, 또는 대본 사이드바에서 저장하는 공간입니다. 작품명·회차·타임스탬프·원본 링크가 함께 기록되며, 원문/뜻 가리기와 AI 문장 해설 펼치기를 지원합니다.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-cloud-merge" data-cat="vocab" data-keywords="로그인 클라우드 동기화 로컬 기존 단어 사라짐 병합">
+        <summary>비로그인으로 모은 단어들이 나중에 Google/이메일 로그인을 하면 사라지나요?</summary>
+        <div class="faq-ans">
+          <p>아니요, 사라지지 않습니다. 비로그인 상태에서 브라우저 로컬에 모아둔 단어장과 표현 노트는 추후 팝업 상단 <strong>클라우드 계정 · 동기화</strong>에서 로그인하는 순간 기존 클라우드 데이터와 <strong>자동으로 병합</strong>됩니다.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-json-backup" data-cat="vocab" data-keywords="백업 불러오기 JSON 다른 PC 덮어쓰기">
+        <summary>다른 PC에서 JSON 백업을 불러오면 지금 PC의 단어가 덮어써지나요?</summary>
+        <div class="faq-ans">
+          <p>덮어쓰지 않습니다. <code>데이터 관리 ▾</code> → <strong><code>불러오기 (.json)</code></strong>는 기존에 저장된 단어와 표현 노트를 보존한 상태에서 파일 안의 새로운 항목만 안전하게 합쳐 줍니다.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-anki" data-cat="vocab" data-keywords="Anki 안키 tsv CSV 내보내기 에디터 2.1.54">
+        <summary>Anki로 단어장을 옮기려면 어떻게 해야 하나요?</summary>
+        <div class="faq-ans">
+          <p>단어장 페이지의 <strong><code>데이터 관리 ▾</code> → <code>Anki (.tsv) 내보내기</code></strong>로 파일을 내려받은 뒤, Anki(2.1.54 이상)의 <strong>파일 → 가져오기</strong>로 불러오면 단어·발음·한국어 뜻·사전 정의·원문/번역 예문·태그가 필드에 맞춰 자동으로 들어갑니다.</p>
+          <p>카드 템플릿을 바로 손보고 싶다면 <a href="https://yhj9619.github.io/MechaWanzi/anki/ottSubEditor.html" target="_blank" rel="noopener noreferrer">OttSub 전용 Anki 에디터 ↗</a>를 함께 사용해 보세요.</p>
+        </div>
+      </details>
+    </div>
+
+    <!-- 6. 보안 · 계정 · 문의 -->
+    <div class="faq-group" data-group="account">
+      <h2 class="faq-group-title">보안 · 계정 · 문의 <span class="faq-group-tag">Privacy &amp; Support</span></h2>
+
+      <details class="faq-item" id="q-api-security" data-cat="account" data-keywords="API 키 보안 저장 클라우드 유출 백업 포함">
+        <summary>입력한 개인 Gemini / DeepL API 키가 서버로 전송되거나 백업 파일에 저장되나요?</summary>
+        <div class="faq-ans">
+          <p>아니요. 개인 API 키는 <strong>사용자 브라우저의 로컬 저장소(<code>chrome.storage.local</code>)에만 저장</strong>되며, 클라우드 동기화 DB나 JSON 백업 파일에는 절대 포함되지 않습니다. 번역 요청 시에도 해당 API 제공사(Google/DeepL)로만 직접 통신합니다.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-data-retention" data-cat="account" data-keywords="삭제 탈퇴 1년 미접속 보관 기간 개인정보">
+        <summary>클라우드 데이터 보관 기간과 계정 삭제 방법이 궁금합니다.</summary>
+        <div class="faq-ans">
+          <p>클라우드 동기화 데이터는 서비스 운영 공간 관리를 위해 최종 로그인/동기화일로부터 <strong>1년 이상 미접속한 경우 사전 이메일 안내 후 삭제</strong>될 수 있습니다(사용자 PC 브라우저 로컬 데이터는 유지됩니다).</p>
+          <p>계정 및 클라우드 데이터의 영구 삭제를 원하시면 <a href="mailto:ottsubapp@gmail.com">ottsubapp@gmail.com</a>으로 요청해 주세요. 자세한 내용은 <a href="./privacy.html">개인정보처리방침</a>에서 확인하실 수 있습니다.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-contact" data-cat="account" data-keywords="문의 버그 제보 오류 이메일 연락처">
+        <summary>버그 제보, 미지원 자막 오류, 기능 제안은 어디로 보내나요?</summary>
+        <div class="faq-ans">
+          <p>문제가 발생한 OTT 사이트명(또는 영상 정보)과 증상을 적어 <a href="mailto:ottsubapp@gmail.com">ottsubapp@gmail.com</a>으로 보내주시면 확인 후 빠르게 답변·개선하겠습니다.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="contact-cta">
+      <div>
+        <h2>원하는 답을 찾지 못하셨나요?</h2>
+        <p>전체 기능별 상세 안내는 사용 설명서에서, 버그·기능 문의는 이메일로 바로 받아보실 수 있습니다.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn" href="./manual.html">사용 설명서 보기</a>
+        <a class="btn primary" href="mailto:ottsubapp@gmail.com">이메일 문의하기</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>OttSub · 사전 데이터: <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener noreferrer">CC-CEDICT</a> · <a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noopener noreferrer">JMdict/EDRDG</a> (CC BY-SA 4.0)</span>
+      <span><a href="./index.html">홈</a> · <a href="./manual.html">사용 설명서</a> · <a href="./study.html">모바일 복습</a> · <a href="./privacy.html">개인정보처리방침</a> · <a href="./terms.html">서비스 약관</a> · <a href="mailto:ottsubapp@gmail.com">문의</a></span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var searchInput = document.getElementById('faq-search');
+      var clearBtn = document.getElementById('faq-search-clear');
+      var resetBtn = document.getElementById('faq-reset-btn');
+      var expandBtn = document.getElementById('faq-expand-all');
+      var collapseBtn = document.getElementById('faq-collapse-all');
+      var resultCountEl = document.getElementById('faq-result-count');
+      var emptyEl = document.getElementById('faq-empty');
+
+      var pills = Array.prototype.slice.call(document.querySelectorAll('.cat-pill'));
+      var groups = Array.prototype.slice.call(document.querySelectorAll('.faq-group'));
+      var items = Array.prototype.slice.call(document.querySelectorAll('details.faq-item'));
+
+      var activeCat = 'all';
+
+      // Precompute category counts
+      var catCounts = { all: items.length };
+      items.forEach(function (item) {
+        var cat = item.getAttribute('data-cat') || '';
+        catCounts[cat] = (catCounts[cat] || 0) + 1;
+      });
+      Array.prototype.slice.call(document.querySelectorAll('[data-cnt]')).forEach(function (el) {
+        var key = el.getAttribute('data-cnt');
+        if (typeof catCounts[key] === 'number') {
+          el.textContent = '(' + catCounts[key] + ')';
+        }
+      });
+
+      function applyFilter() {
+        var q = (searchInput.value || '').trim().toLowerCase();
+        clearBtn.classList.toggle('is-visible', q.length > 0);
+
+        var shown = 0;
+        items.forEach(function (item) {
+          var catOk = activeCat === 'all' || item.getAttribute('data-cat') === activeCat;
+          var hay = (
+            item.textContent + ' ' +
+            (item.getAttribute('data-keywords') || '')
+          ).toLowerCase();
+          var qOk = !q || hay.indexOf(q) !== -1;
+          var match = catOk && qOk;
+          item.classList.toggle('is-hidden', !match);
+          if (match) {
+            shown++;
+            if (q) item.open = true;
+          }
+        });
+
+        groups.forEach(function (group) {
+          var hasVisible = group.querySelector('details.faq-item:not(.is-hidden)') !== null;
+          group.classList.toggle('is-hidden', !hasVisible);
+        });
+
+        emptyEl.classList.toggle('is-visible', shown === 0);
+        if (q || activeCat !== 'all') {
+          resultCountEl.textContent = '검색 결과 ' + shown + '개 (전체 ' + items.length + '개)';
+        } else {
+          resultCountEl.textContent = '전체 ' + items.length + '개 질문';
+        }
+      }
+
+      pills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          activeCat = pill.getAttribute('data-cat') || 'all';
+          pills.forEach(function (p) {
+            p.classList.toggle('is-active', p === pill);
+          });
+          applyFilter();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilter);
+
+      clearBtn.addEventListener('click', function () {
+        searchInput.value = '';
+        applyFilter();
+        searchInput.focus();
+      });
+
+      resetBtn.addEventListener('click', function () {
+        searchInput.value = '';
+        activeCat = 'all';
+        pills.forEach(function (p) {
+          p.classList.toggle('is-active', p.getAttribute('data-cat') === 'all');
+        });
+        applyFilter();
+      });
+
+      expandBtn.addEventListener('click', function () {
+        items.forEach(function (item) {
+          if (!item.classList.contains('is-hidden')) item.open = true;
+        });
+      });
+
+      collapseBtn.addEventListener('click', function () {
+        items.forEach(function (item) {
+          if (!item.classList.contains('is-hidden')) item.open = false;
+        });
+      });
+
+      function openTargetFromHash() {
+        var hash = window.location.hash ? window.location.hash.slice(1) : '';
+        if (!hash) return;
+        var target = document.getElementById(hash);
+        if (target && target.tagName === 'DETAILS') {
+          if (activeCat !== 'all') {
+            activeCat = 'all';
+            pills.forEach(function (p) {
+              p.classList.toggle('is-active', p.getAttribute('data-cat') === 'all');
+            });
+          }
+          searchInput.value = '';
+          applyFilter();
+          target.open = true;
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      window.addEventListener('hashchange', openTargetFromHash);
+      applyFilter();
+      openTargetFromHash();
+    })();
+  </script>
+
+  <script type="text/javascript" src="https://wcs.pstatic.net/wcslog.js"></script>
+  <script type="text/javascript">
+    if(!wcs_add) var wcs_add = {};
+    wcs_add["wa"] = "8d44d696645278";
+    if(window.wcs) {
+      wcs_do();
+    }
+  </script>
+</body>
+</html>
