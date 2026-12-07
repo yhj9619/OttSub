@@ -1557,6 +1557,8 @@
           for (var i = 0; i < queue.length; i++) {
             var model = queue[i];
             var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+            var useThinking = true;
+            var tCfg = /^gemini-3/i.test(String(model || '')) ? { thinkingLevel: 'minimal' } : { thinkingBudget: 0 };
             var res = await fetch(url, {
               method: 'POST',
               headers: {
@@ -1565,9 +1567,29 @@
               },
               body: JSON.stringify({
                 contents: [{ parts: [{ text: 'Reply with OK only.' }] }],
-                generationConfig: { maxOutputTokens: 64 }
+                generationConfig: { maxOutputTokens: 32, thinkingConfig: tCfg }
               })
             });
+            if (res.status === 400 && useThinking) {
+              var pErr = '';
+              try {
+                var ej0 = await res.clone().json();
+                if (ej0 && ej0.error && ej0.error.message) pErr = ej0.error.message;
+              } catch (_) {}
+              if (!isModelUnavailableErr(400, pErr)) {
+                res = await fetch(url, {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'x-goog-api-key': key
+                  },
+                  body: JSON.stringify({
+                    contents: [{ parts: [{ text: 'Reply with OK only.' }] }],
+                    generationConfig: { maxOutputTokens: 64 }
+                  })
+                });
+              }
+            }
             if (res.ok) {
               okModel = model;
               break;

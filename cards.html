@@ -1852,34 +1852,91 @@
         }
       }
 
+      function renderFormattedAiText(el, rawText) {
+        if (!el) return;
+        while (el.firstChild) el.removeChild(el.firstChild);
+        var lines = String(rawText || '').replace(/\r\n?/g, '\n').split('\n');
+        lines.forEach(function (rawLine, lineIdx) {
+          if (lineIdx > 0) el.appendChild(document.createElement('br'));
+          var line = rawLine
+            .replace(/^\s{0,3}#{1,6}\s+/, '')
+            .replace(/^\s*[-*]\s+/, '• ')
+            .replace(/`([^`\n]+)`/g, '$1');
+          var parts = line.split(/(\*\*[^*\n]+?\*\*)/g);
+          parts.forEach(function (seg) {
+            if (!seg) return;
+            if (seg.length > 4 && seg.slice(0, 2) === '**' && seg.slice(-2) === '**') {
+              var st = document.createElement('strong');
+              st.textContent = seg.slice(2, -2);
+              el.appendChild(st);
+            } else {
+              el.appendChild(document.createTextNode(seg.replace(/\*\*/g, '')));
+            }
+          });
+        });
+      }
+
+      function buildThinkingOffConfig(model) {
+        return /^gemini-3/i.test(String(model || ''))
+          ? { thinkingLevel: 'minimal' }
+          : { thinkingBudget: 0 };
+      }
+
+      var webCardsSupportsThinking = true;
+
       async function fetchGeminiCardExplain(item, isSent) {
         var cfg = getLocalGeminiConfig();
         if (!cfg.key) throw new Error('로컬 API 키가 없습니다.');
         var targetTxt = isSent ? item.sentence : item.word;
         var meanTxt = isSent ? item.translation : item.korean;
         var ctxTxt = !isSent && item.sentenceZh ? ('\n예문: ' + item.sentenceZh + (item.sentenceKo ? ' (' + item.sentenceKo + ')' : '')) : '';
-        var prompt = '한국인 외국어 학습자를 위해 아래 ' + (LANG_LABELS[item.lang] || item.lang) + ' 표현을 간결하게 해설해 주세요.\n' +
+        var prompt = '한국인 학습자를 위해 아래 ' + (LANG_LABELS[item.lang] || item.lang) + ' 표현을 아주 간결하게 해설해 주세요. (**이나 # 같은 마크다운 기호 없이 각 항목 1줄로 작성)\n' +
           '대상: ' + targetTxt + (item.pinyin ? ' [' + item.pinyin + ']' : '') + '\n뜻: ' + (meanTxt || '미입력') + ctxTxt +
-          '\n\n형식:\n1. 핵심 의미·어감\n2. 문법/표현 포인트\n3. 짧은 활용 예문 1개 (원문 + 한국어)';
+          '\n\n형식:\n1. 핵심 의미·어감: (1문장)\n2. 문법/표현 포인트: (1문장)\n3. 짧은 활용 예문: 원문 — 한국어 해석';
         var queue = [];
         if (cfg.model && cfg.model !== 'auto') queue.push(cfg.model);
         if (cfg.working && cfg.working !== 'gemini-2.5-flash-lite' && queue.indexOf(cfg.working) === -1) queue.push(cfg.working);
         ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash'].forEach(function (m) {
           if (queue.indexOf(m) === -1) queue.push(m);
         });
+        var buildReqBody = function (modelName, useThinkingOff) {
+          var genCfg = { maxOutputTokens: 420 };
+          if (!/^gemini-3/i.test(String(modelName || ''))) {
+            genCfg.temperature = 0.3;
+          }
+          if (useThinkingOff) genCfg.thinkingConfig = buildThinkingOffConfig(modelName);
+          return JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: genCfg
+          });
+        };
         var discoveredTried = false;
         var lastDetail = 'Gemini 호출 실패';
         for (var i = 0; i < queue.length; i++) {
           var model = queue[i];
           var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+          var useThinkingOff = webCardsSupportsThinking;
           var res = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { temperature: 0.4, maxOutputTokens: 650 }
-            })
+            body: buildReqBody(model, useThinkingOff)
           });
+          if (res.status === 400 && useThinkingOff) {
+            var peekErr = '';
+            try {
+              var ej0 = await res.clone().json();
+              if (ej0 && ej0.error && ej0.error.message) peekErr = ej0.error.message;
+            } catch (_) {}
+            if (!isGeminiModelUnavailable(400, peekErr)) {
+              useThinkingOff = false;
+              res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key },
+                body: buildReqBody(model, false)
+              });
+              if (res.ok) webCardsSupportsThinking = false;
+            }
+          }
           if (!res.ok) {
             var detail = 'HTTP ' + res.status;
             try {
@@ -2585,7 +2642,7 @@
             aiCardBtn.className = 'ott-mini-btn';
             aiCardBtn.textContent = '✨ AI 해설';
             if (state.aiCache[item.id]) {
-              aiBoxEl.textContent = state.aiCache[item.id];
+              renderFormattedAiText(aiBoxEl, state.aiCache[item.id]);
               aiBoxEl.classList.remove('is-hidden');
               aiCardBtn.textContent = '✨ AI 해설 접기';
             }
@@ -2598,7 +2655,7 @@
               }
               aiBoxEl.classList.remove('is-hidden');
               if (state.aiCache[item.id]) {
-                aiBoxEl.textContent = state.aiCache[item.id];
+                renderFormattedAiText(aiBoxEl, state.aiCache[item.id]);
                 aiCardBtn.textContent = '✨ AI 해설 접기';
                 return;
               }
@@ -2607,7 +2664,7 @@
               try {
                 var txt = await fetchGeminiCardExplain(item, isSent);
                 state.aiCache[item.id] = txt;
-                aiBoxEl.textContent = txt;
+                renderFormattedAiText(aiBoxEl, txt);
                 aiCardBtn.textContent = '✨ AI 해설 접기';
               } catch (err) {
                 aiBoxEl.textContent = '해설 실패: ' + ((err && err.message) || '오류');
