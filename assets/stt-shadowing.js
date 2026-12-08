@@ -143,7 +143,14 @@
     }
 
     var score = Math.round((hitCount / targetTokens.length) * 100);
-    if (spokenTokens.length > targetTokens.length * 1.6 && score > 20) {
+    var isRepeatOfTarget = false;
+    if (targetTokens.length <= 2 && hitCount === targetTokens.length && spokenTokens.length > 0) {
+      isRepeatOfTarget = spokenTokens.every(function (tk) {
+        return targetTokens.indexOf(tk) !== -1;
+      });
+    }
+    var lengthLimit = targetTokens.length === 1 ? 4 : targetTokens.length * 1.6;
+    if (!isRepeatOfTarget && spokenTokens.length > lengthLimit && score > 20) {
       var extraPenalty = Math.min(20, Math.round(((spokenTokens.length - targetTokens.length) / targetTokens.length) * 10));
       score = Math.max(0, score - extraPenalty);
     }
@@ -166,6 +173,25 @@
       spokenText: String(spokenText || '').trim(),
       isCjk: hasCjkChars(targetText) || /^(zh|ja|ko)/i.test(String(lang || ''))
     };
+  }
+
+  function evaluateBestAlternative(targetText, candidates, lang) {
+    var list = Array.isArray(candidates) ? candidates : [candidates];
+    var seen = {};
+    var unique = [];
+    for (var i = 0; i < list.length; i++) {
+      var s = String(list[i] || '').trim();
+      if (!s || seen[s]) continue;
+      seen[s] = true;
+      unique.push(s);
+    }
+    if (unique.length === 0) return evaluateSpeech(targetText, '', lang);
+    var best = evaluateSpeech(targetText, unique[0], lang);
+    for (var j = 1; j < unique.length; j++) {
+      var cur = evaluateSpeech(targetText, unique[j], lang);
+      if (cur.score > best.score) best = cur;
+    }
+    return best;
   }
 
   function clearEl(el) {
@@ -200,11 +226,19 @@
       btnGroup.appendChild(listenBtn);
     }
 
+    if (opts && opts.prevBtn) {
+      btnGroup.appendChild(opts.prevBtn);
+    }
+
     var recBtn = document.createElement('button');
     recBtn.type = 'button';
     recBtn.className = 'btn btn-sm btn-primary stt-rec-btn';
     recBtn.textContent = '🎙️ 따라 말하기';
     btnGroup.appendChild(recBtn);
+
+    if (opts && opts.nextBtn) {
+      btnGroup.appendChild(opts.nextBtn);
+    }
 
     topRow.appendChild(btnGroup);
 
@@ -226,11 +260,14 @@
 
     var statusEl = document.createElement('div');
     statusEl.className = 'stt-status';
+    var isSingleToken = tokenizeForDiff(targetText, lang).length === 1;
     if (!isSupported()) {
       recBtn.disabled = true;
       statusEl.textContent = isIosStandalone()
         ? 'iOS 홈 화면 앱에서는 음성 인식이 제한될 수 있습니다. Safari 브라우저에서 열어 이용해 주세요.'
         : '현재 브라우저에서는 음성 인식(STT)을 지원하지 않습니다. Chrome·Edge 또는 iOS Safari를 이용해 주세요.';
+    } else if (isSingleToken) {
+      statusEl.textContent = '💡 1글자 단어는 천천히 길게 발음하거나 2번 연속 말해 보세요 (' + getSttLocale(lang) + ')';
     } else {
       statusEl.textContent = '언어: ' + getSttLocale(lang) + ' · 버튼을 누르고 원문을 따라 읽어 보세요.';
     }
@@ -250,10 +287,10 @@
       recBtn.textContent = '🎙️ 따라 말하기';
     }
 
-    function renderResult(spoken) {
+    function renderResult(spokenCandidates) {
       clearEl(resultEl);
       resultEl.classList.remove('is-hidden');
-      var ev = evaluateSpeech(targetText, spoken, lang);
+      var ev = evaluateBestAlternative(targetText, spokenCandidates, lang);
 
       var scoreRow = document.createElement('div');
       scoreRow.className = 'stt-score-row';
@@ -322,7 +359,7 @@
       rec.lang = getSttLocale(lang);
       rec.interimResults = true;
       rec.continuous = false;
-      rec.maxAlternatives = 1;
+      rec.maxAlternatives = 5;
 
       listening = true;
       myRec = rec;
@@ -333,19 +370,29 @@
       recBtn.textContent = '⏹ 듣는 중...';
       statusEl.textContent = '지금 말씀하세요... (' + rec.lang + ')';
 
-      var finalTranscript = '';
+      var finalAlts = [];
+      var lastInterimAlts = [];
 
       rec.onresult = function (event) {
-        var interim = '';
+        var interimAlts = [];
         for (var i = event.resultIndex; i < event.results.length; i++) {
-          var t = event.results[i][0] ? event.results[i][0].transcript : '';
-          if (event.results[i].isFinal) {
-            finalTranscript += t + ' ';
+          var resItem = event.results[i];
+          if (resItem.isFinal) {
+            for (var a = 0; a < resItem.length; a++) {
+              var ft = resItem[a] && resItem[a].transcript ? resItem[a].transcript.trim() : '';
+              if (ft) finalAlts[a] = ((finalAlts[a] || '') + ' ' + ft).trim();
+            }
           } else {
-            interim += t;
+            for (var b = 0; b < resItem.length; b++) {
+              var it = resItem[b] && resItem[b].transcript ? resItem[b].transcript.trim() : '';
+              if (it) interimAlts[b] = ((interimAlts[b] || '') + ' ' + it).trim();
+            }
           }
         }
-        var preview = (finalTranscript + interim).trim();
+        if (interimAlts.length > 0) {
+          lastInterimAlts = interimAlts;
+        }
+        var preview = (finalAlts[0] || interimAlts[0] || '').trim();
         if (preview) {
           statusEl.textContent = '인식 중: "' + preview + '"';
         }
@@ -370,10 +417,12 @@
           activeStopCb = null;
         }
         setIdleUi();
-        var finalText = finalTranscript.trim();
-        if (finalText) {
+        var finalList = finalAlts.filter(Boolean);
+        var interimList = lastInterimAlts.filter(Boolean);
+        var candidates = finalList.length > 0 ? finalList : interimList;
+        if (candidates.length > 0) {
           statusEl.textContent = '채점 완료 · 다시 누르면 재도전합니다.';
-          renderResult(finalText);
+          renderResult(candidates);
         } else if (/지금 말씀하세요/.test(statusEl.textContent)) {
           statusEl.textContent = '인식된 문장이 없습니다. 다시 시도해 보세요.';
         }

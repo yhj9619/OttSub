@@ -1059,7 +1059,9 @@
           <li><strong>복습 · 퀴즈 메뉴</strong>:
             <ul>
               <li><strong>플래시카드 · 연속 듣기</strong>: 카드로 원어·발음·뜻·예문을 넘겨 보며 <code>다시</code> · <code>좋음</code> · <code>쉬움</code>으로 SRS 복습 간격과 일일 연속 학습 스트릭을 기록합니다. <strong>▶ 연속 듣기</strong>를 켜면 원어 발음 재생 → 뜻 공개 → 다음 카드 전환이 자동으로 반복됩니다.</li>
-              <li><strong>로컬 퀴즈 (4지선다 · 받아쓰기)</strong>: API 키 없이도 저장된 단어로 4지선다 객관식과 원어 발음 듣고 받아쓰기 문제를 무제한 풀 수 있습니다.</li>
+              <li><strong>6종 복습 퀴즈 (<code>✏️ 퀴즈</code> 탭)</strong>: <code>📝 4지선다</code> · <code>⌨️ 받아쓰기</code> · <code>🎙️ 말하기(STT 음성 인식·원문 비교)</code> · <code>🃏 짝 맞추기(병음 가리기·콤보·최고기록)</code> · <code>🧩 문장 순서</code> · <code>✨ AI 퀴즈</code>를 지원하며, <code>📖 단어장</code>과 <code>💬 표현 노트</code>를 즉시 전환하고 퀴즈 상단 <kbd>가-</kbd> / <kbd>100%</kbd> / <kbd>가+</kbd>로 글씨 크기를 조절할 수 있습니다.</li>
+              <li><strong>외움 제외 &amp; 완료 후 원클릭 처리</strong>: 모든 퀴즈는 기본적으로 미암기 항목만 출제되며, 세트 완료 화면에서 문항별 결과와 함께 <strong><code>외움 ✓</code> 원클릭 처리</strong> 및 <strong><code>🔄 새 문제</code></strong>를 할 수 있습니다.</li>
+              <li><strong>📊 학습 통계 탭</strong>: 단어·표현 저장 수, 암기율, <strong>🌊 최근 28일 학습 물결</strong>(저장 + 퀴즈 풀이 통합 활동·연속 물결 스트릭), <strong>🎯 퀴즈 학습 성과</strong>(오늘/누적 풀이, 모드별 성적, 최근 퀴즈 기록)를 한눈에 확인하며 로그인 시 모바일 웹앱과 자동 동기화됩니다.</li>
               <li><strong>원문 가리기 / 뜻 가리기</strong>: 테이블에서 원문이나 뜻을 가려두고 마우스 오버나 클릭으로 확인하며 암기할 수 있습니다.</li>
             </ul>
           </li>
@@ -1090,7 +1092,7 @@
             </ol>
           </li>
           <li><strong>자동 컨텍스트 기록</strong>: 저장 시 작품명, 회차 정보, 재생 타임스탬프, 원본 영상 링크가 함께 저장됩니다. 표현 노트에서 회차 라벨을 클릭해 수정하거나 타임스탬프 링크로 해당 장면 context를 확인할 수 있습니다.</li>
-          <li><strong>AI 문장 해설 보관 &amp; 복습</strong>: Gemini <strong>✨ 문장 해설</strong>을 확인한 문장은 해설 내용을 다시 펼쳐 복습할 수 있으며, 원어 음성 듣기, <strong>원문 가리기 / 뜻 가리기</strong>, <strong>플래시카드 · 연속 듣기</strong>, <strong>로컬 퀴즈</strong> 모두 표현 노트에서도 동일하게 작동합니다.</li>
+          <li><strong>AI 문장 해설 보관 &amp; 복습</strong>: Gemini <strong>✨ 문장 해설</strong>을 확인한 문장은 해설 내용을 다시 펼쳐 복습할 수 있으며, 원어 음성 듣기, <strong>원문 가리기 / 뜻 가리기</strong>, <strong>플래시카드 · 연속 듣기</strong>, <strong>6종 복습 퀴즈(4지선다·받아쓰기·말하기·짝 맞추기·문장 순서)</strong> 모두 표현 노트에서도 동일하게 작동합니다.</li>
         </ul>
 
         <figure class="shot">
@@ -1137,10 +1139,12 @@
 
         <div class="grid-2">
           <div class="card">
-            <h4>모바일 복습 (단어장 · 표현 노트 · 퀴즈)</h4>
+            <h4>모바일 복습 (단어장 · 표현 노트 · 6종 퀴즈 · 학습 통계)</h4>
             <ul>
-              <li><a href="./study.html"><strong>모바일 복습 (study.html)</strong></a> 상단의 <code>📖 단어장</code> | <code>💬 표현 노트</code> 탭으로 두 목록을 즉시 전환하며 관리할 수 있습니다.</li>
-              <li>언어·작품·암기 상태 필터, 검색, 한국어 뜻 인라인 수정, <code>원문 가리기 / 뜻 가리기</code>, 연속 듣기, 4지선다·받아쓰기 퀴즈를 지원합니다.</li>
+              <li><a href="./study.html"><strong>모바일 복습 (study.html)</strong></a> 하단 5개 탭으로 <code>📖 단어장</code> · <code>💬 표현 노트</code> · <code>🗂️ 카드 복습</code> · <code>✏️ 퀴즈</code> · <code>📊 학습 통계</code>를 즉시 오갈 수 있습니다.</li>
+              <li>언어·작품·암기 상태 필터, 검색, 한국어 뜻 인라인 수정, <code>원문 가리기 / 뜻 가리기</code>, 연속 듣기, <strong>6종 퀴즈</strong>(<code>4지선다 · 받아쓰기 · 말하기 STT · 짝 맞추기(병음 가리기) · 문장 순서 · AI 퀴즈</code>), 퀴즈 글씨 크기 조절(<kbd>가-</kbd>/<kbd>100%</kbd>/<kbd>가+</kbd>), 완료 화면 1클릭 <code>외움</code> 처리를 지원합니다.</li>
+              <li><strong>📊 학습 통계 탭</strong>: <strong>🌊 최근 28일 학습 물결</strong>과 <strong>🎯 퀴즈 학습 성과</strong>가 PC 확장프로그램과 자동 동기화되며, Gemini 키 연결 시 <strong>✨ AI 학습 성향 · 약점 리포트</strong>와 추천 단어 1클릭 저장도 이용할 수 있습니다.</li>
+              <li><strong>전역 다크 모드</strong>: 상단 헤더의 <code>🌙</code> / <code>☀️</code> 버튼으로 단어장·카드 복습·설정 전체 화면을 다크 모드로 전환할 수 있습니다.</li>
               <li>항목을 삭제하면 확인 후 카드가 바로 사라지며 클라우드에서도 함께 삭제됩니다.</li>
             </ul>
           </div>
@@ -1149,7 +1153,7 @@
             <ul>
               <li><a href="./cards.html"><strong>카드 복습 (cards.html)</strong></a>에서는 덱 필터 아래 <code>외국어 → 한국어</code> | <code>자막 문맥 → 한국어</code> | <code>한국어 → 외국어</code> 3단 버튼으로 방향을 즉시 바꿀 수 있습니다.</li>
               <li><strong>방향별 복습 일정 분리</strong>: 인식 학습(<code>외→한</code>·<code>문맥→한</code>)과 회상 학습(<code>한→외</code>)의 SRS 일정이 별도로 기록되어 서로 섞이지 않습니다.</li>
-              <li><code>다시(1분) / 어려움 / 보통 / 쉬움</code> 4단계 평가, <code>↩ 되돌리기</code>, <code>🌙</code> 다크 전환, PC 키보드 단축키(<kbd>Space</kbd>·<kbd>1</kbd>~<kbd>4</kbd>·<kbd>R</kbd>·<kbd>Z</kbd>)를 지원합니다.</li>
+              <li><code>다시(1분) / 어려움 / 보통 / 쉬움</code> 4단계 평가, <code>↩ 되돌리기</code>, 헤더 전역 다크 모드(<code>🌙</code>/<code>☀️</code>), PC 키보드 단축키(<kbd>Space</kbd>·<kbd>1</kbd>~<kbd>4</kbd>·<kbd>R</kbd>·<kbd>Z</kbd>)를 지원합니다.</li>
             </ul>
           </div>
         </div>

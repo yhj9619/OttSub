@@ -35,6 +35,7 @@
     scrambleChecked: false,
     scrambleCorrect: false,
     scrambleResults: {},
+    scrambleLogged: false,
 
     statsHost: null,
     statsApi: null,
@@ -47,8 +48,16 @@
     speakDeck: [],
     speakIdx: 0,
     speakHideOrig: true,
-    speakScores: {}
+    speakScores: {},
+    speakLogged: false,
+    speakUseExample: false
   };
+
+  function emitQuizLog(hostApi, entry) {
+    if (hostApi && typeof hostApi.recordQuizLog === 'function') {
+      try { hostApi.recordQuizLog(entry); } catch (_) {}
+    }
+  }
 
   function clearEl(el) {
     while (el && el.firstChild) el.removeChild(el.firstChild);
@@ -183,7 +192,7 @@
     clearEl(containerEl);
 
     var card = document.createElement('div');
-    card.className = 'lab-card';
+    card.className = 'lab-card is-speak-card';
 
     var top = document.createElement('div');
     top.className = 'lab-head-row';
@@ -318,7 +327,7 @@
           retryBtn.type = 'button';
           retryBtn.className = 'btn btn-primary';
           retryBtn.style.marginTop = '12px';
-          retryBtn.textContent = '🔄 새 판 시작';
+          retryBtn.textContent = '🔄 새 문제';
           retryBtn.addEventListener('click', function () {
             renderMatchInto(containerEl, hostApi, labState.matchSource);
           });
@@ -338,6 +347,17 @@
           renderResultList(done, matchRows, hostApi);
           done.appendChild(retryBtn);
           resultHost.appendChild(done);
+          var wrongPairCount = items.filter(function (it) { return Boolean(wrongIds[it.id]); }).length;
+          var cleanPairs = Math.max(0, labState.matchTotal - wrongPairCount);
+          var matchScore = labState.matchTotal > 0 ? Math.round((cleanPairs / labState.matchTotal) * 100) : 100;
+          emitQuizLog(hostApi, {
+            mode: 'match',
+            source: labState.matchSource,
+            total: labState.matchTotal,
+            correct: cleanPairs,
+            score: matchScore,
+            sec: Number(elapsed.toFixed(1))
+          });
         }
       } else {
         labState.matchCombo = 0;
@@ -454,7 +474,7 @@
     clearEl(containerEl);
 
     var card = document.createElement('div');
-    card.className = 'lab-card';
+    card.className = 'lab-card is-speak-card';
 
     if (labState.scramblePool.length === 0) {
       var empty = document.createElement('div');
@@ -494,7 +514,7 @@
       retryBtn.type = 'button';
       retryBtn.className = 'btn btn-primary';
       retryBtn.style.marginTop = '12px';
-      retryBtn.textContent = '🔄 새 세트 시작';
+      retryBtn.textContent = '🔄 새 문제';
       retryBtn.addEventListener('click', function () {
         renderScrambleInto(containerEl, hostApi, true);
       });
@@ -504,6 +524,16 @@
       doneBox.appendChild(retryBtn);
       card.appendChild(doneBox);
       containerEl.appendChild(card);
+      if (!labState.scrambleLogged) {
+        labState.scrambleLogged = true;
+        emitQuizLog(hostApi, {
+          mode: 'scramble',
+          source: 'sentences',
+          total: totalSc,
+          correct: okSc,
+          score: scPct
+        });
+      }
       return;
     }
 
@@ -632,6 +662,7 @@
     labState.scrambleApi = hostApi;
     if (forceReset || labState.scramblePool.length === 0) {
       labState.scrambleResults = {};
+      labState.scrambleLogged = false;
       labState.scramblePool = buildScramblePool(hostApi);
       loadScrambleItem(0);
     }
@@ -656,7 +687,7 @@
     var pct = totalAll > 0 ? Math.round((masteredAll / totalAll) * 100) : 0;
 
     var card = document.createElement('div');
-    card.className = 'lab-card';
+    card.className = 'lab-card is-speak-card';
 
     var h = document.createElement('div');
     h.className = 'lab-section-title';
@@ -686,41 +717,71 @@
     });
     card.appendChild(kpiGrid);
 
-    // 28-day activity heatmap
-    var dayCounts = {};
+    // 28-day activity wave (saves + quiz activity)
+    var quizLog = Array.isArray(data.quizLog) ? data.quizLog : [];
+    var saveByDay = {};
     allItems.forEach(function (it) {
       if (!it.savedAt) return;
       var dt = new Date(it.savedAt);
       if (isNaN(dt.getTime())) return;
       var key = formatDayKey(dt);
-      dayCounts[key] = (dayCounts[key] || 0) + 1;
+      saveByDay[key] = (saveByDay[key] || 0) + 1;
     });
+    var quizSetsByDay = {};
+    var quizQByDay = {};
+    quizLog.forEach(function (q) {
+      var k = q && q.day ? String(q.day) : '';
+      if (!k && q && q.at) {
+        var qd = new Date(q.at);
+        if (!isNaN(qd.getTime())) k = formatDayKey(qd);
+      }
+      if (!k) return;
+      quizSetsByDay[k] = (quizSetsByDay[k] || 0) + 1;
+      quizQByDay[k] = (quizQByDay[k] || 0) + Math.max(1, Number(q.total) || 1);
+    });
+
+    var today = new Date();
+    var streakDays = 0;
+    for (var sOff = 0; sOff < 90; sOff++) {
+      var sd = new Date(today.getFullYear(), today.getMonth(), today.getDate() - sOff);
+      var sk = formatDayKey(sd);
+      var hasAct = ((saveByDay[sk] || 0) + (quizSetsByDay[sk] || 0)) > 0;
+      if (hasAct) {
+        streakDays++;
+      } else if (sOff > 0) {
+        break;
+      }
+    }
 
     var hmTitle = document.createElement('div');
     hmTitle.className = 'stats-sub-title';
-    hmTitle.textContent = '최근 28일 저장 활동';
+    hmTitle.textContent = '🌊 최근 28일 학습 물결';
     card.appendChild(hmTitle);
 
     var hmGrid = document.createElement('div');
     hmGrid.className = 'stats-heatmap';
-    var today = new Date();
     var activeDays = 0;
     for (var offset = 27; offset >= 0; offset--) {
       var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
       var k = formatDayKey(d);
-      var cnt = dayCounts[k] || 0;
-      if (cnt > 0) activeDays++;
-      var lvl = cnt === 0 ? 0 : (cnt <= 2 ? 1 : (cnt <= 6 ? 2 : 3));
+      var sCnt = saveByDay[k] || 0;
+      var qSets = quizSetsByDay[k] || 0;
+      var qCnt = quizQByDay[k] || 0;
+      var totalAct = sCnt + qCnt;
+      if (totalAct > 0) activeDays++;
+      var lvl = totalAct === 0 ? 0 : (totalAct <= 3 ? 1 : (totalAct <= 10 ? 2 : 3));
       var cell = document.createElement('div');
       cell.className = 'hm-cell is-lvl-' + lvl;
-      cell.title = k + ': ' + cnt + '개 저장';
+      cell.title = totalAct > 0
+        ? (k + ': 저장 ' + sCnt + '개 · 퀴즈 ' + qSets + '세트(' + qCnt + '문제)')
+        : (k + ': 활동 없음');
       hmGrid.appendChild(cell);
     }
     card.appendChild(hmGrid);
 
     var hmFoot = document.createElement('div');
     hmFoot.className = 'stats-hm-foot';
-    hmFoot.textContent = '최근 4주 중 ' + activeDays + '일 학습 기록';
+    hmFoot.textContent = '최근 4주 중 ' + activeDays + '일 학습 물결 · 연속 🔥 ' + streakDays + '일';
     card.appendChild(hmFoot);
 
     // Language breakdown pills
@@ -856,9 +917,210 @@
     }
   }
 
-  function renderAiReportCard(root, hostApi) {
+  var QUIZ_MODE_META = [
+    { key: 'mc', label: '📝 4지선다' },
+    { key: 'dictation', label: '⌨️ 받아쓰기' },
+    { key: 'speak', label: '🎙️ 말하기' },
+    { key: 'match', label: '🃏 짝 맞추기' },
+    { key: 'scramble', label: '🧩 문장 순서' },
+    { key: 'ai', label: '✨ AI 퀴즈' }
+  ];
+
+  function getQuizModeLabel(mode) {
+    for (var i = 0; i < QUIZ_MODE_META.length; i++) {
+      if (QUIZ_MODE_META[i].key === mode) return QUIZ_MODE_META[i].label;
+    }
+    return mode || '퀴즈';
+  }
+
+  function formatQuizShortDate(iso) {
+    try {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+      return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function renderQuizStatsCard(root, hostApi) {
+    var data = hostApi.getData();
+    var quizLog = Array.isArray(data.quizLog) ? data.quizLog : [];
+    var vocab = data.vocab || [];
+    var sents = data.sentences || [];
+    var allItems = vocab.concat(sents);
+
+    var todayKey = formatDayKey(new Date());
+    var todaySets = 0;
+    var todayQ = 0;
+    var totalQ = 0;
+    var scoreSum = 0;
+    var activeDayMap = {};
+
+    allItems.forEach(function (it) {
+      if (!it.savedAt) return;
+      var dt = new Date(it.savedAt);
+      if (!isNaN(dt.getTime())) activeDayMap[formatDayKey(dt)] = true;
+    });
+
+    var modeMap = {};
+    quizLog.forEach(function (q) {
+      if (!q) return;
+      var k = q.day ? String(q.day) : '';
+      if (!k && q.at) {
+        var dt = new Date(q.at);
+        if (!isNaN(dt.getTime())) k = formatDayKey(dt);
+      }
+      if (k) activeDayMap[k] = true;
+      var t = Math.max(0, Number(q.total) || 0);
+      var sc = Math.max(0, Math.min(100, Number(q.score) || 0));
+      totalQ += t;
+      scoreSum += sc;
+      if (k === todayKey) {
+        todaySets++;
+        todayQ += t;
+      }
+      var mk = q.mode || 'mc';
+      if (!modeMap[mk]) modeMap[mk] = { count: 0, scoreSum: 0, bestSec: null };
+      modeMap[mk].count++;
+      modeMap[mk].scoreSum += sc;
+      if (mk === 'match' && typeof q.sec === 'number' && q.sec > 0) {
+        if (modeMap[mk].bestSec === null || q.sec < modeMap[mk].bestSec) {
+          modeMap[mk].bestSec = q.sec;
+        }
+      }
+    });
+
+    var today = new Date();
+    var streakDays = 0;
+    for (var off = 0; off < 90; off++) {
+      var sd = new Date(today.getFullYear(), today.getMonth(), today.getDate() - off);
+      if (activeDayMap[formatDayKey(sd)]) streakDays++;
+      else if (off > 0) break;
+    }
+
+    var avgScore = quizLog.length > 0 ? Math.round(scoreSum / quizLog.length) : 0;
+
     var card = document.createElement('div');
-    card.className = 'lab-card';
+    card.className = 'lab-card is-speak-card';
+
+    var h = document.createElement('div');
+    h.className = 'lab-section-title';
+    h.textContent = '🎯 퀴즈 학습 성과';
+    card.appendChild(h);
+
+    var kpiGrid = document.createElement('div');
+    kpiGrid.className = 'stats-kpi-grid';
+    [
+      { val: todayQ + '문제', lbl: '오늘 (' + todaySets + '세트)' },
+      { val: quizLog.length + '세트', lbl: '누적 ' + totalQ + '문제' },
+      { val: quizLog.length > 0 ? (avgScore + '%') : '-', lbl: '평균 점수' },
+      { val: '🔥 ' + streakDays + '일', lbl: '연속 물결' }
+    ].forEach(function (k) {
+      var box = document.createElement('div');
+      box.className = 'stats-kpi';
+      var vEl = document.createElement('div');
+      vEl.className = 'stats-kpi-val';
+      vEl.textContent = k.val;
+      var lEl = document.createElement('div');
+      lEl.className = 'stats-kpi-lbl';
+      lEl.textContent = k.lbl;
+      box.appendChild(vEl);
+      box.appendChild(lEl);
+      kpiGrid.appendChild(box);
+    });
+    card.appendChild(kpiGrid);
+
+    if (quizLog.length === 0) {
+      var empty = document.createElement('div');
+      empty.className = 'empty-box';
+      empty.textContent = '아직 완료한 퀴즈 기록이 없습니다. ✏️ 퀴즈 탭에서 첫 세트를 완료하면 학습 물결이 채워집니다!';
+      card.appendChild(empty);
+      root.appendChild(card);
+      return;
+    }
+
+    var mTitle = document.createElement('div');
+    mTitle.className = 'stats-sub-title';
+    mTitle.textContent = '모드별 풀이 기록';
+    card.appendChild(mTitle);
+
+    var mGrid = document.createElement('div');
+    mGrid.className = 'quiz-mode-stat-grid';
+    QUIZ_MODE_META.forEach(function (meta) {
+      var st = modeMap[meta.key];
+      var item = document.createElement('div');
+      item.className = 'quiz-mode-stat-card';
+      var lbl = document.createElement('div');
+      lbl.className = 'quiz-mode-stat-name';
+      lbl.textContent = meta.label;
+      var val = document.createElement('div');
+      val.className = 'quiz-mode-stat-val';
+      if (!st) {
+        val.textContent = '0회';
+      } else {
+        var mAvg = Math.round(st.scoreSum / st.count);
+        val.textContent = st.count + '회 · 평균 ' + mAvg + '%' +
+          (st.bestSec !== null ? (' (최고 ' + st.bestSec.toFixed(1) + '초)') : '');
+      }
+      item.appendChild(lbl);
+      item.appendChild(val);
+      mGrid.appendChild(item);
+    });
+    card.appendChild(mGrid);
+
+    var rTitle = document.createElement('div');
+    rTitle.className = 'stats-sub-title';
+    rTitle.textContent = '최근 퀴즈 기록 (최대 10건)';
+    card.appendChild(rTitle);
+
+    var rList = document.createElement('div');
+    rList.className = 'quiz-log-list';
+    quizLog.slice(0, 10).forEach(function (q) {
+      var row = document.createElement('div');
+      row.className = 'quiz-log-row';
+      var left = document.createElement('div');
+      left.className = 'quiz-log-left';
+      var modeEl = document.createElement('span');
+      modeEl.className = 'quiz-log-mode';
+      modeEl.textContent = getQuizModeLabel(q.mode);
+      var srcEl = document.createElement('span');
+      srcEl.className = 'quiz-log-src';
+      srcEl.textContent = q.source === 'sentences' ? '표현 노트' : '단어장';
+      left.appendChild(modeEl);
+      left.appendChild(srcEl);
+
+      var right = document.createElement('div');
+      right.className = 'quiz-log-right';
+      var resEl = document.createElement('span');
+      resEl.className = 'quiz-log-score';
+      if (q.mode === 'match' && typeof q.sec === 'number' && q.sec > 0) {
+        resEl.textContent = q.sec.toFixed(1) + '초 · ' + (q.score || 0) + '%';
+      } else if (q.mode === 'speak') {
+        resEl.textContent = '평균 ' + (q.score || 0) + '% (' + (q.correct || 0) + '/' + (q.total || 0) + ')';
+      } else {
+        resEl.textContent = (q.correct || 0) + '/' + (q.total || 0) + ' · ' + (q.score || 0) + '%';
+      }
+      var dtEl = document.createElement('span');
+      dtEl.className = 'quiz-log-date';
+      dtEl.textContent = formatQuizShortDate(q.at);
+      right.appendChild(resEl);
+      right.appendChild(dtEl);
+
+      row.appendChild(left);
+      row.appendChild(right);
+      rList.appendChild(row);
+    });
+    card.appendChild(rList);
+
+    root.appendChild(card);
+  }
+
+  function renderAiReportCard(root, hostApi) {
+    if (!hostApi || typeof hostApi.callGeminiApi !== 'function') return;
+    var card = document.createElement('div');
+    card.className = 'lab-card is-speak-card';
 
     var head = document.createElement('div');
     head.className = 'lab-head-row';
@@ -1013,6 +1275,7 @@
     labState.statsApi = hostApi;
     clearEl(containerEl);
     renderStatsOverviewCard(containerEl, hostApi);
+    renderQuizStatsCard(containerEl, hostApi);
     renderAiReportCard(containerEl, hostApi);
   }
 
@@ -1027,7 +1290,7 @@
     clearEl(containerEl);
 
     var card = document.createElement('div');
-    card.className = 'lab-card';
+    card.className = 'lab-card is-speak-card';
 
     var deck = labState.speakDeck || [];
     var isSent = labState.speakSource === 'sentences';
@@ -1075,7 +1338,7 @@
       sRetryBtn.type = 'button';
       sRetryBtn.className = 'btn btn-primary';
       sRetryBtn.style.marginTop = '12px';
-      sRetryBtn.textContent = '🔄 새 세트 시작';
+      sRetryBtn.textContent = '🔄 새 문제';
       sRetryBtn.addEventListener('click', function () {
         renderSpeakQuizInto(containerEl, hostApi, labState.speakSource);
       });
@@ -1085,11 +1348,25 @@
       sDoneBox.appendChild(sRetryBtn);
       card.appendChild(sDoneBox);
       containerEl.appendChild(card);
+      if (!labState.speakLogged) {
+        labState.speakLogged = true;
+        emitQuizLog(hostApi, {
+          mode: 'speak',
+          source: labState.speakSource,
+          total: deck.length,
+          correct: attempted,
+          score: avgScore
+        });
+      }
       return;
     }
     var item = deck[labState.speakIdx];
-    var targetText = isSent ? item.sentence : item.word;
-    var meaningText = isSent ? item.translation : item.korean;
+    var hasExample = !isSent && Boolean(item.sentenceZh && String(item.sentenceZh).trim());
+    var useEx = hasExample && labState.speakUseExample;
+    var targetText = useEx ? String(item.sentenceZh).trim() : (isSent ? item.sentence : item.word);
+    var meaningText = useEx
+      ? ((item.sentenceKo && String(item.sentenceKo).trim()) ? String(item.sentenceKo).trim() : ((item.korean || '') + ' (예문)'))
+      : (isSent ? item.translation : item.korean);
 
     var head = document.createElement('div');
     head.className = 'lab-head-row';
@@ -1121,7 +1398,7 @@
       origMain.style.cssText = 'font-size:19px; font-weight:800; line-height:1.4; word-break:break-word; color:var(--text);';
       origMain.textContent = targetText;
       origBox.appendChild(origMain);
-      if (item.pinyin) {
+      if (item.pinyin && !useEx) {
         var pyEl = document.createElement('div');
         pyEl.style.cssText = 'font-size:13px; font-weight:600; color:var(--cobalt); margin-top:2px;';
         pyEl.textContent = item.pinyin;
@@ -1140,26 +1417,19 @@
       hostApi.speakText(targetText, item.lang);
     });
     subRow.appendChild(listenBtn);
+    if (hasExample) {
+      var exBtn = document.createElement('button');
+      exBtn.type = 'button';
+      exBtn.className = 'btn btn-sm';
+      exBtn.textContent = useEx ? '🔤 단어로 돌아가기' : '📖 예문으로 말하기';
+      exBtn.addEventListener('click', function () {
+        labState.speakUseExample = !labState.speakUseExample;
+        renderSpeakQuizView(true);
+      });
+      subRow.appendChild(exBtn);
+    }
     card.appendChild(subRow);
 
-    if (global.OttSubStt && typeof global.OttSubStt.createPanel === 'function') {
-      var curSpeakIdx = labState.speakIdx;
-      card.appendChild(global.OttSubStt.createPanel({
-        targetText: targetText,
-        lang: item.lang,
-        onScored: function (ev) {
-          if (!ev || typeof ev.score !== 'number') return;
-          var prev = labState.speakScores[curSpeakIdx];
-          if (typeof prev !== 'number' || ev.score > prev) {
-            labState.speakScores[curSpeakIdx] = ev.score;
-          }
-        }
-      }));
-    }
-
-    var nav = document.createElement('div');
-    nav.className = 'lab-actions-row';
-    nav.style.marginTop = '12px';
     var prevBtn = document.createElement('button');
     prevBtn.type = 'button';
     prevBtn.className = 'btn btn-sm';
@@ -1168,6 +1438,7 @@
     prevBtn.addEventListener('click', function () {
       if (labState.speakIdx > 0) {
         labState.speakIdx--;
+        labState.speakUseExample = false;
         renderSpeakQuizView(true);
       }
     });
@@ -1177,11 +1448,33 @@
     nextBtn.textContent = labState.speakIdx === deck.length - 1 ? '완료하기 ✓' : '다음 문제 →';
     nextBtn.addEventListener('click', function () {
       labState.speakIdx++;
+      labState.speakUseExample = false;
       renderSpeakQuizView(labState.speakIdx < deck.length);
     });
-    nav.appendChild(prevBtn);
-    nav.appendChild(nextBtn);
-    card.appendChild(nav);
+
+    if (global.OttSubStt && typeof global.OttSubStt.createPanel === 'function') {
+      var curSpeakIdx = labState.speakIdx;
+      card.appendChild(global.OttSubStt.createPanel({
+        targetText: targetText,
+        lang: item.lang,
+        prevBtn: prevBtn,
+        nextBtn: nextBtn,
+        onScored: function (ev) {
+          if (!ev || typeof ev.score !== 'number') return;
+          var prev = labState.speakScores[curSpeakIdx];
+          if (typeof prev !== 'number' || ev.score > prev) {
+            labState.speakScores[curSpeakIdx] = ev.score;
+          }
+        }
+      }));
+    } else {
+      var fallbackNav = document.createElement('div');
+      fallbackNav.className = 'lab-actions-row';
+      fallbackNav.style.marginTop = '12px';
+      fallbackNav.appendChild(prevBtn);
+      fallbackNav.appendChild(nextBtn);
+      card.appendChild(fallbackNav);
+    }
 
     containerEl.appendChild(card);
 
@@ -1199,6 +1492,8 @@
     labState.speakDeck = shuffleArr(pool).slice(0, 10);
     labState.speakIdx = 0;
     labState.speakScores = {};
+    labState.speakLogged = false;
+    labState.speakUseExample = false;
     renderSpeakQuizView(true);
   }
 

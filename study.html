@@ -783,7 +783,17 @@
       font-size: 13.5px;
       color: var(--muted);
       margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
+
+    .lab-card.is-speak-card { max-width: 640px; margin-left: auto; margin-right: auto; }
+    .is-speak-card .stt-top-row { justify-content: center; }
+    .is-speak-card .stt-btn-group { justify-content: center; gap: 8px; }
+    .is-speak-card .stt-status { text-align: center; }
 
     .quiz-opts {
       display: grid;
@@ -1206,13 +1216,60 @@
     }
     .hm-cell {
       aspect-ratio: 1 / 1;
-      border-radius: 4px;
+      border-radius: 5px;
       background: #e2e8f0;
     }
-    .hm-cell.is-lvl-1 { background: #bfdbfe; }
-    .hm-cell.is-lvl-2 { background: #60a5fa; }
+    .hm-cell.is-lvl-1 { background: #bae6fd; }
+    .hm-cell.is-lvl-2 { background: #38bdf8; }
     .hm-cell.is-lvl-3 { background: #1d4ed8; }
     .stats-hm-foot { font-size: 11.5px; color: var(--muted); margin-top: 5px; text-align: right; }
+    .quiz-mode-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    @media (min-width: 560px) {
+      .quiz-mode-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .quiz-mode-stat-card {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+    }
+    .quiz-mode-stat-name { font-size: 12px; font-weight: 800; color: var(--text); }
+    .quiz-mode-stat-val { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .quiz-log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .quiz-log-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      flex-wrap: wrap;
+    }
+    .quiz-log-left { display: flex; align-items: center; gap: 6px; }
+    .quiz-log-mode { font-size: 12.5px; font-weight: 800; color: var(--text); }
+    .quiz-log-src {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--cobalt);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .quiz-log-right { display: flex; align-items: center; gap: 8px; }
+    .quiz-log-score { font-size: 12px; font-weight: 800; color: #15803d; }
+    .quiz-log-date { font-size: 11px; color: var(--muted); }
     .stats-lang-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .stats-lang-pill {
       padding: 4px 10px;
@@ -1579,8 +1636,8 @@
     </div>
   </div>
 
-  <script src="./assets/stt-shadowing.js?v=34"></script>
-  <script src="./assets/study-lab.js?v=34"></script>
+  <script src="./assets/stt-shadowing.js?v=36"></script>
+  <script src="./assets/study-lab.js?v=37"></script>
   <script>
     (function () {
       'use strict';
@@ -1590,6 +1647,7 @@
 
       var LS_SESSION = 'ottsub_web_session';
       var LS_CACHE = 'ottsub_web_cache';
+      var LS_QUIZ_LOG = 'ottsub_quiz_activity_log_v1';
       var LS_SRS = 'ottsub_web_srs';
       var LS_PWA_DISMISSED = 'ottsub_pwa_dismissed';
       var SS_PKCE_VERIFIER = 'ottsub_pkce_verifier';
@@ -1688,6 +1746,8 @@
         quizAnswered: 0,
         quizLoading: false,
         quizError: '',
+        quizLogged: false,
+        quizLog: loadJson(LS_QUIZ_LOG, []),
         aiExplainCache: {}
       };
 
@@ -2127,22 +2187,93 @@
         };
       }
 
+      function mergeQuizLogs(a, b) {
+        var map = {};
+        var listA = Array.isArray(a) ? a : [];
+        var listB = Array.isArray(b) ? b : [];
+        listA.concat(listB).forEach(function (item) {
+          if (!item || typeof item !== 'object') return;
+          var key = item.id || ((item.at || '') + '_' + (item.mode || ''));
+          if (!map[key]) map[key] = item;
+        });
+        return Object.keys(map).map(function (k) { return map[k]; })
+          .sort(function (x, y) { return String(y.at || '').localeCompare(String(x.at || '')); })
+          .slice(0, 200);
+      }
+
+      async function pushQuizLogToCloud() {
+        try {
+          var s = await ensureSession();
+          if (!s || !s.user || !s.user.id) return;
+          var stRes = await restFetch('user_settings?user_id=eq.' + encodeURIComponent(s.user.id) + '&limit=1');
+          if (!stRes.ok) return;
+          var remote = (Array.isArray(stRes.data) && stRes.data[0] && stRes.data[0].settings && typeof stRes.data[0].settings === 'object')
+            ? stRes.data[0].settings
+            : {};
+          var base = Object.assign({}, remote);
+          delete base.geminiApiKey;
+          delete base.deeplApiKey;
+          state.quizLog = mergeQuizLogs(state.quizLog, remote.quizActivityLog);
+          saveJson(LS_QUIZ_LOG, state.quizLog);
+          base.quizActivityLog = state.quizLog;
+          await restFetch('user_settings?on_conflict=user_id', {
+            method: 'POST',
+            headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+            body: [{ user_id: s.user.id, settings: base, updated_at: new Date().toISOString() }]
+          });
+        } catch (_) {}
+      }
+
+      function recordQuizLog(entry) {
+        if (!entry || typeof entry !== 'object') return;
+        var now = new Date();
+        var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+        var day = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+        var rec = {
+          id: entry.id || ('q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+          at: entry.at || now.toISOString(),
+          day: entry.day || day,
+          mode: entry.mode || 'mc',
+          source: entry.source === 'sentences' ? 'sentences' : 'vocab',
+          total: Math.max(0, Number(entry.total) || 0),
+          correct: Math.max(0, Number(entry.correct) || 0),
+          score: Math.max(0, Math.min(100, Math.round(Number(entry.score) || 0))),
+          sec: typeof entry.sec === 'number' ? entry.sec : undefined
+        };
+        state.quizLog = mergeQuizLogs([rec], state.quizLog);
+        saveJson(LS_QUIZ_LOG, state.quizLog);
+        pushQuizLogToCloud();
+      }
+
       async function syncFromCloud(quiet) {
         syncBtn.disabled = true;
         syncBtn.textContent = '동기화 중...';
         try {
-          var results = await Promise.all([
+          var s = await ensureSession();
+          var reqs = [
             restFetch('vocab_items?select=*&order=saved_at.desc&limit=5000'),
             restFetch('sentence_items?select=*&order=saved_at.desc&limit=5000')
-          ]);
+          ];
+          if (s && s.user && s.user.id) {
+            reqs.push(restFetch('user_settings?user_id=eq.' + encodeURIComponent(s.user.id) + '&limit=1'));
+          }
+          var results = await Promise.all(reqs);
           var vRes = results[0];
           var sRes = results[1];
+          var stRes = results[2];
           if (!vRes.ok || !sRes.ok) {
             if (!quiet) showToast((vRes.error || sRes.error || '동기화 실패'));
             return false;
           }
           state.vocab = (Array.isArray(vRes.data) ? vRes.data : []).map(mapVocabRow);
           state.sentences = (Array.isArray(sRes.data) ? sRes.data : []).map(mapSentenceRow);
+          if (stRes && stRes.ok && Array.isArray(stRes.data) && stRes.data[0] && stRes.data[0].settings) {
+            var remoteLog = stRes.data[0].settings.quizActivityLog;
+            if (Array.isArray(remoteLog)) {
+              state.quizLog = mergeQuizLogs(state.quizLog, remoteLog);
+              saveJson(LS_QUIZ_LOG, state.quizLog);
+            }
+          }
           state.lastSyncedAt = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
           saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
           if (!quiet) showToast('클라우드 동기화 완료');
@@ -2661,9 +2792,10 @@
         var scoreEl = document.getElementById('quiz-score');
         var newBtn = document.getElementById('quiz-new-btn');
         if (newBtn) {
-          newBtn.textContent = state.quizMode === 'match' ? '🔄 새 판' : (state.quizMode === 'speak' ? '🔄 새 세트' : '🔄 새 문제');
+          newBtn.textContent = '🔄 새 문제';
         }
         var stage = document.getElementById('quiz-stage');
+        state.quizLogged = false;
         if (state.quizMode === 'speak') {
           if (scoreEl) scoreEl.classList.add('is-hidden');
           if (window.OttSubLab && typeof window.OttSubLab.renderSpeakQuizInto === 'function') {
@@ -2829,6 +2961,7 @@
       function renderQuiz() {
         var src = document.getElementById('quiz-source').value;
         var stage = document.getElementById('quiz-stage');
+        state.quizLogged = false;
         var scoreEl = document.getElementById('quiz-score');
         clearChildren(stage);
 
@@ -2901,6 +3034,16 @@
 
         if (state.quizIdx >= qs.length) {
           var pct = qs.length > 0 ? Math.round((state.quizCorrect / qs.length) * 100) : 0;
+          if (!state.quizLogged) {
+            state.quizLogged = true;
+            recordQuizLog({
+              mode: state.quizMode,
+              source: src,
+              total: qs.length,
+              correct: state.quizCorrect,
+              score: pct
+            });
+          }
           var done = document.createElement('div');
           done.className = 'lab-done-box';
           var title = document.createElement('div');
@@ -2957,7 +3100,7 @@
           again.type = 'button';
           again.className = 'btn btn-primary';
           again.style.marginTop = '12px';
-          again.textContent = '🔄 새 세트 시작';
+          again.textContent = '🔄 새 문제';
           again.addEventListener('click', function () {
             buildQuiz(state.quizMode === 'ai');
           });
@@ -3211,10 +3354,17 @@
       function getLabApi() {
         return {
           getData: function () {
-            return { vocab: state.vocab, sentences: state.sentences, langFilter: state.langFilter, masteryFilter: state.masteryFilter };
+            return {
+              vocab: state.vocab,
+              sentences: state.sentences,
+              langFilter: state.langFilter,
+              masteryFilter: state.masteryFilter,
+              quizLog: state.quizLog
+            };
           },
           speakText: speakText,
           toggleMastered: function (kind, item) { return toggleMastered(kind, item); },
+          recordQuizLog: recordQuizLog,
           hasGeminiKey: function () { return Boolean(getLocalGeminiConfig().key); },
           callGeminiApi: callGeminiApi,
           addRecommendedWord: addRecommendedWordToCloud
