@@ -571,6 +571,28 @@
 
     .icon-btn:hover { background: var(--soft); }
     .icon-btn.is-done { background: var(--green-soft); border-color: #86efac; color: var(--green); }
+    .status-toggle-btn {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .status-toggle-btn:hover { background: #e2e8f0; color: var(--text); }
+    .status-toggle-btn.is-done {
+      background: var(--green-soft);
+      border-color: #86efac;
+      color: var(--green);
+    }
 
     .card-ko {
       margin-top: 8px;
@@ -1920,11 +1942,29 @@
         var s = await ensureSession();
         if (!s) return;
         var table = kind === 'sentences' ? 'sentence_items' : 'vocab_items';
-        var res = await restFetch(
-          table + '?client_id=eq.' + encodeURIComponent(item.id) + '&user_id=eq.' + encodeURIComponent(s.user.id),
-          { method: 'PATCH', body: { mastered: nextVal, updated_at: new Date().toISOString() } }
-        );
-        if (!res.ok) showToast('클라우드 저장 실패: ' + res.error);
+        var patchBody = { mastered: nextVal, updated_at: new Date().toISOString() };
+        var patchHeaders = { Prefer: 'return=representation' };
+        var byRowId = Boolean(item.rowId);
+        var query = byRowId
+          ? (table + '?id=eq.' + encodeURIComponent(item.rowId) + '&user_id=eq.' + encodeURIComponent(s.user.id))
+          : (table + '?client_id=eq.' + encodeURIComponent(item.id) + '&user_id=eq.' + encodeURIComponent(s.user.id));
+        var res = await restFetch(query, { method: 'PATCH', headers: patchHeaders, body: patchBody });
+        if (res.ok && byRowId && (!Array.isArray(res.data) || res.data.length === 0)) {
+          res = await restFetch(
+            table + '?client_id=eq.' + encodeURIComponent(item.id) + '&user_id=eq.' + encodeURIComponent(s.user.id),
+            { method: 'PATCH', headers: patchHeaders, body: patchBody }
+          );
+        }
+        var updatedCount = res.ok && Array.isArray(res.data) ? res.data.length : 0;
+        if (!res.ok || updatedCount === 0) {
+          item.mastered = !nextVal;
+          saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
+          renderAll(true);
+          showToast('외움 상태 저장 실패: ' + (res.error || '대상 항목을 찾을 수 없습니다'));
+          return;
+        }
+        if (res.data[0] && res.data[0].id) item.rowId = String(res.data[0].id);
+        showToast(nextVal ? '외움 상태로 변경됨 ✓' : '복습 중으로 변경됨');
       }
 
       async function updateKoreanText(kind, item, nextText) {
@@ -1944,12 +1984,20 @@
         var body = kind === 'sentences'
           ? { translation: clean, updated_at: new Date().toISOString() }
           : { korean: clean, updated_at: new Date().toISOString() };
-        var res = await restFetch(
-          table + '?client_id=eq.' + encodeURIComponent(item.id) + '&user_id=eq.' + encodeURIComponent(s.user.id),
-          { method: 'PATCH', body: body }
-        );
-        if (res.ok) showToast('수정 내용이 클라우드에 저장됨');
-        else showToast('수정 저장 실패: ' + res.error);
+        var patchHeaders = { Prefer: 'return=representation' };
+        var byRowId = Boolean(item.rowId);
+        var query = byRowId
+          ? (table + '?id=eq.' + encodeURIComponent(item.rowId) + '&user_id=eq.' + encodeURIComponent(s.user.id))
+          : (table + '?client_id=eq.' + encodeURIComponent(item.id) + '&user_id=eq.' + encodeURIComponent(s.user.id));
+        var res = await restFetch(query, { method: 'PATCH', headers: patchHeaders, body: body });
+        if (res.ok && byRowId && (!Array.isArray(res.data) || res.data.length === 0)) {
+          res = await restFetch(
+            table + '?client_id=eq.' + encodeURIComponent(item.id) + '&user_id=eq.' + encodeURIComponent(s.user.id),
+            { method: 'PATCH', headers: patchHeaders, body: body }
+          );
+        }
+        if (res.ok && Array.isArray(res.data) && res.data.length > 0) showToast('수정 내용이 클라우드에 저장됨');
+        else showToast('수정 저장 실패: ' + (res.error || '대상 항목을 찾을 수 없습니다'));
       }
 
       function openConfirmModal(title, desc, okLabel) {
@@ -2108,10 +2156,14 @@
 
           var doneBtn = document.createElement('button');
           doneBtn.type = 'button';
-          doneBtn.className = 'icon-btn' + (it.mastered ? ' is-done' : '');
-          doneBtn.title = it.mastered ? '외움 해제' : '외움 표시';
-          doneBtn.textContent = '✓';
-          doneBtn.addEventListener('click', function () { toggleMastered(kind, it); });
+          doneBtn.className = 'status-toggle-btn' + (it.mastered ? ' is-done' : '');
+          doneBtn.title = it.mastered ? '클릭하여 복습 중으로 변경' : '클릭하여 외움으로 변경';
+          doneBtn.setAttribute('aria-pressed', it.mastered ? 'true' : 'false');
+          doneBtn.textContent = it.mastered ? '외움 ✓' : '외움';
+          doneBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            toggleMastered(kind, it);
+          });
 
           var delBtn = document.createElement('button');
           delBtn.type = 'button';
