@@ -14,8 +14,8 @@
   <link rel="icon" type="image/png" href="./assets/icon.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./assets/dark-mode.css" />
-  <script src="./assets/dark-mode.js"></script>
+  <link rel="stylesheet" href="./assets/dark-mode.css?v=23" />
+  <script src="./assets/dark-mode.js?v=23"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -1205,6 +1205,34 @@
       font-size: 12px;
       font-weight: 700;
     }
+    .quiz-mode-seg {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: #e2e8f0;
+      margin-bottom: 10px;
+    }
+    .quiz-mode-tab {
+      flex: 1 1 0;
+      min-width: 0;
+      border: 0;
+      border-radius: 9px;
+      padding: 8px 4px;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .quiz-mode-tab.is-active {
+      background: var(--surface);
+      color: var(--cobalt);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
 
     .modal-backdrop {
       position: fixed;
@@ -1412,22 +1440,24 @@
 
       <!-- Tab: Quiz -->
       <div class="is-hidden study-panel" id="tab-quiz">
+        <div class="view-seg" id="quiz-src-seg" role="tablist" aria-label="퀴즈 대상 선택">
+          <button type="button" class="view-seg-btn is-active" id="quiz-src-vocab" role="tab" aria-selected="true">📖 단어장</button>
+          <button type="button" class="view-seg-btn" id="quiz-src-sent" role="tab" aria-selected="false">💬 표현 노트</button>
+        </div>
+        <select class="is-hidden" id="quiz-source" aria-hidden="true">
+          <option value="vocab">단어장 퀴즈</option>
+          <option value="sentences">표현 노트 퀴즈</option>
+        </select>
+        <div class="quiz-mode-seg" id="quiz-mode-seg" role="tablist" aria-label="퀴즈 종류 선택">
+          <button type="button" class="quiz-mode-tab is-active" id="quiz-mode-mc" role="tab">4지선다</button>
+          <button type="button" class="quiz-mode-tab" id="quiz-mode-dict" role="tab">받아쓰기</button>
+          <button type="button" class="quiz-mode-tab" id="quiz-mode-match" role="tab">짝 맞추기</button>
+          <button type="button" class="quiz-mode-tab" id="quiz-mode-scramble" role="tab">문장 순서</button>
+          <button type="button" class="quiz-mode-tab is-hidden" id="quiz-mode-ai" role="tab">✨ AI</button>
+        </div>
         <div class="study-bar">
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <select class="select" id="quiz-source" style="width:auto; padding:6px 10px; font-size:13px;">
-              <option value="vocab">단어장 퀴즈</option>
-              <option value="sentences">표현 노트 퀴즈</option>
-            </select>
-            <button type="button" class="btn btn-sm is-active" id="quiz-mode-mc">4지선다</button>
-            <button type="button" class="btn btn-sm" id="quiz-mode-dict">받아쓰기</button>
-            <button type="button" class="btn btn-sm" id="quiz-mode-match">짝 맞추기</button>
-            <button type="button" class="btn btn-sm" id="quiz-mode-scramble">문장 순서</button>
-            <button type="button" class="btn btn-sm is-hidden" id="quiz-mode-ai">✨ AI 퀴즈</button>
-          </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <span id="quiz-score" style="font-size:13px; font-weight:700; color:var(--cobalt);"></span>
-            <button type="button" class="btn btn-sm" id="quiz-new-btn">새 문제</button>
-          </div>
+          <span id="quiz-score" style="font-size:13px; font-weight:700; color:var(--cobalt);"></span>
+          <button type="button" class="btn btn-sm" id="quiz-new-btn" style="margin-left:auto;">🔄 새 문제</button>
         </div>
         <div id="quiz-stage"></div>
       </div>
@@ -1475,8 +1505,8 @@
     </div>
   </div>
 
-  <script src="./assets/stt-shadowing.js"></script>
-  <script src="./assets/study-lab.js"></script>
+  <script src="./assets/stt-shadowing.js?v=23"></script>
+  <script src="./assets/study-lab.js?v=23"></script>
   <script>
     (function () {
       'use strict';
@@ -2586,17 +2616,36 @@
 
       async function buildQuiz() {
         syncAiQuizBtnVisibility();
-        if (window.OttSubLab) window.OttSubLab.stop();
+        if (window.OttSubLab && typeof window.OttSubLab.stop === 'function') window.OttSubLab.stop();
         var src = document.getElementById('quiz-source').value;
         var scoreEl = document.getElementById('quiz-score');
+        var newBtn = document.getElementById('quiz-new-btn');
+        if (newBtn) newBtn.textContent = state.quizMode === 'match' ? '🔄 새 판' : '🔄 새 문제';
+        var stage = document.getElementById('quiz-stage');
         if (state.quizMode === 'match') {
           if (scoreEl) scoreEl.classList.add('is-hidden');
-          if (window.OttSubLab) window.OttSubLab.renderMatchInto(document.getElementById('quiz-stage'), getLabApi(), src);
+          if (window.OttSubLab && typeof window.OttSubLab.renderMatchInto === 'function') {
+            window.OttSubLab.renderMatchInto(stage, getLabApi(), src);
+          } else {
+            clearChildren(stage);
+            var mErr = document.createElement('div');
+            mErr.className = 'empty-box';
+            mErr.textContent = '짝 맞추기 모듈을 불러오는 중입니다. 페이지를 새로고침(Ctrl+Shift+R)해 주세요.';
+            stage.appendChild(mErr);
+          }
           return;
         }
         if (state.quizMode === 'scramble') {
           if (scoreEl) scoreEl.classList.add('is-hidden');
-          if (window.OttSubLab) window.OttSubLab.renderScrambleInto(document.getElementById('quiz-stage'), getLabApi(), true);
+          if (window.OttSubLab && typeof window.OttSubLab.renderScrambleInto === 'function') {
+            window.OttSubLab.renderScrambleInto(stage, getLabApi(), true);
+          } else {
+            clearChildren(stage);
+            var sErr = document.createElement('div');
+            sErr.className = 'empty-box';
+            sErr.textContent = '문장 순서 모듈을 불러오는 중입니다. 페이지를 새로고침(Ctrl+Shift+R)해 주세요.';
+            stage.appendChild(sErr);
+          }
           return;
         }
         if (scoreEl) scoreEl.classList.remove('is-hidden');
@@ -3021,8 +3070,16 @@
 
       function renderStatsTab() {
         var statsHost = document.getElementById('tab-stats');
-        if (!statsHost || !window.OttSubLab) return;
-        window.OttSubLab.renderStatsInto(statsHost, getLabApi());
+        if (!statsHost) return;
+        if (window.OttSubLab && typeof window.OttSubLab.renderStatsInto === 'function') {
+          window.OttSubLab.renderStatsInto(statsHost, getLabApi());
+        } else {
+          clearChildren(statsHost);
+          var box = document.createElement('div');
+          box.className = 'empty-box';
+          box.textContent = '학습 통계 모듈을 새로 불러오는 중입니다. 페이지를 한 번 새로고침해 주세요.';
+          statsHost.appendChild(box);
+        }
       }
 
       function switchTab(tab) {
@@ -3317,9 +3374,26 @@
         renderAll();
       });
 
-      document.getElementById('quiz-source').addEventListener('change', function () {
+      function setQuizSource(srcVal) {
+        var sel = document.getElementById('quiz-source');
+        if (sel) sel.value = srcVal;
+        var vBtn = document.getElementById('quiz-src-vocab');
+        var sBtn = document.getElementById('quiz-src-sent');
+        if (vBtn) {
+          vBtn.classList.toggle('is-active', srcVal === 'vocab');
+          vBtn.setAttribute('aria-selected', srcVal === 'vocab' ? 'true' : 'false');
+        }
+        if (sBtn) {
+          sBtn.classList.toggle('is-active', srcVal === 'sentences');
+          sBtn.setAttribute('aria-selected', srcVal === 'sentences' ? 'true' : 'false');
+        }
         renderStatsAndFilters();
         buildQuiz();
+      }
+      document.getElementById('quiz-src-vocab').addEventListener('click', function () { setQuizSource('vocab'); });
+      document.getElementById('quiz-src-sent').addEventListener('click', function () { setQuizSource('sentences'); });
+      document.getElementById('quiz-source').addEventListener('change', function () {
+        setQuizSource(this.value);
       });
       document.getElementById('quiz-new-btn').addEventListener('click', buildQuiz);
       function setQuizMode(mode, activeBtnId) {

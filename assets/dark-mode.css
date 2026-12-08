@@ -42,12 +42,14 @@ html[data-theme="dark"] .drawer-link:hover {
 
 html[data-theme="dark"] .view-seg,
 html[data-theme="dark"] .lab-subnav,
+html[data-theme="dark"] .quiz-mode-seg,
 html[data-theme="dark"] .dir-seg {
   background: #0f172a;
 }
 
 html[data-theme="dark"] .view-seg-btn.is-active,
 html[data-theme="dark"] .lab-subbtn.is-active,
+html[data-theme="dark"] .quiz-mode-tab.is-active,
 html[data-theme="dark"] .dir-seg-btn.is-active {
   background: var(--soft);
   color: var(--cobalt);
