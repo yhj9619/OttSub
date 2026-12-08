@@ -14,6 +14,8 @@
   <link rel="icon" type="image/png" href="./assets/icon.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./assets/dark-mode.css" />
+  <script src="./assets/dark-mode.js"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -211,8 +213,45 @@
     .wrap {
       width: min(880px, 100%);
       margin: 0 auto;
-      padding: 14px 16px 0;
+      padding: 14px 16px calc(64px + env(safe-area-inset-bottom, 0px) + 20px);
     }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .bottom-nav-inner {
+      width: min(880px, 100%);
+      height: 64px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .nav-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-tab:hover { text-decoration: none; }
+    .nav-tab .nav-ico { font-size: 18px; line-height: 1; }
+    .nav-tab.is-active { color: var(--cobalt); font-weight: 800; }
 
     .pwa-banner {
       display: flex;
@@ -721,7 +760,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 14px);
       transform: translateX(-50%);
       z-index: 90;
       padding: 8px 15px;
@@ -745,7 +784,7 @@
       .brand-sub { font-size: 11px; }
       .header-actions { gap: 4px; }
       .btn-sm { padding: 5px 8px; font-size: 12px; }
-      .wrap { padding: 12px 12px 0; }
+      .wrap { padding: 12px 12px calc(64px + env(safe-area-inset-bottom, 0px) + 20px); }
       .card-canvas { padding: 12px 10px; min-height: 275px; }
       .srs-grid { gap: 6px; }
     }
@@ -762,6 +801,7 @@
         </div>
       </a>
       <div class="header-actions">
+        <button type="button" class="btn btn-sm" data-theme-toggle title="다크 모드 전환">🌙</button>
         <a class="btn btn-sm btn-nav-pill" href="./study.html">📖 목록</a>
         <button type="button" class="btn btn-sm is-hidden" id="sync-btn">동기화</button>
         <button type="button" class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
@@ -879,7 +919,6 @@
       <div class="stage-toolbar">
         <div class="stage-toolbar-btns">
           <a class="btn btn-sm" href="./settings.html">⚙️ 설정</a>
-          <button type="button" class="btn btn-sm" id="night-toggle-btn" title="다크 카드 미리보기">🌙</button>
           <button type="button" class="btn btn-sm" id="shuffle-btn">🔀 섞기</button>
           <button type="button" class="btn btn-sm" id="undo-btn" disabled>↩ 되돌리기</button>
           <button type="button" class="btn btn-sm" id="master-btn">✓ 외움</button>
@@ -921,6 +960,31 @@
       .stt-spoken-row { margin-top: 5px; font-size: 12px; color: var(--muted); }
     </style>
   </main>
+
+  <nav class="bottom-nav is-hidden" id="bottom-nav" aria-label="하단 메뉴">
+    <div class="bottom-nav-inner">
+      <a class="nav-tab" href="./study.html#vocab">
+        <span class="nav-ico">📖</span>
+        <span>단어장</span>
+      </a>
+      <a class="nav-tab" href="./study.html#sentences">
+        <span class="nav-ico">💬</span>
+        <span>표현 노트</span>
+      </a>
+      <a class="nav-tab is-active" href="./cards.html" aria-current="page">
+        <span class="nav-ico">🗂️</span>
+        <span>카드 복습</span>
+      </a>
+      <a class="nav-tab" href="./study.html#quiz">
+        <span class="nav-ico">✏️</span>
+        <span>퀴즈</span>
+      </a>
+      <a class="nav-tab" href="./study.html#lab">
+        <span class="nav-ico">🎮</span>
+        <span>학습 놀이터</span>
+      </a>
+    </div>
+  </nav>
 
   <div class="toast is-hidden" id="toast" role="status"></div>
 
@@ -2319,10 +2383,10 @@
       }
 
       function syncNightToggleBtn() {
-        var nightBtn = document.getElementById('night-toggle-btn');
-        if (!nightBtn) return;
-        nightBtn.textContent = state.prefs.night ? '☀️' : '🌙';
-        nightBtn.classList.toggle('is-active', Boolean(state.prefs.night));
+        if (window.OttSubTheme) {
+          state.prefs.night = window.OttSubTheme.isDark();
+          window.OttSubTheme.syncButtons();
+        }
       }
 
       function syncDirSegUi() {
@@ -2872,6 +2936,8 @@
       function showLoggedInUi() {
         document.getElementById('auth-view').classList.add('is-hidden');
         document.getElementById('app-view').classList.remove('is-hidden');
+        var bn = document.getElementById('bottom-nav');
+        if (bn) bn.classList.remove('is-hidden');
         document.getElementById('sync-btn').classList.remove('is-hidden');
         document.getElementById('signout-btn').classList.remove('is-hidden');
         document.getElementById('header-user-sub').textContent = (state.session && state.session.user && state.session.user.email) || '동기화됨';
@@ -2880,6 +2946,8 @@
       function showLoggedOutUi() {
         document.getElementById('auth-view').classList.remove('is-hidden');
         document.getElementById('app-view').classList.add('is-hidden');
+        var bn = document.getElementById('bottom-nav');
+        if (bn) bn.classList.add('is-hidden');
         document.getElementById('sync-btn').classList.add('is-hidden');
         document.getElementById('signout-btn').classList.add('is-hidden');
         document.getElementById('header-user-sub').textContent = '21종 테마 · 간격 반복(SRS) 복습';
@@ -2906,13 +2974,9 @@
         }
       });
 
-      document.getElementById('night-toggle-btn').addEventListener('click', function () {
-        state.prefs.night = !state.prefs.night;
-        state.prefs.updatedAt = Date.now();
-        saveJson(LS_PREFS, state.prefs);
-        syncNightToggleBtn();
+      window.addEventListener('ottsub-theme-change', function (e) {
+        state.prefs.night = Boolean(e && e.detail && e.detail.dark);
         renderCardStage();
-        scheduleSettingsPush();
       });
 
       document.getElementById('deck-source').addEventListener('change', function () {

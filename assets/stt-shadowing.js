@@ -291,6 +291,9 @@
       }
 
       stopActive();
+      if (global.speechSynthesis) {
+        try { global.speechSynthesis.cancel(); } catch (_) {}
+      }
 
       var rec = new Ctor();
       rec.lang = getSttLocale(lang);

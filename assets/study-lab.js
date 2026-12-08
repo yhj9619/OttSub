@@ -167,10 +167,16 @@
     var bestSpan = document.createElement('span');
     bestSpan.className = 'lab-best-pill';
     bestSpan.textContent = bestSec ? ('최고 ' + bestSec.toFixed(1) + '초') : '첫 도전';
+    var newGameBtn = document.createElement('button');
+    newGameBtn.type = 'button';
+    newGameBtn.className = 'btn btn-sm';
+    newGameBtn.textContent = '🔄 새 판';
+    newGameBtn.addEventListener('click', function () { render(); });
 
     metaRight.appendChild(timerSpan);
     metaRight.appendChild(comboSpan);
     metaRight.appendChild(bestSpan);
+    metaRight.appendChild(newGameBtn);
     top.appendChild(srcSel);
     top.appendChild(metaRight);
     card.appendChild(top);
@@ -205,10 +211,6 @@
 
     var grid = document.createElement('div');
     grid.className = 'lab-match-grid';
-    var leftCol = document.createElement('div');
-    leftCol.className = 'lab-match-col';
-    var rightCol = document.createElement('div');
-    rightCol.className = 'lab-match-col';
 
     var leftList = shuffleArr(items);
     var rightList = shuffleArr(items);
@@ -285,7 +287,7 @@
       }
     }
 
-    leftList.forEach(function (it) {
+    function makeLeftBtn(it) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'lab-tile';
@@ -305,10 +307,10 @@
         labState.matchPickedLeft = { id: it.id, el: b };
         tryResolvePair();
       });
-      leftCol.appendChild(b);
-    });
+      return b;
+    }
 
-    rightList.forEach(function (it) {
+    function makeRightBtn(it) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'lab-tile is-meaning';
@@ -321,11 +323,13 @@
         labState.matchPickedRight = { id: it.id, el: b };
         tryResolvePair();
       });
-      rightCol.appendChild(b);
-    });
+      return b;
+    }
 
-    grid.appendChild(leftCol);
-    grid.appendChild(rightCol);
+    for (var i = 0; i < leftList.length; i++) {
+      grid.appendChild(makeLeftBtn(leftList[i]));
+      grid.appendChild(makeRightBtn(rightList[i]));
+    }
     card.appendChild(grid);
     card.appendChild(resultHost);
     root.appendChild(card);
@@ -351,6 +355,10 @@
       var byLang = candidates.filter(function (c) { return c.lang === langFilter; });
       if (byLang.length > 0) candidates = byLang;
     }
+    var multiChip = candidates.filter(function (c) {
+      return splitSentenceToChips(c.text, c.lang).length >= 2;
+    });
+    if (multiChip.length > 0) candidates = multiChip;
     return shuffleArr(candidates);
   }
 
@@ -787,8 +795,15 @@
   }
 
   function mount(containerEl, hostApi) {
+    var sameHost = hostEl === containerEl;
     hostEl = containerEl;
     api = hostApi;
+    if (sameHost && labState.mode === 'match' && labState.matchStartMs > 0 && labState.matchMatched < labState.matchTotal) {
+      return;
+    }
+    if (sameHost && labState.mode === 'scramble' && labState.scramblePicked.length > 0) {
+      return;
+    }
     labState.scramblePool = [];
     render();
   }

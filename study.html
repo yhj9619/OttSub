@@ -14,6 +14,8 @@
   <link rel="icon" type="image/png" href="./assets/icon.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./assets/dark-mode.css" />
+  <script src="./assets/dark-mode.js"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -550,13 +552,13 @@
     .card-actions {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
     .icon-btn {
-      width: 34px;
-      height: 34px;
+      width: 30px;
+      height: 30px;
       border-radius: 8px;
       border: 1px solid var(--line);
       background: var(--surface);
@@ -890,6 +892,7 @@
       font-family: inherit;
       font-size: 12px;
       font-weight: 600;
+      text-decoration: none;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -897,6 +900,7 @@
       gap: 3px;
       cursor: pointer;
     }
+    .nav-tab:hover { text-decoration: none; }
 
     .nav-tab .nav-ico {
       font-size: 18px;
@@ -1050,10 +1054,11 @@
     .lab-combo-pill { background: var(--green-soft); color: #15803d; }
     .lab-best-pill { background: var(--soft); color: var(--muted); }
     .lab-hint { font-size: 12.5px; color: var(--muted); margin: 8px 0 10px; line-height: 1.5; }
-    .lab-match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .lab-match-col { display: flex; flex-direction: column; gap: 8px; }
+    .lab-match-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 8px; align-items: stretch; }
     .lab-tile {
-      min-height: 52px;
+      width: 100%;
+      height: 100%;
+      min-height: 60px;
       padding: 8px 10px;
       border-radius: 10px;
       border: 1.5px solid var(--line);
@@ -1231,6 +1236,7 @@
         </div>
       </a>
       <div class="header-actions">
+        <button type="button" class="btn btn-sm" data-theme-toggle title="다크 모드 전환">🌙</button>
         <a class="btn btn-sm btn-nav-pill" href="./cards.html">🗂️ 카드</a>
         <button type="button" class="btn btn-sm is-hidden" id="sync-btn">동기화</button>
         <button type="button" class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
@@ -1353,24 +1359,6 @@
         <div class="card-list" id="card-list"></div>
       </div>
 
-      <!-- Tab: Flashcards -->
-      <div class="is-hidden study-panel" id="tab-flashcard">
-        <div class="study-bar">
-          <div style="display:flex; gap:6px; align-items:center;">
-            <select class="select" id="fc-source" style="width:auto; padding:6px 10px; font-size:13px;">
-              <option value="vocab">단어장 덱</option>
-              <option value="sentences">표현 노트 덱</option>
-            </select>
-            <span id="fc-progress" style="font-size:13px; color:var(--muted); font-weight:700;"></span>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="btn btn-sm" id="fc-autoplay-btn">▶ 연속 듣기</button>
-            <button type="button" class="btn btn-sm" id="fc-shuffle-btn">섞기</button>
-          </div>
-        </div>
-        <div id="fc-stage"></div>
-      </div>
-
       <!-- Tab: Quiz -->
       <div class="is-hidden study-panel" id="tab-quiz">
         <div class="study-bar">
@@ -1406,17 +1394,17 @@
         <span class="nav-ico">💬</span>
         <span>표현 노트</span>
       </button>
-      <button type="button" class="nav-tab" data-tab="flashcard">
+      <a class="nav-tab" href="./cards.html">
         <span class="nav-ico">🗂️</span>
-        <span>플래시카드</span>
-      </button>
+        <span>카드 복습</span>
+      </a>
       <button type="button" class="nav-tab" data-tab="quiz">
         <span class="nav-ico">✏️</span>
         <span>퀴즈</span>
       </button>
       <button type="button" class="nav-tab" data-tab="lab">
         <span class="nav-ico">🎮</span>
-        <span>학습 랩</span>
+        <span>학습 놀이터</span>
       </button>
     </div>
   </nav>
@@ -2049,7 +2037,6 @@
         var resolved = kind;
         if (!resolved) {
           if (state.activeTab === 'sentences') resolved = 'sentences';
-          else if (state.activeTab === 'flashcard') resolved = document.getElementById('fc-source').value;
           else if (state.activeTab === 'quiz') resolved = document.getElementById('quiz-source').value;
           else resolved = 'vocab';
         }
@@ -2534,205 +2521,6 @@
         });
       }
 
-      // Flashcards
-      function stopAutoplay() {
-        state.autoplay = false;
-        clearTimeout(state.autoplayTimer);
-        state.autoplayTimer = null;
-        var btn = document.getElementById('fc-autoplay-btn');
-        if (btn) {
-          btn.textContent = '▶ 연속 듣기';
-          btn.classList.remove('is-active');
-        }
-      }
-
-      function rebuildFlashcardOrder() {
-        var src = document.getElementById('fc-source').value;
-        var items = getFilteredItems(src);
-        state.fcOrder = items.slice();
-        state.fcIndex = 0;
-        state.fcFlipped = false;
-      }
-
-      function renderFlashcard() {
-        var src = document.getElementById('fc-source').value;
-        var deck = state.fcOrder;
-        var stage = document.getElementById('fc-stage');
-        var prog = document.getElementById('fc-progress');
-        clearChildren(stage);
-
-        if (!deck || deck.length === 0) {
-          prog.textContent = '0 / 0';
-          var empty = document.createElement('div');
-          empty.className = 'empty-box';
-          empty.textContent = '플래시카드로 복습할 항목이 없습니다. 필터를 변경하거나 먼저 동기화해 주세요.';
-          stage.appendChild(empty);
-          stopAutoplay();
-          return;
-        }
-
-        if (state.fcIndex >= deck.length) state.fcIndex = 0;
-        var item = deck[state.fcIndex];
-        prog.textContent = (state.fcIndex + 1) + ' / ' + deck.length;
-
-        var frontTxt = src === 'sentences' ? item.sentence : item.word;
-        var backTxt = src === 'sentences' ? item.translation : item.korean;
-
-        var box = document.createElement('div');
-        box.className = 'flashcard-box';
-        box.addEventListener('click', function () {
-          state.fcFlipped = !state.fcFlipped;
-          renderFlashcard();
-        });
-
-        var fEl = document.createElement('div');
-        fEl.className = 'fc-front' + (src === 'sentences' ? ' is-sentence' : '');
-        fEl.textContent = frontTxt;
-        box.appendChild(fEl);
-
-        if (item.pinyin) {
-          var rEl = document.createElement('div');
-          rEl.className = 'fc-reading';
-          rEl.textContent = item.pinyin;
-          box.appendChild(rEl);
-        }
-
-        var fcActRow = document.createElement('div');
-        fcActRow.style.cssText = 'display:flex; gap:6px; justify-content:center; flex-wrap:wrap;';
-        var spk = document.createElement('button');
-        spk.type = 'button';
-        spk.className = 'btn btn-sm';
-        setSpeakerButtonContent(spk, '발음 듣기');
-        spk.addEventListener('click', function (e) {
-          e.stopPropagation();
-          speakText(frontTxt, item.lang);
-        });
-        fcActRow.appendChild(spk);
-
-        var fcSttHost = document.createElement('div');
-        var fcSttBtn = document.createElement('button');
-        fcSttBtn.type = 'button';
-        fcSttBtn.className = 'btn btn-sm';
-        fcSttBtn.textContent = '🎙️ 따라 말하기';
-        fcSttBtn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          if (!window.OttSubStt) return;
-          if (fcSttHost.firstChild) {
-            window.OttSubStt.stopActive();
-            clearChildren(fcSttHost);
-            return;
-          }
-          fcSttHost.appendChild(window.OttSubStt.createPanel({
-            targetText: frontTxt,
-            lang: item.lang,
-            speakFn: speakText,
-            onClose: function () { clearChildren(fcSttHost); }
-          }));
-        });
-        fcActRow.appendChild(fcSttBtn);
-        box.appendChild(fcActRow);
-        box.appendChild(fcSttHost);
-
-        if (state.fcFlipped) {
-          var back = document.createElement('div');
-          back.className = 'fc-back';
-          var ko = document.createElement('div');
-          ko.className = 'fc-ko';
-          ko.textContent = backTxt || '(뜻 미입력)';
-          back.appendChild(ko);
-
-          if (src === 'vocab' && (item.sentenceZh || item.sentenceKo)) {
-            var cx = document.createElement('div');
-            cx.className = 'fc-ctx';
-            cx.textContent = [item.sentenceZh, item.sentenceKo].filter(Boolean).join(' / ');
-            back.appendChild(cx);
-          } else if (item.showTitle) {
-            var sh = document.createElement('div');
-            sh.className = 'fc-ctx';
-            sh.textContent = item.showTitle + (item.episodeInfo ? ' · ' + item.episodeInfo : '');
-            back.appendChild(sh);
-          }
-          box.appendChild(back);
-        } else {
-          var hint = document.createElement('div');
-          hint.className = 'fc-hint';
-          hint.textContent = '카드를 탭하면 한국어 뜻이 나타납니다';
-          box.appendChild(hint);
-        }
-        stage.appendChild(box);
-
-        var srsRow = document.createElement('div');
-        srsRow.className = 'srs-row';
-        [
-          ['again', '다시 (금방)'],
-          ['good', '좋음 (1~3일)'],
-          ['easy', '쉬움 (외움 ✓)']
-        ].forEach(function (cfg) {
-          var b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'srs-btn ' + cfg[0];
-          b.textContent = cfg[1];
-          b.addEventListener('click', function () {
-            recordSrs(item.id, cfg[0]);
-            if (cfg[0] === 'easy' && !item.mastered) toggleMastered(src, item);
-            else if (cfg[0] === 'again' && item.mastered) toggleMastered(src, item);
-            state.fcIndex = (state.fcIndex + 1) % deck.length;
-            state.fcFlipped = false;
-            renderFlashcard();
-          });
-          srsRow.appendChild(b);
-        });
-        stage.appendChild(srsRow);
-
-        var nav = document.createElement('div');
-        nav.className = 'fc-nav';
-        var prevBtn = document.createElement('button');
-        prevBtn.type = 'button';
-        prevBtn.className = 'btn';
-        prevBtn.textContent = '← 이전';
-        prevBtn.addEventListener('click', function () {
-          stopAutoplay();
-          state.fcIndex = (state.fcIndex - 1 + deck.length) % deck.length;
-          state.fcFlipped = false;
-          renderFlashcard();
-        });
-        var nextBtn = document.createElement('button');
-        nextBtn.type = 'button';
-        nextBtn.className = 'btn';
-        nextBtn.textContent = '다음 →';
-        nextBtn.addEventListener('click', function () {
-          stopAutoplay();
-          state.fcIndex = (state.fcIndex + 1) % deck.length;
-          state.fcFlipped = false;
-          renderFlashcard();
-        });
-        nav.appendChild(prevBtn);
-        nav.appendChild(nextBtn);
-        stage.appendChild(nav);
-      }
-
-      function stepAutoplay() {
-        if (!state.autoplay || !state.fcOrder.length) return;
-        var src = document.getElementById('fc-source').value;
-        var item = state.fcOrder[state.fcIndex];
-        var frontTxt = src === 'sentences' ? item.sentence : item.word;
-        state.fcFlipped = false;
-        renderFlashcard();
-        speakText(frontTxt, item.lang, function () {
-          if (!state.autoplay) return;
-          state.autoplayTimer = setTimeout(function () {
-            if (!state.autoplay) return;
-            state.fcFlipped = true;
-            renderFlashcard();
-            state.autoplayTimer = setTimeout(function () {
-              if (!state.autoplay) return;
-              state.fcIndex = (state.fcIndex + 1) % state.fcOrder.length;
-              stepAutoplay();
-            }, 1800);
-          }, 900);
-        });
-      }
-
       // Local Quiz (Multiple choice & Dictation)
       function shuffleCopy(arr) {
         var a = arr.slice();
@@ -3170,9 +2958,8 @@
       function switchTab(tab) {
         if (window.OttSubStt) window.OttSubStt.stopActive();
         if (window.OttSubLab && tab !== 'lab') window.OttSubLab.stop();
-        if (tab !== 'flashcard') stopAutoplay();
         state.activeTab = tab;
-        Array.prototype.slice.call(document.querySelectorAll('.nav-tab')).forEach(function (b) {
+        Array.prototype.slice.call(document.querySelectorAll('button.nav-tab[data-tab]')).forEach(function (b) {
           b.classList.toggle('is-active', b.getAttribute('data-tab') === tab);
         });
         var segWrap = document.getElementById('view-seg');
@@ -3190,17 +2977,13 @@
         var listControls = document.getElementById('list-controls');
         if (listControls) listControls.classList.toggle('is-hidden', tab === 'lab');
         document.getElementById('tab-list').classList.toggle('is-hidden', tab !== 'vocab' && tab !== 'sentences');
-        document.getElementById('tab-flashcard').classList.toggle('is-hidden', tab !== 'flashcard');
         document.getElementById('tab-quiz').classList.toggle('is-hidden', tab !== 'quiz');
         var tabLabEl = document.getElementById('tab-lab');
         if (tabLabEl) tabLabEl.classList.toggle('is-hidden', tab !== 'lab');
         document.getElementById('study-toggles').classList.toggle('is-hidden', tab !== 'vocab' && tab !== 'sentences');
 
         renderStatsAndFilters();
-        if (tab === 'flashcard') {
-          rebuildFlashcardOrder();
-          renderFlashcard();
-        } else if (tab === 'quiz') {
+        if (tab === 'quiz') {
           buildQuiz();
         } else if (tab === 'lab') {
           mountLabIfNeeded();
@@ -3213,9 +2996,6 @@
         renderStatsAndFilters();
         if (state.activeTab === 'vocab' || state.activeTab === 'sentences') {
           renderListTab();
-        } else if (state.activeTab === 'flashcard') {
-          if (!keepStudyOrder) rebuildFlashcardOrder();
-          renderFlashcard();
         } else if (state.activeTab === 'quiz') {
           if (!keepStudyOrder) buildQuiz();
           else renderQuiz();
@@ -3271,7 +3051,6 @@
       }
 
       function showLoggedOutUi() {
-        stopAutoplay();
         authView.classList.remove('is-hidden');
         appView.classList.add('is-hidden');
         bottomNav.classList.add('is-hidden');
@@ -3464,32 +3243,6 @@
         renderAll();
       });
 
-      document.getElementById('fc-source').addEventListener('change', function () {
-        stopAutoplay();
-        renderStatsAndFilters();
-        rebuildFlashcardOrder();
-        renderFlashcard();
-      });
-
-      document.getElementById('fc-shuffle-btn').addEventListener('click', function () {
-        stopAutoplay();
-        state.fcOrder = shuffleCopy(state.fcOrder);
-        state.fcIndex = 0;
-        state.fcFlipped = false;
-        renderFlashcard();
-      });
-
-      document.getElementById('fc-autoplay-btn').addEventListener('click', function () {
-        if (state.autoplay) {
-          stopAutoplay();
-        } else {
-          state.autoplay = true;
-          this.textContent = '⏹ 정지';
-          this.classList.add('is-active');
-          stepAutoplay();
-        }
-      });
-
       document.getElementById('quiz-source').addEventListener('change', function () {
         renderStatsAndFilters();
         buildQuiz();
@@ -3518,7 +3271,7 @@
       });
       syncAiQuizBtnVisibility();
 
-      Array.prototype.slice.call(document.querySelectorAll('.nav-tab')).forEach(function (btn) {
+      Array.prototype.slice.call(document.querySelectorAll('button.nav-tab[data-tab]')).forEach(function (btn) {
         btn.addEventListener('click', function () {
           switchTab(btn.getAttribute('data-tab'));
         });
@@ -3607,7 +3360,7 @@
             var prevUid = '';
             try { prevUid = localStorage.getItem('ottsub_cards_uid') || ''; } catch (_) {}
             if (prevUid && prevUid !== valid.user.id) {
-              ['ottsub_cards_prefs', 'ottsub_cards_srs', 'ottsub_cards_daily', 'ottsub_web_srs', 'ottsub_web_cache'].forEach(function (k) {
+              ['ottsub_cards_prefs', 'ottsub_cards_srs', 'ottsub_cards_daily', 'ottsub_web_srs', 'ottsub_web_cache', 'ottsub_lab_ai_report_v1', 'ottsub_lab_match_best_v1'].forEach(function (k) {
                 try { localStorage.removeItem(k); } catch (_) {}
               });
             }
@@ -3621,11 +3374,25 @@
           }
           setAuthStatus('', false);
           showLoggedInUi();
-          renderAll();
+          var hashTab = (window.location.hash || '').replace(/^#/, '');
+          var qTab = searchParams ? (searchParams.get('tab') || '') : '';
+          var initialTab = hashTab || qTab;
+          if (initialTab === 'vocab' || initialTab === 'sentences' || initialTab === 'quiz' || initialTab === 'lab') {
+            switchTab(initialTab);
+          } else {
+            renderAll();
+          }
           await syncFromCloud(true);
         } else {
           showLoggedOutUi();
         }
+        window.addEventListener('hashchange', function () {
+          if (!state.session) return;
+          var h = (window.location.hash || '').replace(/^#/, '');
+          if (h === 'vocab' || h === 'sentences' || h === 'quiz' || h === 'lab') {
+            switchTab(h);
+          }
+        });
       })();
     })();
   </script>
