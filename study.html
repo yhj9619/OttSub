@@ -880,7 +880,7 @@
       height: var(--nav-h);
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
     }
 
     .nav-tab {
@@ -942,6 +942,213 @@
       transform: translateX(-16px);
       pointer-events: none;
     }
+
+    /* STT Shadowing Panel */
+    .stt-panel {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      text-align: left;
+    }
+    .stt-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stt-btn-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .stt-rec-btn.is-listening {
+      background: #dc2626 !important;
+      border-color: #dc2626 !important;
+      color: #fff !important;
+      animation: sttPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes sttPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+    }
+    .stt-close-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .stt-status { margin-top: 7px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .stt-result { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; }
+    .stt-score-row { margin-bottom: 6px; }
+    .stt-score-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .stt-score-badge.is-perfect { background: var(--green-soft); color: #15803d; }
+    .stt-score-badge.is-good { background: #dbeafe; color: #1d4ed8; }
+    .stt-score-badge.is-retry { background: #fef3c7; color: #b45309; }
+    .stt-diff-row { font-size: 15.5px; font-weight: 700; line-height: 1.55; word-break: break-word; }
+    .stt-diff-hit { color: #15803d; }
+    .stt-diff-miss { color: #dc2626; text-decoration: underline dotted #fca5a5; }
+    .stt-spoken-row { margin-top: 5px; font-size: 12px; color: var(--muted); }
+
+    /* Study Lab (Mini-games + AI Report) */
+    .lab-subnav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: #e2e8f0;
+      margin-bottom: 12px;
+    }
+    .lab-subbtn {
+      border: 0;
+      border-radius: 9px;
+      padding: 9px 6px;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lab-subbtn.is-active {
+      background: var(--surface);
+      color: var(--cobalt);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .lab-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .lab-meta-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .lab-timer-pill, .lab-combo-pill, .lab-best-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .lab-timer-pill { background: #eff6ff; color: var(--cobalt); }
+    .lab-combo-pill { background: var(--green-soft); color: #15803d; }
+    .lab-best-pill { background: var(--soft); color: var(--muted); }
+    .lab-hint { font-size: 12.5px; color: var(--muted); margin: 8px 0 10px; line-height: 1.5; }
+    .lab-match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .lab-match-col { display: flex; flex-direction: column; gap: 8px; }
+    .lab-tile {
+      min-height: 52px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      word-break: break-word;
+    }
+    .lab-tile.is-meaning { font-size: 13px; font-weight: 600; }
+    .lab-tile-sub { font-size: 11px; color: var(--cobalt); font-weight: 600; }
+    .lab-tile.is-selected { border-color: var(--cobalt); background: #eff6ff; }
+    .lab-tile.is-matched { border-color: #86efac; background: var(--green-soft); color: #15803d; opacity: 0.6; }
+    .lab-tile.is-wrong { border-color: #f87171; background: var(--red-soft); }
+    .lab-done-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      text-align: center;
+    }
+    .lab-done-title { font-size: 16px; font-weight: 800; color: #15803d; }
+    .lab-done-sub { font-size: 13px; color: var(--muted); margin: 4px 0 10px; }
+    .lab-scramble-prompt {
+      margin: 10px 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--soft);
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .lab-answer-zone {
+      min-height: 62px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1.5px dashed #94a3b8;
+      background: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .lab-answer-zone.is-correct { border-color: #22c55e; background: #f0fdf4; border-style: solid; }
+    .lab-answer-zone.is-wrong { border-color: #ef4444; background: #fef2f2; border-style: solid; }
+    .lab-answer-ph { font-size: 12.5px; color: var(--muted); }
+    .lab-chip-pool { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
+    .lab-chip {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lab-chip.is-picked { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .lab-chip.is-used { opacity: 0.3; cursor: default; }
+    .lab-actions-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .lab-feedback { margin-top: 10px; padding: 9px 11px; border-radius: 9px; font-size: 13px; font-weight: 700; }
+    .lab-feedback.is-ok { background: var(--green-soft); color: #15803d; }
+    .lab-feedback.is-err { background: var(--red-soft); color: #b91c1c; }
+    .lab-section-title { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+    .lab-stat-summary { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+    .lab-show-bars { display: flex; flex-direction: column; gap: 8px; }
+    .lab-show-labels { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 3px; gap: 8px; }
+    .lab-bar-track { height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .lab-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #1d4ed8, #0ea5e9); }
+    .lab-ai-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--line); }
+    .lab-ai-label { font-size: 12.5px; font-weight: 800; color: var(--cobalt); margin-bottom: 4px; }
+    .lab-ai-text { font-size: 13.5px; line-height: 1.55; color: var(--text); }
+    .lab-rec-row {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .lab-rec-info { min-width: 0; flex: 1; }
+    .lab-rec-word { font-size: 14px; font-weight: 800; }
+    .lab-rec-reason { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    .lab-rec-btns { display: flex; gap: 5px; flex-shrink: 0; }
 
     .modal-backdrop {
       position: fixed;
@@ -1183,6 +1390,9 @@
         </div>
         <div id="quiz-stage"></div>
       </div>
+
+      <!-- Tab: Study Lab (Mini-games + AI Report) -->
+      <div class="is-hidden study-panel" id="tab-lab"></div>
     </section>
   </main>
 
@@ -1204,6 +1414,10 @@
         <span class="nav-ico">✏️</span>
         <span>퀴즈</span>
       </button>
+      <button type="button" class="nav-tab" data-tab="lab">
+        <span class="nav-ico">🎮</span>
+        <span>학습 랩</span>
+      </button>
     </div>
   </nav>
 
@@ -1220,6 +1434,8 @@
     </div>
   </div>
 
+  <script src="./assets/stt-shadowing.js"></script>
+  <script src="./assets/study-lab.js"></script>
   <script>
     (function () {
       'use strict';
@@ -2154,6 +2370,33 @@
           setSpeakerButtonContent(spkBtn, '');
           spkBtn.addEventListener('click', function () { speakText(mainText, it.lang); });
 
+          var sttBtn = document.createElement('button');
+          sttBtn.type = 'button';
+          sttBtn.className = 'icon-btn';
+          sttBtn.title = '따라 말하기 (STT)';
+          sttBtn.textContent = '🎙️';
+          var sttHost = document.createElement('div');
+          sttBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (!window.OttSubStt) return;
+            if (sttHost.firstChild) {
+              window.OttSubStt.stopActive();
+              clearChildren(sttHost);
+              sttBtn.classList.remove('is-done');
+              return;
+            }
+            sttBtn.classList.add('is-done');
+            sttHost.appendChild(window.OttSubStt.createPanel({
+              targetText: mainText,
+              lang: it.lang,
+              speakFn: speakText,
+              onClose: function () {
+                clearChildren(sttHost);
+                sttBtn.classList.remove('is-done');
+              }
+            }));
+          });
+
           var doneBtn = document.createElement('button');
           doneBtn.type = 'button';
           doneBtn.className = 'status-toggle-btn' + (it.mastered ? ' is-done' : '');
@@ -2176,6 +2419,7 @@
           });
 
           acts.appendChild(spkBtn);
+          acts.appendChild(sttBtn);
           acts.appendChild(doneBtn);
           acts.appendChild(delBtn);
 
@@ -2285,6 +2529,7 @@
             card.appendChild(aiBox);
           }
 
+          card.appendChild(sttHost);
           container.appendChild(card);
         });
       }
@@ -2352,6 +2597,8 @@
           box.appendChild(rEl);
         }
 
+        var fcActRow = document.createElement('div');
+        fcActRow.style.cssText = 'display:flex; gap:6px; justify-content:center; flex-wrap:wrap;';
         var spk = document.createElement('button');
         spk.type = 'button';
         spk.className = 'btn btn-sm';
@@ -2360,7 +2607,31 @@
           e.stopPropagation();
           speakText(frontTxt, item.lang);
         });
-        box.appendChild(spk);
+        fcActRow.appendChild(spk);
+
+        var fcSttHost = document.createElement('div');
+        var fcSttBtn = document.createElement('button');
+        fcSttBtn.type = 'button';
+        fcSttBtn.className = 'btn btn-sm';
+        fcSttBtn.textContent = '🎙️ 따라 말하기';
+        fcSttBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (!window.OttSubStt) return;
+          if (fcSttHost.firstChild) {
+            window.OttSubStt.stopActive();
+            clearChildren(fcSttHost);
+            return;
+          }
+          fcSttHost.appendChild(window.OttSubStt.createPanel({
+            targetText: frontTxt,
+            lang: item.lang,
+            speakFn: speakText,
+            onClose: function () { clearChildren(fcSttHost); }
+          }));
+        });
+        fcActRow.appendChild(fcSttBtn);
+        box.appendChild(fcActRow);
+        box.appendChild(fcSttHost);
 
         if (state.fcFlipped) {
           var back = document.createElement('div');
@@ -2842,7 +3113,63 @@
         }
       }
 
+      async function addRecommendedWordToCloud(rw) {
+        if (!rw || !rw.word) return false;
+        var s = await ensureSession();
+        if (!s) { showToast('로그인이 필요합니다'); return false; }
+        var cid = 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        var nowIso = new Date().toISOString();
+        var row = {
+          user_id: s.user.id,
+          client_id: cid,
+          word: String(rw.word || '').trim(),
+          lang: normalizeLangKey(rw.lang),
+          simplified: String(rw.word || '').trim(),
+          traditional: String(rw.word || '').trim(),
+          pinyin: String(rw.reading || '').trim(),
+          korean: String(rw.korean || '').trim(),
+          english: [],
+          sentence_zh: String(rw.example || '').trim(),
+          sentence_ko: '',
+          show_title: 'AI 추천 단어',
+          mastered: false,
+          saved_at: nowIso,
+          updated_at: nowIso
+        };
+        var res = await restFetch('vocab_items', {
+          method: 'POST',
+          headers: { Prefer: 'return=representation' },
+          body: [row]
+        });
+        if (!res.ok) {
+          showToast('단어 저장 실패: ' + (res.error || '오류'));
+          return false;
+        }
+        var savedRow = Array.isArray(res.data) && res.data[0] ? res.data[0] : row;
+        state.vocab.unshift(mapVocabRow(savedRow));
+        saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
+        renderStatsAndFilters();
+        showToast('"' + row.word + '" 단어장에 저장됨 ✓');
+        return true;
+      }
+
+      function mountLabIfNeeded() {
+        var labHost = document.getElementById('tab-lab');
+        if (!labHost || !window.OttSubLab) return;
+        window.OttSubLab.mount(labHost, {
+          getData: function () {
+            return { vocab: state.vocab, sentences: state.sentences, langFilter: state.langFilter };
+          },
+          speakText: speakText,
+          hasGeminiKey: function () { return Boolean(getLocalGeminiConfig().key); },
+          callGeminiApi: callGeminiApi,
+          addRecommendedWord: addRecommendedWordToCloud
+        });
+      }
+
       function switchTab(tab) {
+        if (window.OttSubStt) window.OttSubStt.stopActive();
+        if (window.OttSubLab && tab !== 'lab') window.OttSubLab.stop();
         if (tab !== 'flashcard') stopAutoplay();
         state.activeTab = tab;
         Array.prototype.slice.call(document.querySelectorAll('.nav-tab')).forEach(function (b) {
@@ -2860,9 +3187,13 @@
           segSent.classList.toggle('is-active', tab === 'sentences');
           segSent.setAttribute('aria-selected', tab === 'sentences' ? 'true' : 'false');
         }
+        var listControls = document.getElementById('list-controls');
+        if (listControls) listControls.classList.toggle('is-hidden', tab === 'lab');
         document.getElementById('tab-list').classList.toggle('is-hidden', tab !== 'vocab' && tab !== 'sentences');
         document.getElementById('tab-flashcard').classList.toggle('is-hidden', tab !== 'flashcard');
         document.getElementById('tab-quiz').classList.toggle('is-hidden', tab !== 'quiz');
+        var tabLabEl = document.getElementById('tab-lab');
+        if (tabLabEl) tabLabEl.classList.toggle('is-hidden', tab !== 'lab');
         document.getElementById('study-toggles').classList.toggle('is-hidden', tab !== 'vocab' && tab !== 'sentences');
 
         renderStatsAndFilters();
@@ -2871,6 +3202,8 @@
           renderFlashcard();
         } else if (tab === 'quiz') {
           buildQuiz();
+        } else if (tab === 'lab') {
+          mountLabIfNeeded();
         } else {
           renderListTab();
         }
@@ -2886,6 +3219,8 @@
         } else if (state.activeTab === 'quiz') {
           if (!keepStudyOrder) buildQuiz();
           else renderQuiz();
+        } else if (state.activeTab === 'lab') {
+          mountLabIfNeeded();
         }
       }
 
