@@ -922,7 +922,6 @@
           <button type="button" class="btn btn-sm" id="shuffle-btn">🔀 섞기</button>
           <button type="button" class="btn btn-sm" id="undo-btn" disabled>↩ 되돌리기</button>
           <button type="button" class="btn btn-sm" id="master-btn">✓ 외움</button>
-          <button type="button" class="btn btn-sm" id="stt-btn">🎙️ 말하기</button>
         </div>
         <span class="stage-progress" id="queue-progress">0 / 0</span>
       </div>
@@ -932,33 +931,7 @@
 
       <!-- Flip / SM-2 Rating Controls -->
       <div class="review-controls" id="review-controls"></div>
-      <div id="cards-stt-host" class="is-hidden" style="margin-top:12px;"></div>
     </section>
-
-    <style>
-      .stt-panel {
-        padding: 10px 12px;
-        border-radius: 12px;
-        border: 1px solid #bfdbfe;
-        background: #f8fbff;
-        text-align: left;
-      }
-      .stt-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-      .stt-btn-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-      .stt-rec-btn.is-listening { background: #dc2626 !important; border-color: #dc2626 !important; color: #fff !important; }
-      .stt-close-btn { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 700; }
-      .stt-status { margin-top: 7px; font-size: 12px; color: var(--muted); line-height: 1.45; }
-      .stt-result { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; }
-      .stt-score-row { margin-bottom: 6px; }
-      .stt-score-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
-      .stt-score-badge.is-perfect { background: #dcfce7; color: #15803d; }
-      .stt-score-badge.is-good { background: #dbeafe; color: #1d4ed8; }
-      .stt-score-badge.is-retry { background: #fef3c7; color: #b45309; }
-      .stt-diff-row { font-size: 15.5px; font-weight: 700; line-height: 1.55; word-break: break-word; }
-      .stt-diff-hit { color: #15803d; }
-      .stt-diff-miss { color: #dc2626; text-decoration: underline dotted #fca5a5; }
-      .stt-spoken-row { margin-top: 5px; font-size: 12px; color: var(--muted); }
-    </style>
   </main>
 
   <nav class="bottom-nav is-hidden" id="bottom-nav" aria-label="하단 메뉴">
@@ -988,7 +961,6 @@
 
   <div class="toast is-hidden" id="toast" role="status"></div>
 
-  <script src="./assets/stt-shadowing.js?v=23"></script>
   <script>
     (function () {
       'use strict';
@@ -2414,15 +2386,6 @@
         var total = state.queue.length;
         progress.textContent = total ? (Math.min(state.qIndex + 1, total) + ' / ' + total) : '0 / 0';
 
-        var sttHostEl = document.getElementById('cards-stt-host');
-        var sttBtnEl = document.getElementById('stt-btn');
-        if (window.OttSubStt) window.OttSubStt.stopActive();
-        if (sttHostEl) {
-          clearChildren(sttHostEl);
-          sttHostEl.classList.add('is-hidden');
-        }
-        if (sttBtnEl) sttBtnEl.classList.remove('is-active');
-
         if (!total || state.qIndex >= total) {
           canvas.removeAttribute('style');
           var doneBox = document.createElement('div');
@@ -3030,33 +2993,6 @@
       });
       document.getElementById('undo-btn').addEventListener('click', undoLastRating);
       document.getElementById('master-btn').addEventListener('click', toggleCurrentMastered);
-      document.getElementById('stt-btn').addEventListener('click', function () {
-        var host = document.getElementById('cards-stt-host');
-        var btn = document.getElementById('stt-btn');
-        var item = state.queue[state.qIndex];
-        if (!host || !item || !window.OttSubStt) return;
-        if (!host.classList.contains('is-hidden') && host.firstChild) {
-          window.OttSubStt.stopActive();
-          clearChildren(host);
-          host.classList.add('is-hidden');
-          btn.classList.remove('is-active');
-          return;
-        }
-        var target = state.source === 'sentences' ? item.sentence : item.word;
-        clearChildren(host);
-        host.classList.remove('is-hidden');
-        btn.classList.add('is-active');
-        host.appendChild(window.OttSubStt.createPanel({
-          targetText: target,
-          lang: item.lang,
-          speakFn: speakText,
-          onClose: function () {
-            clearChildren(host);
-            host.classList.add('is-hidden');
-            btn.classList.remove('is-active');
-          }
-        }));
-      });
       document.getElementById('sync-btn').addEventListener('click', function () {
         syncFromCloud(false).then(function (ok) {
           if (ok) return pushSettingsToCloud();

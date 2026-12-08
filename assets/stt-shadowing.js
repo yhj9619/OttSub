@@ -177,6 +177,7 @@
     var lang = (opts && opts.lang) || 'en';
     var speakFn = opts && opts.speakFn;
     var onClose = opts && opts.onClose;
+    var onScored = opts && opts.onScored;
 
     var panel = document.createElement('div');
     panel.className = 'stt-panel';
@@ -262,6 +263,14 @@
       scoreRow.appendChild(badge);
       resultEl.appendChild(scoreRow);
 
+      var stack = document.createElement('div');
+      stack.className = 'stt-compare-stack';
+
+      var targetBox = document.createElement('div');
+      targetBox.className = 'stt-compare-box is-target';
+      var targetLbl = document.createElement('div');
+      targetLbl.className = 'stt-compare-label';
+      targetLbl.textContent = '🎯 정답 원문';
       var diffRow = document.createElement('div');
       diffRow.className = 'stt-diff-row';
       var sep = ev.isCjk ? '' : ' ';
@@ -272,12 +281,26 @@
         sp.textContent = tok.text;
         diffRow.appendChild(sp);
       });
-      resultEl.appendChild(diffRow);
+      targetBox.appendChild(targetLbl);
+      targetBox.appendChild(diffRow);
+      stack.appendChild(targetBox);
 
-      var spokenRow = document.createElement('div');
-      spokenRow.className = 'stt-spoken-row';
-      spokenRow.textContent = '인식된 말: "' + (ev.spokenText || '(없음)') + '"';
-      resultEl.appendChild(spokenRow);
+      var spokenBox = document.createElement('div');
+      spokenBox.className = 'stt-compare-box is-spoken';
+      var spokenLbl = document.createElement('div');
+      spokenLbl.className = 'stt-compare-label';
+      spokenLbl.textContent = '🎙️ 내가 말한 내용';
+      var spokenTxt = document.createElement('div');
+      spokenTxt.className = 'stt-spoken-text';
+      spokenTxt.textContent = ev.spokenText || '(인식된 내용 없음)';
+      spokenBox.appendChild(spokenLbl);
+      spokenBox.appendChild(spokenTxt);
+      stack.appendChild(spokenBox);
+
+      resultEl.appendChild(stack);
+      if (typeof onScored === 'function') {
+        try { onScored(ev); } catch (_) {}
+      }
     }
 
     recBtn.addEventListener('click', function (e) {

@@ -14,8 +14,8 @@
   <link rel="icon" type="image/png" href="./assets/icon.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./assets/dark-mode.css?v=23" />
-  <script src="./assets/dark-mode.js?v=23"></script>
+  <link rel="stylesheet" href="./assets/dark-mode.css?v=34" />
+  <script src="./assets/dark-mode.js?v=34"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -998,10 +998,27 @@
     .stt-score-badge.is-perfect { background: var(--green-soft); color: #15803d; }
     .stt-score-badge.is-good { background: #dbeafe; color: #1d4ed8; }
     .stt-score-badge.is-retry { background: #fef3c7; color: #b45309; }
-    .stt-diff-row { font-size: 15.5px; font-weight: 700; line-height: 1.55; word-break: break-word; }
+    .stt-compare-stack { display: flex; flex-direction: column; gap: 8px; }
+    .stt-compare-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .stt-compare-box.is-spoken {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+    .stt-compare-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .stt-diff-row { font-size: 18px; font-weight: 800; line-height: 1.5; word-break: break-word; }
     .stt-diff-hit { color: #15803d; }
     .stt-diff-miss { color: #dc2626; text-decoration: underline dotted #fca5a5; }
-    .stt-spoken-row { margin-top: 5px; font-size: 12px; color: var(--muted); }
+    .stt-spoken-text { font-size: 17.5px; font-weight: 700; line-height: 1.5; color: var(--text); word-break: break-word; }
 
     /* Study Lab (Mini-games + AI Report) */
     .lab-subnav {
@@ -1089,14 +1106,14 @@
     .lab-tile.is-matched { border-color: #86efac; background: var(--green-soft); color: #15803d; opacity: 0.6; }
     .lab-tile.is-wrong { border-color: #f87171; background: var(--red-soft); }
     .lab-done-box {
-      margin-top: 12px;
+      margin-top: 14px;
       padding: 14px;
       border-radius: 12px;
-      background: #f0fdf4;
-      border: 1px solid #86efac;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
       text-align: center;
     }
-    .lab-done-title { font-size: 16px; font-weight: 800; color: #15803d; }
+    .lab-done-title { font-size: 16px; font-weight: 800; color: var(--cobalt); }
     .lab-done-sub { font-size: 13px; color: var(--muted); margin: 4px 0 10px; }
     .lab-scramble-prompt {
       margin: 10px 0;
@@ -1206,7 +1223,8 @@
       font-weight: 700;
     }
     .quiz-mode-seg {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 4px;
       padding: 4px;
       border-radius: 12px;
@@ -1214,7 +1232,6 @@
       margin-bottom: 10px;
     }
     .quiz-mode-tab {
-      flex: 1 1 0;
       min-width: 0;
       border: 0;
       border-radius: 9px;
@@ -1233,6 +1250,55 @@
       color: var(--cobalt);
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
     }
+    .quiz-zoom-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    #quiz-stage { --quiz-scale: 1; }
+    #quiz-stage .quiz-q { font-size: calc(20px * var(--quiz-scale, 1)); }
+    #quiz-stage .quiz-opt { font-size: calc(14.5px * var(--quiz-scale, 1)); }
+    #quiz-stage .input { font-size: calc(15px * var(--quiz-scale, 1)); }
+    #quiz-stage .lab-tile { font-size: calc(14px * var(--quiz-scale, 1)); }
+    #quiz-stage .lab-tile.is-meaning { font-size: calc(13px * var(--quiz-scale, 1)); }
+    #quiz-stage .lab-tile-sub { font-size: calc(11px * var(--quiz-scale, 1)); }
+    #quiz-stage .lab-scramble-prompt { font-size: calc(15px * var(--quiz-scale, 1)); }
+    #quiz-stage .lab-chip { font-size: calc(14px * var(--quiz-scale, 1)); }
+    #quiz-stage .stt-diff-row { font-size: calc(18px * var(--quiz-scale, 1)); }
+    #quiz-stage .stt-spoken-text { font-size: calc(17.5px * var(--quiz-scale, 1)); }
+    .quiz-result-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .quiz-result-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .quiz-res-badge {
+      flex-shrink: 0;
+      min-width: 28px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .quiz-res-badge.is-ok { background: var(--green-soft); color: #15803d; }
+    .quiz-res-badge.is-err { background: var(--red-soft); color: #b91c1c; }
+    .quiz-res-badge.is-skip { background: var(--soft); color: var(--muted); }
+    .quiz-res-text { min-width: 0; flex: 1; }
+    .quiz-res-main { font-size: 13.5px; font-weight: 700; color: var(--text); word-break: break-word; }
+    .quiz-res-sub { font-size: 11.5px; color: var(--muted); word-break: break-word; }
 
     .modal-backdrop {
       position: fixed;
@@ -1449,15 +1515,23 @@
           <option value="sentences">표현 노트 퀴즈</option>
         </select>
         <div class="quiz-mode-seg" id="quiz-mode-seg" role="tablist" aria-label="퀴즈 종류 선택">
-          <button type="button" class="quiz-mode-tab is-active" id="quiz-mode-mc" role="tab">4지선다</button>
-          <button type="button" class="quiz-mode-tab" id="quiz-mode-dict" role="tab">받아쓰기</button>
-          <button type="button" class="quiz-mode-tab" id="quiz-mode-match" role="tab">짝 맞추기</button>
-          <button type="button" class="quiz-mode-tab" id="quiz-mode-scramble" role="tab">문장 순서</button>
-          <button type="button" class="quiz-mode-tab is-hidden" id="quiz-mode-ai" role="tab">✨ AI</button>
+          <button type="button" class="quiz-mode-tab is-active" id="quiz-mode-mc" role="tab">📝 4지선다</button>
+          <button type="button" class="quiz-mode-tab" id="quiz-mode-dict" role="tab">⌨️ 받아쓰기</button>
+          <button type="button" class="quiz-mode-tab" id="quiz-mode-speak" role="tab">🎙️ 말하기</button>
+          <button type="button" class="quiz-mode-tab" id="quiz-mode-match" role="tab">🃏 짝 맞추기</button>
+          <button type="button" class="quiz-mode-tab" id="quiz-mode-scramble" role="tab">🧩 문장 순서</button>
+          <button type="button" class="quiz-mode-tab" id="quiz-mode-ai" role="tab">✨ AI 퀴즈</button>
         </div>
         <div class="study-bar">
           <span id="quiz-score" style="font-size:13px; font-weight:700; color:var(--cobalt);"></span>
-          <button type="button" class="btn btn-sm" id="quiz-new-btn" style="margin-left:auto;">🔄 새 문제</button>
+          <div style="display:flex; gap:6px; align-items:center; margin-left:auto; flex-wrap:wrap;">
+            <div class="quiz-zoom-group" aria-label="퀴즈 글씨 크기 조절">
+              <button type="button" class="btn btn-sm" id="quiz-font-dec" title="글씨 작게">가-</button>
+              <button type="button" class="btn btn-sm" id="quiz-font-reset" title="기본 크기 (100%)">100%</button>
+              <button type="button" class="btn btn-sm" id="quiz-font-inc" title="글씨 크게">가+</button>
+            </div>
+            <button type="button" class="btn btn-sm" id="quiz-new-btn">🔄 새 문제</button>
+          </div>
         </div>
         <div id="quiz-stage"></div>
       </div>
@@ -1505,8 +1579,8 @@
     </div>
   </div>
 
-  <script src="./assets/stt-shadowing.js?v=23"></script>
-  <script src="./assets/study-lab.js?v=23"></script>
+  <script src="./assets/stt-shadowing.js?v=34"></script>
+  <script src="./assets/study-lab.js?v=34"></script>
   <script>
     (function () {
       'use strict';
@@ -1927,13 +2001,7 @@
       function syncAiQuizBtnVisibility() {
         var aiBtn = document.getElementById('quiz-mode-ai');
         if (!aiBtn) return;
-        var hasKey = Boolean(getLocalGeminiConfig().key);
-        aiBtn.classList.toggle('is-hidden', !hasKey);
-        if (!hasKey && state.quizMode === 'ai') {
-          state.quizMode = 'mc';
-          document.getElementById('quiz-mode-mc').classList.add('is-active');
-          aiBtn.classList.remove('is-active');
-        }
+        aiBtn.classList.remove('is-hidden');
       }
 
       function buildSession(data) {
@@ -2440,33 +2508,6 @@
           setSpeakerButtonContent(spkBtn, '');
           spkBtn.addEventListener('click', function () { speakText(mainText, it.lang); });
 
-          var sttBtn = document.createElement('button');
-          sttBtn.type = 'button';
-          sttBtn.className = 'icon-btn';
-          sttBtn.title = '따라 말하기 (STT)';
-          sttBtn.textContent = '🎙️';
-          var sttHost = document.createElement('div');
-          sttBtn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            if (!window.OttSubStt) return;
-            if (sttHost.firstChild) {
-              window.OttSubStt.stopActive();
-              clearChildren(sttHost);
-              sttBtn.classList.remove('is-done');
-              return;
-            }
-            sttBtn.classList.add('is-done');
-            sttHost.appendChild(window.OttSubStt.createPanel({
-              targetText: mainText,
-              lang: it.lang,
-              speakFn: speakText,
-              onClose: function () {
-                clearChildren(sttHost);
-                sttBtn.classList.remove('is-done');
-              }
-            }));
-          });
-
           var doneBtn = document.createElement('button');
           doneBtn.type = 'button';
           doneBtn.className = 'status-toggle-btn' + (it.mastered ? ' is-done' : '');
@@ -2489,7 +2530,6 @@
           });
 
           acts.appendChild(spkBtn);
-          acts.appendChild(sttBtn);
           acts.appendChild(doneBtn);
           acts.appendChild(delBtn);
 
@@ -2599,7 +2639,6 @@
             card.appendChild(aiBox);
           }
 
-          card.appendChild(sttHost);
           container.appendChild(card);
         });
       }
@@ -2614,14 +2653,30 @@
         return a;
       }
 
-      async function buildQuiz() {
+      async function buildQuiz(triggerAiGeneration) {
         syncAiQuizBtnVisibility();
+        if (window.OttSubStt && typeof window.OttSubStt.stopActive === 'function') window.OttSubStt.stopActive();
         if (window.OttSubLab && typeof window.OttSubLab.stop === 'function') window.OttSubLab.stop();
         var src = document.getElementById('quiz-source').value;
         var scoreEl = document.getElementById('quiz-score');
         var newBtn = document.getElementById('quiz-new-btn');
-        if (newBtn) newBtn.textContent = state.quizMode === 'match' ? '🔄 새 판' : '🔄 새 문제';
+        if (newBtn) {
+          newBtn.textContent = state.quizMode === 'match' ? '🔄 새 판' : (state.quizMode === 'speak' ? '🔄 새 세트' : '🔄 새 문제');
+        }
         var stage = document.getElementById('quiz-stage');
+        if (state.quizMode === 'speak') {
+          if (scoreEl) scoreEl.classList.add('is-hidden');
+          if (window.OttSubLab && typeof window.OttSubLab.renderSpeakQuizInto === 'function') {
+            window.OttSubLab.renderSpeakQuizInto(stage, getLabApi(), src);
+          } else {
+            clearChildren(stage);
+            var spErr = document.createElement('div');
+            spErr.className = 'empty-box';
+            spErr.textContent = '말하기 모듈을 불러오는 중입니다. 페이지를 새로고침(Ctrl+Shift+R)해 주세요.';
+            stage.appendChild(spErr);
+          }
+          return;
+        }
         if (state.quizMode === 'match') {
           if (scoreEl) scoreEl.classList.add('is-hidden');
           if (window.OttSubLab && typeof window.OttSubLab.renderMatchInto === 'function') {
@@ -2650,6 +2705,7 @@
         }
         if (scoreEl) scoreEl.classList.remove('is-hidden');
         var pool = getFilteredItems(src).filter(function (it) {
+          if (state.masteryFilter !== 'mastered' && it.mastered) return false;
           var front = src === 'sentences' ? it.sentence : it.word;
           var back = src === 'sentences' ? it.translation : it.korean;
           return Boolean(front && back);
@@ -2657,9 +2713,16 @@
         state.quizIdx = 0;
         state.quizCorrect = 0;
         state.quizAnswered = 0;
+        state.quizResults = [];
         state.quizError = '';
 
         if (state.quizMode === 'ai') {
+          if (!triggerAiGeneration) {
+            state.quizLoading = false;
+            state.quizQuestions = [];
+            renderQuiz();
+            return;
+          }
           var sample = shuffleCopy(pool).slice(0, 5);
           state.quizQuestions = [];
           if (!sample.length) {
@@ -2743,7 +2806,9 @@
                 answerIndex: ansIdx,
                 explanation: String(q.explanation || ''),
                 speak: String(q.speak || (sample[idx] ? (src === 'sentences' ? sample[idx].sentence : sample[idx].word) : '')),
-                lang: String((sample[idx] && sample[idx].lang) || q.lang || 'en')
+                lang: String((sample[idx] && sample[idx].lang) || q.lang || 'en'),
+                item: sample[idx] || null,
+                kind: src
               };
             });
           } catch (err) {
@@ -2795,26 +2860,107 @@
         }
 
         if (!qs.length) {
+          if (state.quizMode === 'ai') {
+            var aiIntro = document.createElement('div');
+            aiIntro.className = 'empty-box';
+            var hasKey = Boolean(getLocalGeminiConfig().key);
+            var introTitle = document.createElement('div');
+            introTitle.style.cssText = 'font-size:15.5px; font-weight:800; color:var(--text); margin-bottom:6px;';
+            introTitle.textContent = '✨ AI 문맥·뉘앙스 복습 퀴즈';
+            var introDesc = document.createElement('div');
+            introDesc.style.cssText = 'font-size:13px; color:var(--muted); margin-bottom:14px; line-height:1.55;';
+            if (!hasKey) {
+              introDesc.textContent = '무료 개인 Gemini API 키를 연결하면 저장한 단어·표현을 바탕으로 실제 회화 문맥 빈칸 문제와 헷갈리는 유의어 뉘앙스 해설까지 받아볼 수 있어요. (API 키는 이 기기에만 저장됩니다)';
+              var goAiBtn = document.createElement('a');
+              goAiBtn.className = 'btn btn-primary';
+              goAiBtn.href = './settings.html#ai';
+              goAiBtn.textContent = '⚙️ Gemini API 키 연결하기';
+              aiIntro.appendChild(introTitle);
+              aiIntro.appendChild(introDesc);
+              aiIntro.appendChild(goAiBtn);
+            } else {
+              introDesc.textContent = '현재 선택한 덱에서 무작위 5개 항목을 뽑아 개인 Gemini API 키로 뉘앙스 4지선다 문제를 만듭니다. (버튼을 누를 때만 토큰 사용)';
+              var genAiBtn = document.createElement('button');
+              genAiBtn.type = 'button';
+              genAiBtn.className = 'btn btn-primary';
+              genAiBtn.textContent = '✨ AI 퀴즈 5문제 만들기';
+              genAiBtn.addEventListener('click', function () { buildQuiz(true); });
+              aiIntro.appendChild(introTitle);
+              aiIntro.appendChild(introDesc);
+              aiIntro.appendChild(genAiBtn);
+            }
+            stage.appendChild(aiIntro);
+            return;
+          }
           var empty = document.createElement('div');
           empty.className = 'empty-box';
-          empty.textContent = '퀴즈를 만들 수 있는 항목(원문+뜻)이 부족합니다.';
+          empty.textContent = '복습할 미암기 항목이 없습니다. (외움 처리된 항목은 퀴즈에서 제외됩니다)';
           stage.appendChild(empty);
           return;
         }
 
         if (state.quizIdx >= qs.length) {
+          var pct = qs.length > 0 ? Math.round((state.quizCorrect / qs.length) * 100) : 0;
           var done = document.createElement('div');
-          done.className = 'empty-box';
+          done.className = 'lab-done-box';
           var title = document.createElement('div');
-          title.style.cssText = 'font-size:19px;font-weight:800;color:var(--text);margin-bottom:6px;';
-          title.textContent = '퀴즈 완료! (' + state.quizCorrect + ' / ' + qs.length + '점)';
+          title.className = 'lab-done-title';
+          title.textContent = '🎉 퀴즈 세트 완료! (' + state.quizCorrect + ' / ' + qs.length + ' · ' + pct + '%)';
+          var subMsg = document.createElement('div');
+          subMsg.className = 'lab-done-sub';
+          subMsg.textContent = '이번 세트 결과 요약';
+          done.appendChild(title);
+          done.appendChild(subMsg);
+
+          var results = Array.isArray(state.quizResults) ? state.quizResults : [];
+          if (results.length > 0) {
+            var rList = document.createElement('div');
+            rList.className = 'quiz-result-list';
+            results.forEach(function (r) {
+              var row = document.createElement('div');
+              row.className = 'quiz-result-row';
+              var b = document.createElement('span');
+              b.className = 'quiz-res-badge ' + (r.ok ? 'is-ok' : 'is-err');
+              b.textContent = r.ok ? '✓' : '✕';
+              var t = document.createElement('div');
+              t.className = 'quiz-res-text';
+              var m = document.createElement('div');
+              m.className = 'quiz-res-main';
+              m.textContent = r.label;
+              t.appendChild(m);
+              if (r.sub) {
+                var s = document.createElement('div');
+                s.className = 'quiz-res-sub';
+                s.textContent = r.sub;
+                t.appendChild(s);
+              }
+              row.appendChild(b);
+              row.appendChild(t);
+              if (r.item) {
+                var mBtn = document.createElement('button');
+                mBtn.type = 'button';
+                mBtn.className = 'status-toggle-btn' + (r.item.mastered ? ' is-done' : '');
+                mBtn.textContent = r.item.mastered ? '외움 ✓' : '외움';
+                mBtn.addEventListener('click', function () {
+                  toggleMastered(r.kind || src, r.item);
+                  mBtn.className = 'status-toggle-btn' + (r.item.mastered ? ' is-done' : '');
+                  mBtn.textContent = r.item.mastered ? '외움 ✓' : '외움';
+                });
+                row.appendChild(mBtn);
+              }
+              rList.appendChild(row);
+            });
+            done.appendChild(rList);
+          }
+
           var again = document.createElement('button');
           again.type = 'button';
           again.className = 'btn btn-primary';
-          again.style.marginTop = '10px';
-          again.textContent = '다시 풀기';
-          again.addEventListener('click', buildQuiz);
-          done.appendChild(title);
+          again.style.marginTop = '12px';
+          again.textContent = '🔄 새 세트 시작';
+          again.addEventListener('click', function () {
+            buildQuiz(state.quizMode === 'ai');
+          });
           done.appendChild(again);
           stage.appendChild(done);
           return;
@@ -2875,6 +3021,8 @@
               state.quizAnswered++;
               var ok = cIdx === q.answerIndex;
               if (ok) state.quizCorrect++;
+              if (!Array.isArray(state.quizResults)) state.quizResults = [];
+              state.quizResults.push({ label: q.question, sub: '정답: ' + (q.choices[q.answerIndex] || ''), ok: ok, item: q.item || null, kind: q.kind || src });
               Array.prototype.slice.call(aiOpts.children).forEach(function (b, bi) {
                 if (bi === q.answerIndex) b.classList.add('is-correct');
                 else if (b === btn && !ok) b.classList.add('is-wrong');
@@ -2938,6 +3086,8 @@
               state.quizAnswered++;
               var ok = ch === answer;
               if (ok) state.quizCorrect++;
+              if (!Array.isArray(state.quizResults)) state.quizResults = [];
+              state.quizResults.push({ label: front, sub: answer, ok: ok, item: q, kind: src });
               Array.prototype.slice.call(optsWrap.children).forEach(function (b) {
                 if (b.textContent === answer) b.classList.add('is-correct');
                 else if (b === btn && !ok) b.classList.add('is-wrong');
@@ -2988,6 +3138,8 @@
             state.quizAnswered++;
             var norm = function (s) { return String(s || '').trim().replace(/[\s.,!?'"。、「」！？]/g, '').toLowerCase(); };
             var ok = norm(inp.value) === norm(front);
+            if (!Array.isArray(state.quizResults)) state.quizResults = [];
+            state.quizResults.push({ label: front, sub: answer, ok: ok, item: q, kind: src });
             if (ok) {
               state.quizCorrect++;
               fb.style.color = 'var(--green)';
@@ -3059,9 +3211,10 @@
       function getLabApi() {
         return {
           getData: function () {
-            return { vocab: state.vocab, sentences: state.sentences, langFilter: state.langFilter };
+            return { vocab: state.vocab, sentences: state.sentences, langFilter: state.langFilter, masteryFilter: state.masteryFilter };
           },
           speakText: speakText,
+          toggleMastered: function (kind, item) { return toggleMastered(kind, item); },
           hasGeminiKey: function () { return Boolean(getLocalGeminiConfig().key); },
           callGeminiApi: callGeminiApi,
           addRecommendedWord: addRecommendedWordToCloud
@@ -3125,9 +3278,10 @@
         if (state.activeTab === 'vocab' || state.activeTab === 'sentences') {
           renderListTab();
         } else if (state.activeTab === 'quiz') {
-          if (!keepStudyOrder && state.quizMode !== 'match' && state.quizMode !== 'scramble') {
+          var isExternalMode = state.quizMode === 'match' || state.quizMode === 'scramble' || state.quizMode === 'speak';
+          if (!keepStudyOrder && !isExternalMode) {
             buildQuiz();
-          } else if (state.quizMode !== 'match' && state.quizMode !== 'scramble') {
+          } else if (!isExternalMode) {
             renderQuiz();
           }
         } else if (state.activeTab === 'stats') {
@@ -3395,17 +3549,50 @@
       document.getElementById('quiz-source').addEventListener('change', function () {
         setQuizSource(this.value);
       });
-      document.getElementById('quiz-new-btn').addEventListener('click', buildQuiz);
+      var LS_QUIZ_SCALE = 'ottsub_quiz_font_scale';
+      var quizFontScale = 1;
+      try {
+        var savedScale = parseFloat(localStorage.getItem(LS_QUIZ_SCALE));
+        if (Number.isFinite(savedScale) && savedScale >= 0.85 && savedScale <= 1.45) {
+          quizFontScale = savedScale;
+        }
+      } catch (_) {}
+
+      function applyQuizFontScale(nextScale) {
+        var clamped = Math.min(1.4, Math.max(0.85, Math.round(Number(nextScale || 1) * 100) / 100));
+        quizFontScale = clamped;
+        var stg = document.getElementById('quiz-stage');
+        if (stg) stg.style.setProperty('--quiz-scale', String(clamped));
+        var rstBtn = document.getElementById('quiz-font-reset');
+        if (rstBtn) rstBtn.textContent = Math.round(clamped * 100) + '%';
+        try { localStorage.setItem(LS_QUIZ_SCALE, String(clamped)); } catch (_) {}
+      }
+      applyQuizFontScale(quizFontScale);
+
+      document.getElementById('quiz-font-dec').addEventListener('click', function () {
+        applyQuizFontScale(quizFontScale - 0.1);
+      });
+      document.getElementById('quiz-font-reset').addEventListener('click', function () {
+        applyQuizFontScale(1);
+      });
+      document.getElementById('quiz-font-inc').addEventListener('click', function () {
+        applyQuizFontScale(quizFontScale + 0.1);
+      });
+
+      document.getElementById('quiz-new-btn').addEventListener('click', function () {
+        buildQuiz(state.quizMode === 'ai');
+      });
       function setQuizMode(mode, activeBtnId) {
         state.quizMode = mode;
-        ['quiz-mode-mc', 'quiz-mode-dict', 'quiz-mode-match', 'quiz-mode-scramble', 'quiz-mode-ai'].forEach(function (id) {
+        ['quiz-mode-mc', 'quiz-mode-dict', 'quiz-mode-speak', 'quiz-mode-match', 'quiz-mode-scramble', 'quiz-mode-ai'].forEach(function (id) {
           var el = document.getElementById(id);
           if (el) el.classList.toggle('is-active', id === activeBtnId);
         });
-        buildQuiz();
+        buildQuiz(false);
       }
       document.getElementById('quiz-mode-mc').addEventListener('click', function () { setQuizMode('mc', 'quiz-mode-mc'); });
       document.getElementById('quiz-mode-dict').addEventListener('click', function () { setQuizMode('dict', 'quiz-mode-dict'); });
+      document.getElementById('quiz-mode-speak').addEventListener('click', function () { setQuizMode('speak', 'quiz-mode-speak'); });
       document.getElementById('quiz-mode-match').addEventListener('click', function () { setQuizMode('match', 'quiz-mode-match'); });
       document.getElementById('quiz-mode-scramble').addEventListener('click', function () { setQuizMode('scramble', 'quiz-mode-scramble'); });
       document.getElementById('quiz-mode-ai').addEventListener('click', function () { setQuizMode('ai', 'quiz-mode-ai'); });

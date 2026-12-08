@@ -2,6 +2,7 @@
   'use strict';
 
   var LS_MATCH_BEST = 'ottsub_lab_match_best_v1';
+  var LS_MATCH_HIDE_PINYIN = 'ottsub_lab_match_hide_pinyin';
   var LS_AI_REPORT = 'ottsub_lab_ai_report_v1';
 
   var LANG_NAMES = {
@@ -33,15 +34,65 @@
     scramblePicked: [],
     scrambleChecked: false,
     scrambleCorrect: false,
+    scrambleResults: {},
 
     statsHost: null,
     statsApi: null,
     reportLoading: false,
-    reportError: ''
+    reportError: '',
+
+    speakHost: null,
+    speakApi: null,
+    speakSource: 'vocab',
+    speakDeck: [],
+    speakIdx: 0,
+    speakHideOrig: true,
+    speakScores: {}
   };
 
   function clearEl(el) {
     while (el && el.firstChild) el.removeChild(el.firstChild);
+  }
+
+  function renderResultList(parent, rows, hostApi) {
+    if (!rows || !rows.length) return;
+    var list = document.createElement('div');
+    list.className = 'quiz-result-list';
+    rows.forEach(function (r) {
+      var row = document.createElement('div');
+      row.className = 'quiz-result-row';
+      var badge = document.createElement('span');
+      badge.className = 'quiz-res-badge ' + (r.status === 'ok' ? 'is-ok' : (r.status === 'err' ? 'is-err' : 'is-skip'));
+      badge.textContent = r.badge;
+      var txt = document.createElement('div');
+      txt.className = 'quiz-res-text';
+      var main = document.createElement('div');
+      main.className = 'quiz-res-main';
+      main.textContent = r.main;
+      txt.appendChild(main);
+      if (r.sub) {
+        var sub = document.createElement('div');
+        sub.className = 'quiz-res-sub';
+        sub.textContent = r.sub;
+        txt.appendChild(sub);
+      }
+      row.appendChild(badge);
+      row.appendChild(txt);
+      if (r.item && hostApi && typeof hostApi.toggleMastered === 'function') {
+        var mBtn = document.createElement('button');
+        mBtn.type = 'button';
+        mBtn.className = 'status-toggle-btn' + (r.item.mastered ? ' is-done' : '');
+        mBtn.textContent = r.item.mastered ? '외움 ✓' : '외움';
+        mBtn.addEventListener('click', function () {
+          hostApi.toggleMastered(r.kind || 'vocab', r.item);
+          mBtn.className = 'status-toggle-btn' + (r.item.mastered ? ' is-done' : '');
+          mBtn.textContent = r.item.mastered ? '외움 ✓' : '외움';
+        });
+        row.appendChild(mBtn);
+      }
+      list.appendChild(row);
+    });
+    parent.appendChild(list);
   }
 
   function loadJson(key, fallback) {
@@ -108,8 +159,10 @@
   function getFilteredPool(apiObj, sourceKind) {
     var data = apiObj.getData();
     var langFilter = data.langFilter || 'all';
+    var masteryFilter = data.masteryFilter || 'all';
     var list = sourceKind === 'sentences' ? (data.sentences || []) : (data.vocab || []);
     var valid = list.filter(function (it) {
+      if (masteryFilter !== 'mastered' && it.mastered) return false;
       var main = sourceKind === 'sentences' ? it.sentence : it.word;
       var mean = sourceKind === 'sentences' ? it.translation : it.korean;
       return Boolean(main && mean);
@@ -170,9 +223,7 @@
       return;
     }
 
-    var unmastered = pool.filter(function (x) { return !x.mastered; });
-    var pickFrom = unmastered.length >= 4 ? unmastered : pool;
-    var items = shuffleArr(pickFrom).slice(0, Math.min(6, pickFrom.length));
+    var items = shuffleArr(pool).slice(0, Math.min(6, pool.length));
 
     labState.matchCombo = 0;
     labState.matchMistakes = 0;
@@ -191,6 +242,25 @@
     var grid = document.createElement('div');
     grid.className = 'lab-match-grid';
 
+    var hidePinyin = Boolean(loadJson(LS_MATCH_HIDE_PINYIN, false));
+    var hasAnyPinyin = labState.matchSource === 'vocab' && items.some(function (x) { return Boolean(x.pinyin); });
+    if (hasAnyPinyin) {
+      var pyToggleBtn = document.createElement('button');
+      pyToggleBtn.type = 'button';
+      pyToggleBtn.className = 'btn btn-sm' + (hidePinyin ? ' is-active' : '');
+      pyToggleBtn.textContent = hidePinyin ? '👁️ 병음 보이기' : '🙈 병음 가리기';
+      pyToggleBtn.addEventListener('click', function () {
+        hidePinyin = !hidePinyin;
+        saveJson(LS_MATCH_HIDE_PINYIN, hidePinyin);
+        pyToggleBtn.classList.toggle('is-active', hidePinyin);
+        pyToggleBtn.textContent = hidePinyin ? '👁️ 병음 보이기' : '🙈 병음 가리기';
+        Array.prototype.slice.call(grid.querySelectorAll('.lab-tile-sub')).forEach(function (el) {
+          el.classList.toggle('is-hidden', hidePinyin);
+        });
+      });
+      metaRight.appendChild(pyToggleBtn);
+    }
+
     var leftList = shuffleArr(items);
     var rightList = shuffleArr(items);
 
@@ -205,6 +275,7 @@
     }
 
     var resultHost = document.createElement('div');
+    var wrongIds = {};
 
     function tryResolvePair() {
       if (!labState.matchPickedLeft || !labState.matchPickedRight) return;
@@ -246,18 +317,33 @@
           var retryBtn = document.createElement('button');
           retryBtn.type = 'button';
           retryBtn.className = 'btn btn-primary';
+          retryBtn.style.marginTop = '12px';
           retryBtn.textContent = '🔄 새 판 시작';
           retryBtn.addEventListener('click', function () {
             renderMatchInto(containerEl, hostApi, labState.matchSource);
           });
+          var matchRows = items.map(function (it) {
+            var hadWrong = Boolean(wrongIds[it.id]);
+            return {
+              status: hadWrong ? 'err' : 'ok',
+              badge: hadWrong ? '✕' : '✓',
+              main: labState.matchSource === 'sentences' ? it.sentence : it.word,
+              sub: labState.matchSource === 'sentences' ? it.translation : it.korean,
+              item: it,
+              kind: labState.matchSource
+            };
+          });
           done.appendChild(title);
           done.appendChild(sub);
+          renderResultList(done, matchRows, hostApi);
           done.appendChild(retryBtn);
           resultHost.appendChild(done);
         }
       } else {
         labState.matchCombo = 0;
         labState.matchMistakes++;
+        wrongIds[l.id] = true;
+        wrongIds[r.id] = true;
         comboSpan.textContent = '콤보 0';
         l.el.classList.add('is-wrong');
         r.el.classList.add('is-wrong');
@@ -275,7 +361,7 @@
       b.textContent = labState.matchSource === 'sentences' ? it.sentence : it.word;
       if (it.pinyin && labState.matchSource === 'vocab') {
         var sub = document.createElement('span');
-        sub.className = 'lab-tile-sub';
+        sub.className = 'lab-tile-sub' + (hidePinyin ? ' is-hidden' : '');
         sub.textContent = it.pinyin;
         b.appendChild(sub);
       }
@@ -319,16 +405,19 @@
   function buildScramblePool(apiObj) {
     var data = apiObj.getData();
     var langFilter = data.langFilter || 'all';
+    var masteryFilter = data.masteryFilter || 'all';
     var candidates = [];
     (data.sentences || []).forEach(function (s) {
+      if (masteryFilter !== 'mastered' && s.mastered) return;
       if (s.sentence && s.translation) {
-        candidates.push({ text: s.sentence, ko: s.translation, lang: s.lang, show: s.showTitle || '' });
+        candidates.push({ text: s.sentence, ko: s.translation, lang: s.lang, show: s.showTitle || '', item: s, kind: 'sentences' });
       }
     });
     if (candidates.length === 0) {
       (data.vocab || []).forEach(function (v) {
+        if (masteryFilter !== 'mastered' && v.mastered) return;
         if (v.sentenceZh && v.sentenceKo) {
-          candidates.push({ text: v.sentenceZh, ko: v.sentenceKo, lang: v.lang, show: v.showTitle || '' });
+          candidates.push({ text: v.sentenceZh, ko: v.sentenceKo, lang: v.lang, show: v.showTitle || '', item: v, kind: 'vocab' });
         }
       });
     }
@@ -340,12 +429,16 @@
       return splitSentenceToChips(c.text, c.lang).length >= 2;
     });
     if (multiChip.length > 0) candidates = multiChip;
-    return shuffleArr(candidates);
+    return shuffleArr(candidates).slice(0, 10);
   }
 
   function loadScrambleItem(idx) {
     if (labState.scramblePool.length === 0) return;
-    labState.scrambleIdx = idx % labState.scramblePool.length;
+    if (idx >= labState.scramblePool.length) {
+      labState.scrambleIdx = labState.scramblePool.length;
+      return;
+    }
+    labState.scrambleIdx = Math.max(0, idx);
     var item = labState.scramblePool[labState.scrambleIdx];
     var chips = splitSentenceToChips(item.text, item.lang);
     labState.scrambleTokens = shuffleArr(chips.map(function (c, i) { return { id: i, text: c }; }));
@@ -368,6 +461,48 @@
       empty.className = 'empty-box';
       empty.textContent = '문장 순서 맞추기를 하려면 2어절 이상의 표현 노트나 예문이 있는 단어를 저장해 주세요.';
       card.appendChild(empty);
+      containerEl.appendChild(card);
+      return;
+    }
+
+    if (labState.scrambleIdx >= labState.scramblePool.length) {
+      var totalSc = labState.scramblePool.length;
+      var okSc = 0;
+      var scRows = labState.scramblePool.map(function (it, idx) {
+        var r = labState.scrambleResults[idx];
+        if (r === true) okSc++;
+        return {
+          status: r === true ? 'ok' : (r === false ? 'err' : 'skip'),
+          badge: r === true ? '✓' : (r === false ? '✕' : '-'),
+          main: it.text,
+          sub: it.ko,
+          item: it.item,
+          kind: it.kind
+        };
+      });
+      var scPct = totalSc > 0 ? Math.round((okSc / totalSc) * 100) : 0;
+      var doneBox = document.createElement('div');
+      doneBox.className = 'lab-done-box';
+      doneBox.style.marginTop = '0';
+      var doneTitle = document.createElement('div');
+      doneTitle.className = 'lab-done-title';
+      doneTitle.textContent = '🎉 문장 순서 세트 완료! (' + okSc + ' / ' + totalSc + ' · ' + scPct + '%)';
+      var doneSub = document.createElement('div');
+      doneSub.className = 'lab-done-sub';
+      doneSub.textContent = '이번 세트 결과 요약';
+      var retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'btn btn-primary';
+      retryBtn.style.marginTop = '12px';
+      retryBtn.textContent = '🔄 새 세트 시작';
+      retryBtn.addEventListener('click', function () {
+        renderScrambleInto(containerEl, hostApi, true);
+      });
+      doneBox.appendChild(doneTitle);
+      doneBox.appendChild(doneSub);
+      renderResultList(doneBox, scRows, hostApi);
+      doneBox.appendChild(retryBtn);
+      card.appendChild(doneBox);
       containerEl.appendChild(card);
       return;
     }
@@ -462,6 +597,7 @@
       var userStr = labState.scramblePicked.map(function (p) { return p.text; }).join('');
       labState.scrambleChecked = true;
       labState.scrambleCorrect = userStr === expectedClean;
+      labState.scrambleResults[labState.scrambleIdx] = labState.scrambleCorrect;
       if (labState.scrambleCorrect) hostApi.speakText(item.text, item.lang);
       renderScrambleView();
     });
@@ -470,7 +606,7 @@
     var nextBtn = document.createElement('button');
     nextBtn.type = 'button';
     nextBtn.className = 'btn btn-sm';
-    nextBtn.textContent = '다음 문장 →';
+    nextBtn.textContent = labState.scrambleIdx === labState.scramblePool.length - 1 ? '완료하기 ✓' : '다음 문장 →';
     nextBtn.addEventListener('click', function () {
       loadScrambleItem(labState.scrambleIdx + 1);
       renderScrambleView();
@@ -495,6 +631,7 @@
     labState.scrambleHost = containerEl;
     labState.scrambleApi = hostApi;
     if (forceReset || labState.scramblePool.length === 0) {
+      labState.scrambleResults = {};
       labState.scramblePool = buildScramblePool(hostApi);
       loadScrambleItem(0);
     }
@@ -879,9 +1016,196 @@
     renderAiReportCard(containerEl, hostApi);
   }
 
+  // ===== 4. Speaking (STT) Quiz Mode =====
+  function renderSpeakQuizView(autoPlay) {
+    var containerEl = labState.speakHost;
+    var hostApi = labState.speakApi;
+    if (!containerEl || !hostApi) return;
+    if (global.OttSubStt && typeof global.OttSubStt.stopActive === 'function') {
+      global.OttSubStt.stopActive();
+    }
+    clearEl(containerEl);
+
+    var card = document.createElement('div');
+    card.className = 'lab-card';
+
+    var deck = labState.speakDeck || [];
+    if (deck.length === 0) {
+      var empty = document.createElement('div');
+      empty.className = 'empty-box';
+      empty.textContent = '말하기 퀴즈를 시작할 항목(원문+뜻)이 부족합니다.';
+      card.appendChild(empty);
+      containerEl.appendChild(card);
+      return;
+    }
+
+    if (labState.speakIdx >= deck.length) {
+      var attempted = 0;
+      var sumScore = 0;
+      var perfectCnt = 0;
+      var spRows = deck.map(function (it, idx) {
+        var sc = labState.speakScores[idx];
+        var hasSc = typeof sc === 'number';
+        if (hasSc) {
+          attempted++;
+          sumScore += sc;
+          if (sc >= 85) perfectCnt++;
+        }
+        return {
+          status: !hasSc ? 'skip' : (sc >= 60 ? 'ok' : 'err'),
+          badge: hasSc ? (sc + '%') : '미시도',
+          main: isSent ? it.sentence : it.word,
+          sub: isSent ? it.translation : it.korean,
+          item: it,
+          kind: labState.speakSource
+        };
+      });
+      var avgScore = attempted > 0 ? Math.round(sumScore / attempted) : 0;
+      var sDoneBox = document.createElement('div');
+      sDoneBox.className = 'lab-done-box';
+      sDoneBox.style.marginTop = '0';
+      var sDoneTitle = document.createElement('div');
+      sDoneTitle.className = 'lab-done-title';
+      sDoneTitle.textContent = '🎉 말하기 세트 완료!';
+      var sDoneSub = document.createElement('div');
+      sDoneSub.className = 'lab-done-sub';
+      sDoneSub.textContent = '시도 ' + attempted + '/' + deck.length + '문제 · 평균 일치도 ' + avgScore + '% · 우수(85%↑) ' + perfectCnt + '개';
+      var sRetryBtn = document.createElement('button');
+      sRetryBtn.type = 'button';
+      sRetryBtn.className = 'btn btn-primary';
+      sRetryBtn.style.marginTop = '12px';
+      sRetryBtn.textContent = '🔄 새 세트 시작';
+      sRetryBtn.addEventListener('click', function () {
+        renderSpeakQuizInto(containerEl, hostApi, labState.speakSource);
+      });
+      sDoneBox.appendChild(sDoneTitle);
+      sDoneBox.appendChild(sDoneSub);
+      renderResultList(sDoneBox, spRows, hostApi);
+      sDoneBox.appendChild(sRetryBtn);
+      card.appendChild(sDoneBox);
+      containerEl.appendChild(card);
+      return;
+    }
+    var item = deck[labState.speakIdx];
+    var isSent = labState.speakSource === 'sentences';
+    var targetText = isSent ? item.sentence : item.word;
+    var meaningText = isSent ? item.translation : item.korean;
+
+    var head = document.createElement('div');
+    head.className = 'lab-head-row';
+    var prog = document.createElement('span');
+    prog.style.cssText = 'font-size:13px; font-weight:700; color:var(--muted);';
+    prog.textContent = '말하기 ' + (labState.speakIdx + 1) + ' / ' + deck.length + (item.showTitle ? ' · ' + item.showTitle : '');
+    var maskBtn = document.createElement('button');
+    maskBtn.type = 'button';
+    maskBtn.className = 'btn btn-sm';
+    maskBtn.textContent = labState.speakHideOrig ? '👁️ 원문 보기' : '🙈 원문 가리기';
+    maskBtn.addEventListener('click', function () {
+      labState.speakHideOrig = !labState.speakHideOrig;
+      renderSpeakQuizView(false);
+    });
+    head.appendChild(prog);
+    head.appendChild(maskBtn);
+    card.appendChild(head);
+
+    var qPrompt = document.createElement('div');
+    qPrompt.className = 'quiz-q';
+    qPrompt.style.marginTop = '12px';
+    qPrompt.textContent = meaningText || '(뜻 미입력)';
+    card.appendChild(qPrompt);
+
+    if (!labState.speakHideOrig) {
+      var origBox = document.createElement('div');
+      origBox.style.cssText = 'margin:-4px 0 10px; text-align:center;';
+      var origMain = document.createElement('div');
+      origMain.style.cssText = 'font-size:19px; font-weight:800; line-height:1.4; word-break:break-word; color:var(--text);';
+      origMain.textContent = targetText;
+      origBox.appendChild(origMain);
+      if (item.pinyin) {
+        var pyEl = document.createElement('div');
+        pyEl.style.cssText = 'font-size:13px; font-weight:600; color:var(--cobalt); margin-top:2px;';
+        pyEl.textContent = item.pinyin;
+        origBox.appendChild(pyEl);
+      }
+      card.appendChild(origBox);
+    }
+
+    var subRow = document.createElement('div');
+    subRow.className = 'quiz-sub';
+    var listenBtn = document.createElement('button');
+    listenBtn.type = 'button';
+    listenBtn.className = 'btn btn-primary';
+    listenBtn.textContent = '🔊 원어 발음 듣기';
+    listenBtn.addEventListener('click', function () {
+      hostApi.speakText(targetText, item.lang);
+    });
+    subRow.appendChild(listenBtn);
+    card.appendChild(subRow);
+
+    if (global.OttSubStt && typeof global.OttSubStt.createPanel === 'function') {
+      var curSpeakIdx = labState.speakIdx;
+      card.appendChild(global.OttSubStt.createPanel({
+        targetText: targetText,
+        lang: item.lang,
+        onScored: function (ev) {
+          if (!ev || typeof ev.score !== 'number') return;
+          var prev = labState.speakScores[curSpeakIdx];
+          if (typeof prev !== 'number' || ev.score > prev) {
+            labState.speakScores[curSpeakIdx] = ev.score;
+          }
+        }
+      }));
+    }
+
+    var nav = document.createElement('div');
+    nav.className = 'lab-actions-row';
+    nav.style.marginTop = '12px';
+    var prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'btn btn-sm';
+    prevBtn.textContent = '← 이전';
+    prevBtn.disabled = labState.speakIdx === 0;
+    prevBtn.addEventListener('click', function () {
+      if (labState.speakIdx > 0) {
+        labState.speakIdx--;
+        renderSpeakQuizView(true);
+      }
+    });
+    var nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'btn btn-sm btn-primary';
+    nextBtn.textContent = labState.speakIdx === deck.length - 1 ? '완료하기 ✓' : '다음 문제 →';
+    nextBtn.addEventListener('click', function () {
+      labState.speakIdx++;
+      renderSpeakQuizView(labState.speakIdx < deck.length);
+    });
+    nav.appendChild(prevBtn);
+    nav.appendChild(nextBtn);
+    card.appendChild(nav);
+
+    containerEl.appendChild(card);
+
+    if (autoPlay) {
+      hostApi.speakText(targetText, item.lang);
+    }
+  }
+
+  function renderSpeakQuizInto(containerEl, hostApi, sourceKind) {
+    stop();
+    labState.speakHost = containerEl;
+    labState.speakApi = hostApi;
+    labState.speakSource = sourceKind === 'sentences' ? 'sentences' : 'vocab';
+    var pool = getFilteredPool(hostApi, labState.speakSource);
+    labState.speakDeck = shuffleArr(pool).slice(0, 10);
+    labState.speakIdx = 0;
+    labState.speakScores = {};
+    renderSpeakQuizView(true);
+  }
+
   global.OttSubLab = {
     renderMatchInto: renderMatchInto,
     renderScrambleInto: renderScrambleInto,
+    renderSpeakQuizInto: renderSpeakQuizInto,
     renderStatsInto: renderStatsInto,
     stop: stop
   };
