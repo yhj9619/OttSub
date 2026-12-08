@@ -166,3 +166,15 @@ html[data-theme="dark"] .lab-chip.is-picked {
   border-color: var(--cobalt);
   color: #93c5fd;
 }
+
+html[data-theme="dark"] .stats-kpi,
+html[data-theme="dark"] .stats-lang-pill {
+  background: var(--soft);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+html[data-theme="dark"] .hm-cell { background: #1e293b; }
+html[data-theme="dark"] .hm-cell.is-lvl-1 { background: #1e3a8a; }
+html[data-theme="dark"] .hm-cell.is-lvl-2 { background: #2563eb; }
+html[data-theme="dark"] .hm-cell.is-lvl-3 { background: #60a5fa; }

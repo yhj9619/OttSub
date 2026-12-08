@@ -1054,12 +1054,17 @@
     .lab-combo-pill { background: var(--green-soft); color: #15803d; }
     .lab-best-pill { background: var(--soft); color: var(--muted); }
     .lab-hint { font-size: 12.5px; color: var(--muted); margin: 8px 0 10px; line-height: 1.5; }
-    .lab-match-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 8px; align-items: stretch; }
+    .lab-match-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      align-items: stretch;
+    }
     .lab-tile {
       width: 100%;
-      height: 100%;
-      min-height: 60px;
-      padding: 8px 10px;
+      min-width: 0;
+      min-height: 54px;
+      padding: 10px;
       border-radius: 10px;
       border: 1.5px solid var(--line);
       background: var(--surface);
@@ -1067,14 +1072,16 @@
       font-family: inherit;
       font-size: 14px;
       font-weight: 700;
+      line-height: 1.35;
       cursor: pointer;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 3px;
       word-break: break-word;
+      overflow-wrap: anywhere;
     }
     .lab-tile.is-meaning { font-size: 13px; font-weight: 600; }
     .lab-tile-sub { font-size: 11px; color: var(--cobalt); font-weight: 600; }
@@ -1154,6 +1161,50 @@
     .lab-rec-word { font-size: 14px; font-weight: 800; }
     .lab-rec-reason { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
     .lab-rec-btns { display: flex; gap: 5px; flex-shrink: 0; }
+
+    /* Learning Stats Dashboard */
+    .stats-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 480px) {
+      .stats-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .stats-kpi {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      text-align: center;
+    }
+    .stats-kpi-val { font-size: 17px; font-weight: 800; color: var(--cobalt); }
+    .stats-kpi-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .stats-sub-title { font-size: 12.5px; font-weight: 800; color: var(--muted); margin: 12px 0 6px; }
+    .stats-heatmap {
+      display: grid;
+      grid-template-columns: repeat(14, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .hm-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 4px;
+      background: #e2e8f0;
+    }
+    .hm-cell.is-lvl-1 { background: #bfdbfe; }
+    .hm-cell.is-lvl-2 { background: #60a5fa; }
+    .hm-cell.is-lvl-3 { background: #1d4ed8; }
+    .stats-hm-foot { font-size: 11.5px; color: var(--muted); margin-top: 5px; text-align: right; }
+    .stats-lang-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .stats-lang-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      font-size: 12px;
+      font-weight: 700;
+    }
 
     .modal-backdrop {
       position: fixed;
@@ -1362,13 +1413,15 @@
       <!-- Tab: Quiz -->
       <div class="is-hidden study-panel" id="tab-quiz">
         <div class="study-bar">
-          <div style="display:flex; gap:6px; align-items:center;">
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <select class="select" id="quiz-source" style="width:auto; padding:6px 10px; font-size:13px;">
               <option value="vocab">단어장 퀴즈</option>
               <option value="sentences">표현 노트 퀴즈</option>
             </select>
             <button type="button" class="btn btn-sm is-active" id="quiz-mode-mc">4지선다</button>
             <button type="button" class="btn btn-sm" id="quiz-mode-dict">받아쓰기</button>
+            <button type="button" class="btn btn-sm" id="quiz-mode-match">짝 맞추기</button>
+            <button type="button" class="btn btn-sm" id="quiz-mode-scramble">문장 순서</button>
             <button type="button" class="btn btn-sm is-hidden" id="quiz-mode-ai">✨ AI 퀴즈</button>
           </div>
           <div style="display:flex; gap:6px; align-items:center;">
@@ -1379,8 +1432,8 @@
         <div id="quiz-stage"></div>
       </div>
 
-      <!-- Tab: Study Lab (Mini-games + AI Report) -->
-      <div class="is-hidden study-panel" id="tab-lab"></div>
+      <!-- Tab: Learning Stats & AI Report -->
+      <div class="is-hidden study-panel" id="tab-stats"></div>
     </section>
   </main>
 
@@ -1402,9 +1455,9 @@
         <span class="nav-ico">✏️</span>
         <span>퀴즈</span>
       </button>
-      <button type="button" class="nav-tab" data-tab="lab">
-        <span class="nav-ico">🎮</span>
-        <span>학습 놀이터</span>
+      <button type="button" class="nav-tab" data-tab="stats">
+        <span class="nav-ico">📊</span>
+        <span>학습 통계</span>
       </button>
     </div>
   </nav>
@@ -2533,7 +2586,20 @@
 
       async function buildQuiz() {
         syncAiQuizBtnVisibility();
+        if (window.OttSubLab) window.OttSubLab.stop();
         var src = document.getElementById('quiz-source').value;
+        var scoreEl = document.getElementById('quiz-score');
+        if (state.quizMode === 'match') {
+          if (scoreEl) scoreEl.classList.add('is-hidden');
+          if (window.OttSubLab) window.OttSubLab.renderMatchInto(document.getElementById('quiz-stage'), getLabApi(), src);
+          return;
+        }
+        if (state.quizMode === 'scramble') {
+          if (scoreEl) scoreEl.classList.add('is-hidden');
+          if (window.OttSubLab) window.OttSubLab.renderScrambleInto(document.getElementById('quiz-stage'), getLabApi(), true);
+          return;
+        }
+        if (scoreEl) scoreEl.classList.remove('is-hidden');
         var pool = getFilteredItems(src).filter(function (it) {
           var front = src === 'sentences' ? it.sentence : it.word;
           var back = src === 'sentences' ? it.translation : it.korean;
@@ -2941,10 +3007,8 @@
         return true;
       }
 
-      function mountLabIfNeeded() {
-        var labHost = document.getElementById('tab-lab');
-        if (!labHost || !window.OttSubLab) return;
-        window.OttSubLab.mount(labHost, {
+      function getLabApi() {
+        return {
           getData: function () {
             return { vocab: state.vocab, sentences: state.sentences, langFilter: state.langFilter };
           },
@@ -2952,12 +3016,19 @@
           hasGeminiKey: function () { return Boolean(getLocalGeminiConfig().key); },
           callGeminiApi: callGeminiApi,
           addRecommendedWord: addRecommendedWordToCloud
-        });
+        };
+      }
+
+      function renderStatsTab() {
+        var statsHost = document.getElementById('tab-stats');
+        if (!statsHost || !window.OttSubLab) return;
+        window.OttSubLab.renderStatsInto(statsHost, getLabApi());
       }
 
       function switchTab(tab) {
+        if (tab === 'lab') tab = 'stats';
         if (window.OttSubStt) window.OttSubStt.stopActive();
-        if (window.OttSubLab && tab !== 'lab') window.OttSubLab.stop();
+        if (window.OttSubLab && tab !== 'quiz') window.OttSubLab.stop();
         state.activeTab = tab;
         Array.prototype.slice.call(document.querySelectorAll('button.nav-tab[data-tab]')).forEach(function (b) {
           b.classList.toggle('is-active', b.getAttribute('data-tab') === tab);
@@ -2975,18 +3046,18 @@
           segSent.setAttribute('aria-selected', tab === 'sentences' ? 'true' : 'false');
         }
         var listControls = document.getElementById('list-controls');
-        if (listControls) listControls.classList.toggle('is-hidden', tab === 'lab');
+        if (listControls) listControls.classList.toggle('is-hidden', tab === 'stats');
         document.getElementById('tab-list').classList.toggle('is-hidden', tab !== 'vocab' && tab !== 'sentences');
         document.getElementById('tab-quiz').classList.toggle('is-hidden', tab !== 'quiz');
-        var tabLabEl = document.getElementById('tab-lab');
-        if (tabLabEl) tabLabEl.classList.toggle('is-hidden', tab !== 'lab');
+        var tabStatsEl = document.getElementById('tab-stats');
+        if (tabStatsEl) tabStatsEl.classList.toggle('is-hidden', tab !== 'stats');
         document.getElementById('study-toggles').classList.toggle('is-hidden', tab !== 'vocab' && tab !== 'sentences');
 
         renderStatsAndFilters();
         if (tab === 'quiz') {
           buildQuiz();
-        } else if (tab === 'lab') {
-          mountLabIfNeeded();
+        } else if (tab === 'stats') {
+          renderStatsTab();
         } else {
           renderListTab();
         }
@@ -2997,10 +3068,13 @@
         if (state.activeTab === 'vocab' || state.activeTab === 'sentences') {
           renderListTab();
         } else if (state.activeTab === 'quiz') {
-          if (!keepStudyOrder) buildQuiz();
-          else renderQuiz();
-        } else if (state.activeTab === 'lab') {
-          mountLabIfNeeded();
+          if (!keepStudyOrder && state.quizMode !== 'match' && state.quizMode !== 'scramble') {
+            buildQuiz();
+          } else if (state.quizMode !== 'match' && state.quizMode !== 'scramble') {
+            renderQuiz();
+          }
+        } else if (state.activeTab === 'stats') {
+          renderStatsTab();
         }
       }
 
@@ -3248,27 +3322,19 @@
         buildQuiz();
       });
       document.getElementById('quiz-new-btn').addEventListener('click', buildQuiz);
-      document.getElementById('quiz-mode-mc').addEventListener('click', function () {
-        state.quizMode = 'mc';
-        this.classList.add('is-active');
-        document.getElementById('quiz-mode-dict').classList.remove('is-active');
-        document.getElementById('quiz-mode-ai').classList.remove('is-active');
+      function setQuizMode(mode, activeBtnId) {
+        state.quizMode = mode;
+        ['quiz-mode-mc', 'quiz-mode-dict', 'quiz-mode-match', 'quiz-mode-scramble', 'quiz-mode-ai'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.classList.toggle('is-active', id === activeBtnId);
+        });
         buildQuiz();
-      });
-      document.getElementById('quiz-mode-dict').addEventListener('click', function () {
-        state.quizMode = 'dict';
-        this.classList.add('is-active');
-        document.getElementById('quiz-mode-mc').classList.remove('is-active');
-        document.getElementById('quiz-mode-ai').classList.remove('is-active');
-        buildQuiz();
-      });
-      document.getElementById('quiz-mode-ai').addEventListener('click', function () {
-        state.quizMode = 'ai';
-        this.classList.add('is-active');
-        document.getElementById('quiz-mode-mc').classList.remove('is-active');
-        document.getElementById('quiz-mode-dict').classList.remove('is-active');
-        buildQuiz();
-      });
+      }
+      document.getElementById('quiz-mode-mc').addEventListener('click', function () { setQuizMode('mc', 'quiz-mode-mc'); });
+      document.getElementById('quiz-mode-dict').addEventListener('click', function () { setQuizMode('dict', 'quiz-mode-dict'); });
+      document.getElementById('quiz-mode-match').addEventListener('click', function () { setQuizMode('match', 'quiz-mode-match'); });
+      document.getElementById('quiz-mode-scramble').addEventListener('click', function () { setQuizMode('scramble', 'quiz-mode-scramble'); });
+      document.getElementById('quiz-mode-ai').addEventListener('click', function () { setQuizMode('ai', 'quiz-mode-ai'); });
       syncAiQuizBtnVisibility();
 
       Array.prototype.slice.call(document.querySelectorAll('button.nav-tab[data-tab]')).forEach(function (btn) {
@@ -3377,7 +3443,7 @@
           var hashTab = (window.location.hash || '').replace(/^#/, '');
           var qTab = searchParams ? (searchParams.get('tab') || '') : '';
           var initialTab = hashTab || qTab;
-          if (initialTab === 'vocab' || initialTab === 'sentences' || initialTab === 'quiz' || initialTab === 'lab') {
+          if (initialTab === 'vocab' || initialTab === 'sentences' || initialTab === 'quiz' || initialTab === 'stats' || initialTab === 'lab') {
             switchTab(initialTab);
           } else {
             renderAll();
@@ -3389,7 +3455,7 @@
         window.addEventListener('hashchange', function () {
           if (!state.session) return;
           var h = (window.location.hash || '').replace(/^#/, '');
-          if (h === 'vocab' || h === 'sentences' || h === 'quiz' || h === 'lab') {
+          if (h === 'vocab' || h === 'sentences' || h === 'quiz' || h === 'stats' || h === 'lab') {
             switchTab(h);
           }
         });
