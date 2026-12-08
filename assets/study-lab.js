@@ -1030,6 +1030,7 @@
     card.className = 'lab-card';
 
     var deck = labState.speakDeck || [];
+    var isSent = labState.speakSource === 'sentences';
     if (deck.length === 0) {
       var empty = document.createElement('div');
       empty.className = 'empty-box';
@@ -1087,7 +1088,6 @@
       return;
     }
     var item = deck[labState.speakIdx];
-    var isSent = labState.speakSource === 'sentences';
     var targetText = isSent ? item.sentence : item.word;
     var meaningText = isSent ? item.translation : item.korean;
 
