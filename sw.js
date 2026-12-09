@@ -1,6 +1,6 @@
 'use strict';
 
-var CACHE_NAME = 'ottsub-pwa-v37';
+var CACHE_NAME = 'ottsub-pwa-v41';
 var APP_SHELL = [
   './study.html',
   './cards.html',
@@ -10,6 +10,7 @@ var APP_SHELL = [
   './assets/dark-mode.js',
   './assets/stt-shadowing.js',
   './assets/study-lab.js',
+  './assets/ranking-ui.js',
   './assets/icon.png',
   './assets/icon-192.png',
   './assets/icon-512.png'

@@ -837,18 +837,28 @@
         row.className = 'lab-show-row';
         var labelRow = document.createElement('div');
         labelRow.className = 'lab-show-labels';
+        var leftName = document.createElement('span');
+        leftName.style.cssText = 'display:inline-flex; align-items:center; gap:6px; min-width:0; flex-wrap:wrap;';
         var nEl = document.createElement('span');
         nEl.textContent = sh.name;
-        var cEl = document.createElement('span');
+        leftName.appendChild(nEl);
         var spct = Math.round((sh.done / sh.total) * 100);
+        var isConquered = (sh.total >= 5 && spct >= 90) || (sh.total >= 3 && spct === 100);
+        if (isConquered) {
+          var cq = document.createElement('span');
+          cq.className = 'show-conquest-badge';
+          cq.textContent = '🏆 정복 완료';
+          leftName.appendChild(cq);
+        }
+        var cEl = document.createElement('span');
         cEl.textContent = sh.done + '/' + sh.total + ' (' + spct + '%)';
-        labelRow.appendChild(nEl);
+        labelRow.appendChild(leftName);
         labelRow.appendChild(cEl);
 
         var track = document.createElement('div');
         track.className = 'lab-bar-track';
         var fill = document.createElement('div');
-        fill.className = 'lab-bar-fill';
+        fill.className = 'lab-bar-fill' + (isConquered ? ' is-conquered' : '');
         fill.style.width = spct + '%';
         track.appendChild(fill);
 
@@ -1269,13 +1279,253 @@
     root.appendChild(card);
   }
 
+  function computeMotivationMetrics(data) {
+    var vocab = Array.isArray(data && data.vocab) ? data.vocab : [];
+    var sents = Array.isArray(data && data.sentences) ? data.sentences : [];
+    var quizLog = Array.isArray(data && data.quizLog) ? data.quizLog : [];
+    var allItems = vocab.concat(sents);
+    var todayKey = formatDayKey(new Date());
+
+    var activeDays = {};
+    var todaySaves = 0;
+    var showMap = {};
+    allItems.forEach(function (it) {
+      if (!it) return;
+      var sh = it.showTitle || '';
+      if (sh) {
+        if (!showMap[sh]) showMap[sh] = { total: 0, done: 0 };
+        showMap[sh].total++;
+        if (it.mastered) showMap[sh].done++;
+      }
+      if (it.savedAt) {
+        var dt = new Date(it.savedAt);
+        if (!isNaN(dt.getTime())) {
+          var k = formatDayKey(dt);
+          activeDays[k] = true;
+          if (k === todayKey) todaySaves++;
+        }
+      }
+    });
+
+    var conqueredShows = 0;
+    Object.keys(showMap).forEach(function (k) {
+      var s = showMap[k];
+      var pct = s.total > 0 ? Math.round((s.done / s.total) * 100) : 0;
+      if ((s.total >= 5 && pct >= 90) || (s.total >= 3 && pct === 100)) conqueredShows++;
+    });
+
+    var todayQuizSets = 0;
+    var todayQuizQ = 0;
+    var todaySpeak = 0;
+    var hasPerfect = false;
+    var hasSpeakDone = false;
+    quizLog.forEach(function (q) {
+      if (!q) return;
+      var k = q.day ? String(q.day) : '';
+      if (!k && q.at) {
+        var dt = new Date(q.at);
+        if (!isNaN(dt.getTime())) k = formatDayKey(dt);
+      }
+      if (k) activeDays[k] = true;
+      if (Number(q.score) >= 100) hasPerfect = true;
+      if (q.mode === 'speak') hasSpeakDone = true;
+      if (k === todayKey) {
+        todayQuizSets++;
+        todayQuizQ += Math.max(1, Number(q.total) || 1);
+        if (q.mode === 'speak') todaySpeak++;
+      }
+    });
+
+    var today = new Date();
+    var streakDays = 0;
+    for (var off = 0; off < 90; off++) {
+      var sd = new Date(today.getFullYear(), today.getMonth(), today.getDate() - off);
+      if (activeDays[formatDayKey(sd)]) streakDays++;
+      else if (off > 0) break;
+    }
+
+    return {
+      totalSaved: allItems.length,
+      todaySaves: todaySaves,
+      todayQuizSets: todayQuizSets,
+      todayQuizQ: todayQuizQ,
+      todaySpeak: todaySpeak,
+      streakDays: streakDays,
+      hasPerfect: hasPerfect,
+      hasSpeakDone: hasSpeakDone,
+      conqueredShows: conqueredShows
+    };
+  }
+
+  function renderDailyMissionsCard(root, hostApi) {
+    var m = computeMotivationMetrics(hostApi.getData());
+    var missions = [
+      {
+        label: '📖 오늘 단어·표현 3개 저장',
+        cur: Math.min(m.todaySaves, 3),
+        goal: 3,
+        done: m.todaySaves >= 3
+      },
+      {
+        label: '✏️ 오늘 퀴즈 1세트 완료',
+        cur: Math.min(m.todayQuizSets, 1),
+        goal: 1,
+        done: m.todayQuizSets >= 1
+      },
+      {
+        label: '🎙️ 말하기 도전 또는 오늘 10문제 풀기',
+        cur: (m.todaySpeak > 0 || m.todayQuizQ >= 10) ? 1 : 0,
+        goal: 1,
+        done: m.todaySpeak > 0 || m.todayQuizQ >= 10
+      }
+    ];
+    var doneCount = missions.filter(function (x) { return x.done; }).length;
+
+    var card = document.createElement('div');
+    card.className = 'lab-card';
+
+    var head = document.createElement('div');
+    head.className = 'lab-head-row';
+    var title = document.createElement('div');
+    title.className = 'lab-section-title';
+    title.style.marginBottom = '0';
+    title.textContent = '🎯 오늘의 학습 미션 (' + doneCount + '/3)';
+
+    if (global.OttSubRanking && typeof global.OttSubRanking.shareStudyCard === 'function') {
+      var shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'btn btn-ai btn-sm';
+      shareBtn.textContent = '📸 오공완 카드';
+      shareBtn.addEventListener('click', async function () {
+        shareBtn.disabled = true;
+        shareBtn.textContent = '생성 중...';
+        try {
+          var prof = (global.OttSubRanking && typeof global.OttSubRanking.getCachedProfile === 'function')
+            ? global.OttSubRanking.getCachedProfile()
+            : { avatar: '🐳', nickname: '' };
+          if (hostApi && typeof hostApi.getProfile === 'function') {
+            try {
+              var pRes = await hostApi.getProfile();
+              if (pRes && pRes.ok && pRes.profile) {
+                if (pRes.profile.avatar) prof.avatar = pRes.profile.avatar;
+                if (pRes.profile.nickname) prof.nickname = pRes.profile.nickname;
+              }
+            } catch (_) {}
+          }
+          var res = await global.OttSubRanking.shareStudyCard({
+            avatar: prof.avatar || '🐳',
+            nickname: prof.nickname || 'OttSub 학습자',
+            rankLabel: doneCount === 3 ? '🎉 오늘의 학습 미션 3/3 올클리어!' : '',
+            todaySaves: m.todaySaves,
+            todayQuizQ: m.todayQuizQ,
+            streakDays: m.streakDays
+          });
+          shareBtn.textContent = (res && res.ok)
+            ? (res.mode === 'share' ? '공유 완료 ✓' : '복사·저장됨 ✓')
+            : '📸 오공완 카드';
+          setTimeout(function () { shareBtn.textContent = '📸 오공완 카드'; }, 2200);
+        } catch (_) {
+          shareBtn.textContent = '📸 오공완 카드';
+        } finally {
+          shareBtn.disabled = false;
+        }
+      });
+      head.appendChild(title);
+      head.appendChild(shareBtn);
+    } else {
+      head.appendChild(title);
+    }
+    card.appendChild(head);
+
+    var pTrack = document.createElement('div');
+    pTrack.className = 'mission-prog-track';
+    var pFill = document.createElement('div');
+    pFill.className = 'mission-prog-fill';
+    pFill.style.width = Math.round((doneCount / 3) * 100) + '%';
+    pTrack.appendChild(pFill);
+    card.appendChild(pTrack);
+
+    var list = document.createElement('div');
+    list.className = 'mission-list';
+    missions.forEach(function (ms) {
+      var row = document.createElement('div');
+      row.className = 'mission-row' + (ms.done ? ' is-done' : '');
+      var left = document.createElement('span');
+      left.textContent = (ms.done ? '✅ ' : '⬜ ') + ms.label;
+      var right = document.createElement('span');
+      right.className = 'mission-cnt';
+      right.textContent = ms.cur + ' / ' + ms.goal;
+      row.appendChild(left);
+      row.appendChild(right);
+      list.appendChild(row);
+    });
+    card.appendChild(list);
+
+    if (doneCount === 3) {
+      var banner = document.createElement('div');
+      banner.className = 'mission-clear-banner';
+      banner.textContent = '🎉 오늘의 미션 올클리어! 오공완 카드를 공유해 보세요.';
+      card.appendChild(banner);
+    }
+
+    root.appendChild(card);
+  }
+
+  function renderBadgesCard(root, hostApi) {
+    var m = computeMotivationMetrics(hostApi.getData());
+    var badges = [
+      { ico: '🌱', name: '첫 걸음', desc: '단어·표현 1개 저장', unlocked: m.totalSaved >= 1 },
+      { ico: '📚', name: '어휘 수집가', desc: '단어·표현 50개 저장', unlocked: m.totalSaved >= 50 },
+      { ico: '👑', name: '어휘 마스터', desc: '단어·표현 200개 저장', unlocked: m.totalSaved >= 200 },
+      { ico: '🌊', name: '3일 물결', desc: '연속 3일 학습 달성', unlocked: m.streakDays >= 3 },
+      { ico: '🔥', name: '7일 물결', desc: '연속 7일 학습 달성', unlocked: m.streakDays >= 7 },
+      { ico: '💯', name: '퍼펙트', desc: '퀴즈 세트 100% 달성', unlocked: m.hasPerfect },
+      { ico: '🎙️', name: '말하기 도전자', desc: '말하기 퀴즈 1세트 완료', unlocked: m.hasSpeakDone },
+      { ico: '🎬', name: '작품 정복자', desc: '작품 암기율 90% 달성', unlocked: m.conqueredShows >= 1 }
+    ];
+    var earned = badges.filter(function (b) { return b.unlocked; }).length;
+
+    var card = document.createElement('div');
+    card.className = 'lab-card';
+
+    var h = document.createElement('div');
+    h.className = 'lab-section-title';
+    h.textContent = '🏅 학습 배지 컬렉션 (' + earned + ' / ' + badges.length + ')';
+    card.appendChild(h);
+
+    var grid = document.createElement('div');
+    grid.className = 'badge-grid';
+    badges.forEach(function (b) {
+      var tile = document.createElement('div');
+      tile.className = 'badge-tile' + (b.unlocked ? ' is-earned' : ' is-locked');
+      var ico = document.createElement('div');
+      ico.className = 'badge-ico';
+      ico.textContent = b.ico;
+      var name = document.createElement('div');
+      name.className = 'badge-name';
+      name.textContent = b.name;
+      var desc = document.createElement('div');
+      desc.className = 'badge-desc';
+      desc.textContent = b.desc;
+      tile.appendChild(ico);
+      tile.appendChild(name);
+      tile.appendChild(desc);
+      grid.appendChild(tile);
+    });
+    card.appendChild(grid);
+
+    root.appendChild(card);
+  }
+
   function renderStatsInto(containerEl, hostApi) {
     if (!containerEl || !hostApi) return;
     labState.statsHost = containerEl;
     labState.statsApi = hostApi;
     clearEl(containerEl);
+    renderDailyMissionsCard(containerEl, hostApi);
     renderStatsOverviewCard(containerEl, hostApi);
     renderQuizStatsCard(containerEl, hostApi);
+    renderBadgesCard(containerEl, hostApi);
     renderAiReportCard(containerEl, hostApi);
   }
 
