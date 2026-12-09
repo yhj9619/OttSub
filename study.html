@@ -1355,6 +1355,14 @@
       font-size: 10.5px; font-weight: 800;
     }
     .lab-bar-fill.is-conquered { background: linear-gradient(90deg, #f59e0b, #10b981); }
+    .wave-level-box {
+      margin: 8px 0 12px; padding: 10px 12px; border-radius: 10px;
+      background: #eff6ff; border: 1px solid #bfdbfe;
+    }
+    .wave-level-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wave-level-pill { font-size: 13.5px; font-weight: 800; color: var(--cobalt); }
+    .wave-level-xp { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .btn.is-weak-on { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; font-weight: 800; }
     .stats-lang-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .stats-lang-pill {
       padding: 4px 10px;
@@ -1672,6 +1680,7 @@
               <button type="button" class="btn btn-sm" id="quiz-font-reset" title="기본 크기 (100%)">100%</button>
               <button type="button" class="btn btn-sm" id="quiz-font-inc" title="글씨 크게">가+</button>
             </div>
+            <button type="button" class="btn btn-sm" id="quiz-weak-only-btn" title="최근 틀린 단어만 집중 복습">🔥 취약 단어</button>
             <button type="button" class="btn btn-sm" id="quiz-new-btn">🔄 새 문제</button>
           </div>
         </div>
@@ -1724,9 +1733,9 @@
     </div>
   </div>
 
-  <script src="./assets/stt-shadowing.js?v=40"></script>
-  <script src="./assets/study-lab.js?v=40"></script>
-  <script src="./assets/ranking-ui.js?v=41"></script>
+  <script src="./assets/stt-shadowing.js?v=42"></script>
+  <script src="./assets/study-lab.js?v=43"></script>
+  <script src="./assets/ranking-ui.js?v=42"></script>
   <script>
     (function () {
       'use strict';
@@ -1835,6 +1844,7 @@
         quizAnswered: 0,
         quizLoading: false,
         quizError: '',
+        quizWeakOnly: false,
         quizLogged: false,
         quizLog: loadJson(LS_QUIZ_LOG, []),
         aiExplainCache: {}
@@ -2929,6 +2939,9 @@
         if (scoreEl) scoreEl.classList.remove('is-hidden');
         var pool = getFilteredItems(src).filter(function (it) {
           if (state.masteryFilter !== 'mastered' && it.mastered) return false;
+          if (state.quizWeakOnly && window.OttSubLab && typeof window.OttSubLab.isWrongItem === 'function') {
+            if (!window.OttSubLab.isWrongItem(src, it)) return false;
+          }
           var front = src === 'sentences' ? it.sentence : it.word;
           var back = src === 'sentences' ? it.translation : it.korean;
           return Boolean(front && back);
@@ -3320,6 +3333,9 @@
               state.quizAnswered++;
               var ok = ch === answer;
               if (ok) state.quizCorrect++;
+              if (window.OttSubLab && typeof window.OttSubLab.recordWrongItem === 'function') {
+                window.OttSubLab.recordWrongItem(src, q, !ok);
+              }
               if (!Array.isArray(state.quizResults)) state.quizResults = [];
               state.quizResults.push({ label: front, sub: answer, ok: ok, item: q, kind: src });
               Array.prototype.slice.call(optsWrap.children).forEach(function (b) {
@@ -3372,6 +3388,9 @@
             state.quizAnswered++;
             var norm = function (s) { return String(s || '').trim().replace(/[\s.,!?'"。、「」！？]/g, '').toLowerCase(); };
             var ok = norm(inp.value) === norm(front);
+            if (window.OttSubLab && typeof window.OttSubLab.recordWrongItem === 'function') {
+              window.OttSubLab.recordWrongItem(src, q, !ok);
+            }
             if (!Array.isArray(state.quizResults)) state.quizResults = [];
             state.quizResults.push({ label: front, sub: answer, ok: ok, item: q, kind: src });
             if (ok) {
@@ -3450,6 +3469,7 @@
               sentences: state.sentences,
               langFilter: state.langFilter,
               masteryFilter: state.masteryFilter,
+              weakOnly: state.quizWeakOnly,
               quizLog: state.quizLog
             };
           },
@@ -3929,6 +3949,14 @@
       document.getElementById('quiz-new-btn').addEventListener('click', function () {
         buildQuiz(state.quizMode === 'ai');
       });
+      var weakOnlyBtn = document.getElementById('quiz-weak-only-btn');
+      if (weakOnlyBtn) {
+        weakOnlyBtn.addEventListener('click', function () {
+          state.quizWeakOnly = !state.quizWeakOnly;
+          weakOnlyBtn.classList.toggle('is-weak-on', state.quizWeakOnly);
+          buildQuiz(false);
+        });
+      }
       function setQuizMode(mode, activeBtnId) {
         state.quizMode = mode;
         ['quiz-mode-mc', 'quiz-mode-dict', 'quiz-mode-speak', 'quiz-mode-match', 'quiz-mode-scramble', 'quiz-mode-ai'].forEach(function (id) {

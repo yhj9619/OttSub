@@ -458,22 +458,29 @@
     ctx.font = '112px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
     ctx.fillText(String(o.avatar || '🐳'), 540, 298);
 
-    // Nickname
+    // Nickname & optional level pill
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 52px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
-    ctx.fillText(String(o.nickname || 'OttSub 학습자'), 540, 448);
+    ctx.font = '800 50px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+    ctx.fillText(String(o.nickname || 'OttSub 학습자'), 540, 444);
+
+    if (o.levelLabel) {
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = '700 26px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+      ctx.fillText(String(o.levelLabel), 540, 488);
+    }
 
     // Optional rank pill
     if (o.rankLabel) {
+      var rankY = o.levelLabel ? 520 : 496;
       ctx.fillStyle = 'rgba(250, 204, 21, 0.2)';
-      drawRoundRect(ctx, 210, 496, 660, 62, 31);
+      drawRoundRect(ctx, 210, rankY, 660, 58, 29);
       ctx.fill();
       ctx.strokeStyle = 'rgba(250, 204, 21, 0.6)';
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.fillStyle = '#fef08a';
-      ctx.font = '800 30px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
-      ctx.fillText(String(o.rankLabel), 540, 528);
+      ctx.font = '800 28px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+      ctx.fillText(String(o.rankLabel), 540, rankY + 30);
     }
 
     // 3 Stat Tiles
@@ -625,9 +632,13 @@
           ? ((myRow.rank === 1 ? '🥇 ' : myRow.rank === 2 ? '🥈 ' : myRow.rank === 3 ? '🥉 ' : '') +
              periodTxt + ' ' + catObj.label + ' ' + myRow.rank + '위 (' + Number(myRow.score || 0).toLocaleString() + unit + ')')
           : '';
+        var lvLabel = (global.OttSubLab && typeof global.OttSubLab.computeWaveLevel === 'function' && hostApi && typeof hostApi.getStatsData === 'function')
+          ? global.OttSubLab.computeWaveLevel(hostApi.getStatsData()).label
+          : '';
         var res = await shareStudyCard({
           avatar: (myRow && myRow.avatar) || rankState.profile.avatar || '🐳',
           nickname: (myRow && myRow.nickname) || rankState.profile.nickname || 'OttSub 학습자',
+          levelLabel: lvLabel,
           rankLabel: rankLabel,
           todaySaves: sum.todaySaves,
           todayQuizQ: sum.todayQuizQ,

@@ -4,6 +4,7 @@
   var LS_MATCH_BEST = 'ottsub_lab_match_best_v1';
   var LS_MATCH_HIDE_PINYIN = 'ottsub_lab_match_hide_pinyin';
   var LS_AI_REPORT = 'ottsub_lab_ai_report_v1';
+  var LS_WRONG_ITEMS = 'ottsub_wrong_items_v1';
 
   var LANG_NAMES = {
     zh: '중국어', 'zh-Hans': '중국어(간체)', 'zh-Hant': '중국어(번체)',
@@ -165,13 +166,41 @@
     return grouped;
   }
 
+  function getWrongItemKey(kind, item) {
+    if (!item || typeof item !== 'object') return '';
+    var k = kind === 'sentences' ? 's' : 'v';
+    var raw = item.clientId || item.id || (k === 's' ? item.sentence : item.word) || '';
+    return raw ? (k + ':' + String(raw).trim().toLowerCase()) : '';
+  }
+
+  function recordWrongItem(kind, item, isWrong) {
+    var key = getWrongItemKey(kind, item);
+    if (!key) return;
+    var map = loadJson(LS_WRONG_ITEMS, {});
+    if (isWrong) {
+      map[key] = (Number(map[key]) || 0) + 1;
+    } else if (map[key]) {
+      delete map[key];
+    }
+    saveJson(LS_WRONG_ITEMS, map);
+  }
+
+  function isWrongItem(kind, item) {
+    var key = getWrongItemKey(kind, item);
+    if (!key) return false;
+    var map = loadJson(LS_WRONG_ITEMS, {});
+    return Number(map[key] || 0) > 0;
+  }
+
   function getFilteredPool(apiObj, sourceKind) {
     var data = apiObj.getData();
     var langFilter = data.langFilter || 'all';
     var masteryFilter = data.masteryFilter || 'all';
+    var weakOnly = Boolean(data.weakOnly);
     var list = sourceKind === 'sentences' ? (data.sentences || []) : (data.vocab || []);
     var valid = list.filter(function (it) {
       if (masteryFilter !== 'mastered' && it.mastered) return false;
+      if (weakOnly && !isWrongItem(sourceKind, it)) return false;
       var main = sourceKind === 'sentences' ? it.sentence : it.word;
       var mean = sourceKind === 'sentences' ? it.translation : it.korean;
       return Boolean(main && mean);
@@ -347,6 +376,9 @@
           renderResultList(done, matchRows, hostApi);
           done.appendChild(retryBtn);
           resultHost.appendChild(done);
+          items.forEach(function (it) {
+            recordWrongItem(labState.matchSource, it, Boolean(wrongIds[it.id]));
+          });
           var wrongPairCount = items.filter(function (it) { return Boolean(wrongIds[it.id]); }).length;
           var cleanPairs = Math.max(0, labState.matchTotal - wrongPairCount);
           var matchScore = labState.matchTotal > 0 ? Math.round((cleanPairs / labState.matchTotal) * 100) : 100;
@@ -426,9 +458,11 @@
     var data = apiObj.getData();
     var langFilter = data.langFilter || 'all';
     var masteryFilter = data.masteryFilter || 'all';
+    var weakOnly = Boolean(data.weakOnly);
     var candidates = [];
     (data.sentences || []).forEach(function (s) {
       if (masteryFilter !== 'mastered' && s.mastered) return;
+      if (weakOnly && !isWrongItem('sentences', s)) return;
       if (s.sentence && s.translation) {
         candidates.push({ text: s.sentence, ko: s.translation, lang: s.lang, show: s.showTitle || '', item: s, kind: 'sentences' });
       }
@@ -436,6 +470,7 @@
     if (candidates.length === 0) {
       (data.vocab || []).forEach(function (v) {
         if (masteryFilter !== 'mastered' && v.mastered) return;
+        if (weakOnly && !isWrongItem('vocab', v)) return;
         if (v.sentenceZh && v.sentenceKo) {
           candidates.push({ text: v.sentenceZh, ko: v.sentenceKo, lang: v.lang, show: v.showTitle || '', item: v, kind: 'vocab' });
         }
@@ -628,6 +663,7 @@
       labState.scrambleChecked = true;
       labState.scrambleCorrect = userStr === expectedClean;
       labState.scrambleResults[labState.scrambleIdx] = labState.scrambleCorrect;
+      recordWrongItem(item.kind, item.item, !labState.scrambleCorrect);
       if (labState.scrambleCorrect) hostApi.speakText(item.text, item.lang);
       renderScrambleView();
     });
@@ -677,6 +713,73 @@
     return y + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
   }
 
+  function computeStreakWithFreeze(activeDayMap) {
+    var today = new Date();
+    var totalActive = 0;
+    for (var i = 0; i < 90; i++) {
+      var d0 = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+      if (activeDayMap[formatDayKey(d0)]) totalActive++;
+    }
+    var earnedFreezes = Math.min(3, Math.floor(totalActive / 7));
+    var freezesLeft = earnedFreezes;
+    var streak = 0;
+    var usedFreezes = 0;
+    for (var off = 0; off < 90; off++) {
+      var sd = new Date(today.getFullYear(), today.getMonth(), today.getDate() - off);
+      var k = formatDayKey(sd);
+      if (activeDayMap[k]) {
+        streak++;
+      } else if (off === 0) {
+        continue;
+      } else if (freezesLeft > 0) {
+        freezesLeft--;
+        usedFreezes++;
+        streak++;
+      } else {
+        break;
+      }
+    }
+    return { streak: streak, freezes: freezesLeft, usedFreezes: usedFreezes };
+  }
+
+  function computeWaveLevel(data) {
+    var vocab = Array.isArray(data && data.vocab) ? data.vocab : [];
+    var sents = Array.isArray(data && data.sentences) ? data.sentences : [];
+    var quizLog = Array.isArray(data && data.quizLog) ? data.quizLog : [];
+    var allItems = vocab.concat(sents);
+    var totalSaved = allItems.length;
+    var mastered = allItems.filter(function (x) { return x && x.mastered; }).length;
+    var totalQuizQ = 0;
+    var perfectSets = 0;
+    quizLog.forEach(function (q) {
+      if (!q) return;
+      totalQuizQ += Math.max(0, Number(q.total) || 0);
+      if (Number(q.score) >= 100) perfectSets++;
+    });
+    var xp = (totalSaved * 5) + (mastered * 10) + (totalQuizQ * 3) + (perfectSets * 10);
+    var level = Math.floor(Math.sqrt(xp / 50)) + 1;
+    var curLvXp = Math.pow(level - 1, 2) * 50;
+    var nextLvXp = Math.pow(level, 2) * 50;
+    var span = Math.max(1, nextLvXp - curLvXp);
+    var progressPct = Math.max(0, Math.min(100, Math.round(((xp - curLvXp) / span) * 100)));
+    var title = '💧 물방울';
+    if (level >= 100) title = '🌟 수평선 너머';
+    else if (level >= 50) title = '✨ 끝없는 바다';
+    else if (level >= 30) title = '🧭 대양';
+    else if (level >= 20) title = '🌌 심해';
+    else if (level >= 15) title = '🌀 깊은바다';
+    else if (level >= 10) title = '🌊 파도';
+    else if (level >= 5) title = '🫧 잔물결';
+    return {
+      xp: xp,
+      level: level,
+      title: title,
+      label: 'Lv.' + level + ' ' + title,
+      nextLvXp: nextLvXp,
+      progressPct: progressPct
+    };
+  }
+
   function renderStatsOverviewCard(root, hostApi) {
     var data = hostApi.getData();
     var vocab = data.vocab || [];
@@ -693,6 +796,30 @@
     h.className = 'lab-section-title';
     h.textContent = '📊 학습 통계 한눈에 보기';
     card.appendChild(h);
+
+    var wv = computeWaveLevel(data);
+    var wBox = document.createElement('div');
+    wBox.className = 'wave-level-box';
+    var wHead = document.createElement('div');
+    wHead.className = 'wave-level-head';
+    var wPill = document.createElement('span');
+    wPill.className = 'wave-level-pill';
+    wPill.textContent = wv.label;
+    var wXp = document.createElement('span');
+    wXp.className = 'wave-level-xp';
+    wXp.textContent = wv.xp + ' / ' + wv.nextLvXp + ' XP';
+    wHead.appendChild(wPill);
+    wHead.appendChild(wXp);
+    var wTrack = document.createElement('div');
+    wTrack.className = 'mission-prog-track';
+    wTrack.style.margin = '6px 0 0';
+    var wFill = document.createElement('div');
+    wFill.className = 'mission-prog-fill';
+    wFill.style.width = wv.progressPct + '%';
+    wTrack.appendChild(wFill);
+    wBox.appendChild(wHead);
+    wBox.appendChild(wTrack);
+    card.appendChild(wBox);
 
     // 4-tile KPI grid
     var kpiGrid = document.createElement('div');
@@ -741,17 +868,11 @@
     });
 
     var today = new Date();
-    var streakDays = 0;
-    for (var sOff = 0; sOff < 90; sOff++) {
-      var sd = new Date(today.getFullYear(), today.getMonth(), today.getDate() - sOff);
-      var sk = formatDayKey(sd);
-      var hasAct = ((saveByDay[sk] || 0) + (quizSetsByDay[sk] || 0)) > 0;
-      if (hasAct) {
-        streakDays++;
-      } else if (sOff > 0) {
-        break;
-      }
-    }
+    var activeDayMap = {};
+    Object.keys(saveByDay).forEach(function (k) { if (saveByDay[k] > 0) activeDayMap[k] = true; });
+    Object.keys(quizSetsByDay).forEach(function (k) { if (quizSetsByDay[k] > 0) activeDayMap[k] = true; });
+    var stFreeze = computeStreakWithFreeze(activeDayMap);
+    var streakDays = stFreeze.streak;
 
     var hmTitle = document.createElement('div');
     hmTitle.className = 'stats-sub-title';
@@ -781,7 +902,7 @@
 
     var hmFoot = document.createElement('div');
     hmFoot.className = 'stats-hm-foot';
-    hmFoot.textContent = '최근 4주 중 ' + activeDays + '일 학습 물결 · 연속 🔥 ' + streakDays + '일';
+    hmFoot.textContent = '최근 4주 중 ' + activeDays + '일 학습 물결 · 연속 🔥 ' + streakDays + '일 (🧊 보호권 ' + stFreeze.freezes + '개)';
     card.appendChild(hmFoot);
 
     // Language breakdown pills
@@ -1412,9 +1533,11 @@
               }
             } catch (_) {}
           }
+          var lvObj = computeWaveLevel(hostApi.getData());
           var res = await global.OttSubRanking.shareStudyCard({
             avatar: prof.avatar || '🐳',
             nickname: prof.nickname || 'OttSub 학습자',
+            levelLabel: lvObj.label,
             rankLabel: doneCount === 3 ? '🎉 오늘의 학습 미션 3/3 올클리어!' : '',
             todaySaves: m.todaySaves,
             todayQuizQ: m.todayQuizQ,
@@ -1711,6 +1834,8 @@
         nextBtn: nextBtn,
         onScored: function (ev) {
           if (!ev || typeof ev.score !== 'number') return;
+          if (ev.score < 60) recordWrongItem(labState.speakSource, item, true);
+          else if (ev.score >= 85) recordWrongItem(labState.speakSource, item, false);
           var prev = labState.speakScores[curSpeakIdx];
           if (typeof prev !== 'number' || ev.score > prev) {
             labState.speakScores[curSpeakIdx] = ev.score;
@@ -1752,6 +1877,9 @@
     renderScrambleInto: renderScrambleInto,
     renderSpeakQuizInto: renderSpeakQuizInto,
     renderStatsInto: renderStatsInto,
+    computeWaveLevel: computeWaveLevel,
+    recordWrongItem: recordWrongItem,
+    isWrongItem: isWrongItem,
     stop: stop
   };
 })(window);
