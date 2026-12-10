@@ -2059,3 +2059,29 @@ html[data-theme="dark"] #tab-cards .empty-box {
 .ai-sug-reason { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 @keyframes ai-filled-flash { from { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35); } to { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); } }
 .input.is-ai-filled { animation: ai-filled-flash 1.2s ease-out; }
+
+/* 시작 시 로그인 상태 확인 중 화면 (로그인 창이 잠깐 보였다 사라지는 것 방지) */
+.boot-view {
+  min-height: 52vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 24px 16px;
+}
+.boot-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  border-top-color: var(--cobalt);
+  animation: boot-spin 0.8s linear infinite;
+}
+@keyframes boot-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .boot-spinner { animation-duration: 2.4s; }
+}
+.boot-text { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--text); }
+.boot-sub { margin: 0; font-size: 13px; color: var(--muted); }

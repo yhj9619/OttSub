@@ -533,14 +533,30 @@
     if (typeof syncTodayRankingStats === 'function') syncTodayRankingStats();
   }
 
+  // Supabase는 요청 한 번에 최대 1,000행만 주므로 빈 페이지가 나올 때까지 이어서 읽음 (1,000개 넘는 단어장 잘림 방지)
+  async function fetchAllRows(basePath) {
+    var PAGE = 1000;
+    var all = [];
+    var offset = 0;
+    for (var guard = 0; guard < 200; guard++) {
+      var res = await restFetch(basePath + '&limit=' + PAGE + '&offset=' + offset);
+      if (!res.ok) return res;
+      var rows = Array.isArray(res.data) ? res.data : [];
+      if (rows.length === 0) break;
+      for (var i = 0; i < rows.length; i++) all.push(rows[i]);
+      offset += rows.length;
+    }
+    return { ok: true, data: all };
+  }
+
   async function syncFromCloud(quiet) {
     syncBtn.disabled = true;
     syncBtn.textContent = '동기화 중...';
     try {
       var s = await ensureSession();
       var reqs = [
-        restFetch('vocab_items?select=*&order=saved_at.desc&limit=5000'),
-        restFetch('sentence_items?select=*&order=saved_at.desc&limit=5000')
+        fetchAllRows('vocab_items?select=*&order=saved_at.desc,id.asc'),
+        fetchAllRows('sentence_items?select=*&order=saved_at.desc,id.asc')
       ];
       if (s && s.user && s.user.id) {
         reqs.push(restFetch('user_settings?user_id=eq.' + encodeURIComponent(s.user.id) + '&limit=1'));
@@ -2364,7 +2380,13 @@
     }
   }
 
+  function hideBootView() {
+    var bv = document.getElementById('boot-view');
+    if (bv) bv.classList.add('is-hidden');
+  }
+
   function showLoggedInUi() {
+    hideBootView();
     authView.classList.add('is-hidden');
     appView.classList.remove('is-hidden');
     bottomNav.classList.remove('is-hidden');
@@ -2376,6 +2398,7 @@
   }
 
   function showLoggedOutUi() {
+    hideBootView();
     authView.classList.remove('is-hidden');
     appView.classList.add('is-hidden');
     bottomNav.classList.add('is-hidden');
@@ -2690,11 +2713,14 @@
     var remCheckbox = document.getElementById('remember-me');
     if (remCheckbox && !Auth.getRememberMe()) remCheckbox.checked = false;
 
-    await Auth.handleRedirect(setAuthStatus);
+    // 로그인 확인(토큰 갱신)이 오래 걸리면 안내 문구 추가 — 로그인 창 대신 로딩 화면 유지
+    var bootSlowTimer = setTimeout(function () {
+      var sub = document.getElementById('boot-sub');
+      if (sub) sub.classList.remove('is-hidden');
+    }, 5000);
 
-    var valid = await ensureSession();
-    if (valid) {
-      if (valid.user && valid.user.id) applyAccountScope(valid.user.id);
+    function enterApp(session, offline) {
+      if (session && session.user && session.user.id) applyAccountScope(session.user.id);
       else if (Cards) Cards.loadLocal();
       state.srs = loadJson(LS_SRS, {});
       var cached = getRememberMe() ? loadJson(LS_CACHE, null) : null;
@@ -2706,10 +2732,48 @@
       if (Cards) Cards.setData(state.vocab, state.sentences, state.lastSyncedAt);
       setAuthStatus('', false);
       showLoggedInUi();
+      if (offline) headerSub.textContent = '📴 오프라인 · 저장된 내용으로 표시 중';
       openTabFromUrl();
-      await syncFromCloud(true);
-    } else {
+    }
+
+    try {
+      await Auth.handleRedirect(setAuthStatus);
+
+      var valid = await ensureSession();
+      if (valid) {
+        enterApp(valid, false);
+        await syncFromCloud(true);
+      } else {
+        // 네트워크 오류로 토큰 갱신만 실패한 경우 세션은 그대로 남아 있음 → 로그아웃된 것처럼 보이지 않게
+        // 저장된 내용으로 열고, 연결이 돌아오면 다시 확인·동기화
+        var stored = Auth.getSession();
+        if (stored && stored.refresh_token && stored.user && stored.user.id) {
+          state.session = stored;
+          enterApp(stored, true);
+          showToast('인터넷 연결이 불안정해 저장된 내용으로 표시합니다');
+          var retryOnline = async function () {
+            var s2 = await ensureSession();
+            if (s2) {
+              window.removeEventListener('online', retryOnline);
+              headerSub.textContent = '☁️ 로그인됨 · 자동 동기화';
+              await syncFromCloud(true);
+            } else if (!Auth.getSession()) {
+              // 서버가 세션을 거부(만료·로그아웃) → 이제는 진짜 로그인 필요
+              window.removeEventListener('online', retryOnline);
+              state.session = null;
+              showLoggedOutUi();
+            }
+          };
+          window.addEventListener('online', retryOnline);
+          setTimeout(retryOnline, 15000);
+        } else {
+          showLoggedOutUi();
+        }
+      }
+    } catch (err) {
       showLoggedOutUi();
+    } finally {
+      clearTimeout(bootSlowTimer);
     }
     window.addEventListener('hashchange', function () {
       if (!state.session) return;
