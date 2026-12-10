@@ -1733,9 +1733,11 @@
     </div>
   </div>
 
+  <script src="./assets/tts.js?v=45"></script>
+  <script src="./assets/quiz-sfx.js?v=45"></script>
   <script src="./assets/stt-shadowing.js?v=42"></script>
-  <script src="./assets/study-lab.js?v=43"></script>
-  <script src="./assets/ranking-ui.js?v=42"></script>
+  <script src="./assets/study-lab.js?v=45"></script>
+  <script src="./assets/ranking-ui.js?v=45"></script>
   <script>
     (function () {
       'use strict';
@@ -1976,6 +1978,11 @@
       }
 
       function speakText(text, lang, onEnd) {
+        if (window.OttSubTts) {
+          window.OttSubTts.setNotifier(showToast);
+          window.OttSubTts.speak(text, getTtsLocale(lang), onEnd);
+          return;
+        }
         if (!text || !('speechSynthesis' in window)) {
           if (onEnd) onEnd();
           return;
@@ -3140,6 +3147,7 @@
           var pct = qs.length > 0 ? Math.round((state.quizCorrect / qs.length) * 100) : 0;
           if (!state.quizLogged) {
             state.quizLogged = true;
+            if (window.OttSubSfx) window.OttSubSfx.play('complete');
             recordQuizLog({
               mode: state.quizMode,
               source: src,
@@ -3268,6 +3276,7 @@
               state.quizAnswered++;
               var ok = cIdx === q.answerIndex;
               if (ok) state.quizCorrect++;
+              if (window.OttSubSfx) window.OttSubSfx.play(ok ? 'correct' : 'wrong');
               if (!Array.isArray(state.quizResults)) state.quizResults = [];
               state.quizResults.push({ label: q.question, sub: '정답: ' + (q.choices[q.answerIndex] || ''), ok: ok, item: q.item || null, kind: q.kind || src });
               Array.prototype.slice.call(aiOpts.children).forEach(function (b, bi) {
@@ -3333,6 +3342,7 @@
               state.quizAnswered++;
               var ok = ch === answer;
               if (ok) state.quizCorrect++;
+              if (window.OttSubSfx) window.OttSubSfx.play(ok ? 'correct' : 'wrong');
               if (window.OttSubLab && typeof window.OttSubLab.recordWrongItem === 'function') {
                 window.OttSubLab.recordWrongItem(src, q, !ok);
               }
@@ -3388,6 +3398,7 @@
             state.quizAnswered++;
             var norm = function (s) { return String(s || '').trim().replace(/[\s.,!?'"。、「」！？]/g, '').toLowerCase(); };
             var ok = norm(inp.value) === norm(front);
+            if (window.OttSubSfx) window.OttSubSfx.play(ok ? 'correct' : 'wrong');
             if (window.OttSubLab && typeof window.OttSubLab.recordWrongItem === 'function') {
               window.OttSubLab.recordWrongItem(src, q, !ok);
             }

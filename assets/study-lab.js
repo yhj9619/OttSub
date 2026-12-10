@@ -54,7 +54,17 @@
     speakUseExample: false
   };
 
+  // 퀴즈 효과음 (quiz-sfx.js 미로드 환경에서도 안전)
+  function sfx(name, delayMs) {
+    var S = global.OttSubSfx;
+    if (!S || typeof S.play !== 'function') return;
+    if (delayMs) setTimeout(function () { S.play(name); }, delayMs);
+    else S.play(name);
+  }
+
   function emitQuizLog(hostApi, entry) {
+    // 짝 맞추기 · 문장 순서 · 말하기 완료 시 1회 호출됨
+    sfx('complete', 350);
     if (hostApi && typeof hostApi.recordQuizLog === 'function') {
       try { hostApi.recordQuizLog(entry); } catch (_) {}
     }
@@ -332,6 +342,7 @@
         labState.matchMatched++;
         labState.matchCombo++;
         comboSpan.textContent = '콤보 ' + labState.matchCombo;
+        if (labState.matchMatched < labState.matchTotal) sfx('tick');
 
         if (labState.matchMatched >= labState.matchTotal) {
           stop();
@@ -394,6 +405,7 @@
       } else {
         labState.matchCombo = 0;
         labState.matchMistakes++;
+        sfx('wrong');
         wrongIds[l.id] = true;
         wrongIds[r.id] = true;
         comboSpan.textContent = '콤보 0';
@@ -664,6 +676,7 @@
       labState.scrambleCorrect = userStr === expectedClean;
       labState.scrambleResults[labState.scrambleIdx] = labState.scrambleCorrect;
       recordWrongItem(item.kind, item.item, !labState.scrambleCorrect);
+      sfx(labState.scrambleCorrect ? 'correct' : 'wrong');
       if (labState.scrambleCorrect) hostApi.speakText(item.text, item.lang);
       renderScrambleView();
     });
@@ -1834,8 +1847,8 @@
         nextBtn: nextBtn,
         onScored: function (ev) {
           if (!ev || typeof ev.score !== 'number') return;
-          if (ev.score < 60) recordWrongItem(labState.speakSource, item, true);
-          else if (ev.score >= 85) recordWrongItem(labState.speakSource, item, false);
+          if (ev.score < 60) { recordWrongItem(labState.speakSource, item, true); sfx('wrong'); }
+          else if (ev.score >= 85) { recordWrongItem(labState.speakSource, item, false); sfx('correct'); }
           var prev = labState.speakScores[curSpeakIdx];
           if (typeof prev !== 'number' || ev.score > prev) {
             labState.speakScores[curSpeakIdx] = ev.score;

@@ -588,10 +588,18 @@
 
       <div class="check-row">
         <label class="check-pill"><input type="checkbox" id="opt-auto-tts" /> 🔊 카드 열 때 자동 발음 읽어주기</label>
+        <label class="check-pill"><input type="checkbox" id="opt-quiz-sfx" /> 🔔 퀴즈 정답·오답 효과음 (이 기기 전용)</label>
       </div>
       <p class="hint-note">
         <strong>간격 반복(SRS) 안내:</strong> <code>오늘의 복습 (SRS)</code>에서는 기한이 된 복습 카드를 먼저 출제하고, 남은 한도만큼 신규 카드를 섞어 보여줍니다. 목표를 다 마치면 카드 화면에서 <strong>+10장 더 공부하기</strong>로 이어서 복습할 수 있습니다.
       </p>
+
+      <h2 style="margin-top:22px;">🔊 발음 테스트 (이 기기)</h2>
+      <p class="hint-note" style="margin-top:0;">발음 듣기가 안 나올 때 눌러 보세요. 이 기기에서 언어별 음성이 있는지 확인하고 바로 들어볼 수 있습니다.</p>
+      <div class="check-row">
+        <button type="button" class="btn btn-primary btn-sm" id="tts-diag-btn">🔊 발음 테스트 시작</button>
+      </div>
+      <div id="tts-diag-result" class="is-hidden" style="margin-top:10px;"></div>
     </section>
 
     <!-- Section 2: 21 Themes & Live Preview -->
@@ -716,6 +724,8 @@
 
   <div class="toast is-hidden" id="toast" role="status"></div>
 
+  <script src="./assets/tts.js?v=45"></script>
+  <script src="./assets/quiz-sfx.js?v=45"></script>
   <script>
     (function () {
       'use strict';
@@ -1115,6 +1125,111 @@
         el._t = setTimeout(function () { el.classList.add('is-hidden'); }, 2000);
       }
 
+      // ===== 🔊 발음 테스트 (기기 TTS 음성 진단) =====
+      var TTS_TEST_LANGS = [
+        { locale: 'zh-CN', label: '중국어 (간체)', sample: '你好，很高兴认识你。' },
+        { locale: 'zh-TW', label: '중국어 (번체)', sample: '你好，很高興認識你。' },
+        { locale: 'ja-JP', label: '일본어', sample: 'こんにちは、はじめまして。' },
+        { locale: 'en-US', label: '영어', sample: 'Hello, nice to meet you.' },
+        { locale: 'es-ES', label: '스페인어', sample: 'Hola, mucho gusto.' },
+        { locale: 'fr-FR', label: '프랑스어', sample: 'Bonjour, enchanté.' }
+      ];
+
+      function ttsDiagLine(parent, text, style) {
+        var d = document.createElement('div');
+        d.textContent = text;
+        if (style) d.style.cssText = style;
+        parent.appendChild(d);
+        return d;
+      }
+
+      function renderTtsDiag(box, diag) {
+        while (box.firstChild) box.removeChild(box.firstChild);
+        box.classList.remove('is-hidden');
+        var ua = diag.userAgent || '';
+        var isAndroid = /Android/i.test(ua);
+        var isInApp = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(ua);
+
+        if (!diag.supported) {
+          ttsDiagLine(box, '❌ 이 브라우저는 발음 재생(Web Speech)을 지원하지 않습니다.', 'font-weight:700;color:var(--red);');
+        } else {
+          ttsDiagLine(box, '기기 음성 ' + diag.voiceCount + '개 감지됨', 'font-weight:700;margin-bottom:6px;');
+        }
+
+        var missing = 0;
+        var list = document.createElement('div');
+        list.style.cssText = 'display:flex;flex-direction:column;gap:6px;';
+        TTS_TEST_LANGS.forEach(function (t) {
+          var ok = diag.supported && diag.hasVoiceFor(t.locale);
+          if (!ok) missing++;
+          var row = document.createElement('div');
+          row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;';
+          var name = document.createElement('span');
+          var v = ok && window.OttSubTts.pickVoice(t.locale);
+          name.textContent = (ok ? '✅ ' : '❌ ') + t.label + (v ? ' · ' + v.name : ' · 음성 없음');
+          name.style.cssText = 'font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+          var play = document.createElement('button');
+          play.type = 'button';
+          play.className = 'btn btn-sm';
+          play.textContent = '▶ 듣기';
+          play.style.flexShrink = '0';
+          play.disabled = !diag.supported;
+          play.addEventListener('click', function () { window.OttSubTts.speak(t.sample, t.locale); });
+          row.appendChild(name);
+          row.appendChild(play);
+          list.appendChild(row);
+        });
+        box.appendChild(list);
+
+        if (isInApp || !diag.supported || diag.voiceCount === 0 || missing > 0) {
+          var help = document.createElement('div');
+          help.className = 'hint-note';
+          help.style.marginTop = '10px';
+          ttsDiagLine(help, '💡 발음이 안 나올 때 확인해 주세요', 'font-weight:700;margin-bottom:4px;');
+          if (isInApp) ttsDiagLine(help, '• 카카오톡·네이버 등 앱 안에서 연 페이지는 음성이 막혀 있을 수 있어요. Chrome에서 직접 열어 주세요.');
+          if (isAndroid) {
+            ttsDiagLine(help, '• 갤럭시: 설정 → 일반 → 텍스트 음성 변환(TTS) → 기본 엔진을 “Google 음성 인식 및 음성 합성”으로 바꿔 주세요. (삼성 TTS는 웹에서 재생이 안 되거나 중국어·일본어 음성이 없는 경우가 많아요)');
+            ttsDiagLine(help, '• 같은 화면의 엔진 설정(⚙) → 음성 데이터 설치에서 필요한 언어(중국어·일본어 등)를 내려받아 주세요.');
+            ttsDiagLine(help, '• 바꾼 뒤에는 홈 화면 앱(또는 Chrome)을 완전히 종료했다가 다시 열어야 적용됩니다.');
+          } else {
+            ttsDiagLine(help, '• 기기 설정의 음성/접근성 메뉴에서 해당 언어 음성을 추가한 뒤 브라우저를 다시 열어 주세요.');
+          }
+          ttsDiagLine(help, '• 기기 볼륨(미디어 음량)이 켜져 있는지도 확인해 주세요.');
+          box.appendChild(help);
+        }
+
+        if (diag.voiceCount > 0) {
+          var det = document.createElement('details');
+          det.style.marginTop = '8px';
+          var sum = document.createElement('summary');
+          sum.textContent = '전체 음성 목록 보기 (' + diag.voiceCount + '개)';
+          sum.style.cssText = 'cursor:pointer;font-size:12.5px;color:var(--muted);';
+          det.appendChild(sum);
+          diag.voices.forEach(function (v) {
+            ttsDiagLine(det, v.lang + ' — ' + v.name + (v.local ? ' (기기 내장)' : ' (온라인)') + (v.isDefault ? ' · 기본' : ''),
+              'font-size:12px;color:var(--muted);padding:2px 0;');
+          });
+          box.appendChild(det);
+        }
+      }
+
+      function bindTtsDiagnostics() {
+        var btn = document.getElementById('tts-diag-btn');
+        var box = document.getElementById('tts-diag-result');
+        if (!btn || !box) return;
+        btn.addEventListener('click', function () {
+          if (!window.OttSubTts) { showToast('발음 모듈을 불러오지 못했습니다. 새로고침해 주세요.'); return; }
+          window.OttSubTts.setNotifier(showToast);
+          btn.disabled = true;
+          btn.textContent = '확인 중...';
+          window.OttSubTts.diagnose(2000).then(function (diag) {
+            renderTtsDiag(box, diag);
+            btn.disabled = false;
+            btn.textContent = '🔊 다시 테스트';
+          });
+        });
+      }
+
       function buildThemeGrids() {
         var basicWrap = document.getElementById('theme-grid-basic');
         var tradWrap = document.getElementById('theme-grid-trad');
@@ -1375,6 +1490,8 @@
       bindPref('opt-front-reading', 'frontReading');
       bindPref('opt-front-sentence', 'frontSentence');
       bindPref('opt-auto-tts', 'autoTts', Boolean);
+      if (window.OttSubSfx) window.OttSubSfx.bindToggle(document.getElementById('opt-quiz-sfx'));
+      bindTtsDiagnostics();
       bindPref('opt-card-font', 'cardFont');
       bindPref('opt-font-scale', 'fontScale', parseFloat);
       bindPref('opt-example-box', 'exampleBox');
