@@ -201,12 +201,12 @@
     <p class="meta">최종 업데이트: 2026-12-10 · 서비스명: OttSub</p>
 
     <div class="note">
-      <strong>핵심 요약:</strong> OttSub은 비로그인 상태에서 어떠한 개인정보도 수집하지 않으며, 로그인 시에도 클라우드 동기화와 학습량 랭킹에 필요한 최소 정보(이메일, 사용자가 직접 저장한 단어장·표현 노트, 랭킹 닉네임·캐릭터, 날짜별 학습량 집계)만 안전하게 보관합니다. 랭킹은 기본 비공개이며, 사용자가 닉네임을 입력하고 공개를 선택한 경우에만 닉네임·캐릭터·학습량 점수가 표시됩니다. 이메일과 저장한 단어·문장 내용은 어떤 경우에도 공개되지 않고, 언제든 다시 비공개로 전환할 수 있습니다. 사용자의 OTT 계정 정보, 결제 정보, 시청 영상·오디오 데이터 및 개인 API 키는 절대 수집하거나 외부 서버로 전송하지 않습니다.
+      <strong>핵심 요약:</strong> OttSub은 비로그인 상태에서 어떠한 개인정보도 수집하지 않으며(홈·사용 설명서·FAQ 안내 페이지의 네이버 애널리틱스 방문 통계 제외), 로그인 시에도 클라우드 동기화와 학습량 랭킹에 필요한 최소 정보(이메일, 사용자가 직접 저장한 단어장·표현 노트, 랭킹 닉네임·캐릭터, 날짜별 학습량 집계)만 안전하게 보관합니다. 랭킹은 기본 비공개이며, 사용자가 닉네임을 입력하고 공개를 선택한 경우에만 닉네임·캐릭터·학습량 점수가 표시됩니다. 이메일과 저장한 단어·문장 내용은 어떤 경우에도 공개되지 않고, 언제든 다시 비공개로 전환할 수 있습니다. 사용자의 OTT 계정 정보, 결제 정보, 시청 영상·오디오 데이터 및 개인 API 키는 절대 수집하거나 외부 서버로 전송하지 않습니다.
     </div>
 
     <h2>1. 수집하는 정보 및 이용 목적</h2>
     <ul>
-      <li><strong>비로그인(로컬 모드)</strong>: 별도의 개인정보를 수집하지 않습니다. 저장한 단어장, 표현 노트, 설정, 번역 캐시는 모두 사용자의 브라우저 로컬 저장소(<code>chrome.storage.local</code>)에만 보관됩니다.</li>
+      <li><strong>비로그인(로컬 모드)</strong>: 별도의 개인정보를 수집하지 않습니다. 저장한 단어장, 표현 노트, 설정, 번역 캐시는 모두 사용자의 브라우저 로컬 저장소(확장 프로그램은 <code>chrome.storage.local</code>, 모바일 복습·설정 페이지는 브라우저 <code>localStorage</code>)에만 보관됩니다.</li>
       <li><strong>로그인(클라우드 동기화 모드 — 선택)</strong>:
         <ul>
           <li><strong>이메일 주소</strong> (이메일 회원가입 또는 Google OAuth 로그인 시): 사용자 식별 및 기기 간 데이터 동기화 목적</li>
@@ -215,7 +215,8 @@
           <li><strong>일일 학습량 집계</strong>: 날짜·학습 언어별로 저장한 단어 수, 퀴즈 유형별 풀이 횟수(4지선다·받아쓰기·말하기·짝 맞추기·문장 순서·AI 퀴즈), 카드 복습 수, 합산 점수 — 학습 통계 동기화 및 랭킹 산정 목적. 저장한 단어·문장의 내용이나 퀴즈 답안은 포함되지 않는 숫자 집계입니다.</li>
         </ul>
       </li>
-      <li><strong>수집하지 않는 정보</strong>: Netflix·Disney+·YouTube·쿠팡플레이 계정 정보, 쿠키/비밀번호, 결제 정보, 브라우징 전체 이력, 개인 Gemini/DeepL API 키(API 키는 로그인 시에도 클라우드 DB에 업로드되지 않고 브라우저 로컬에만 저장됩니다).</li>
+      <li><strong>안내 페이지 방문 통계</strong>: 홈(<code>index.html</code>), 사용 설명서(<code>manual.html</code>), FAQ(<code>faq.html</code>) 페이지에서는 방문자 수와 유입 경로를 파악하기 위해 <strong>네이버 애널리틱스</strong>를 사용합니다. 이때 방문한 페이지 주소, 이전에 머문 페이지(유입 경로), 브라우저·운영체제·화면 크기, IP 주소, 방문 식별용 쿠키 등의 접속 정보가 네이버로 전송되며, OttSub은 개인을 식별할 수 없는 통계 형태로만 확인합니다. 로그인 여부와 관계없이 적용되며, 단어장·표현 노트 등 학습 데이터와 이메일 주소는 전송되지 않습니다. 확장 프로그램 자체와 학습 페이지(<code>study.html</code>, <code>settings.html</code>)에는 방문 통계를 사용하지 않습니다.</li>
+      <li><strong>수집하지 않는 정보</strong>: Netflix·Disney+·YouTube·쿠팡플레이 계정 정보, OTT 사이트의 로그인 쿠키·비밀번호, 결제 정보, 브라우징 전체 이력, 개인 Gemini/DeepL API 키(API 키는 로그인 시에도 클라우드 DB에 업로드되지 않고 브라우저 로컬에만 저장됩니다).</li>
     </ul>
 
     <h2>2. 학습량 랭킹의 공개 범위</h2>
@@ -240,6 +241,7 @@
       <li><strong>Supabase</strong>: 로그인 인증 및 클라우드 DB 동기화(PostgreSQL, Row Level Security 적용으로 본인 계정 데이터만 접근 가능). 랭킹 리더보드는 닉네임·캐릭터·점수만 반환하는 전용 조회 함수로만 제공되어 다른 사용자의 이메일·학습 데이터에는 접근할 수 없습니다.</li>
       <li><strong>Google 번역 / Free Dictionary API</strong>: 자막 단어 뜻·발음 조회 시 해당 단어 또는 자막 텍스트만 전송</li>
       <li><strong>Gemini API / DeepL API (선택)</strong>: 사용자가 본인 API 키를 직접 입력한 경우에만 해당 서비스로 단어·문장 번역/해설 요청을 전송</li>
+      <li><strong>네이버 애널리틱스</strong>: 안내 페이지(홈·사용 설명서·FAQ)의 방문 통계 목적으로 위 1항의 접속 정보를 네이버로 전송합니다. 수집된 정보의 처리는 <a href="https://policy.naver.com/policy/privacy.html" target="_blank" rel="noopener noreferrer">네이버 개인정보처리방침 ↗</a>을 따릅니다. 원하지 않으면 브라우저 설정에서 쿠키를 차단하거나 추적 방지 기능을 켜 거부할 수 있으며, 이 경우에도 OttSub의 모든 기능은 정상적으로 사용할 수 있습니다.</li>
     </ul>
 
     <h2>5. 정보의 보관 기간 및 삭제</h2>
@@ -248,13 +250,13 @@
     <p><strong>장기 미접속 계정 정리:</strong> 서비스 안정성과 클라우드 저장 공간 관리를 위해, 최종 로그인 또는 동기화일로부터 <strong>1년 이상 미접속한 계정</strong>의 클라우드 저장 데이터(단어장·표현 노트·설정·퀴즈 이력·랭킹 프로필·학습량 집계)는 사전 이메일 안내 후 삭제될 수 있습니다. (사용자 PC 브라우저 로컬에 남아 있는 데이터에는 영향을 주지 않습니다.)</p>
 
     <h2>6. 제3자 제공 및 판매 금지</h2>
-    <p>OttSub은 사용자의 개인정보 및 학습 데이터를 광고·마케팅 목적으로 제3자에게 판매, 대여 또는 제공하지 않습니다.</p>
+    <p>OttSub은 사용자의 개인정보 및 학습 데이터를 광고·마케팅 목적으로 제3자에게 판매, 대여 또는 제공하지 않습니다. (위 4항의 서비스 연동과 안내 페이지 방문 통계를 위해 필요한 범위의 전송은 예외입니다.)</p>
 
     <h2>7. 문의처</h2>
     <p>개인정보 보호 및 데이터 삭제 문의: <a href="mailto:ottsubapp@gmail.com">ottsubapp@gmail.com</a></p>
 
     <h2>English Summary (for Chrome Web Store &amp; Google OAuth Review)</h2>
-    <p>OttSub is a browser extension for dual subtitles and vocabulary learning on supported OTT platforms. Without signing in, no personal data is collected and all data remains in local browser storage. When users optionally sign in via Email or Google OAuth (powered by Supabase Auth with PostgreSQL Row Level Security), we store only the user's email address and their explicitly saved vocabulary, expression notes, quiz history, and non-sensitive UI preferences for cross-device sync. Signed-in users also have daily study counts (numbers of saved words, quizzes by type, and reviewed cards per date and language — no word or sentence content) aggregated automatically for study stats and an in-app leaderboard. Ranking is private by default: a user appears on the leaderboard (visible to other OttSub users) only after entering a nickname and explicitly opting in, and then only their chosen nickname, avatar, and score are shown. Email addresses and saved content are never shown, and users can opt out again at any time. Personal Gemini/DeepL API keys are never uploaded to our servers. We never sell or share user data with third parties. Cloud data of accounts inactive for more than 1 year may be deleted after prior email notice to maintain service storage hygiene (local browser data is unaffected). For account or data deletion requests, contact <a href="mailto:ottsubapp@gmail.com">ottsubapp@gmail.com</a>.</p>
+    <p>OttSub is a browser extension for dual subtitles and vocabulary learning on supported OTT platforms. Without signing in, no personal data is collected and all data remains in local browser storage. When users optionally sign in via Email or Google OAuth (powered by Supabase Auth with PostgreSQL Row Level Security), we store only the user's email address and their explicitly saved vocabulary, expression notes, quiz history, and non-sensitive UI preferences for cross-device sync. Signed-in users also have daily study counts (numbers of saved words, quizzes by type, and reviewed cards per date and language — no word or sentence content) aggregated automatically for study stats and an in-app leaderboard. Ranking is private by default: a user appears on the leaderboard (visible to other OttSub users) only after entering a nickname and explicitly opting in, and then only their chosen nickname, avatar, and score are shown. Email addresses and saved content are never shown, and users can opt out again at any time. Personal Gemini/DeepL API keys are never uploaded to our servers. The public information pages (home, manual, FAQ) use Naver Analytics to measure visits; it receives standard access data such as page URL, referrer, browser/OS, IP address, and a visit cookie, but never study data or email addresses. The extension itself and the study pages (study.html, settings.html) do not use analytics, and visitors can refuse it by blocking cookies or enabling tracking prevention. Apart from the services listed above, we never sell or share user data with third parties. Cloud data of accounts inactive for more than 1 year may be deleted after prior email notice to maintain service storage hygiene (local browser data is unaffected). For account or data deletion requests, contact <a href="mailto:ottsubapp@gmail.com">ottsubapp@gmail.com</a>.</p>
   </main>
 
   <footer>

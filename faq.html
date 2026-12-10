@@ -370,7 +370,7 @@
       box-shadow: 0 4px 14px rgba(37, 99, 235, 0.06);
     }
 
-    details.faq-item summary {
+    details.faq-item > summary {
       cursor: pointer;
       padding: 13px 0;
       font-weight: 600;
@@ -382,11 +382,11 @@
       gap: 12px;
     }
 
-    details.faq-item summary::-webkit-details-marker {
+    details.faq-item > summary::-webkit-details-marker {
       display: none;
     }
 
-    details.faq-item summary::after {
+    details.faq-item > summary::after {
       content: '+';
       flex-shrink: 0;
       width: 22px;
@@ -402,13 +402,13 @@
       margin-top: 1px;
     }
 
-    details.faq-item[open] summary {
+    details.faq-item[open] > summary {
       border-bottom: 1px solid var(--line);
       margin-bottom: 12px;
       color: var(--cobalt);
     }
 
-    details.faq-item[open] summary::after {
+    details.faq-item[open] > summary::after {
       content: '−';
       background: var(--cobalt-soft);
       border-color: #bfdbfe;
@@ -425,6 +425,37 @@
     .faq-ans p:last-child { margin-bottom: 0; }
     .faq-ans ul, .faq-ans ol { margin: 4px 0 10px; padding-left: 20px; }
     .faq-ans li { margin: 4px 0; }
+
+    /* 짧은 답 + 접이식 자세히 보기 */
+    .faq-ans p.short { font-size: 15.5px; line-height: 1.75; margin: 0 0 10px; }
+    .faq-ans p.short:last-child { margin-bottom: 0; }
+    details.more {
+      margin: 8px 0 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--soft);
+    }
+    details.more > summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 8px 12px;
+      font-size: 13.8px;
+      font-weight: 600;
+      color: var(--cobalt);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    details.more > summary::-webkit-details-marker { display: none; }
+    details.more > summary::before {
+      content: "\25B8";
+      display: inline-block;
+      transition: transform 0.15s ease;
+    }
+    details.more[open] > summary::before { transform: rotate(90deg); }
+    details.more[open] > summary { border-bottom: 1px solid var(--line); }
+    details.more > .more-body { padding: 10px 12px 12px; font-size: 14.3px; }
+    details.more > .more-body > :last-child { margin-bottom: 0; }
 
     kbd {
       display: inline-block;
@@ -576,7 +607,7 @@
       </div>
       <h1>자주 묻는 질문 (FAQ)</h1>
       <div class="head-sub-row">
-        <p>사용 중 자주 막히는 부분과 Gemini 한도, PiP 복원, 모바일 PWA · 카드 복습 · 단어장 활용 팁을 빠르게 찾아보세요.</p>
+        <p>자주 묻는 질문을 모았습니다. 질문을 누르면 짧은 답이 나오고, <strong>▸ 자세히 보기</strong>를 누르면 긴 설명이 열립니다.</p>
         <a class="btn" href="./manual.html">사용 설명서 보기</a>
       </div>
 
@@ -607,7 +638,7 @@
 
   <main class="wrap faq-main">
     <div class="toolbar">
-      <span id="faq-result-count">전체 31개 질문</span>
+      <span id="faq-result-count">전체 35개 질문</span>
       <div class="toolbar-actions">
         <button type="button" class="btn" id="faq-expand-all">모두 펼치기</button>
         <button type="button" class="btn" id="faq-collapse-all">모두 접기</button>
@@ -626,46 +657,67 @@
       <details class="faq-item" id="q-free" data-cat="install" data-keywords="무료 유료 요금 결제 가입">
         <summary>OttSub은 무료인가요? 회원가입이나 API 키가 꼭 필요한가요?</summary>
         <div class="faq-ans">
-          <p><strong>기본 기능은 모두 완전 무료</strong>이며, 회원가입이나 API 키 없이 설치 즉시 사용할 수 있습니다.</p>
-          <p>이중 자막, 단어 호버 사전(Google 번역 + 중국어/일본어 내장 사전), 발음 듣기, 단축키, 배속 조절, 대본 사이드바, 분리 자막 창(PiP), 단어장·표현 노트·Anki 내보내기 모두 무료로 열려 있습니다. Google/이메일 로그인(클라우드 동기화)과 개인 Gemini/DeepL API 키 연결은 원할 때만 선택해 쓰시면 됩니다.</p>
+          <p class="short"><strong>모든 기본 기능이 무료</strong>이며, 가입이나 API 키 없이 설치 후 바로 쓸 수 있습니다.</p>
+          <details class="more">
+            <summary>무료로 쓸 수 있는 기능</summary>
+            <div class="more-body">
+              <p>이중 자막, 단어 호버 사전(Google 번역 + 중국어/일본어 내장 사전), 발음 듣기, 단축키, 배속 조절, 대본 사이드바, 분리 자막 창(PiP), 단어장·표현 노트·Anki 내보내기가 모두 무료입니다. Google/이메일 로그인(클라우드 동기화)과 개인 Gemini/DeepL API 키 연결은 필요할 때만 선택하면 됩니다.</p>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-platforms" data-cat="install" data-keywords="브라우저 크롬 엣지 넷플릭스 디즈니 유튜브 쿠팡플레이 모바일 터치 스마트폰 아이폰 안드로이드">
         <summary>어떤 브라우저와 OTT 사이트를 지원하나요? 모바일에서도 사용할 수 있나요?</summary>
         <div class="faq-ans">
-          <ul>
-            <li><strong>영상 시청 · 이중 자막 수집 (PC 확장프로그램)</strong>: Windows/macOS의 <strong>Google Chrome, Microsoft Edge</strong>에서 Netflix · Disney+ · YouTube · 쿠팡플레이를 지원합니다.</li>
-            <li><strong>모바일 스마트폰 복습 (iOS · Android 웹앱)</strong>: 모바일 Chrome과 네이티브 OTT 앱 정책상 영상 위 확장 자막은 PC 전용이지만, PC에서 저장한 단어장과 표현 노트는 <a href="./study.html"><strong>모바일 복습 (study.html)</strong></a>(상단 <code>단어장 / 표현 노트</code> 탭 · 퀴즈), <a href="./study.html#cards"><strong>카드 복습 (study.html 🗂️ 카드 탭)</strong></a>(21종 테마 간격 반복 SRS), <a href="./settings.html"><strong>설정 (settings.html)</strong></a>에서 바로 이어서 복습할 수 있습니다.</li>
-          </ul>
-          <p>터치스크린 노트북(또는 확장 지원 모바일 브라우저의 YouTube 웹)에서는 단어를 <strong>한 번 탭하면 뜻·발음 보기</strong>, <strong>두 번 탭하면 단어장 저장</strong>으로 동작합니다.</p>
+          <p class="short">PC의 <strong>Chrome · Edge</strong>에서 Netflix · Disney+ · YouTube · 쿠팡플레이를 지원합니다. 휴대폰에서는 영상 자막은 안 되지만, 저장한 단어를 <a href="./study.html">복습 페이지</a>에서 복습할 수 있습니다.</p>
+          <details class="more">
+            <summary>PC와 모바일 지원 범위</summary>
+            <div class="more-body">
+              <ul>
+                <li><strong>영상 시청 · 이중 자막 (PC 확장 프로그램)</strong>: Windows/macOS의 Google Chrome, Microsoft Edge에서 동작합니다.</li>
+                <li><strong>모바일 복습 (iOS · Android)</strong>: 모바일 브라우저와 OTT 앱 정책상 영상 위 자막은 PC 전용입니다. 대신 PC에서 저장한 단어장과 표현 노트를 <a href="./study.html">복습 페이지</a>(단어·표현 · 카드 · 퀴즈 · 통계 · 랭킹)와 <a href="./settings.html">설정 페이지</a>에서 이어서 볼 수 있습니다.</li>
+                <li><strong>터치스크린</strong>: 단어를 한 번 탭하면 뜻·발음 보기, 두 번 탭하면 단어장에 저장됩니다.</li>
+              </ul>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-after-install" data-cat="install" data-keywords="안보여요 작동 업데이트 새로고침 F5 아이콘">
         <summary>설치하거나 업데이트한 직후 자막이나 OttSub 아이콘이 보이지 않아요.</summary>
         <div class="faq-ans">
-          <p>확장프로그램 설치 또는 업데이트 이전에 <strong>이미 열려 있던 OTT 탭</strong>은 <kbd>F5</kbd>로 한 번 새로고침해야 새 스크립트가 적용됩니다.</p>
-          <p>새로고침 후에도 보이지 않는다면 브라우저 우측 상단 퍼즐 아이콘(확장프로그램) → <strong>OttSub</strong> 팝업에서 상단 전체 스위치가 켜져 있는지와 아래 <strong>플랫폼별 사용</strong>에서 해당 사이트가 켜져 있는지 확인해 주세요.</p>
+          <p class="short">이미 열려 있던 영상 페이지에서 <kbd>F5</kbd>를 눌러 새로고침하세요.</p>
+          <details class="more">
+            <summary>새로고침해도 안 보일 때</summary>
+            <div class="more-body">
+              <p>설치·업데이트 전에 열려 있던 탭에는 새 버전이 적용되지 않습니다. 새로고침 후에도 보이지 않으면 브라우저 오른쪽 위 퍼즐 아이콘 → <strong>OttSub</strong> 팝업에서 맨 위 전체 스위치와 <strong>플랫폼별 사용</strong>에서 해당 사이트가 켜져 있는지 확인하세요.</p>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-site-toggle" data-cat="install" data-keywords="끄기 특정 사이트 유튜브만 끄기 숨기기">
         <summary>유튜브에서는 끄고 넷플릭스에서만 쓰고 싶어요.</summary>
         <div class="faq-ans">
-          <p>가능합니다. 브라우저 툴바의 OttSub 아이콘을 열어 <strong>플랫폼별 사용</strong>에서 <code>Netflix</code>, <code>Disney+</code>, <code>YouTube</code>, <code>쿠팡플레이</code>를 각각 켜고 끌 수 있습니다.</p>
-          <p>끈 사이트에서는 OttSub 아이콘과 자막이 화면에서 완전히 사라집니다.</p>
+          <p class="short">가능합니다. OttSub 아이콘 → <strong>플랫폼별 사용</strong>에서 사이트마다 켜고 끌 수 있습니다. 끈 사이트에서는 아이콘과 자막이 모두 사라집니다.</p>
         </div>
       </details>
 
       <details class="faq-item" id="q-pwa-install" data-cat="install" data-keywords="모바일 앱 설치 PWA 홈 화면 아이콘 바로가기 아이폰 사파리 크롬 카톡 인앱">
         <summary>스마트폰 홈 화면에 앱처럼 설치하려면 어떻게 하나요?</summary>
         <div class="faq-ans">
-          <ul>
-            <li><strong>Android Chrome · PC Chrome/Edge</strong>: <a href="./study.html">모바일 복습</a>, <a href="./study.html#cards">카드 복습</a>, 또는 <a href="./index.html">홈</a>에 접속하면 상단·메인에 <strong>📲 앱 설치</strong> 버튼이 자동으로 뜹니다. 누르면 브라우저 설정 메뉴에 들어가지 않아도 홈 화면·바탕화면에 즉시 설치됩니다.</li>
-            <li><strong>iPhone / iPad (iOS Safari)</strong>: Apple 정책상 자동 설치 팝업이 지원되지 않으므로 Safari 하단 <strong>공유(□↑) → 홈 화면에 추가</strong>를 선택해 설치해 주세요.</li>
-            <li><strong>카카오톡·네이버·인스타그램 인앱 브라우저</strong>: 인앱 브라우저는 앱 설치와 세션 유지를 제한하므로, 우측 메뉴에서 <code>Chrome으로 열기</code> 또는 <code>Safari로 열기</code>를 선택한 뒤 설치·로그인하는 것을 권장합니다.</li>
-          </ul>
+          <p class="short">Android는 화면의 <strong>📲 앱 설치</strong> 버튼을, iPhone은 Safari의 <strong>공유(□↑) → 홈 화면에 추가</strong>를 누르세요.</p>
+          <details class="more">
+            <summary>기기별 설치 방법</summary>
+            <div class="more-body">
+              <ul>
+                <li><strong>Android Chrome · PC Chrome/Edge</strong>: <a href="./study.html">복습 페이지</a>나 <a href="./index.html">홈</a>에 접속하면 <strong>📲 앱 설치</strong> 버튼이 나타납니다. 누르면 바로 홈 화면·바탕화면에 설치됩니다.</li>
+                <li><strong>iPhone / iPad (Safari)</strong>: Apple 정책상 자동 설치 버튼이 지원되지 않으므로 Safari 하단 <strong>공유(□↑) → 홈 화면에 추가</strong>를 선택하세요.</li>
+                <li><strong>카카오톡·네이버·인스타그램 앱 안의 브라우저</strong>: 앱 설치와 로그인 유지가 제한되므로 메뉴에서 <code>Chrome으로 열기</code> 또는 <code>Safari로 열기</code>를 선택한 뒤 설치·로그인하세요.</li>
+              </ul>
+            </div>
+          </details>
         </div>
       </details>
     </div>
@@ -677,56 +729,81 @@
       <details class="faq-item" id="q-no-subtitle" data-cat="playback" data-keywords="자막 안나옴 트랙 다시 감지 언어 잘못됨 srt vtt 로컬">
         <summary>자막이 화면에 안 나오거나 다른 언어 자막이 잡혀요.</summary>
         <div class="faq-ans">
-          <ol>
-            <li>먼저 영상 자체 플레이어 설정에서 자막(CC) 트랙이 존재하는지 확인해 주세요.</li>
-            <li>영상 우측 상단 <strong>OttSub 아이콘</strong>을 열어 <strong>주/보조 자막 트랙</strong>을 직접 선택하거나 <strong>트랙 다시 감지</strong> 버튼을 눌러 보세요.</li>
-            <li>자주 보는 언어가 있다면 툴바 팝업의 <strong>선호 주 자막 언어</strong>를 <code>자동 감지</code> 대신 해당 언어로 지정해 두면 더 정확합니다.</li>
-            <li>영상에 원하는 자막이 없다면 패널 하단에서 보유 중인 로컬 자막 파일(<code>.srt</code>, <code>.vtt</code>)을 직접 불러올 수도 있습니다.</li>
-          </ol>
+          <p class="short">영상 오른쪽 위 <strong>OttSub 아이콘</strong>을 열고 <strong>트랙 다시 감지</strong>를 누르거나, 원하는 자막 트랙을 직접 고르세요.</p>
+          <details class="more">
+            <summary>순서대로 확인하기</summary>
+            <div class="more-body">
+              <ol>
+                <li>영상 플레이어의 자막(CC) 메뉴에 해당 언어 자막이 있는지 확인합니다.</li>
+                <li>영상 오른쪽 위 OttSub 패널에서 <strong>주/보조 자막 트랙</strong>을 직접 선택하거나 <strong>트랙 다시 감지</strong>를 누릅니다.</li>
+                <li>자주 보는 언어가 있다면 툴바 팝업의 <strong>선호 주 자막 언어</strong>를 <code>자동 감지</code> 대신 그 언어로 지정합니다.</li>
+                <li>영상에 원하는 자막이 없으면 패널 하단에서 자막 파일(<code>.srt</code>, <code>.vtt</code>)을 직접 불러옵니다.</li>
+              </ol>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-sync" data-cat="playback" data-keywords="싱크 타이밍 빠름 느림 어긋남 밀림 0.2s 0.5s">
         <summary>자막 타이밍(싱크)이 소리보다 빠르거나 느려요.</summary>
         <div class="faq-ans">
-          <p>영상 우측 상단 OttSub 패널의 <strong>싱크 미세조정</strong>(<code>-0.5s</code> / <code>-0.2s</code> / <code>+0.2s</code> / <code>+0.5s</code>) 버튼을 눌러 현재 영상 자막 타이밍을 즉시 맞출 수 있습니다.</p>
-          <p>로컬 자막(<code>.srt</code>/<code>.vtt</code>)을 불러온 경우에도 동일하게 실시간으로 오프셋을 조정할 수 있습니다.</p>
+          <p class="short">영상 오른쪽 위 OttSub 패널의 <strong>싱크 조절</strong> 버튼(<code>-0.5s</code> / <code>-0.2s</code> / <code>+0.2s</code> / <code>+0.5s</code>)으로 바로 맞출 수 있습니다. 직접 불러온 자막 파일도 같은 방법으로 조절됩니다.</p>
         </div>
       </details>
 
       <details class="faq-item" id="q-auto-translate" data-cat="playback" data-keywords="한국어 자막 없음 자동번역 보조자막 H">
         <summary>영상에 한국어 자막이 없으면 보조 자막은 어떻게 표시되나요?</summary>
         <div class="faq-ans">
-          <p>한국어 자막 트랙이 없는 영상에서는 OttSub이 원어 자막을 <strong>자동으로 번역해 한국어 보조 자막으로 채워 줍니다</strong>.</p>
-          <p>기본값은 무료인 Google 번역을 사용하며, 원하면 팝업의 번역 엔진 설정에서 <code>자막 자동번역에도 AI 사용 (여러 줄 묶음 번역)</code> 옵션을 켜서 한 번에 25줄씩 문맥을 묶어 번역할 수도 있습니다.</p>
+          <p class="short">원어 자막을 <strong>자동으로 번역해</strong> 한국어 자막으로 채워 줍니다. 기본은 무료 Google 번역입니다.</p>
+          <details class="more">
+            <summary>AI로 번역하기</summary>
+            <div class="more-body">
+              <p>팝업의 번역 엔진 설정에서 <code>자막 자동번역에도 AI 사용 (여러 줄 묶음 번역)</code>을 켜면 25줄씩 문맥을 묶어 Gemini/DeepL로 번역합니다. API 사용량이 늘어나므로 기본값은 꺼짐입니다.</p>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-shortcuts" data-cat="playback" data-keywords="단축키 A S D P H B 대괄호 검색창 입력">
         <summary>단축키(A/S/D, P, H, B, [ / ] / \)가 안 먹을 때가 있어요.</summary>
         <div class="faq-ans">
-          <ul>
-            <li><strong>입력창 포커스 중</strong>: YouTube 검색창, 댓글 입력칸, 대본 사이드바 검색창에 커서가 들어가 있을 때는 타이핑을 방해하지 않도록 단축키가 자동으로 비활성화됩니다. 영상 빈 곳을 한 번 클릭한 뒤 눌러 주세요.</li>
-            <li><strong>한/영 키 상태</strong>: OttSub은 물리 키 위치(<code>KeyA</code>, <code>KeyS</code> 등) 기준으로 동작하므로 한글 입력 상태에서도 바로 작동합니다.</li>
-            <li><strong>PiP 창 사용 중</strong>: 분리 자막 창(PiP)에서는 <kbd>Space</kbd>(재생/일시정지)와 <kbd>←</kbd>/<kbd>→</kbd>(5초 이동)도 지원됩니다.</li>
-          </ul>
-          <p><a href="./manual.html#shortcuts">사용 설명서 단축키 표 자세히 보기 →</a></p>
+          <p class="short">검색창이나 댓글 칸처럼 <strong>글자 입력 칸에 커서가 있으면</strong> 단축키가 꺼집니다. 영상 빈 곳을 한 번 클릭한 뒤 다시 눌러 보세요.</p>
+          <details class="more">
+            <summary>그 밖의 경우</summary>
+            <div class="more-body">
+              <ul>
+                <li><strong>한/영 상태</strong>: 키 위치를 기준으로 동작하므로 한글 입력 상태에서도 작동합니다.</li>
+                <li><strong>분리 자막 창(PiP)</strong>: <kbd>Space</kbd>(재생/일시정지)와 <kbd>←</kbd>/<kbd>→</kbd>(5초 이동)도 쓸 수 있습니다.</li>
+              </ul>
+              <p><a href="./manual.html#shortcuts">사용 설명서 단축키 표 보기 →</a></p>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-speed" data-cat="playback" data-keywords="배속 속도 0.25 3.0 음정 광고 1.0x">
         <summary>배속 조절은 어디까지 되나요? 광고 구간에서 배속이 풀리나요?</summary>
         <div class="faq-ans">
-          <p><code>0.25x ~ 3.0x</code> 범위에서 <kbd>[</kbd> / <kbd>]</kbd> 키로 <code>0.1x</code> 단위 미세 조절, <kbd>\</kbd> 키로 <code>1.0x</code> 초기화를 할 수 있으며 음정(피치)이 유지됩니다. (팝업에서 <code>0.5x ~ 1.5x</code> 프리셋 원클릭 가능)</p>
-          <p>또한 재생 에러를 막기 위해 광고가 재생되는 동안에는 배속이 자동으로 <code>1.0x</code>로 안전하게 보호되고, 광고가 끝나면 설정한 속도로 복원됩니다.</p>
+          <p class="short"><code>0.25x ~ 3.0x</code>까지 조절됩니다(<kbd>[</kbd> 느리게 · <kbd>]</kbd> 빠르게 · <kbd>\</kbd> 원래 속도). 광고 중에는 자동으로 <code>1.0x</code>가 되고, 광고가 끝나면 원래 속도로 돌아옵니다.</p>
+          <details class="more">
+            <summary>자세히 보기</summary>
+            <div class="more-body">
+              <p>키를 누를 때마다 <code>0.1x</code>씩 바뀌며, 목소리 높낮이(음정)는 유지됩니다. 팝업에서는 <code>0.5x ~ 1.5x</code> 버튼으로 한 번에 바꿀 수 있습니다. 광고 중 배속을 막는 것은 재생 오류를 피하기 위해서입니다.</p>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-overlap" data-cat="playback" data-keywords="원본 자막 겹침 두개 이중 화면자막숨김">
         <summary>OTT 자체 자막과 OttSub 자막이 화면에 겹쳐서 두 번 나와요.</summary>
         <div class="faq-ans">
-          <p>OttSub은 자체 자막 위에 이중 자막을 띄우기 때문에, 플랫폼 기본 자막(예: 유튜브 CC 버튼, 넷플릭스 자막 메뉴)이 켜져 있으면 둘이 겹쳐 보일 수 있습니다.</p>
-          <p>이럴 때는 대본 사이드바 상단 또는 설정 패널의 <strong>화면 자막 숨김</strong> 토글을 활용하거나, OTT 플레이어 자체 자막 표시를 조정해 보세요.</p>
+          <p class="short">영상 사이트의 기본 자막(유튜브 CC 버튼, 넷플릭스 자막 메뉴 등)을 끄세요.</p>
+          <details class="more">
+            <summary>자세히 보기</summary>
+            <div class="more-body">
+              <p>OttSub은 자체 자막을 따로 띄우기 때문에 사이트 기본 자막이 켜져 있으면 두 번 보일 수 있습니다. 대본 사이드바만 보며 공부할 때는 <strong>화면 자막 숨김</strong> 토글로 OttSub 자막을 끌 수도 있습니다.</p>
+            </div>
+          </details>
         </div>
       </details>
     </div>
@@ -738,54 +815,84 @@
       <details class="faq-item" id="q-need-gemini" data-cat="dict-ai" data-keywords="Google Gemini 차이 API 키 꼭 필요 중국어 일본어 내장 사전">
         <summary>Gemini API 키가 없으면 단어 뜻 품질이 떨어지나요?</summary>
         <div class="faq-ans">
-          <p>아니요, <strong>Google 기본 상태에서도 충분한 학습 품질</strong>을 제공합니다. 특히 중국어와 일본어는 Google 무료 번역의 어색한 직역을 피하기 위해 고빈도 어휘 <strong>내장 사전(중국어 약 3.3만 단어 · 일본어 약 2.5만 단어)</strong>과 <strong>조사·허사 문법 사전</strong>을 확장프로그램 안에 직접 탑재해 네트워크 지연 없이 바로 뜻을 보여줍니다.</p>
-          <p>다만 문맥에 따른 <strong><code>✨ 문장 해설</code>(의역·직역·문법·말투)</strong>, <strong><code>🎯 유의어·예문</code></strong>, 단어장 <strong><code>AI 뜻 보강</code></strong>, <strong><code>AI 복습 퀴즈</code></strong> 기능까지 쓰고 싶으실 때만 무료 Gemini API 키를 연결하시면 됩니다.</p>
+          <p class="short">아니요. 키가 없어도 단어 뜻은 충분히 정확합니다. Gemini 키는 <strong>문장 해설 같은 AI 기능</strong>이 필요할 때만 연결하면 됩니다.</p>
+          <details class="more">
+            <summary>키 없이도 정확한 이유 · AI 기능 목록</summary>
+            <div class="more-body">
+              <p>중국어와 일본어는 Google 번역의 어색한 직역을 피하기 위해 <strong>내장 사전(중국어 약 3.3만 · 일본어 약 2.5만 단어)</strong>과 <strong>조사·허사 문법 사전</strong>을 확장 프로그램 안에 넣어 두었습니다. 그래서 인터넷 지연 없이 바로 뜻이 나옵니다.</p>
+              <p>Gemini 키를 연결하면 <code>✨ 문장 해설</code>(의역·직역·문법·말투), <code>🎯 유의어·예문</code>, 단어장 <code>AI 뜻 보강</code>, <code>AI 복습 퀴즈</code>를 추가로 쓸 수 있습니다.</p>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-gemini-limit" data-cat="dict-ai" data-keywords="429 한도 초과 과금 요금 무료 몇시간 초기화 17:00 16:00 태평양 시간">
         <summary>Gemini API 무료 한도는 어느 정도이고, 한도 초과(429)가 뜨면 언제 다시 쓸 수 있나요?</summary>
         <div class="faq-ans">
-          <p>Google AI Studio 무료 티어는 Flash 계열 기준 대략 <strong>분당 약 10~15회(RPM), 하루 수백~약 1,000회 내외(RPD)</strong>가 제공되며, 결제 카드를 등록하지 않았다면 한도를 넘겨도 <strong>절대 요금이 청구되지 않습니다</strong>.</p>
-          <ul>
-            <li><strong>분당 한도에 걸린 경우</strong>: 보통 <strong>수십 초 ~ 최대 1분 뒤</strong> 바로 해제됩니다. 화면에도 <code>한도초과 · 약 24초 후</code>처럼 남은 대기 시간이 표시됩니다.</li>
-            <li><strong>일일 한도에 걸린 경우</strong>: Google 기준 <strong>태평양 시간 자정(00:00 PT)</strong>, 즉 <strong>한국시간 매일 오후 5시(17:00)</strong>(미국 서머타임 기간 3월 중순~11월 초에는 <strong>오후 4시(16:00)</strong>)에 일괄 초기화됩니다.
-              <br />예시: <strong>밤 11시</strong>에 한도에 걸리면 다음 날 오후 5시까지 <strong>약 18시간 뒤</strong>, <strong>오후 2시</strong>에 걸리면 당일 오후 5시까지 <strong>약 3시간 뒤</strong>부터 다시 사용 가능합니다. 화면에도 <code>일일 한도초과 · 오늘 17:00 초기화</code>처럼 안내됩니다.</li>
-          </ul>
-          <p>한도가 풀리기 전까지는 영상 학습이 끊기지 않도록 자동으로 Google 무료 번역으로 전환됩니다. 정확한 내 계정 실시간 사용량은 <a href="https://aistudio.google.com/usage" target="_blank" rel="noopener noreferrer">Google AI Studio 사용량 페이지 ↗</a>에서 확인할 수 있습니다.</p>
+          <p class="short">분당 한도는 <strong>1분 안에</strong> 풀리고, 하루 한도는 <strong>한국시간 매일 오후 5시</strong>(서머타임 기간 오후 4시)에 초기화됩니다. 결제 카드를 등록하지 않았다면 요금은 청구되지 않습니다.</p>
+          <details class="more">
+            <summary>한도 수치와 예시</summary>
+            <div class="more-body">
+              <p>Google AI Studio 무료 키는 대략 <strong>분당 10~15회, 하루 수백~1,000회 정도</strong>를 쓸 수 있습니다(모델과 Google 정책에 따라 달라집니다).</p>
+              <ul>
+                <li><strong>분당 한도</strong>: 보통 수십 초~1분 뒤 풀리며, 화면에 <code>한도초과 · 약 24초 후</code>처럼 남은 시간이 표시됩니다.</li>
+                <li><strong>하루 한도</strong>: 미국 태평양 시간 자정에 초기화되며, 한국시간으로 오후 5시(3월 중순~11월 초에는 오후 4시)입니다. 예를 들어 밤 11시에 다 쓰면 약 18시간 뒤, 오후 2시에 다 쓰면 약 3시간 뒤에 다시 쓸 수 있습니다.</li>
+              </ul>
+              <p>한도가 풀리기 전까지는 자동으로 Google 무료 번역으로 바뀌어 학습이 끊기지 않습니다. 내 사용량은 <a href="https://aistudio.google.com/usage" target="_blank" rel="noopener noreferrer">Google AI Studio 사용량 페이지 ↗</a>에서 확인할 수 있습니다.</p>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-token-saver" data-cat="dict-ai" data-keywords="토큰 절약 모드 묶음 번역 한도 아끼기 추천 설정">
         <summary>Gemini API 무료 한도를 최대한 아끼면서 오래 쓰는 추천 설정은 뭔가요?</summary>
         <div class="faq-ans">
-          <ol>
-            <li>팝업 → <strong>번역 엔진 설정</strong>에서 <strong><code>토큰 절약 모드 (클릭 시에만 API 번역)</code></strong>를 켜세요. 평소 호버는 Google/내장 사전(토큰 0)으로 보고, 꼭 필요한 단어만 <code>✨ Gemini 번역</code> 버튼을 눌러 토큰을 쓰게 됩니다.</li>
-            <li>아래 <strong><code>자막 자동번역에도 AI 사용 (여러 줄 묶음 번역)</code></strong>은 <strong>꺼짐(OFF)</strong> 상태(기본값)로 두세요.</li>
-          </ol>
+          <p class="short">팝업 → 번역 엔진 설정에서 <strong>토큰 절약 모드는 켜고</strong>, <strong>자막 자동번역에도 AI 사용은 끈 채로</strong>(기본값) 두세요.</p>
+          <details class="more">
+            <summary>왜 이렇게 설정하나요?</summary>
+            <div class="more-body">
+              <p>토큰 절약 모드를 켜면 평소에는 Google 번역·내장 사전으로 뜻을 보여 주고(사용량 0), <code>✨ Gemini 번역</code> 버튼을 누른 단어만 API를 씁니다. 자막 전체를 AI로 번역하는 옵션은 사용량을 많이 쓰므로 꺼 두는 것이 좋습니다.</p>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-hanja" data-cat="dict-ai" data-keywords="한자음 한국 한자음 중국어 일본어 신자체 병음 성조">
         <summary>중국어·일본어 단어 옆에 한글로 적힌 한자음은 무엇인가요?</summary>
         <div class="faq-ans">
-          <p>한국어 한자음 표기 기능입니다(예: 중국어 <code>学习 → 학습</code>, 일본어 <code>約束 → 약속</code>, 신자체 <code>経済 → 경제</code>). 한국어와 한자 뿌리가 같은 어휘를 직관적으로 외울 수 있도록 돕습니다.</p>
-          <p>조사·허사(예: <code>了</code>)나 한자 음과 뜻이 완전히 다른 일본어 당자어(<code>今日</code>, <code>流石</code> 등)에서는 헷갈리지 않도록 자동으로 생략됩니다.</p>
+          <p class="short">한자를 우리말로 읽은 음입니다(예: <code>学习 → 학습</code>, <code>約束 → 약속</code>). 한국어와 뿌리가 같은 단어를 쉽게 외우도록 돕습니다.</p>
+          <details class="more">
+            <summary>표시되지 않는 경우</summary>
+            <div class="more-body">
+              <p>조사·허사(예: <code>了</code>)나, 한자 읽기와 뜻이 전혀 다른 일본어 단어(<code>今日</code>, <code>流石</code> 등)에서는 헷갈리지 않도록 표시하지 않습니다. 일본어 신자체(<code>経済 → 경제</code>)도 지원합니다.</p>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-chips" data-cat="dict-ai" data-keywords="뜻 시안 칩 다성어 병음 선택 문맥 일치">
         <summary>단어 뜻이 여러 개 칩으로 뜨는데 바꿀 수 있나요? 다성어 발음은요?</summary>
         <div class="faq-ans">
-          <p>네. OttSub은 자막의 한국어 문맥과 일치하는 뜻을 우선 선택해 주고, 다른 뜻 후보도 클릭 가능한 칩으로 함께 보여줍니다. 원하는 뜻 칩을 클릭하면 즉시 그 뜻으로 바뀌고 기억해 두며, 이미 단어장에 저장한 단어라면 단어장 뜻도 함께 갱신됩니다.</p>
-          <p>중국어 다성어(예: <code>乐 lè / yuè</code>) 역시 발음 칩을 클릭해 상황에 맞는 성조·병음을 고를 수 있습니다.</p>
+          <p class="short">네. 원하는 뜻 칩을 클릭하면 그 뜻으로 바뀌고, 다음에도 그 뜻이 먼저 나옵니다.</p>
+          <details class="more">
+            <summary>자세히 보기</summary>
+            <div class="more-body">
+              <p>OttSub은 자막의 한국어 문맥과 맞는 뜻을 먼저 골라 주고, 다른 후보도 칩으로 보여 줍니다. 이미 저장한 단어라면 단어장의 뜻도 함께 바뀝니다. 중국어 다성어(예: <code>乐 lè / yuè</code>)도 발음 칩을 눌러 상황에 맞는 발음을 고를 수 있습니다.</p>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-ja-deinflect" data-cat="dict-ai" data-keywords="일본어 활용형 원형 복원 테루 知ってる 食べちゃった">
         <summary>일본어 동사가 '~고 있다(てる)'나 과거·부정형으로 변형되어 있을 때도 사전이 나오나요?</summary>
         <div class="faq-ans">
-          <p>네. 일본어 어절 병합기와 활용형 원형 복원기가 <code>知ってる → 知る</code>, <code>食べちゃった → 食べる</code>, <code>行きました → 行く</code>, <code>高かった → 高い</code>처럼 원래 기본형을 자동으로 역추적해 내장 일한 사전의 뜻과 히라가나 읽기, 원형 정보를 함께 보여줍니다.</p>
+          <p class="short">네. 바뀐 모양을 기본형으로 되돌려 사전 뜻을 찾아 줍니다(예: <code>知ってる → 知る</code>, <code>食べちゃった → 食べる</code>).</p>
+          <details class="more">
+            <summary>자세히 보기</summary>
+            <div class="more-body">
+              <p><code>行きました → 行く</code>, <code>高かった → 高い</code>처럼 과거·정중·부정형도 기본형으로 찾으며, 내장 일한 사전의 뜻과 히라가나 읽기, 기본형 정보를 함께 보여 줍니다.</p>
+            </div>
+          </details>
         </div>
       </details>
     </div>
@@ -797,24 +904,40 @@
       <details class="faq-item" id="q-pip-f5" data-cat="layout" data-keywords="PiP 분리 자막 창 새로고침 F5 위치 크기 복원">
         <summary>분리 자막 창(PiP)을 띄운 상태에서 F5 새로고침을 하면 닫히고 위치도 바뀌나요?</summary>
         <div class="faq-ans">
-          <p>브라우저 보안 정책(사용자 제스처 필수) 때문에 페이지를 새로고침하면 기존 PiP 창은 한 번 닫힙니다. 하지만 새로고침 직후 영상 상단에 <strong><code>↗ 분리 자막 창(PiP) 다시 열기</code></strong> 버튼이 자동으로 뜹니다.</p>
-          <p>이 버튼을 클릭하면 같은 탭에서 <strong>직전에 옮겨 두었던 창 위치와 크기 그대로</strong> 복원됩니다.</p>
+          <p class="short">창은 한 번 닫히지만, 영상 위에 뜨는 <strong>↗ 분리 자막 창(PiP) 다시 열기</strong> 버튼을 누르면 <strong>원래 위치와 크기 그대로</strong> 다시 열립니다.</p>
+          <details class="more">
+            <summary>왜 닫히나요?</summary>
+            <div class="more-body">
+              <p>브라우저 보안 정책상 PiP 창은 사용자가 직접 클릭해야만 열 수 있어서, 새로고침하면 자동으로 다시 열 수 없습니다. 그래서 새로고침 직후 다시 열기 버튼을 보여 줍니다.</p>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-pip-hide" data-cat="layout" data-keywords="PiP 영상 위 자막 중복 숨김">
         <summary>분리 자막 창(PiP)을 열면 영상 위 자막은 자동으로 숨겨지나요?</summary>
         <div class="faq-ans">
-          <p>네. 분리 자막 창(PiP)을 열면 영상 위 기본 자막은 중복되지 않도록 자동으로 숨겨지고, PiP 창을 닫으면 영상 위 자막이 다시 나타납니다.</p>
-          <p>우측 대본 사이드바만 보면서 학습할 때는 사이드바 상단 <strong>화면 자막 숨김</strong> 토글로 영상 위 자막을 끄실 수 있습니다.</p>
+          <p class="short">네. PiP 창을 열면 영상 위 자막은 자동으로 숨겨지고, 창을 닫으면 다시 나타납니다.</p>
+          <details class="more">
+            <summary>대본 사이드바만 볼 때</summary>
+            <div class="more-body">
+              <p>오른쪽 대본 사이드바만 보며 공부할 때는 사이드바 위쪽 <strong>화면 자막 숨김</strong> 토글로 영상 위 자막을 끌 수 있습니다.</p>
+            </div>
+          </details>
         </div>
       </details>
 
-      <details class="faq-item" id="q-pip-ai" data-cat="layout" data-keywords="PiP 문장해설 유의어 예문 3단 배치">
+      <details class="faq-item" id="q-pip-ai" data-cat="layout" data-keywords="PiP 문장해설 유의어 예문 3단 배치 재생 시간 남은 시간">
         <summary>분리 자막 창(PiP)에서도 Gemini 문장 해설이나 유의어·예문을 볼 수 있나요?</summary>
         <div class="faq-ans">
-          <p>네, 모두 동일하게 지원됩니다. PiP 하단은 좌(<code>듣기</code> · <code>☆ 저장</code>) / 중(단어 뜻 시안 + <code>✨ Gemini</code> · <code>🎯 유의어·예문</code>) / 우(<code>☆ 문장 B</code> · <code>✨ 문장해설</code>) 3단 구조로 배치되어 있으며, AI 해설을 읽는 동안에는 호버 일시정지가 유지됩니다.</p>
-          <p><a href="./manual.html#layouts">시청 모드 및 PiP 배치도 보기 →</a></p>
+          <p class="short">네, 영상 위 자막과 똑같이 쓸 수 있습니다. 창 위쪽에는 재생 시간과 남은 시간도 표시됩니다.</p>
+          <details class="more">
+            <summary>PiP 창 구성</summary>
+            <div class="more-body">
+              <p>PiP 아래쪽은 왼쪽(<code>듣기</code> · <code>☆ 저장</code>) / 가운데(단어 뜻 + <code>✨ Gemini</code> · <code>🎯 유의어·예문</code>) / 오른쪽(<code>☆ 문장 B</code> · <code>✨ 문장해설</code>) 3칸으로 나뉩니다. AI 해설을 읽는 동안에는 영상이 멈춘 상태로 유지됩니다.</p>
+              <p><a href="./manual.html#layouts">사용 설명서에서 PiP 배치도 보기 →</a></p>
+            </div>
+          </details>
         </div>
       </details>
     </div>
@@ -826,98 +949,140 @@
       <details class="faq-item" id="q-vocab-vs-note" data-cat="vocab" data-keywords="단어장 표현 노트 차이 저장 B 버튼">
         <summary>단어장과 표현 노트는 어떻게 다른가요?</summary>
         <div class="faq-ans">
-          <ul>
-            <li><strong>단어장</strong>: 자막 속 <strong>개별 단어</strong>를 클릭해 발음·사전 뜻·예문과 함께 모으는 공간입니다. SRS 복습(<code>다시/좋음/쉬움</code>), 연속 듣기, 로컬 퀴즈(4지선다·받아쓰기), AI 뜻 보강/퀴즈를 지원합니다.</li>
-            <li><strong>표현 노트</strong>: 통째로 외우고 싶은 <strong>문장(대사)</strong>을 <kbd>B</kbd> 키, <code>☆</code> 버튼, 또는 대본 사이드바에서 저장하는 공간입니다. 작품명·회차·타임스탬프·원본 링크가 함께 기록되며, 원문/뜻 가리기와 AI 문장 해설 펼치기를 지원합니다.</li>
-          </ul>
+          <p class="short"><strong>단어장</strong>은 단어 하나씩, <strong>표현 노트</strong>는 문장(대사) 통째로 모으는 곳입니다.</p>
+          <details class="more">
+            <summary>저장 방법과 기능 차이</summary>
+            <div class="more-body">
+              <ul>
+                <li><strong>단어장</strong>: 자막 속 단어를 클릭해 발음·뜻·예문과 함께 저장합니다. 카드 복습, 연속 듣기, 6종 퀴즈, AI 뜻 보강을 쓸 수 있습니다.</li>
+                <li><strong>표현 노트</strong>: <kbd>B</kbd> 키, <code>☆</code> 버튼, 대본 사이드바로 문장을 저장합니다. 작품명·회차·재생 시간·원본 링크가 함께 기록되며, 원문/뜻 가리기와 AI 문장 해설을 쓸 수 있습니다.</li>
+              </ul>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-cloud-merge" data-cat="vocab" data-keywords="로그인 클라우드 동기화 로컬 기존 단어 사라짐 병합">
         <summary>비로그인으로 모은 단어들이 나중에 Google/이메일 로그인을 하면 사라지나요?</summary>
         <div class="faq-ans">
-          <p>아니요, 사라지지 않습니다. 비로그인 상태에서 브라우저 로컬에 모아둔 단어장과 표현 노트는 추후 팝업 상단 <strong>클라우드 계정 · 동기화</strong>에서 로그인하는 순간 기존 클라우드 데이터와 <strong>자동으로 병합</strong>됩니다.</p>
+          <p class="short">사라지지 않습니다. 로그인하는 순간 지금까지 모은 단어와 클라우드 데이터가 <strong>자동으로 합쳐집니다</strong>.</p>
         </div>
       </details>
 
       <details class="faq-item" id="q-json-backup" data-cat="vocab" data-keywords="백업 불러오기 JSON 다른 PC 덮어쓰기">
         <summary>다른 PC에서 JSON 백업을 불러오면 지금 PC의 단어가 덮어써지나요?</summary>
         <div class="faq-ans">
-          <p>덮어쓰지 않습니다. <code>데이터 관리 ▾</code> → <strong><code>불러오기 (.json)</code></strong>는 기존에 저장된 단어와 표현 노트를 보존한 상태에서 파일 안의 새로운 항목만 안전하게 합쳐 줍니다.</p>
+          <p class="short">덮어쓰지 않습니다. 기존 단어는 그대로 두고 <strong>파일에 있는 새 항목만 추가</strong>됩니다(<code>데이터 관리 ▾</code> → <code>불러오기 (.json)</code>).</p>
         </div>
       </details>
 
       <details class="faq-item" id="q-anki" data-cat="vocab" data-keywords="Anki 안키 tsv CSV 내보내기 에디터 2.1.54">
         <summary>Anki로 단어장을 옮기려면 어떻게 해야 하나요?</summary>
         <div class="faq-ans">
-          <p>단어장 페이지의 <strong><code>데이터 관리 ▾</code> → <code>Anki (.tsv) 내보내기</code></strong>로 파일을 내려받은 뒤, Anki(2.1.54 이상)의 <strong>파일 → 가져오기</strong>로 불러오면 단어·발음·한국어 뜻·사전 정의·원문/번역 예문·태그가 필드에 맞춰 자동으로 들어갑니다.</p>
-          <p>카드 템플릿을 바로 손보고 싶다면 <a href="https://yhj9619.github.io/MechaWanzi/anki/ottSubEditor.html" target="_blank" rel="noopener noreferrer">OttSub 전용 Anki 에디터 ↗</a>를 함께 사용해 보세요.</p>
+          <p class="short">단어장의 <code>데이터 관리 ▾</code> → <code>Anki (.tsv) 내보내기</code>로 파일을 받은 뒤, Anki에서 <strong>파일 → 가져오기</strong>로 불러오세요.</p>
+          <details class="more">
+            <summary>자세히 보기</summary>
+            <div class="more-body">
+              <p>Anki 2.1.54 이상에서 단어·발음·한국어 뜻·사전 정의·예문·태그가 각 필드에 자동으로 들어갑니다. 카드 디자인을 바로 손보려면 <a href="https://yhj9619.github.io/MechaWanzi/anki/ottSubEditor.html" target="_blank" rel="noopener noreferrer">OttSub 전용 Anki 에디터 ↗</a>를 함께 사용해 보세요.</p>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-cards-daily-limit" data-cat="vocab" data-keywords="오늘의 복습 기준 학습량 신규 한도 복습 한도 20장 100장 더 공부하기">
         <summary>카드 복습의 '오늘의 복습 (SRS)'은 어떤 기준이며, 하루 학습량을 조절할 수 있나요?</summary>
         <div class="faq-ans">
-          <p><code>✓ 외움</code> 표시가 되지 않은 카드 중 <strong>복습 기한(<code>dueAt</code>)이 지난 복습 카드</strong>를 먼저 출제하고, 남은 한도만큼 <strong>신규 카드</strong>를 합쳐 오늘의 큐를 만듭니다.</p>
-          <ul>
-            <li>기본 한도는 <strong>하루 신규 20장 · 최대 복습 100장</strong>이며, <a href="./settings.html"><strong>설정 (settings.html)</strong></a>에서 10~200장 또는 <strong>제한 없음</strong>으로 바꿀 수 있습니다.</li>
-            <li>오늘 목표를 모두 끝낸 뒤에도 더 공부하고 싶다면 완료 화면의 <strong>+10장 더 공부하기</strong> 버튼을 누르면 즉시 10장이 추가됩니다.</li>
-          </ul>
+          <p class="short"><strong>복습할 때가 된 카드</strong>를 먼저 보여 주고, 남은 양만큼 새 카드를 섞습니다. 하루 양은 <a href="./settings.html">설정</a>에서 바꿀 수 있습니다.</p>
+          <details class="more">
+            <summary>기본 한도와 더 공부하기</summary>
+            <div class="more-body">
+              <ul>
+                <li><code>✓ 외움</code> 표시를 하지 않은 카드만 나옵니다.</li>
+                <li>기본은 <strong>하루 새 카드 20장 · 복습 최대 100장</strong>이며, 설정에서 10~200장 또는 <strong>제한 없음</strong>으로 바꿀 수 있습니다.</li>
+                <li>오늘 목표를 다 끝낸 뒤에는 완료 화면의 <strong>+10장 더 공부하기</strong>로 10장씩 이어서 할 수 있습니다.</li>
+              </ul>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-cards-direction-srs" data-cat="vocab" data-keywords="학습 방향 외국어 한국어 자막 문맥 역방향 SRS 따로">
         <summary>'외국어 → 한국어'와 '한국어 → 외국어' 방향을 바꿔 공부하면 복습 기록이 섞이나요?</summary>
         <div class="faq-ans">
-          <p>섞이지 않습니다. <a href="./study.html#cards">카드 복습</a> 상단의 <strong><code>외국어 → 한국어</code> | <code>자막 문맥 → 한국어</code> | <code>한국어 → 외국어</code></strong> 버튼을 누르면 즉시 방향을 전환해 연습할 수 있으며, <strong>인식용(<code>외→한</code>·<code>문맥→한</code>)</strong>과 <strong>말하기/회상용(<code>한→외</code>)</strong>의 간격 반복(SRS) 일정은 별도로 기록됩니다.</p>
+          <p class="short">섞이지 않습니다. 뜻을 떠올리는 방향과 외국어를 떠올리는 방향의 복습 일정은 <strong>따로 기록</strong>됩니다.</p>
+          <details class="more">
+            <summary>방향 바꾸는 방법</summary>
+            <div class="more-body">
+              <p><a href="./study.html#cards">카드 탭</a> 위쪽의 <code>외국어 → 한국어</code> | <code>자막 문맥 → 한국어</code> | <code>한국어 → 외국어</code> 버튼으로 바로 바꿀 수 있습니다. <code>외→한</code>과 <code>문맥→한</code>은 같은 일정을, <code>한→외</code>는 별도 일정을 씁니다.</p>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-cards-themes" data-cat="vocab" data-keywords="테마 21종 한지 단청 다크모드 성조 강조 예문 상자 설정">
         <summary>카드 테마(21종)와 글꼴·예문 스타일은 어디서 바꿀 수 있나요?</summary>
         <div class="faq-ans">
-          <p>복습 중에는 카드 화면이 깔끔하게 유지되도록 테마·상세 설정을 <a href="./settings.html"><strong>설정 페이지</strong></a>로 분리했습니다. 카드 화면 도구 모음의 <strong>⚙️ 설정</strong> 버튼이나 상단 <code>☰</code> 메뉴에서 바로 이동할 수 있습니다.</p>
-          <p>기본 테마 10종 + 한국 전통 테마 11종(한지·오방색·일월오봉도·단청·태극 등 <strong>총 21종</strong>), 글꼴·크기, 예문 속 단어 강조, 중국어 성조 색상, 자동 발음을 미리보기로 확인하며 바꿀 수 있고 로그인 상태에서는 클라우드에 자동 저장됩니다.</p>
+          <p class="short"><a href="./settings.html"><strong>설정 페이지</strong></a>의 카드 디자인 탭에서 바꿀 수 있습니다. 카드 화면의 <strong>⚙️ 설정</strong> 버튼이나 <code>☰</code> 메뉴로 이동하세요.</p>
+          <details class="more">
+            <summary>바꿀 수 있는 항목</summary>
+            <div class="more-body">
+              <p>기본 테마 10종 + 한국 전통 테마 11종(한지·오방색·일월오봉도·단청·태극 등, <strong>총 21종</strong>), 글꼴·크기, 예문 속 단어 강조, 중국어 성조 색상, 자동 발음을 미리보기로 확인하며 바꿀 수 있습니다. 로그인 상태에서는 클라우드에 자동 저장됩니다.</p>
+            </div>
+          </details>
         </div>
       </details>
 
-      <details class="faq-item" id="q-quiz-six-modes" data-cat="vocab" data-keywords="퀴즈 6종 4지선다 받아쓰기 말하기 짝 맞추기 문장 순서 AI 퀴즈 병음 가리기 외움 제외 글씨 크기">
+      <details class="faq-item" id="q-quiz-six-modes" data-cat="vocab" data-keywords="퀴즈 6종 4지선다 받아쓰기 말하기 짝 맞추기 문장 순서 AI 퀴즈 병음 가리기 외움 제외 글씨 크기 시작 스페이스">
         <summary>퀴즈는 어떤 모드가 있고, 이미 외운 단어는 제외되나요?</summary>
         <div class="faq-ans">
-          <p>PC 확장프로그램과 <a href="./study.html#quiz">모바일 복습 웹앱</a> 모두 <strong>6가지 복습 퀴즈</strong>를 지원하며, 상단에서 <code>📖 단어장</code> / <code>💬 표현 노트</code> 전환과 글씨 크기(<kbd>가-</kbd>/<kbd>100%</kbd>/<kbd>가+</kbd>) 조절이 가능합니다.</p>
-          <ul>
-            <li><strong>6종 모드</strong>: <code>📝 4지선다</code> · <code>⌨️ 받아쓰기</code> · <code>🎙️ 말하기(STT)</code> · <code>🃏 짝 맞추기(중국어 병음 가리기 포함)</code> · <code>🧩 문장 순서</code> · <code>✨ AI 퀴즈</code></li>
-            <li><strong>외움 항목 자동 제외</strong>: 모든 퀴즈는 기본적으로 <code>외움 ✓</code> 처리되지 않은 미암기 항목만 출제합니다. 외운 단어를 다시 테스트하고 싶을 때만 필터에서 <code>외움 ✓</code>을 선택해 주세요.</li>
-            <li><strong>완료 화면 1클릭 외움 처리</strong>: 세트 완료 후 결과 목록에서 바로 <code>외움</code> 버튼을 눌러 암기 완료 처리할 수 있습니다.</li>
-          </ul>
+          <p class="short">객관식, 받아쓰기, 말하기, 짝 맞추기, 문장 순서, AI 퀴즈 <strong>6가지</strong>가 있으며, <strong>외움 표시한 단어는 기본적으로 빠집니다</strong>.</p>
+          <details class="more">
+            <summary>모드별 설명 · 외운 단어 다시 풀기</summary>
+            <div class="more-body">
+              <ul>
+                <li><strong>6종 모드</strong>: <code>📝 4지선다</code> · <code>⌨️ 받아쓰기</code> · <code>🎙️ 말하기(음성 인식)</code> · <code>🃏 짝 맞추기</code> · <code>🧩 문장 순서</code> · <code>✨ AI 퀴즈</code>. PC 확장 프로그램과 <a href="./study.html#quiz">모바일 복습 페이지</a> 모두 같습니다.</li>
+                <li><strong>짝 맞추기</strong>: <strong>▶ 시작하기</strong>(PC는 <kbd>Space</kbd>)를 누르면 오른쪽 뜻이 열리고 시간이 재기 시작합니다. 중국어는 병음 가리기도 됩니다.</li>
+                <li><strong>외운 단어 다시 풀기</strong>: 필터에서 <code>외움 ✓</code>을 선택하면 됩니다.</li>
+                <li><strong>완료 화면</strong>: 결과 목록에서 바로 <code>외움</code> 처리하거나 <code>🔄 새 문제</code>를 풀 수 있습니다. 상단에서 단어장/표현 노트 전환과 글씨 크기(<kbd>가-</kbd>/<kbd>100%</kbd>/<kbd>가+</kbd>) 조절도 가능합니다.</li>
+              </ul>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-quiz-stt-mic" data-cat="vocab" data-keywords="말하기 STT 음성인식 마이크 iOS 홈화면 PWA 사파리 크롬 엣지">
         <summary>🎙️ 말하기(STT) 퀴즈가 작동하지 않거나 마이크 인식이 안 돼요.</summary>
         <div class="faq-ans">
-          <p>말하기 퀴즈는 브라우저의 음성 인식(Web Speech API)을 사용하므로 <strong>PC Chrome · Edge</strong> 또는 <strong>모바일 Chrome · Safari</strong> 환경에서 정상 작동하며, 첫 실행 시 <strong>마이크 권한 허용</strong>이 필요합니다.</p>
-          <ul>
-            <li><strong>iPhone/iPad 홈 화면 앱(PWA) 안내</strong>: iOS 정책상 홈 화면에 추가된 독립 웹앱 창에서는 음성 인식이 제한될 수 있습니다. 이 경우 <strong>Safari 브라우저에서 직접 <a href="./study.html#quiz">study.html</a>을 열어</strong> 이용해 주세요.</li>
-          </ul>
+          <p class="short"><strong>마이크 권한을 허용</strong>했는지 확인하세요. Chrome · Edge · Safari에서 작동합니다.</p>
+          <details class="more">
+            <summary>iPhone 홈 화면 앱에서 안 될 때</summary>
+            <div class="more-body">
+              <p>말하기 퀴즈는 브라우저의 음성 인식 기능을 사용합니다. iOS에서는 홈 화면에 추가한 앱 창에서 음성 인식이 제한될 수 있으니, 이때는 <strong>Safari에서 직접 <a href="./study.html#quiz">복습 페이지</a>를 열어</strong> 이용하세요.</p>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-stats-wave" data-cat="vocab" data-keywords="학습 통계 물결 28일 잔디 히트맵 퀴즈 기록 스트릭 연속 동기화 AI 리포트">
         <summary>퀴즈를 풀면 학습 통계에 기록되나요? PC와 모바일이 동기화되나요?</summary>
         <div class="faq-ans">
-          <p>네! 6종 퀴즈 세트를 완료할 때마다 기록이 자동 저장되어 <strong>📊 학습 통계</strong> 탭에 반영되며, 로그인 상태에서는 <strong>PC 확장프로그램 ↔ 모바일 웹앱 간에 자동 동기화</strong>됩니다.</p>
-          <ul>
-            <li><strong>🌊 최근 28일 학습 물결</strong>: 새 단어를 저장한 날뿐 아니라 퀴즈를 푼 날도 파란 물결 셀로 채워져 연속 학습일(🔥 스트릭)을 이어갈 수 있습니다.</li>
-            <li><strong>🎯 퀴즈 학습 성과</strong>: 오늘 푼 문제 수, 누적 세트·문제 수, 평균 점수, 6종 모드별 성적(짝 맞추기 최고 시간 포함), 최근 10건의 풀이 기록을 확인할 수 있습니다.</li>
-          </ul>
+          <p class="short">네. 퀴즈를 끝낼 때마다 <strong>📊 학습 통계</strong>에 기록되고, 로그인 상태라면 PC와 휴대폰이 자동으로 맞춰집니다.</p>
+          <details class="more">
+            <summary>통계에서 볼 수 있는 것</summary>
+            <div class="more-body">
+              <ul>
+                <li><strong>🌊 최근 28일 학습 물결</strong>: 단어를 저장한 날과 퀴즈를 푼 날이 표시되며, 연속 학습일(🔥)을 이어갈 수 있습니다.</li>
+                <li><strong>🎯 퀴즈 학습 성과</strong>: 오늘 푼 문제 수, 누적 기록, 평균 점수, 모드별 성적(짝 맞추기 최고 기록 포함), 최근 10건의 기록을 볼 수 있습니다.</li>
+              </ul>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-global-dark-mode" data-cat="vocab" data-keywords="다크모드 야간모드 검정 어두운 테마 달 버튼">
         <summary>모바일 웹앱에서 다크 모드는 어디서 켜고 끌 수 있나요?</summary>
         <div class="faq-ans">
-          <p>모바일 복습 웹앱(<a href="./study.html">단어장·퀴즈·통계</a>, <a href="./study.html#cards">카드 복습</a>, <a href="./settings.html">설정</a>) 상단 헤더 우측의 <strong><code>🌙</code> / <code>☀️</code> 버튼</strong>을 누르면 전체 화면에 다크 모드가 즉시 적용되며, 로그인 시 기기 간에도 유지됩니다.</p>
+          <p class="short"><a href="./study.html">복습 페이지</a>와 <a href="./settings.html">설정 페이지</a> 위쪽 오른편의 <strong><code>🌙</code> / <code>☀️</code> 버튼</strong>을 누르면 바로 바뀝니다.</p>
         </div>
       </details>
     </div>
@@ -929,30 +1094,46 @@
       <details class="faq-item" id="q-api-security" data-cat="account" data-keywords="API 키 보안 저장 클라우드 유출 백업 포함">
         <summary>입력한 개인 Gemini / DeepL API 키가 서버로 전송되거나 백업 파일에 저장되나요?</summary>
         <div class="faq-ans">
-          <p>아니요. 개인 API 키는 <strong>사용자 브라우저의 로컬 저장소(<code>chrome.storage.local</code>)에만 저장</strong>되며, 클라우드 동기화 DB나 JSON 백업 파일에는 절대 포함되지 않습니다. 번역 요청 시에도 해당 API 제공사(Google/DeepL)로만 직접 통신합니다.</p>
+          <p class="short">아니요. API 키는 <strong>내 브라우저에만 저장</strong>되며, 클라우드나 백업 파일에는 들어가지 않습니다.</p>
+          <details class="more">
+            <summary>자세히 보기</summary>
+            <div class="more-body">
+              <p>키는 브라우저 로컬 저장소(<code>chrome.storage.local</code>)에만 보관되고, 번역을 요청할 때도 Google 또는 DeepL로만 직접 전송됩니다. OttSub 서버로는 보내지 않습니다.</p>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-data-retention" data-cat="account" data-keywords="삭제 탈퇴 1년 미접속 보관 기간 개인정보">
         <summary>클라우드 데이터 보관 기간과 계정 삭제 방법이 궁금합니다.</summary>
         <div class="faq-ans">
-          <p>클라우드 동기화 데이터는 서비스 운영 공간 관리를 위해 최종 로그인/동기화일로부터 <strong>1년 이상 미접속한 경우 사전 이메일 안내 후 삭제</strong>될 수 있습니다(사용자 PC 브라우저 로컬 데이터는 유지됩니다).</p>
-          <p>계정 및 클라우드 데이터의 영구 삭제를 원하시면 <a href="mailto:ottsubapp@gmail.com">ottsubapp@gmail.com</a>으로 요청해 주세요. 자세한 내용은 <a href="./privacy.html">개인정보처리방침</a>에서 확인하실 수 있습니다.</p>
+          <p class="short">1년 이상 접속하지 않으면 이메일로 미리 알린 뒤 클라우드 데이터를 정리할 수 있습니다. 계정 삭제는 <a href="mailto:ottsubapp@gmail.com">ottsubapp@gmail.com</a>으로 요청하세요.</p>
+          <details class="more">
+            <summary>자세히 보기</summary>
+            <div class="more-body">
+              <p>기준은 마지막 로그인/동기화일이며, 내 PC 브라우저에 저장된 데이터는 그대로 남습니다. 자세한 내용은 <a href="./privacy.html">개인정보처리방침</a>에서 확인할 수 있습니다.</p>
+            </div>
+          </details>
         </div>
       </details>
 
       <details class="faq-item" id="q-contact" data-cat="account" data-keywords="문의 버그 제보 오류 이메일 연락처">
         <summary>버그 제보, 미지원 자막 오류, 기능 제안은 어디로 보내나요?</summary>
         <div class="faq-ans">
-          <p>문제가 발생한 OTT 사이트명(또는 영상 정보)과 증상을 적어 <a href="mailto:ottsubapp@gmail.com">ottsubapp@gmail.com</a>으로 보내주시면 확인 후 빠르게 답변·개선하겠습니다.</p>
+          <p class="short"><a href="mailto:ottsubapp@gmail.com">ottsubapp@gmail.com</a>으로 보내 주세요. 문제가 생긴 사이트(또는 영상)와 증상을 함께 적어 주시면 더 빨리 확인할 수 있습니다.</p>
         </div>
       </details>
 
       <details class="faq-item" id="q-mobile-login-share" data-cat="account" data-keywords="모바일 복습 카드 복습 로그인 공유 세션 각각 로그인 유지">
-        <summary>모바일 복습(단어장)과 카드 복습에서 각각 로그인해야 하나요?</summary>
+        <summary>복습 페이지와 설정 페이지에서 각각 로그인해야 하나요?</summary>
         <div class="faq-ans">
-          <p>아니요. <a href="./study.html">모바일 복습</a>, <a href="./study.html#cards">카드 복습</a>, <a href="./settings.html">설정 페이지</a>는 모두 같은 세션 저장소(<code>ottsub_web_session</code>)를 공유합니다. <strong>이 기기에서 로그인 유지</strong>를 켠 상태로 한쪽에서 한 번만 로그인하면 다른 화면으로 이동해도 추가 로그인 없이 바로 이어집니다.</p>
-          <p><em>※ 단, 로그인 유지를 끄고 새 탭을 열었거나, 일반 Safari/카카오톡 인앱 브라우저와 "홈 화면에 추가"한 앱은 저장소가 분리되므로 설치한 앱 안에서 한 번 로그인해 두세요.</em></p>
+          <p class="short">아니요. <strong>이 기기에서 로그인 유지</strong>를 켜고 한 번 로그인하면 복습 페이지와 설정 페이지 모두 로그인된 상태로 이어집니다.</p>
+          <details class="more">
+            <summary>다시 로그인해야 하는 경우</summary>
+            <div class="more-body">
+              <p>로그인 유지를 끄고 새 탭을 연 경우, 그리고 Safari · 카카오톡 앱 안의 브라우저 · 홈 화면에 추가한 앱은 저장 공간이 서로 분리되어 있어 각각 한 번씩 로그인해야 합니다.</p>
+            </div>
+          </details>
         </div>
       </details>
     </div>
@@ -1021,7 +1202,13 @@
           item.classList.toggle('is-hidden', !match);
           if (match) {
             shown++;
-            if (q) item.open = true;
+            if (q) {
+              item.open = true;
+              // 찾은 내용이 접힌 "자세히" 상자 안에 있으면 그 상자도 열기
+              item.querySelectorAll("details.more").forEach(function (m) {
+                m.open = m.textContent.toLowerCase().indexOf(q) !== -1;
+              });
+            }
           }
         });
 
@@ -1068,12 +1255,14 @@
       expandBtn.addEventListener('click', function () {
         items.forEach(function (item) {
           if (!item.classList.contains('is-hidden')) item.open = true;
+          if (!item.classList.contains("is-hidden")) item.querySelectorAll("details.more").forEach(function (m) { m.open = true; });
         });
       });
 
       collapseBtn.addEventListener('click', function () {
         items.forEach(function (item) {
           if (!item.classList.contains('is-hidden')) item.open = false;
+          if (!item.classList.contains("is-hidden")) item.querySelectorAll("details.more").forEach(function (m) { m.open = false; });
         });
       });
 

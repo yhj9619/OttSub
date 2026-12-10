@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>사용 설명서 — OttSub</title>
-  <meta name="description" content="OttSub 사용 설명서: 빠른 시작, 호버 사전, 단축키, 대본 사이드바·분리 자막 창(PiP), Gemini·DeepL API 연결, 단어장·표현 노트·Anki 내보내기 가이드" />
+  <meta name="description" content="OttSub 사용 설명서: 설치, 모르는 단어 찾기, 단축키, 자막 보는 방식, AI 연결, 단어장·표현 노트 복습, 휴대폰 복습 방법을 쉽게 안내합니다." />
   <link rel="icon" type="image/png" href="./assets/icon.png" />
   <style>
     :root {
@@ -565,6 +565,104 @@
       margin-bottom: 12px;
     }
 
+    /* ===== 쉬운 설명 + 접이식 자세히 보기 ===== */
+    .how-to-read {
+      margin: 0 0 8px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-size: 14.5px;
+      color: #1e3a8a;
+    }
+    .doc p.easy { font-size: 17px; line-height: 1.8; margin: 6px 0 12px; }
+    .doc p.note-line { font-size: 15px; color: var(--muted); margin: 6px 0 12px; }
+    .doc ol.easy-steps {
+      list-style: none;
+      counter-reset: easy;
+      padding: 0;
+      margin: 10px 0 14px;
+    }
+    .doc ol.easy-steps > li {
+      counter-increment: easy;
+      position: relative;
+      padding: 10px 12px 10px 50px;
+      margin: 8px 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    .doc ol.easy-steps > li::before {
+      content: counter(easy);
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 28px;
+      text-align: center;
+    }
+    .doc ul.easy-list { padding-left: 4px; list-style: none; margin: 8px 0 14px; }
+    .doc ul.easy-list > li { font-size: 16px; line-height: 1.7; margin: 6px 0; }
+    .doc ul.key-list { list-style: none; padding: 0; margin: 10px 0 14px; display: grid; gap: 8px; }
+    .doc ul.key-list > li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 16px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .doc ul.key-list .keys { min-width: 96px; white-space: nowrap; }
+    .doc ul.key-list .kdesc { flex: 1; min-width: 0; }
+
+    details.more {
+      margin: 10px 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg);
+    }
+    details.more > summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 12px 14px;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    details.more > summary::-webkit-details-marker { display: none; }
+    details.more > summary::before {
+      content: '▸';
+      display: inline-block;
+      transition: transform 0.15s ease;
+    }
+    details.more[open] > summary::before { transform: rotate(90deg); }
+    details.more > summary::after {
+      content: '자세히 보기';
+      margin-left: auto;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    details.more[open] > summary::after { content: '접기'; }
+    details.more[open] > summary { border-bottom: 1px solid var(--line); }
+    details.more > .more-body { padding: 4px 14px 14px; }
+    details.more > .more-body > :first-child { margin-top: 10px; }
+
     .lightbox {
       position: fixed;
       inset: 0;
@@ -676,7 +774,7 @@
         <span class="badge neutral">Netflix · Disney+ · YouTube · 쿠팡플레이</span>
       </div>
       <h1>OttSub 사용 설명서</h1>
-      <p>이중 자막과 호버 사전, 단축키, 분리 자막 창(PiP), Gemini · DeepL API 연결부터 단어장·표현 노트·Anki 내보내기, 모바일 웹앱·21종 테마 카드 복습까지 모든 기능을 한눈에 정리했습니다.</p>
+      <p>영상을 보면서 외국어를 익히는 방법을 쉽게 정리했습니다. 1번부터 차례대로 따라 하면 됩니다.</p>
     </div>
   </div>
 
@@ -684,15 +782,15 @@
     <aside class="toc" aria-label="목차">
       <div class="toc-title">목차</div>
       <ul class="toc-list" id="toc-list">
-        <li><a href="#quickstart">1. 빠른 시작 · 기본 설정</a></li>
-        <li><a href="#hover-dict">2. 이중 자막 &amp; 호버 사전</a></li>
-        <li><a href="#shortcuts">3. 단축키 한눈에 보기</a></li>
-        <li><a href="#layouts">4. 시청 모드 (사이드바 · PiP)</a></li>
-        <li><a href="#gemini-api">5. Gemini · DeepL API 연결</a></li>
-        <li><a href="#vocab">6. 단어장 활용</a></li>
-        <li><a href="#expressions">7. 표현 노트 활용</a></li>
-        <li><a href="#sync-anki">8. 동기화 · 백업 · Anki</a></li>
-        <li><a href="#mobile-cards">9. 모바일 웹앱 · 카드 복습</a></li>
+        <li><a href="#quickstart">1. 처음 시작하기</a></li>
+        <li><a href="#hover-dict">2. 모르는 단어 찾기</a></li>
+        <li><a href="#shortcuts">3. 단축키</a></li>
+        <li><a href="#layouts">4. 자막 보는 방식</a></li>
+        <li><a href="#gemini-api">5. AI 연결 (선택)</a></li>
+        <li><a href="#vocab">6. 단어장으로 복습</a></li>
+        <li><a href="#expressions">7. 문장 모으기</a></li>
+        <li><a href="#sync-anki">8. 이어 쓰기 · 백업</a></li>
+        <li><a href="#mobile-cards">9. 휴대폰으로 복습</a></li>
         <li><a href="#faq">10. 자주 묻는 질문 (FAQ)</a></li>
       </ul>
     </aside>
@@ -701,483 +799,433 @@
       <details class="mobile-toc">
         <summary>목차 펼치기</summary>
         <ul>
-          <li><a href="#quickstart">1. 빠른 시작 · 기본 설정</a></li>
-          <li><a href="#hover-dict">2. 이중 자막 &amp; 호버 사전</a></li>
-          <li><a href="#shortcuts">3. 단축키 한눈에 보기</a></li>
-          <li><a href="#layouts">4. 시청 모드 (사이드바 · PiP)</a></li>
-          <li><a href="#gemini-api">5. Gemini · DeepL API 연결</a></li>
-          <li><a href="#vocab">6. 단어장 활용</a></li>
-          <li><a href="#expressions">7. 표현 노트 활용</a></li>
-          <li><a href="#sync-anki">8. 동기화 · 백업 · Anki</a></li>
-          <li><a href="#mobile-cards">9. 모바일 웹앱 · 카드 복습</a></li>
+          <li><a href="#quickstart">1. 처음 시작하기</a></li>
+          <li><a href="#hover-dict">2. 모르는 단어 찾기</a></li>
+          <li><a href="#shortcuts">3. 단축키</a></li>
+          <li><a href="#layouts">4. 자막 보는 방식</a></li>
+          <li><a href="#gemini-api">5. AI 연결 (선택)</a></li>
+          <li><a href="#vocab">6. 단어장으로 복습</a></li>
+          <li><a href="#expressions">7. 문장 모으기</a></li>
+          <li><a href="#sync-anki">8. 이어 쓰기 · 백업</a></li>
+          <li><a href="#mobile-cards">9. 휴대폰으로 복습</a></li>
           <li><a href="#faq">10. 자주 묻는 질문 (FAQ)</a></li>
         </ul>
       </details>
 
-      <!-- 1. 빠른 시작 -->
-      <section id="quickstart">
-        <h2>1. 빠른 시작 · 기본 설정</h2>
-        <p class="sub">OttSub은 가입이나 API 키 없이도 설치 즉시 무료로 사용할 수 있습니다.</p>
+      <p class="how-to-read">💡 <strong>파란 줄(▸ 자세히 보기)</strong>을 누르면 자세한 설명이 열립니다. 처음에는 짧은 설명만 읽어도 충분합니다.</p>
 
-        <ol>
-          <li>Chrome 웹 스토어 또는 Microsoft Edge 애드온에서 <strong>OttSub</strong>을 설치합니다.</li>
-          <li>이미 열려 있던 OTT 탭(Netflix · Disney+ · YouTube · 쿠팡플레이)이 있다면 <kbd>F5</kbd>로 한 번 새로고침합니다.</li>
-          <li>영상을 재생하면 화면 위에 원어·한국어 이중 자막이 나타나며, <strong>브라우저 툴바의 OttSub 아이콘</strong> 또는 <strong>영상 우측 상단 OttSub 아이콘</strong>으로 세부 설정을 바꿀 수 있습니다.</li>
+      <!-- 1. 처음 시작하기 -->
+      <section id="quickstart">
+        <h2>1. 처음 시작하기</h2>
+        <p class="easy">OttSub은 영상에 <strong>외국어 자막</strong>과 <strong>한국어 자막</strong>을 함께 보여 주는 확장 프로그램입니다. 가입 없이 바로, 무료로 쓸 수 있습니다.</p>
+
+        <ol class="easy-steps">
+          <li><strong>설치</strong> — Chrome 웹 스토어 또는 Edge 애드온에서 <strong>OttSub</strong>을 설치합니다.</li>
+          <li><strong>새로고침</strong> — 이미 열려 있는 영상 페이지는 <kbd>F5</kbd>를 한 번 누릅니다.</li>
+          <li><strong>영상 재생</strong> — Netflix · Disney+ · YouTube · 쿠팡플레이에서 영상을 틀면 자막이 두 줄로 나옵니다.</li>
         </ol>
 
-        <div class="grid-2">
-          <div class="card">
-            <h4>브라우저 우측 상단 확장 팝업</h4>
-            <ul>
-              <li><strong>선호 주 자막 언어</strong>: 자동 감지(오디오 기준) 또는 중국어(간체/번체)·영어·일본어·스페인어·프랑스어·독일어</li>
-              <li><strong>보조 자막 표시 (H)</strong> / <strong>단어 호버 시 자동 일시정지</strong></li>
-              <li><strong>재생 속도</strong>: <kbd>[</kbd> / <kbd>]</kbd> / <kbd>\</kbd> 또는 <code>0.5x~1.5x</code> 프리셋</li>
-              <li><strong>언어별 옵션</strong>: 병음(P), 성조 색상 강조, 영·일 호버 발음(P)</li>
-              <li><strong>플랫폼별 사용</strong>: 끄면 해당 사이트에서 아이콘·자막 완전 숨김</li>
-            </ul>
+        <details class="more">
+          <summary>설정은 어디서 바꾸나요?</summary>
+          <div class="more-body">
+            <p>설정은 두 곳에서 바꿀 수 있습니다. <strong>브라우저 툴바의 OttSub 아이콘</strong>과 <strong>영상 오른쪽 위 OttSub 아이콘</strong>입니다.</p>
+            <div class="grid-2">
+              <div class="card">
+                <h4>브라우저 우측 상단 확장 팝업</h4>
+                <ul>
+                  <li><strong>선호 주 자막 언어</strong>: 자동 감지(오디오 기준) 또는 중국어(간체/번체)·영어·일본어·스페인어·프랑스어·독일어</li>
+                  <li><strong>보조 자막 표시 (H)</strong> / <strong>단어 호버 시 자동 일시정지</strong></li>
+                  <li><strong>재생 속도</strong>: <kbd>[</kbd> / <kbd>]</kbd> / <kbd>\</kbd> 또는 <code>0.5x~1.5x</code> 프리셋</li>
+                  <li><strong>언어별 옵션</strong>: 병음(P), 성조 색상 강조, 영·일 호버 발음(P)</li>
+                  <li><strong>플랫폼별 사용</strong>: 끄면 해당 사이트에서 아이콘·자막 완전 숨김</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h4>영상 우측 상단 OttSub 패널</h4>
+                <ul>
+                  <li><strong>주/보조 자막 트랙</strong> 선택 및 <strong>트랙 다시 감지</strong></li>
+                  <li><strong>자막 크기·높이</strong> 및 <strong>싱크 미세조정</strong>(<code>±0.2s</code> / <code>±0.5s</code>)</li>
+                  <li><strong>화면 자막 숨김</strong> 토글</li>
+                  <li><strong>우측 대본 사이드바</strong> 열기 · <strong>분리 자막 창(PiP)</strong> 열기</li>
+                  <li><strong>로컬 자막 불러오기</strong>(<code>.srt</code>, <code>.vtt</code> 파일 지원)</li>
+                </ul>
+              </div>
+            </div>
+            <figure class="shot">
+              <img src="./assets/manual/02-video-panel.png" alt="영상 우측 상단 OttSub 설정 패널 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+              <div class="shot-placeholder">
+                <div class="slot-tag">스크린샷 대기 · assets/manual/02-video-panel.png</div>
+                <div class="slot-desc">영상 우측 상단 OttSub 설정 패널</div>
+              </div>
+              <figcaption>영상 우측 상단 OttSub 패널에서 트랙 선택, 싱크 미세조정, 대본 사이드바 및 분리 자막 창(PiP)을 바로 열 수 있습니다.</figcaption>
+            </figure>
           </div>
-          <div class="card">
-            <h4>영상 우측 상단 OttSub 패널</h4>
-            <ul>
-              <li><strong>주/보조 자막 트랙</strong> 선택 및 <strong>트랙 다시 감지</strong></li>
-              <li><strong>자막 크기·높이</strong> 및 <strong>싱크 미세조정</strong>(<code>±0.2s</code> / <code>±0.5s</code>)</li>
-              <li><strong>화면 자막 숨김</strong> 토글</li>
-              <li><strong>우측 대본 사이드바</strong> 열기 · <strong>분리 자막 창(PiP)</strong> 열기</li>
-              <li><strong>로컬 자막 불러오기</strong>(<code>.srt</code>, <code>.vtt</code> 파일 지원)</li>
-            </ul>
-          </div>
-        </div>
-
-        <figure class="shot">
-          <img src="./assets/manual/02-video-panel.png" alt="영상 우측 상단 OttSub 설정 패널 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
-          <div class="shot-placeholder">
-            <div class="slot-tag">스크린샷 대기 · assets/manual/02-video-panel.png</div>
-            <div class="slot-desc">영상 우측 상단 OttSub 설정 패널(자막 트랙, 싱크 조절, 대본 사이드바/PiP 버튼, 로컬 자막 불러오기)</div>
-          </div>
-          <figcaption>영상 우측 상단 OttSub 패널에서 트랙 선택, 싱크 미세조정, 대본 사이드바 및 분리 자막 창(PiP)을 바로 열 수 있습니다.</figcaption>
-        </figure>
+        </details>
       </section>
 
-      <!-- 2. 이중 자막 & 호버 사전 -->
+      <!-- 2. 모르는 단어 찾기 -->
       <section id="hover-dict">
-        <h2>2. 이중 자막 &amp; 호버 사전</h2>
-        <p class="sub">자막 속 모르는 단어에 마우스를 올리는 것만으로 영상 일시정지부터 발음, 문맥 뜻 확인, 단어장 저장까지 이어집니다.</p>
+        <h2>2. 모르는 단어 찾기</h2>
+        <p class="easy">자막 속 단어에 <strong>마우스를 올리면</strong> 영상이 잠시 멈추고 뜻이 나옵니다. 마우스를 떼면 다시 재생됩니다.</p>
 
-        <ul>
-          <li><strong>호버 시 자동 일시정지</strong>: 단어에 마우스를 올리면 영상이 멈추고 사전 팝오버가 열립니다. 마우스를 떼면 재생이 이어집니다.</li>
-          <li><strong>문맥 우선 뜻 &amp; 한국어 시안 칩</strong>: 자막 문맥과 가장 어울리는 한국어 뜻이 먼저 표시되며, 다른 뜻 후보가 여러 개 칩 형태로 함께 표시되어 원하는 뜻을 클릭해 바로 선택·저장할 수 있습니다.</li>
-          <li><strong>언어별 발음·문법 지원</strong>:
-            <ul>
-              <li><strong>중국어</strong>: 내장 중한 사전과 허사(<code>了</code>, <code>的</code>, <code>吧</code> 등) 문법 풀이, 한국어 한자음 표기, 병음·성조 색상 표시, 다성어(예: <code>乐 lè/yuè</code>) 성조 선택 칩 및 CC-CEDICT 사전 정의</li>
-              <li><strong>영어</strong>: 발음기호(IPA)와 사전 품사·정의</li>
-              <li><strong>일본어</strong>: 동사·어미 활용형(예: <code>〜てる</code>, <code>〜ちゃう</code>, <code>〜なかった</code>)을 자동 원형 복원해 내장 일한·문법 사전에서 바로 뜻과 히라가나 읽기를 찾으며, 2글자 이상 한자어는 한국 한자음(신자체 포함)도 함께 표시</li>
-            </ul>
-          </li>
-          <li><strong>발음 듣기</strong>: 팝오버의 스피커 버튼을 누르면 해당 단어의 원어 발음을 바로 들을 수 있습니다.</li>
-          <li><strong>원클릭 저장 / 삭제</strong>: 단어를 클릭하면 현재 예문·작품명과 함께 <strong>단어장</strong>에 저장되고, 다시 클릭하면 삭제됩니다. <em>(터치스크린 환경: 1번 탭 = 뜻·발음 보기, 2번 탭 = 저장 · 스마트폰에서는 <a href="./study.html">모바일 복습 웹앱</a>으로 단어장/표현 노트를 복습할 수 있습니다.)</em></li>
-          <li><strong>네이버 사전 열기</strong>: 더 많은 예문이 필요할 때 팝오버 하단 링크로 네이버 사전을 바로 열 수 있습니다.</li>
+        <ul class="easy-list">
+          <li>🔊 버튼: <strong>발음</strong> 듣기</li>
+          <li>단어 <strong>클릭</strong>: 단어장에 저장 (한 번 더 클릭하면 저장 취소)</li>
+          <li>터치 화면: <strong>한 번 탭</strong> = 뜻 보기, <strong>두 번 탭</strong> = 저장</li>
         </ul>
 
         <figure class="shot">
           <img src="./assets/manual/01-hover-dict.png" alt="이중 자막 위에 단어 호버 사전 팝오버가 열린 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
           <div class="shot-placeholder">
             <div class="slot-tag">스크린샷 대기 · assets/manual/01-hover-dict.png</div>
-            <div class="slot-desc">이중 자막 위 단어 호버 시 열리는 사전 팝오버(발음, 한국어 뜻 시안 칩, 스피커 버튼, AI 튜터 버튼)</div>
+            <div class="slot-desc">단어 호버 사전 팝오버</div>
           </div>
-          <figcaption>단어 위에 마우스를 올리면 영상이 멈추고 뜻 시안 칩, 발음, 듣기, 단어장 저장 및 Gemini AI 도구가 표시됩니다.</figcaption>
+          <figcaption>단어에 마우스를 올리면 뜻과 발음, 듣기 버튼이 나옵니다.</figcaption>
         </figure>
+
+        <details class="more">
+          <summary>뜻 후보 고르기 · 언어별 추가 정보</summary>
+          <div class="more-body">
+            <ul>
+              <li><strong>문맥 우선 뜻 &amp; 한국어 시안 칩</strong>: 자막 문맥과 가장 어울리는 한국어 뜻이 먼저 표시되며, 다른 뜻 후보가 여러 개 칩 형태로 함께 표시되어 원하는 뜻을 클릭해 바로 선택·저장할 수 있습니다.</li>
+              <li><strong>중국어</strong>: 내장 중한 사전과 허사(<code>了</code>, <code>的</code>, <code>吧</code> 등) 문법 풀이, 한국어 한자음 표기, 병음·성조 색상 표시, 다성어(예: <code>乐 lè/yuè</code>) 성조 선택 칩 및 CC-CEDICT 사전 정의</li>
+              <li><strong>영어</strong>: 발음기호(IPA)와 사전 품사·정의</li>
+              <li><strong>일본어</strong>: 동사·어미 활용형(예: <code>〜てる</code>, <code>〜ちゃう</code>, <code>〜なかった</code>)을 자동 원형 복원해 내장 일한·문법 사전에서 뜻과 히라가나 읽기를 찾으며, 2글자 이상 한자어는 한국 한자음(신자체 포함)도 함께 표시</li>
+              <li><strong>네이버 사전 열기</strong>: 더 많은 예문이 필요할 때 팝오버 하단 링크로 네이버 사전을 바로 열 수 있습니다.</li>
+              <li>스마트폰에서는 <a href="./study.html">모바일 복습 웹앱</a>으로 단어장/표현 노트를 복습할 수 있습니다.</li>
+            </ul>
+          </div>
+        </details>
       </section>
 
-      <!-- 3. 단축키 한눈에 보기 -->
+      <!-- 3. 단축키 -->
       <section id="shortcuts">
-        <h2>3. 단축키 한눈에 보기</h2>
-        <p class="sub">마우스를 움직이지 않고도 키보드로 구간 반복, 자막 토글, 문장 저장, 배속 조절을 빠르게 조작할 수 있습니다.</p>
+        <h2>3. 키보드로 조작하기 (단축키)</h2>
+        <p class="easy">자주 쓰는 키는 아래 네 가지입니다.</p>
 
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>분류</th>
-                <th>단축키</th>
-                <th>동작</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>자막 이동</td>
-                <td><kbd>A</kbd> / <kbd>S</kbd> / <kbd>D</kbd></td>
-                <td>이전 자막(<kbd>A</kbd>) · 현재 자막 반복(<kbd>S</kbd>) · 다음 자막(<kbd>D</kbd>)</td>
-              </tr>
-              <tr>
-                <td>자막 표시</td>
-                <td><kbd>P</kbd></td>
-                <td>중국어 병음 또는 영·일 발음 표시 켜기 / 끄기</td>
-              </tr>
-              <tr>
-                <td>자막 표시</td>
-                <td><kbd>H</kbd></td>
-                <td>한국어 보조 자막 표시 켜기 / 끄기</td>
-              </tr>
-              <tr>
-                <td>문장 저장</td>
-                <td><kbd>B</kbd></td>
-                <td>현재 문장을 <strong>표현 노트</strong>에 저장 / 해제 (저장된 문장은 노란색 테두리로 강조)</td>
-              </tr>
-              <tr>
-                <td>재생 속도</td>
-                <td><kbd>[</kbd> / <kbd>]</kbd> / <kbd>\</kbd></td>
-                <td>재생 속도 <code>-0.1x</code>(<kbd>[</kbd>) · <code>+0.1x</code>(<kbd>]</kbd>) · <code>1.0x</code> 초기화(<kbd>\</kbd>) (<code>0.25x~3.0x</code>, 음정 유지)</td>
-              </tr>
-              <tr>
-                <td>분리 자막 창(PiP)</td>
-                <td><kbd>Space</kbd></td>
-                <td>분리 자막 창이 포커스된 상태에서 영상 재생 / 일시정지</td>
-              </tr>
-              <tr>
-                <td>분리 자막 창(PiP)</td>
-                <td><kbd>←</kbd> / <kbd>→</kbd></td>
-                <td>분리 자막 창에서 영상 5초 뒤로 / 앞으로 이동</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <ul class="key-list">
+          <li><span class="keys"><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span> <span class="kdesc">이전 자막 · 다시 듣기 · 다음 자막</span></li>
+          <li><span class="keys"><kbd>B</kbd></span> <span class="kdesc">지금 문장을 표현 노트에 저장</span></li>
+          <li><span class="keys"><kbd>H</kbd></span> <span class="kdesc">한국어 자막 켜기 / 끄기</span></li>
+          <li><span class="keys"><kbd>[</kbd> <kbd>]</kbd></span> <span class="kdesc">느리게 · 빠르게 (<kbd>\</kbd> 원래 속도)</span></li>
+        </ul>
 
-        <div class="callout tip">
-          <strong>참고:</strong> YouTube 검색창이나 대본 사이드바 검색창 등 입력 필드에 커서가 있을 때는 단축키가 동작하지 않으므로 타이핑에 방해가 되지 않습니다. 또한 광고 구간에서는 배속이 자동으로 <code>1.0x</code>로 보호됩니다.
-        </div>
+        <details class="more">
+          <summary>모든 단축키 보기</summary>
+          <div class="more-body">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>분류</th><th>단축키</th><th>동작</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>자막 이동</td><td><kbd>A</kbd> / <kbd>S</kbd> / <kbd>D</kbd></td><td>이전 자막(<kbd>A</kbd>) · 현재 자막 반복(<kbd>S</kbd>) · 다음 자막(<kbd>D</kbd>)</td></tr>
+                  <tr><td>자막 표시</td><td><kbd>P</kbd></td><td>중국어 병음 또는 영·일 발음 표시 켜기 / 끄기</td></tr>
+                  <tr><td>자막 표시</td><td><kbd>H</kbd></td><td>한국어 보조 자막 표시 켜기 / 끄기</td></tr>
+                  <tr><td>문장 저장</td><td><kbd>B</kbd></td><td>현재 문장을 <strong>표현 노트</strong>에 저장 / 해제 (저장된 문장은 노란색 테두리로 강조)</td></tr>
+                  <tr><td>재생 속도</td><td><kbd>[</kbd> / <kbd>]</kbd> / <kbd>\</kbd></td><td>재생 속도 <code>-0.1x</code>(<kbd>[</kbd>) · <code>+0.1x</code>(<kbd>]</kbd>) · <code>1.0x</code> 초기화(<kbd>\</kbd>) (<code>0.25x~3.0x</code>, 음정 유지)</td></tr>
+                  <tr><td>분리 자막 창(PiP)</td><td><kbd>Space</kbd></td><td>분리 자막 창이 포커스된 상태에서 영상 재생 / 일시정지</td></tr>
+                  <tr><td>분리 자막 창(PiP)</td><td><kbd>←</kbd> / <kbd>→</kbd></td><td>분리 자막 창에서 영상 5초 뒤로 / 앞으로 이동</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout tip">
+              <strong>참고:</strong> 검색창처럼 글자를 입력하는 칸에 커서가 있을 때는 단축키가 동작하지 않아 타이핑에 방해가 되지 않습니다. 광고 구간에서는 배속이 자동으로 <code>1.0x</code>로 보호됩니다.
+            </div>
+          </div>
+        </details>
       </section>
 
-      <!-- 4. 시청 모드 활용 -->
+      <!-- 4. 보는 방식 바꾸기 -->
       <section id="layouts">
-        <h2>4. 시청 모드 활용 (영상 위 자막 · 대본 사이드바 · 분리 자막 창 PiP)</h2>
-        <p class="sub">시청 환경(단일 화면, 큰 모니터, 듀얼 모니터, 전체화면)에 맞춰 3가지 모드를 자유롭게 전환할 수 있습니다.</p>
+        <h2>4. 자막 보는 방식 바꾸기</h2>
+        <p class="easy">자막은 세 가지 방식으로 볼 수 있습니다. 영상 오른쪽 위 <strong>OttSub 패널</strong>에서 고릅니다.</p>
 
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>모드</th>
-                <th>추천 상황</th>
-                <th>주요 특징</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>영상 위 기본 자막</strong></td>
-                <td>일반 시청·전체화면</td>
-                <td>영상 하단에 이중 자막을 겹쳐 표시. 크기·높이 자유 조절</td>
-              </tr>
-              <tr>
-                <td><strong>우측 대본 사이드바</strong></td>
-                <td>대사 흐름·문맥 집중 학습</td>
-                <td>영상 화면을 비율 유지한 채 자동 축소하고 오른쪽에 전체 대본 패널 배치</td>
-              </tr>
-              <tr>
-                <td><strong>분리 자막 창 (PiP)</strong></td>
-                <td>영상을 가리고 싶지 않을 때·듀얼 모니터</td>
-                <td>자막·사전·AI 튜터만 독립된 항상 위 창으로 분리</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3>우측 대본 사이드바</h3>
-        <ul>
-          <li><strong>자동 스크롤 &amp; 탐색</strong>: 현재 재생 중인 대사가 자동으로 하이라이트되며 따라갑니다. 특정 대사를 클릭하면 해당 장면으로 즉시 이동합니다.</li>
-          <li><strong>키워드 검색 &amp; 글씨 크기</strong>: 대본 안에서 단어나 표현을 검색하고, 상단 <kbd>가-</kbd> / <kbd>가+</kbd> 버튼으로 대본 글씨 크기를 조절할 수 있습니다.</li>
-          <li><strong>표현 노트 저장 &amp; 화면 자막 숨김</strong>: 각 대사 옆 <code>☆</code> 버튼으로 바로 표현 노트에 저장하고, 사이드바만 보면서 공부할 때는 <strong>화면 자막 숨김</strong>을 켜서 영상 위 자막을 끌 수 있습니다.</li>
+        <ul class="easy-list">
+          <li>🎬 <strong>영상 위 자막</strong> — 기본 방식. 전체화면에서도 보입니다.</li>
+          <li>📜 <strong>오른쪽 대본</strong> — 영상 옆에 전체 대사가 나오고, 대사를 누르면 그 장면으로 이동합니다.</li>
+          <li>🪟 <strong>분리 자막 창 (PiP)</strong> — 자막만 작은 창으로 띄워 영상을 가리지 않습니다. 창 위쪽에 <strong>재생 시간과 남은 시간</strong>도 표시됩니다.</li>
         </ul>
 
-        <figure class="shot">
-          <img src="./assets/manual/04-sidebar.png" alt="우측 대본 사이드바가 열린 시청 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
-          <div class="shot-placeholder">
-            <div class="slot-tag">스크린샷 대기 · assets/manual/04-sidebar.png</div>
-            <div class="slot-desc">우측 대본 사이드바(실시간 하이라이트, 키워드 검색, 글씨 크기 조절, ☆ 표현 노트 저장, 화면 자막 숨김)</div>
+        <details class="more">
+          <summary>오른쪽 대본 자세히 보기</summary>
+          <div class="more-body">
+            <ul>
+              <li><strong>자동 스크롤 &amp; 탐색</strong>: 현재 재생 중인 대사가 자동으로 하이라이트되며 따라갑니다. 특정 대사를 클릭하면 해당 장면으로 즉시 이동합니다.</li>
+              <li><strong>키워드 검색 &amp; 글씨 크기</strong>: 대본 안에서 단어나 표현을 검색하고, 상단 <kbd>가-</kbd> / <kbd>가+</kbd> 버튼으로 대본 글씨 크기를 조절할 수 있습니다.</li>
+              <li><strong>표현 노트 저장 &amp; 화면 자막 숨김</strong>: 각 대사 옆 <code>☆</code> 버튼으로 바로 표현 노트에 저장하고, 사이드바만 보면서 공부할 때는 <strong>화면 자막 숨김</strong>을 켜서 영상 위 자막을 끌 수 있습니다.</li>
+            </ul>
+            <figure class="shot">
+              <img src="./assets/manual/04-sidebar.png" alt="우측 대본 사이드바가 열린 시청 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+              <div class="shot-placeholder">
+                <div class="slot-tag">스크린샷 대기 · assets/manual/04-sidebar.png</div>
+                <div class="slot-desc">우측 대본 사이드바</div>
+              </div>
+              <figcaption>대본 사이드바를 열면 영상 크기가 자동으로 조정되어 화면 가림 없이 전체 대본과 함께 학습할 수 있습니다.</figcaption>
+            </figure>
           </div>
-          <figcaption>대본 사이드바를 열면 영상 크기가 자동으로 조정되어 화면 가림 없이 전체 대본과 함께 학습할 수 있습니다.</figcaption>
-        </figure>
+        </details>
 
-        <h3>분리 자막 창 (Document PiP)</h3>
-        <p>영상 우측 상단 패널에서 <strong>분리 자막 창(PiP)</strong>을 열면 자막만 별도 창으로 분리됩니다. 분리 자막 창이 열리면 영상 위 자막은 자동으로 숨겨지고, 창을 닫으면 다시 영상 위에 복원됩니다.</p>
-
-        <div class="pip-diagram" aria-label="분리 자막 창 3단 하단 배치 안내">
-          <div class="pip-col">
-            <div class="pip-col-title">좌측 영역 (단어 동작)</div>
-            <span class="pip-pill">🔊 듣기</span>
-            <span class="pip-pill">☆ 저장</span>
-            <p style="margin: 6px 0 0; color: #cbd5e1;">선택한 단어의 발음 재생과 단어장 저장/삭제</p>
+        <details class="more">
+          <summary>분리 자막 창(PiP) 자세히 보기</summary>
+          <div class="more-body">
+            <p>분리 자막 창이 열리면 영상 위 자막은 자동으로 숨겨지고, 창을 닫으면 다시 영상 위에 복원됩니다.</p>
+            <div class="pip-diagram" aria-label="분리 자막 창 3단 하단 배치 안내">
+              <div class="pip-col">
+                <div class="pip-col-title">좌측 영역 (단어 동작)</div>
+                <span class="pip-pill">🔊 듣기</span>
+                <span class="pip-pill">☆ 저장</span>
+                <p style="margin: 6px 0 0; color: #cbd5e1;">선택한 단어의 발음 재생과 단어장 저장/삭제</p>
+              </div>
+              <div class="pip-col">
+                <div class="pip-col-title">중앙 영역 (단어 뜻 &amp; AI)</div>
+                <span class="pip-pill">단어 · 발음 칩</span>
+                <span class="pip-pill">뜻 시안 칩</span>
+                <span class="pip-pill accent">✨ Gemini</span>
+                <span class="pip-pill accent">🎯 유의어·예문</span>
+                <p style="margin: 6px 0 0; color: #cbd5e1;">자막 바로 아래에서 문맥 뜻·시안 및 유의어·예문 확인</p>
+              </div>
+              <div class="pip-col">
+                <div class="pip-col-title">우측 영역 (문장 전체)</div>
+                <span class="pip-pill">☆ 문장 B</span>
+                <span class="pip-pill accent">✨ 문장해설</span>
+                <p style="margin: 6px 0 0; color: #cbd5e1;">현재 문장 표현 노트 저장과 AI 문장 해설 드로어</p>
+              </div>
+            </div>
+            <ul>
+              <li><strong>재생 시간 표시</strong>: 창 상단에 지금까지 본 시간과 남은 시간(<code>-m:ss</code>), 얇은 진행 막대가 표시되며, 광고 중에는 <code>광고 중</code>으로 표시됩니다.</li>
+              <li><strong>자연스러운 호버 유지</strong>: 자막 박스나 하단 사전 바 위에 마우스가 있을 때만 영상이 일시정지되며, 단어에서 아래 버튼으로 마우스를 옮길 수 있도록 이동 여유 시간(약 450ms)이 제공됩니다. Gemini 문장 해설·유의어 예문을 조회하는 동안에는 일시정지가 유지됩니다.</li>
+              <li><strong>새로고침(F5) 후 1클릭 복원</strong>: 같은 탭에서 <kbd>F5</kbd>를 누르면 브라우저 보안 정책상 PiP 창은 한 번 닫히지만, 영상 상단의 <strong>↗ 분리 자막 창(PiP) 다시 열기</strong> 버튼을 누르면 기존 위치와 크기 그대로 다시 열립니다.</li>
+              <li><strong>상단 단축키 배지</strong>: PiP 창 상단에서 <code>병음 P</code>, <code>해석 H</code> 상태를 바로 켜고 끌 수 있습니다.</li>
+            </ul>
+            <figure class="shot">
+              <img src="./assets/manual/03-pip-mode.png" alt="분리 자막 창(Document PiP) 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+              <div class="shot-placeholder">
+                <div class="slot-tag">스크린샷 대기 · assets/manual/03-pip-mode.png</div>
+                <div class="slot-desc">분리 자막 창(PiP) 화면</div>
+              </div>
+              <figcaption>분리 자막 창(PiP)에서도 메인 자막과 동일한 호버 사전, 뜻 시안 선택, Gemini 문장 해설·유의어 예문을 모두 사용할 수 있습니다.</figcaption>
+            </figure>
           </div>
-          <div class="pip-col">
-            <div class="pip-col-title">중앙 영역 (단어 뜻 &amp; AI)</div>
-            <span class="pip-pill">단어 · 발음 칩</span>
-            <span class="pip-pill">뜻 시안 칩</span>
-            <span class="pip-pill accent">✨ Gemini</span>
-            <span class="pip-pill accent">🎯 유의어·예문</span>
-            <p style="margin: 6px 0 0; color: #cbd5e1;">자막 바로 아래에서 문맥 뜻·시안 및 유의어·예문 확인</p>
-          </div>
-          <div class="pip-col">
-            <div class="pip-col-title">우측 영역 (문장 전체)</div>
-            <span class="pip-pill">☆ 문장 B</span>
-            <span class="pip-pill accent">✨ 문장해설</span>
-            <p style="margin: 6px 0 0; color: #cbd5e1;">현재 문장 표현 노트 저장과 AI 문장 해설 드로어</p>
-          </div>
-        </div>
-
-        <ul>
-          <li><strong>자연스러운 호버 유지</strong>: 자막 박스나 하단 사전 바 위에 마우스가 있을 때만 영상이 일시정지되며, 단어에서 아래 버튼으로 마우스를 옮길 수 있도록 이동 여유 시간(약 450ms)이 제공됩니다. Gemini 문장 해설·유의어 예문을 조회하는 동안에는 일시정지가 유지됩니다.</li>
-          <li><strong>새로고침(F5) 후 위치·크기 유지 및 1클릭 복원</strong>: 같은 탭에서 <kbd>F5</kbd>를 눌러도 브라우저 보안 정책상 PiP 창은 한 번 닫히지만, 영상 상단에 <strong>↗ 분리 자막 창(PiP) 다시 열기</strong> 버튼이 나타납니다. 버튼을 누르면 기존에 지정해 둔 창 위치와 크기 그대로 다시 열립니다.</li>
-          <li><strong>상단 단축키 배지</strong>: PiP 창 상단에서 <code>병음 P</code>, <code>해석 H</code> 상태를 바로 켜고 끌 수 있습니다.</li>
-        </ul>
-
-        <figure class="shot">
-          <img src="./assets/manual/03-pip-mode.png" alt="분리 자막 창(Document PiP) 3단 하단 배치 및 AI 해설 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
-          <div class="shot-placeholder">
-            <div class="slot-tag">스크린샷 대기 · assets/manual/03-pip-mode.png</div>
-            <div class="slot-desc">분리 자막 창(PiP) 화면 — 상단 단축키 배지, 중앙 단어/뜻 시안/Gemini·유의어예문, 좌측 듣기·저장, 우측 문장 저장·문장해설</div>
-          </div>
-          <figcaption>분리 자막 창(PiP)에서도 메인 자막과 동일한 호버 사전, 뜻 시안 선택, Gemini 문장 해설·유의어 예문을 모두 사용할 수 있습니다.</figcaption>
-        </figure>
+        </details>
       </section>
 
-      <!-- 5. Gemini · DeepL API 연결 -->
+      <!-- 5. AI 연결 (선택) -->
       <section id="gemini-api">
-        <h2>5. Gemini · DeepL API 연결 &amp; AI 튜터</h2>
-        <p class="sub">기본 Google 번역만으로도 충분하지만, 사자성어·문맥 의역·AI 문장 해설·유의어 예문이 필요하다면 개인 API 키를 연결해 보세요.</p>
+        <h2>5. AI 연결하기 (선택)</h2>
+        <p class="easy">기본 번역(Google)은 <strong>무료</strong>이며 따로 설정할 것이 없습니다. 문장 해설 같은 <strong>AI 기능</strong>이 필요할 때만 Gemini 키를 연결하면 됩니다.</p>
 
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>번역 엔진</th>
-                <th>비용 / 무료 조건</th>
-                <th>지원 기능</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Google 번역 (기본)</strong></td>
-                <td>완전 무료 (키 불필요)</td>
-                <td>단어 뜻 조회, 한국어 자막 없는 영상 자동 번역</td>
-              </tr>
-              <tr>
-                <td><strong>Gemini API</strong></td>
-                <td>무료 티어 제공 (카드 등록 불필요)</td>
-                <td>문맥·관용어 번역 + <code>✨ 문장 해설</code> · <code>🎯 유의어·예문</code> · <code>AI 뜻 보강</code> · <code>AI 복습 퀴즈</code></td>
-              </tr>
-              <tr>
-                <td><strong>DeepL API Free</strong></td>
-                <td>월 50만 글자 무료</td>
-                <td>자연스러운 단어·자막 여러 줄 묶음 번역</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3>Gemini API 키 발급 및 연결 순서</h3>
-        <ol>
-          <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio (aistudio.google.com/apikey)</a>에 Google 계정으로 로그인한 뒤 <strong>API 키 만들기(Create API key)</strong>를 누르고 키를 복사합니다. <em>(DeepL을 쓰려면 <a href="https://www.deepl.com/ko/your-account/keys" target="_blank" rel="noopener noreferrer">DeepL 계정 키 페이지</a>에서 발급합니다.)</em></li>
-          <li>브라우저 우측 상단의 <strong>OttSub 아이콘</strong>을 클릭해 팝업을 열고 <strong>번역 엔진 설정 (선택)</strong>을 펼칩니다.</li>
-          <li><strong>번역 엔진</strong>에서 <code>Gemini API (사자성어·문맥 추천)</code>를 선택합니다.</li>
-          <li>입력 칸에 복사한 키를 붙여넣고 <strong>저장</strong>을 누른 다음, <strong>연결 테스트</strong> 버튼을 눌러 정상 연결 메시지를 확인합니다.</li>
+        <ol class="easy-steps">
+          <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>에 Google 계정으로 로그인해 <strong>API 키 만들기</strong>를 누르고 키를 복사합니다.</li>
+          <li>OttSub 아이콘 → <strong>번역 엔진 설정</strong>을 열고 <strong>Gemini</strong>를 선택합니다. (단어장 <strong>⚙️ 설정 → 🔑 AI API 키</strong> 탭에서도 가능)</li>
+          <li>키를 붙여넣고 <strong>저장</strong> → <strong>연결 테스트</strong>를 누릅니다.</li>
         </ol>
+        <p class="note-line">🔒 키는 내 컴퓨터에만 저장되며, 결제 카드를 등록하지 않았다면 요금이 청구되지 않습니다.</p>
 
-        <figure class="shot">
-          <img src="./assets/manual/05-gemini-api.png" alt="OttSub 팝업의 번역 엔진 설정 및 Gemini API 연결 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
-          <div class="shot-placeholder">
-            <div class="slot-tag">스크린샷 대기 · assets/manual/05-gemini-api.png</div>
-            <div class="slot-desc">OttSub 팝업 → 번역 엔진 설정 (Gemini 선택, API 키 입력/저장, 연결 테스트, 토큰 절약·여러 줄 묶음 번역 옵션)</div>
+        <details class="more">
+          <summary>번역 엔진 비교 · DeepL 키 · 그림으로 보기</summary>
+          <div class="more-body">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>번역 엔진</th><th>비용 / 무료 조건</th><th>지원 기능</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Google 번역 (기본)</strong></td><td>완전 무료 (키 불필요)</td><td>단어 뜻 조회, 한국어 자막 없는 영상 자동 번역</td></tr>
+                  <tr><td><strong>Gemini API</strong></td><td>무료 티어 제공 (카드 등록 불필요)</td><td>문맥·관용어 번역 + <code>✨ 문장 해설</code> · <code>🎯 유의어·예문</code> · <code>AI 뜻 보강</code> · <code>AI 복습 퀴즈</code></td></tr>
+                  <tr><td><strong>DeepL API Free</strong></td><td>월 50만 글자 무료</td><td>자연스러운 단어·자막 여러 줄 묶음 번역</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>DeepL을 쓰려면 <a href="https://www.deepl.com/ko/your-account/keys" target="_blank" rel="noopener noreferrer">DeepL 계정 키 페이지</a>에서 키를 발급해 같은 곳에 넣으면 됩니다.</p>
+            <figure class="shot">
+              <img src="./assets/manual/05-gemini-api.png" alt="OttSub 팝업의 번역 엔진 설정 및 Gemini API 연결 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+              <div class="shot-placeholder">
+                <div class="slot-tag">스크린샷 대기 · assets/manual/05-gemini-api.png</div>
+                <div class="slot-desc">OttSub 팝업 → 번역 엔진 설정</div>
+              </div>
+              <figcaption>팝업의 번역 엔진 설정에서 키를 저장하고 연결 테스트를 완료하면 AI 튜터 기능이 즉시 활성화됩니다.</figcaption>
+            </figure>
           </div>
-          <figcaption>팝업의 번역 엔진 설정에서 키를 저장하고 연결 테스트를 완료하면 AI 튜터 기능이 즉시 활성화됩니다.</figcaption>
-        </figure>
+        </details>
 
-        <h3>토큰 절약 모드 &amp; 자막 여러 줄 묶음 번역 옵션</h3>
-        <ul>
-          <li><strong>토큰 절약 모드 (클릭 시에만 API 번역)</strong>: 켜두면 단어에 마우스를 올릴 때 Google 번역이 먼저 표시되고, 사전 팝업이나 PiP의 <strong>✨ Gemini</strong>(또는 DeepL) 버튼을 직접 누를 때만 API 토큰을 소모합니다.</li>
-          <li><strong>자막 자동번역에도 AI 사용 (여러 줄 묶음 번역)</strong>: 기본값은 <strong>꺼짐(OFF)</strong>입니다. 꺼두면 한국어 자막이 없는 영상도 Google 무료 번역으로 채워 API 한도를 아끼고, 켜면 한 번에 25줄씩 문맥을 묶어 Gemini/DeepL로 자동 번역합니다.</li>
-        </ul>
-
-        <h3>Gemini 연결 시 사용할 수 있는 AI 튜터 기능</h3>
-        <ul>
-          <li><strong>✨ 문장 해설</strong> (자막/PiP/표현 노트): 현재 대사의 자연스러운 의역, 직역 비교, 핵심 문법 포인트, 화자의 말투·뉘앙스를 정리해 줍니다.</li>
-          <li><strong>🎯 유의어·예문</strong> (호버 사전/PiP): 단어의 비슷한 표현 뉘앙스 차이와 실제 회화 예문을 보여줍니다.</li>
-          <li><strong>AI 뜻 보강</strong> (단어장): 저장해 둔 단어들의 한국어 뜻을 원래 대사 문맥에 맞게 다듬어 제안하고, 체크한 항목만 반영합니다.</li>
-          <li><strong>AI 복습 퀴즈</strong> (단어장): 내 단어장 단어로 문맥 빈칸 퀴즈를 만들고 풀이 이력을 저장합니다.</li>
-        </ul>
-
-        <h3>Gemini 무료 티어 한도 및 재사용 가능 시간 안내</h3>
-        <p>Google AI Studio의 무료 API 키는 요금 부담 없이 시작할 수 있지만, Google 정책상 분당·일일 호출 제한(429 한도 초과)이 적용됩니다.</p>
-
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>구분</th>
-                <th>대략적인 무료 한도 (Flash 계열 기준)</th>
-                <th>한도 초과 시 다시 쓸 수 있는 시간</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>분당 한도 (RPM)</strong></td>
-                <td><strong>분당 약 10~15회 내외</strong><br /><span style="color: var(--muted); font-size: 13px;">(짧은 시간에 단어·해설을 연달아 누를 때 도달 가능)</span></td>
-                <td><strong>보통 수십 초 ~ 약 1분 뒤 즉시 해제</strong><br /><span style="color: var(--muted); font-size: 13px;">예: 화면에 <code>한도초과 · 약 24초 후</code> 안내 표시</span></td>
-              </tr>
-              <tr>
-                <td><strong>일일 한도 (RPD)</strong></td>
-                <td><strong>하루 수백 회 ~ 약 1,000회 내외</strong><br /><span style="color: var(--muted); font-size: 13px;">(모델 및 Google 정책에 따라 변동 · <a href="https://aistudio.google.com/usage" target="_blank" rel="noopener noreferrer">사용량 페이지 ↗</a>에서 확인)</span></td>
-                <td><strong>태평양 시간 자정(00:00 PT)에 일괄 초기화</strong><br /><span style="color: var(--muted); font-size: 13px;">한국시간 기준 <strong>매일 오후 5시(17:00)</strong> 초기화 (미국 서머타임 기간인 3월 중순~11월 초에는 <strong>오후 4시(16:00)</strong>)</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <ul>
-          <li><strong>몇 시간 뒤에 다시 사용할 수 있나요?</strong>
+        <details class="more">
+          <summary>AI로 할 수 있는 것 · 토큰 절약 모드</summary>
+          <div class="more-body">
             <ul>
-              <li><strong>분당 한도</strong>에 걸렸다면 <strong>1분 이내</strong>에 바로 다시 호출할 수 있습니다.</li>
-              <li><strong>일일 한도</strong>를 모두 썼다면 다음 한국시간 <strong>오후 5시(서머타임 4시)</strong>까지 기다려야 합니다. 예를 들어 <strong>밤 11시</strong>에 한도가 소진되었다면 다음 날 오후 5시까지 <strong>약 18시간 뒤</strong>, <strong>오후 2시</strong>에 소진되었다면 같은 날 오후 5시까지 <strong>약 3시간 뒤</strong>부터 다시 사용할 수 있습니다.</li>
+              <li><strong>✨ 문장 해설</strong> (자막/PiP/표현 노트): 현재 대사의 자연스러운 의역, 직역 비교, 핵심 문법 포인트, 화자의 말투·뉘앙스를 정리해 줍니다.</li>
+              <li><strong>🎯 유의어·예문</strong> (호버 사전/PiP): 단어의 비슷한 표현 뉘앙스 차이와 실제 회화 예문을 보여줍니다.</li>
+              <li><strong>AI 뜻 보강</strong> (단어장): 저장해 둔 단어들의 한국어 뜻을 원래 대사 문맥에 맞게 다듬어 제안하고, 체크한 항목만 반영합니다.</li>
+              <li><strong>AI 복습 퀴즈</strong> (단어장): 내 단어장 단어로 문맥 빈칸 퀴즈를 만들고 풀이 이력을 저장합니다.</li>
+              <li><strong>토큰 절약 모드 (클릭 시에만 API 번역)</strong>: 켜두면 단어에 마우스를 올릴 때 Google 번역이 먼저 표시되고, <strong>✨ Gemini</strong>(또는 DeepL) 버튼을 직접 누를 때만 API를 사용합니다.</li>
+              <li><strong>자막 자동번역에도 AI 사용 (여러 줄 묶음 번역)</strong>: 기본값은 <strong>꺼짐</strong>입니다. 꺼두면 한국어 자막이 없는 영상도 Google 무료 번역으로 채워 API 한도를 아끼고, 켜면 한 번에 25줄씩 문맥을 묶어 Gemini/DeepL로 자동 번역합니다.</li>
             </ul>
-          </li>
-          <li><strong>무료 한도를 오래 쓰는 팁</strong>: OttSub은 속도와 무료 효율이 균형 잡힌 <code>Gemini 2.5 Flash</code> / <code>Flash-Lite</code> 계열을 자동으로 선택합니다. 여기에 <strong>토큰 절약 모드</strong>를 켜고 <strong>여러 줄 묶음 자동번역</strong>을 꺼두면(기본값) 일반 드라마·영화 학습 시 무료 한도로도 넉넉합니다.</li>
-        </ul>
+          </div>
+        </details>
 
-        <div class="callout warn">
-          <strong>429 한도 초과 및 과금·보안 안내:</strong><br />
-          · Google AI Studio에서 결제 카드를 직접 등록하지 않았다면 무료 티어 한도를 넘겨도 <strong>절대 요금이 청구되지 않습니다</strong>.<br />
-          · 분당 한도에 걸리면 팝오버와 AI 튜터 창에 <strong>남은 대기 시간(예: <code>한도초과 · 약 24초 후</code>)</strong>이 표시되고, 일일 무료 한도를 모두 소진하면 <strong>초기화 예정 시각(예: <code>일일 한도초과 · 오늘 17:00 초기화</code> 또는 <code>내일 17:00 초기화</code>)</strong>을 알려주며 영상 시청이 끊기지 않도록 <strong>자동으로 Google 무료 번역으로 전환</strong>됩니다.<br />
-          · 개인 API 키는 내 브라우저 로컬 저장소에만 보관되며 클라우드 동기화나 JSON 백업 파일에는 포함되지 않습니다.
-        </div>
+        <details class="more">
+          <summary>"한도초과" 표시 · 무료 사용량</summary>
+          <div class="more-body">
+            <p>Google AI Studio의 무료 키는 요금 없이 쓸 수 있지만, 1분·하루마다 쓸 수 있는 횟수가 정해져 있습니다.</p>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>구분</th><th>대략적인 무료 한도</th><th>다시 쓸 수 있는 시간</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>분당 한도</strong></td><td><strong>분당 약 10~15회 내외</strong></td><td><strong>보통 수십 초 ~ 약 1분 뒤</strong> (예: <code>한도초과 · 약 24초 후</code>)</td></tr>
+                  <tr><td><strong>일일 한도</strong></td><td><strong>하루 수백 회 ~ 약 1,000회 내외</strong> (<a href="https://aistudio.google.com/usage" target="_blank" rel="noopener noreferrer">사용량 페이지 ↗</a>)</td><td>한국시간 <strong>매일 오후 5시</strong> 초기화 (미국 서머타임 기간인 3월 중순~11월 초에는 <strong>오후 4시</strong>)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul>
+              <li>한도에 걸려도 영상이 끊기지 않도록 <strong>자동으로 Google 무료 번역으로 전환</strong>되고, 화면에 남은 대기 시간이나 초기화 시각이 표시됩니다.</li>
+              <li><strong>무료 한도를 오래 쓰는 팁</strong>: OttSub은 빠르고 가벼운 Flash-Lite 계열 모델을 자동으로 고릅니다. <strong>토큰 절약 모드</strong>를 켜고 <strong>여러 줄 묶음 자동번역</strong>을 꺼두면(기본값) 무료 한도로도 넉넉합니다.</li>
+              <li>개인 API 키는 내 브라우저에만 보관되며 클라우드 동기화나 JSON 백업 파일에는 포함되지 않습니다.</li>
+            </ul>
+          </div>
+        </details>
       </section>
 
-      <!-- 6. 단어장 활용 -->
+      <!-- 6. 단어장 -->
       <section id="vocab">
-        <h2>6. 단어장 활용</h2>
-        <p class="sub">영상을 보며 클릭으로 모은 단어들을 검색, 편집하고 플래시카드·SRS·퀴즈로 확실히 복습할 수 있습니다.</p>
+        <h2>6. 단어장으로 복습하기</h2>
+        <p class="easy">저장한 단어는 <strong>단어장</strong>에 모입니다. OttSub 아이콘 → <strong>단어장 · 표현 노트 열기</strong>를 누르세요.</p>
 
-        <ul>
-          <li><strong>언어·작품·상태별 필터링</strong>: 상단 언어 탭, 작품 드롭다운, 암기 상태(<code>오늘의 복습 (SRS)</code> · <code>복습 중 (미암기)</code> · <code>외움 ✓</code>), 개인 <code>#태그</code>, 정렬(최신순·오래된순·단어순·작품명순) 및 통합 검색을 지원합니다.</li>
-          <li><strong>인라인 편집 &amp; 태그·메모</strong>: 표에서 한국어 뜻이나 작품명을 클릭해 바로 고칠 수 있고, 단어마다 개인 <code>#태그</code>와 메모를 붙여 관리할 수 있습니다.</li>
-          <li><strong>글씨 크기 &amp; 호버 사전</strong>: <kbd>가-</kbd> / <kbd>100%</kbd> / <kbd>가+</kbd> 버튼으로 단어장·표현 노트·퀴즈 글씨 크기를 조절할 수 있으며, 단어에 마우스를 올리면 사전 팝오버와 스피커 발음 듣기가 뜹니다.</li>
-          <li><strong>복습 · 퀴즈 메뉴</strong>:
-            <ul>
-              <li><strong>플래시카드 · 연속 듣기</strong>: 카드로 원어·발음·뜻·예문을 넘겨 보며 <code>다시</code> · <code>좋음</code> · <code>쉬움</code>으로 SRS 복습 간격과 일일 연속 학습 스트릭을 기록합니다. <strong>▶ 연속 듣기</strong>를 켜면 원어 발음 재생 → 뜻 공개 → 다음 카드 전환이 자동으로 반복됩니다.</li>
-              <li><strong>6종 복습 퀴즈 (<code>✏️ 퀴즈</code> 탭)</strong>: <code>📝 4지선다</code> · <code>⌨️ 받아쓰기</code> · <code>🎙️ 말하기(STT 음성 인식·원문 비교)</code> · <code>🃏 짝 맞추기(병음 가리기·콤보·최고기록)</code> · <code>🧩 문장 순서</code> · <code>✨ AI 퀴즈</code>를 지원하며, <code>📖 단어장</code>과 <code>💬 표현 노트</code>를 즉시 전환하고 퀴즈 상단 <kbd>가-</kbd> / <kbd>100%</kbd> / <kbd>가+</kbd>로 글씨 크기를 조절할 수 있습니다.</li>
-              <li><strong>외움 제외 &amp; 완료 후 원클릭 처리</strong>: 모든 퀴즈는 기본적으로 미암기 항목만 출제되며, 세트 완료 화면에서 문항별 결과와 함께 <strong><code>외움 ✓</code> 원클릭 처리</strong> 및 <strong><code>🔄 새 문제</code></strong>를 할 수 있습니다.</li>
-              <li><strong>📊 학습 통계 탭</strong>: 단어·표현 저장 수, 암기율, <strong>🌊 최근 28일 학습 물결</strong>(저장 + 퀴즈 풀이 통합 활동·연속 물결 스트릭), <strong>🎯 퀴즈 학습 성과</strong>(오늘/누적 풀이, 모드별 성적, 최근 퀴즈 기록)를 한눈에 확인하며 로그인 시 모바일 웹앱과 자동 동기화됩니다.</li>
-              <li><strong>원문 가리기 / 뜻 가리기</strong>: 테이블에서 원문이나 뜻을 가려두고 마우스 오버나 클릭으로 확인하며 암기할 수 있습니다.</li>
-            </ul>
-          </li>
-          <li><strong>AI 도구 메뉴</strong> (Gemini 키 연결 시 표시): <strong>AI 복습 퀴즈</strong>, <strong>AI 뜻 보강</strong>, <strong>퀴즈 이력</strong>을 이용할 수 있습니다.</li>
+        <ul class="easy-list">
+          <li>🗂️ <strong>카드</strong>: 한 장씩 넘기며 뜻이 기억나는지 확인</li>
+          <li>✏️ <strong>퀴즈</strong>: 객관식, 받아쓰기, 말하기, 짝 맞추기 등</li>
+          <li>✅ <strong>외움</strong>: 다 외운 단어는 표시해 두면 퀴즈에서 빠집니다.</li>
         </ul>
 
         <figure class="shot">
-          <img src="./assets/manual/06-vocab-study.png" alt="OttSub 단어장 필터, SRS 플래시카드·연속 듣기, 로컬 퀴즈 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+          <img src="./assets/manual/06-vocab-study.png" alt="OttSub 단어장 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
           <div class="shot-placeholder">
             <div class="slot-tag">스크린샷 대기 · assets/manual/06-vocab-study.png</div>
-            <div class="slot-desc">단어장 페이지 — 필터 바, 플래시카드·연속 듣기(SRS 다시/좋음/쉬움) 또는 로컬 퀴즈 패널</div>
+            <div class="slot-desc">단어장 페이지</div>
           </div>
-          <figcaption>단어장 페이지에서 필터링과 뜻 편집은 물론, 연속 듣기 플래시카드와 API 키 없는 로컬 퀴즈까지 바로 학습할 수 있습니다.</figcaption>
+          <figcaption>단어장에서 단어를 찾고 고치고, 카드와 퀴즈로 복습할 수 있습니다.</figcaption>
         </figure>
+
+        <details class="more">
+          <summary>찾기 · 고치기 · 퀴즈 종류 · 통계 자세히 보기</summary>
+          <div class="more-body">
+            <ul>
+              <li><strong>언어·작품·상태별 필터링</strong>: 상단 언어 탭, 작품 드롭다운, 암기 상태(<code>오늘의 복습 (SRS)</code> · <code>복습 중 (미암기)</code> · <code>외움 ✓</code>), 개인 <code>#태그</code>, 정렬(최신순·오래된순·단어순·작품명순) 및 통합 검색을 지원합니다.</li>
+              <li><strong>인라인 편집 &amp; 태그·메모</strong>: 표에서 한국어 뜻이나 작품명을 클릭해 바로 고칠 수 있고, 단어마다 개인 <code>#태그</code>와 메모를 붙여 관리할 수 있습니다.</li>
+              <li><strong>글씨 크기 &amp; 호버 사전</strong>: <kbd>가-</kbd> / <kbd>100%</kbd> / <kbd>가+</kbd> 버튼으로 글씨 크기를 조절할 수 있으며, 단어에 마우스를 올리면 사전 팝오버와 발음 듣기가 뜹니다.</li>
+              <li><strong>플래시카드 · 연속 듣기</strong>: 카드로 원어·발음·뜻·예문을 넘겨 보며 <code>다시</code> · <code>좋음</code> · <code>쉬움</code>으로 복습 간격(SRS)과 연속 학습 기록을 남깁니다. <strong>▶ 연속 듣기</strong>를 켜면 발음 재생 → 뜻 공개 → 다음 카드가 자동으로 반복됩니다.</li>
+              <li><strong>6종 복습 퀴즈 (<code>✏️ 퀴즈</code> 탭)</strong>: <code>📝 4지선다</code> · <code>⌨️ 받아쓰기</code> · <code>🎙️ 말하기(음성 인식)</code> · <code>🃏 짝 맞추기</code> · <code>🧩 문장 순서</code> · <code>✨ AI 퀴즈</code>. 짝 맞추기는 <strong>▶ 시작하기</strong>(PC는 <kbd>Space</kbd>)를 누르면 오른쪽 뜻이 열리며 시간이 재기 시작합니다.</li>
+              <li><strong>외움 제외 &amp; 완료 후 원클릭 처리</strong>: 퀴즈는 기본적으로 미암기 항목만 출제되며, 완료 화면에서 <strong><code>외움 ✓</code></strong> 처리와 <strong><code>🔄 새 문제</code></strong>를 할 수 있습니다.</li>
+              <li><strong>📊 학습 통계 · 🏆 랭킹</strong>: 저장 수, 암기율, 최근 28일 학습 물결, 퀴즈 성과를 확인하고, 원하면 닉네임으로 랭킹에 참여할 수 있습니다(기본은 비공개).</li>
+              <li><strong>⚙️ 설정</strong>: 단어장 상단 설정에서 <code>카드 학습</code> · <code>카드 디자인</code> · <code>소리</code>(효과음·자동 발음) · <code>AI API 키</code>를 바꿀 수 있습니다.</li>
+              <li><strong>AI 도구</strong> (Gemini 키 연결 시): <strong>AI 복습 퀴즈</strong>, <strong>AI 뜻 보강</strong>, <strong>퀴즈 이력</strong>.</li>
+            </ul>
+          </div>
+        </details>
       </section>
 
-      <!-- 7. 표현 노트 활용 -->
+      <!-- 7. 표현 노트 -->
       <section id="expressions">
-        <h2>7. 표현 노트 활용</h2>
-        <p class="sub">단어 하나가 아니라 통째로 외우고 싶은 명대사·회화 표현은 표현 노트에 문장 단위로 모아 복습하세요.</p>
+        <h2>7. 마음에 드는 문장 모으기 (표현 노트)</h2>
+        <p class="easy">통째로 외우고 싶은 대사는 영상을 보다가 <kbd>B</kbd>를 누르면 <strong>표현 노트</strong>에 저장됩니다.</p>
+        <p class="note-line">자막 옆 <strong>☆</strong> 버튼으로도 저장할 수 있으며, 작품명과 재생 시간이 함께 기록됩니다.</p>
 
-        <ul>
-          <li><strong>문장 저장 3가지 방법</strong>:
-            <ol>
-              <li>영상 시청 중 <kbd>B</kbd> 키 누르기</li>
-              <li>자막 박스 우측 상단 또는 PiP 우측 하단의 <strong>☆</strong>(<code>☆ 문장 B</code>) 버튼 클릭하기</li>
-              <li>우측 대본 사이드바에서 원하는 대사 옆 <strong>☆</strong> 버튼 누르기</li>
-            </ol>
-          </li>
-          <li><strong>자동 컨텍스트 기록</strong>: 저장 시 작품명, 회차 정보, 재생 타임스탬프, 원본 영상 링크가 함께 저장됩니다. 표현 노트에서 회차 라벨을 클릭해 수정하거나 타임스탬프 링크로 해당 장면 context를 확인할 수 있습니다.</li>
-          <li><strong>AI 문장 해설 보관 &amp; 복습</strong>: Gemini <strong>✨ 문장 해설</strong>을 확인한 문장은 해설 내용을 다시 펼쳐 복습할 수 있으며, 원어 음성 듣기, <strong>원문 가리기 / 뜻 가리기</strong>, <strong>플래시카드 · 연속 듣기</strong>, <strong>6종 복습 퀴즈(4지선다·받아쓰기·말하기·짝 맞추기·문장 순서)</strong> 모두 표현 노트에서도 동일하게 작동합니다.</li>
+        <details class="more">
+          <summary>표현 노트 자세히 보기</summary>
+          <div class="more-body">
+            <ul>
+              <li><strong>문장 저장 3가지 방법</strong>: ① 영상 시청 중 <kbd>B</kbd> 키 ② 자막 박스 우측 상단 또는 PiP 우측 하단의 <strong>☆</strong>(<code>☆ 문장 B</code>) 버튼 ③ 우측 대본 사이드바의 대사 옆 <strong>☆</strong> 버튼</li>
+              <li><strong>자동 기록</strong>: 저장 시 작품명, 회차 정보, 재생 시간, 원본 영상 링크가 함께 저장됩니다. 회차 라벨을 눌러 고치거나 시간 링크로 그 장면을 다시 열 수 있습니다.</li>
+              <li><strong>AI 문장 해설 보관 &amp; 복습</strong>: Gemini <strong>✨ 문장 해설</strong>을 본 문장은 해설을 다시 펼쳐 복습할 수 있고, 발음 듣기, <strong>원문 가리기 / 뜻 가리기</strong>, 카드, 퀴즈도 단어장과 똑같이 쓸 수 있습니다.</li>
+            </ul>
+            <figure class="shot">
+              <img src="./assets/manual/07-expression-notes.png" alt="OttSub 표현 노트 탭 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+              <div class="shot-placeholder">
+                <div class="slot-tag">스크린샷 대기 · assets/manual/07-expression-notes.png</div>
+                <div class="slot-desc">표현 노트 탭</div>
+              </div>
+              <figcaption>표현 노트 탭에서는 저장한 대사를 작품·회차·시간과 함께 관리하고 AI 문장 해설로 복습할 수 있습니다.</figcaption>
+            </figure>
+          </div>
+        </details>
+      </section>
+
+      <!-- 8. 동기화 · 백업 -->
+      <section id="sync-anki">
+        <h2>8. 다른 기기와 이어 쓰기 · 백업</h2>
+        <p class="easy">로그인하지 않아도 모든 기능을 쓸 수 있습니다. <strong>로그인하면</strong> 다른 PC나 휴대폰에서도 이어서 공부할 수 있습니다.</p>
+        <p class="note-line">로그인: OttSub 아이콘 → <strong>클라우드 계정 · 동기화</strong>에서 Google 계정 또는 이메일로 합니다.</p>
+
+        <details class="more">
+          <summary>동기화 · 백업 · Anki 내보내기 자세히 보기</summary>
+          <div class="more-body">
+            <div class="grid-2">
+              <div class="card">
+                <h4>로컬 모드 vs 클라우드 동기화</h4>
+                <ul>
+                  <li><strong>비로그인 (로컬 모드)</strong>: 데이터는 이 PC 브라우저에만 저장됩니다.</li>
+                  <li><strong>클라우드 동기화 (선택)</strong>: 로그인하면 기존 단어장·표현 노트·퀴즈 이력이 자동으로 합쳐져 여러 PC와 <a href="./study.html">모바일 복습 웹앱</a>에서 이어서 쓸 수 있습니다.</li>
+                  <li>최종 로그인/동기화일로부터 1년 이상 접속하지 않은 계정의 클라우드 데이터는 사전 이메일 안내 후 정리될 수 있습니다.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h4>백업 · 복원 · 내보내기</h4>
+                <ul>
+                  <li><strong>백업 (.json)</strong> / <strong>불러오기 (.json)</strong>: 다른 PC의 백업을 불러와도 기존 단어·문장은 덮어쓰지 않고 새 항목만 합쳐집니다.</li>
+                  <li><strong>CSV 내보내기</strong>: 엑셀·구글 스프레드시트 편집용</li>
+                  <li><strong>Anki (.tsv) 내보내기</strong>: Anki 2.1.54 이상에서 <code>파일 → 가져오기</code>로 바로 등록 (태그·줄바꿈 자동 인식)</li>
+                </ul>
+              </div>
+            </div>
+            <p>내보낸 Anki 파일을 카드 템플릿과 함께 다듬으려면 <a href="https://yhj9619.github.io/MechaWanzi/anki/ottSubEditor.html" target="_blank" rel="noopener noreferrer">OttSub 전용 Anki 에디터 ↗</a>를 이용해 보세요.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 9. 휴대폰 복습 -->
+      <section id="mobile-cards">
+        <h2>9. 휴대폰으로 복습하기</h2>
+        <p class="easy">PC에서 로그인해 두었다면 휴대폰에서 <a href="./study.html"><strong>복습 페이지</strong></a>에 접속해 <strong>같은 계정으로 로그인</strong>하면 됩니다. 별도 앱 설치는 필요 없습니다.</p>
+
+        <ul class="easy-list">
+          <li>하단 탭: <strong>📖 단어·표현 · 🗂️ 카드 · ✏️ 퀴즈 · 📊 통계 · 🏆 랭킹</strong></li>
+          <li>🗂️ 카드: 눌러서 뒤집고 얼마나 잘 기억했는지 고릅니다. 잘 기억한 카드일수록 다음 복습이 늦게 돌아옵니다.</li>
+          <li>홈 화면에 추가하면 앱처럼 바로 열 수 있습니다.</li>
         </ul>
 
-        <figure class="shot">
-          <img src="./assets/manual/07-expression-notes.png" alt="OttSub 표현 노트 탭 및 저장된 문장 복습 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
-          <div class="shot-placeholder">
-            <div class="slot-tag">스크린샷 대기 · assets/manual/07-expression-notes.png</div>
-            <div class="slot-desc">표현 노트 탭 — 저장된 문장, 한국어 뜻, 작품·회차·타임스탬프, AI 문장 해설 펼치기</div>
+        <details class="more">
+          <summary>모바일 복습 · 카드 복습 자세히 보기</summary>
+          <div class="more-body">
+            <div class="grid-2">
+              <div class="card">
+                <h4>모바일 복습 (단어장 · 표현 노트 · 퀴즈 · 통계)</h4>
+                <ul>
+                  <li>언어·작품·암기 상태 필터, 검색, 한국어 뜻 바로 고치기, <code>원문 가리기 / 뜻 가리기</code>, 연속 듣기, <strong>6종 퀴즈</strong>, 퀴즈 글씨 크기 조절, 완료 화면 1클릭 <code>외움</code> 처리를 지원합니다.</li>
+                  <li><strong>📊 학습 통계</strong>: 최근 28일 학습 물결과 퀴즈 성과가 PC와 자동으로 동기화되며, Gemini 키를 넣으면 <strong>✨ AI 학습 리포트</strong>도 볼 수 있습니다.</li>
+                  <li><strong>다크 모드</strong>: 상단 <code>🌙</code> / <code>☀️</code> 버튼으로 바꿀 수 있습니다.</li>
+                  <li>항목을 삭제하면 확인 후 바로 사라지며 클라우드에서도 함께 삭제됩니다.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h4>카드 복습 (21종 테마 · 간격 반복)</h4>
+                <ul>
+                  <li><a href="./study.html#cards"><strong>🗂️ 카드 탭</strong></a>에서 <code>외국어 → 한국어</code> | <code>자막 문맥 → 한국어</code> | <code>한국어 → 외국어</code> 버튼으로 방향을 바꿀 수 있습니다. 방향마다 복습 일정이 따로 기록됩니다.</li>
+                  <li><code>다시(1분) / 어려움 / 보통 / 쉬움</code> 4단계 평가와 <code>↩ 되돌리기</code>, PC 키보드 단축키(<kbd>Space</kbd>·<kbd>1</kbd>~<kbd>4</kbd>·<kbd>R</kbd>·<kbd>Z</kbd>)를 지원합니다.</li>
+                  <li><a href="./settings.html"><strong>⚙️ 설정</strong></a>에서 <strong>하루 새 카드 수</strong>(기본 20장)·<strong>하루 최대 복습량</strong>(기본 100장), 21종 테마와 글꼴·크기·자동 발음을 바꿀 수 있습니다. 목표를 다 채우면 <strong>+10장 더 공부하기</strong>로 이어서 할 수 있습니다.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="card">
+              <h4>홈 화면에 추가 (앱처럼 쓰기) &amp; 로그인 유지</h4>
+              <ul>
+                <li><strong>Android Chrome · PC Chrome/Edge</strong>: 화면에 나오는 <strong>📲 앱 설치</strong> 버튼을 누르세요.</li>
+                <li><strong>iPhone (Safari)</strong>: Safari 하단 <strong>공유(□↑) → 홈 화면에 추가</strong>를 선택하세요.</li>
+                <li><strong>로그인 유지</strong>: <code>이 기기에서 로그인 유지</code>를 켜고 한 번 로그인하면 복습 페이지와 설정 페이지에서 계속 로그인된 상태로 쓸 수 있습니다. <em>(카카오톡 같은 앱 안의 브라우저에서는 Chrome/Safari로 열어 주세요.)</em></li>
+              </ul>
+            </div>
           </div>
-          <figcaption>표현 노트 탭에서는 저장한 대사를 작품·회차·타임스탬프와 함께 관리하고 AI 문장 해설로 복습할 수 있습니다.</figcaption>
-        </figure>
-      </section>
-
-      <!-- 8. 클라우드 동기화 · 백업 · Anki -->
-      <section id="sync-anki">
-        <h2>8. 클라우드 동기화 · 백업 · Anki 내보내기</h2>
-        <p class="sub">여러 PC에서 학습 기록을 이어서 쓰거나 JSON/CSV/Anki 파일로 안전하게 보관·활용할 수 있습니다.</p>
-
-        <div class="grid-2">
-          <div class="card">
-            <h4>로컬 모드 vs 클라우드 동기화</h4>
-            <ul>
-              <li><strong>비로그인 (로컬 모드)</strong>: 로그인 없이도 모든 기능을 쓸 수 있으며 데이터는 이 PC 브라우저에만 저장됩니다.</li>
-              <li><strong>클라우드 동기화 (선택)</strong>: 확장 팝업 상단 <strong>클라우드 계정 · 동기화</strong>에서 Google 계정 또는 이메일로 로그인하면 기존 로컬 단어장·표현 노트·퀴즈 이력이 자동으로 병합되어 여러 PC와 <a href="./study.html">모바일 복습 웹앱</a>에서 이어서 쓸 수 있습니다.</li>
-              <li>최종 로그인/동기화일로부터 1년 이상 미접속 계정의 클라우드 데이터는 사전 이메일 안내 후 정리될 수 있습니다.</li>
-            </ul>
-          </div>
-          <div class="card">
-            <h4>데이터 관리 (백업 · 복원 · 내보내기)</h4>
-            <ul>
-              <li><strong>백업 (.json)</strong> / <strong>불러오기 (.json)</strong>: 다른 PC의 백업을 불러와도 기존 단어·문장은 덮어쓰지 않고 새 항목만 병합됩니다.</li>
-              <li><strong>CSV 내보내기</strong>: 엑셀·구글 스프레드시트 편집용 내보내기</li>
-              <li><strong>Anki (.tsv) 내보내기</strong>: Anki 2.1.54 이상에서 <code>파일 → 가져오기</code>로 바로 등록 (태그·줄바꿈 자동 인식)</li>
-            </ul>
-          </div>
-        </div>
-
-        <p>내보낸 Anki 파일을 카드 템플릿과 함께 손쉽게 다듬으려면 <a href="https://yhj9619.github.io/MechaWanzi/anki/ottSubEditor.html" target="_blank" rel="noopener noreferrer">OttSub 전용 Anki 에디터 ↗</a>를 이용해 보세요.</p>
-      </section>
-
-      <!-- 9. 모바일 웹앱 · 카드 복습 -->
-      <section id="mobile-cards">
-        <h2>9. 모바일 웹앱 · 카드 복습 (SRS)</h2>
-        <p class="sub">PC 확장프로그램에서 클라우드 로그인 후 저장한 단어장과 표현 노트를 스마트폰·태블릿에서 그대로 복습하고, 홈 화면에 앱처럼 설치(PWA)할 수 있습니다.</p>
-
-        <div class="grid-2">
-          <div class="card">
-            <h4>모바일 복습 (단어장 · 표현 노트 · 6종 퀴즈 · 학습 통계)</h4>
-            <ul>
-              <li><a href="./study.html"><strong>모바일 복습 (study.html)</strong></a> 하단 5개 탭으로 <code>📖 단어장</code> · <code>💬 표현 노트</code> · <code>🗂️ 카드 복습</code> · <code>✏️ 퀴즈</code> · <code>📊 학습 통계</code>를 즉시 오갈 수 있습니다.</li>
-              <li>언어·작품·암기 상태 필터, 검색, 한국어 뜻 인라인 수정, <code>원문 가리기 / 뜻 가리기</code>, 연속 듣기, <strong>6종 퀴즈</strong>(<code>4지선다 · 받아쓰기 · 말하기 STT · 짝 맞추기(병음 가리기) · 문장 순서 · AI 퀴즈</code>), 퀴즈 글씨 크기 조절(<kbd>가-</kbd>/<kbd>100%</kbd>/<kbd>가+</kbd>), 완료 화면 1클릭 <code>외움</code> 처리를 지원합니다.</li>
-              <li><strong>📊 학습 통계 탭</strong>: <strong>🌊 최근 28일 학습 물결</strong>과 <strong>🎯 퀴즈 학습 성과</strong>가 PC 확장프로그램과 자동 동기화되며, Gemini 키 연결 시 <strong>✨ AI 학습 성향 · 약점 리포트</strong>와 추천 단어 1클릭 저장도 이용할 수 있습니다.</li>
-              <li><strong>전역 다크 모드</strong>: 상단 헤더의 <code>🌙</code> / <code>☀️</code> 버튼으로 단어장·카드 복습·설정 전체 화면을 다크 모드로 전환할 수 있습니다.</li>
-              <li>항목을 삭제하면 확인 후 카드가 바로 사라지며 클라우드에서도 함께 삭제됩니다.</li>
-            </ul>
-          </div>
-          <div class="card">
-            <h4>카드 복습 (21종 테마 · 간격 반복 SRS)</h4>
-            <ul>
-              <li><a href="./study.html#cards"><strong>카드 복습 (study.html 🗂️ 카드 탭)</strong></a>에서는 덱 필터 아래 <code>외국어 → 한국어</code> | <code>자막 문맥 → 한국어</code> | <code>한국어 → 외국어</code> 3단 버튼으로 방향을 즉시 바꿀 수 있습니다.</li>
-              <li><strong>방향별 복습 일정 분리</strong>: 인식 학습(<code>외→한</code>·<code>문맥→한</code>)과 회상 학습(<code>한→외</code>)의 SRS 일정이 별도로 기록되어 서로 섞이지 않습니다.</li>
-              <li><code>다시(1분) / 어려움 / 보통 / 쉬움</code> 4단계 평가, <code>↩ 되돌리기</code>, 헤더 전역 다크 모드(<code>🌙</code>/<code>☀️</code>), PC 키보드 단축키(<kbd>Space</kbd>·<kbd>1</kbd>~<kbd>4</kbd>·<kbd>R</kbd>·<kbd>Z</kbd>)를 지원합니다.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <h4>학습량 · 테마 설정 전용 페이지</h4>
-            <ul>
-              <li><a href="./settings.html"><strong>설정 (settings.html)</strong></a>에서 <strong>하루 신규 카드 한도</strong>(기본 20장)와 <strong>하루 최대 복습량</strong>(기본 100장)을 정할 수 있습니다.</li>
-              <li><code>오늘의 복습 (SRS)</code>에서는 기한이 된 복습 카드를 먼저 출제하고 남은 한도만큼 신규 카드를 섞어 보여주며, 목표 달성 시 <strong>+10장 더 공부하기</strong>로 이어서 학습할 수 있습니다.</li>
-              <li>기본 테마 10종 + 한국 전통 테마 11종(<strong>총 21종</strong>), 글꼴·크기·예문 상자·단어 강조·중국어 성조 색상·자동 발음(TTS)을 실시간 미리보기로 꾸미고 클라우드에 자동 동기화합니다.</li>
-            </ul>
-          </div>
-          <div class="card">
-            <h4>앱처럼 설치(PWA) &amp; 로그인 공유</h4>
-            <ul>
-              <li><strong>Android Chrome · PC Chrome/Edge</strong>: 접속 시 나타나는 <strong>📲 앱 설치</strong> 버튼을 누르면 브라우저 설정에 들어가지 않아도 즉시 설치됩니다.</li>
-              <li><strong>iPhone (iOS Safari)</strong>: Safari 하단 <strong>공유(□↑) → 홈 화면에 추가</strong>를 선택하세요.</li>
-              <li><strong>로그인 공유</strong>: <code>이 기기에서 로그인 유지</code> 상태로 한 번 로그인하면 같은 브라우저 내 <code>study.html</code>(단어·표현 · 카드 · 퀴즈 · 통계 · 랭킹)과 <code>settings.html</code>이 세션을 자동으로 공유합니다. <em>(카카오톡 등 인앱 브라우저는 Chrome/Safari로 열어 사용하세요.)</em></li>
-            </ul>
-          </div>
-        </div>
+        </details>
       </section>
 
       <!-- 10. FAQ -->
