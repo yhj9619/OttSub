@@ -3502,13 +3502,28 @@
           if (!window.OttSubRanking) return false;
           var s = await ensureSession();
           if (!s || !s.user || !s.user.id) return false;
-          var rows = explicitRows || window.OttSubRanking.computeTodayStatsRows({
+          var statsData = {
             vocab: state.vocab,
             sentences: state.sentences,
             quizLog: state.quizLog,
             cardDaily: loadJson('ottsub_cards_daily', null)
-          });
+          };
+          var rows = explicitRows || (window.OttSubRanking.computeRecentStatsRows
+            ? window.OttSubRanking.computeRecentStatsRows(statsData, 7)
+            : window.OttSubRanking.computeTodayStatsRows(statsData));
           if (!rows || rows.length === 0) return true;
+          // 1순위: 항목별 greatest 병합 RPC (최근 7일 백필 지원, 기존 값을 줄이지 않음)
+          var rpc = await restFetch('rpc/upsert_my_daily_stats', {
+            method: 'POST',
+            body: { p_rows: rows }
+          });
+          if (rpc && rpc.ok) return true;
+          if (!rpc || rpc.status !== 404) return false;
+          // RPC 미배포(404) 시: 덮어쓰기 방식이라 오늘 행만 업로드
+          var nd = new Date();
+          var todayStr = nd.getFullYear() + '-' + String(nd.getMonth() + 1).padStart(2, '0') + '-' + String(nd.getDate()).padStart(2, '0');
+          rows = rows.filter(function (r) { return r && r.study_date === todayStr; });
+          if (rows.length === 0) return true;
           var nowIso = new Date().toISOString();
           var body = rows.map(function (r) {
             return Object.assign({ user_id: s.user.id, updated_at: nowIso }, r);
@@ -3546,7 +3561,7 @@
               profile: row ? {
                 nickname: row.nickname || '',
                 avatar: row.avatar || '🐳',
-                showInRanking: row.show_in_ranking !== false
+                showInRanking: row.show_in_ranking === true
               } : null
             };
           },
@@ -3560,7 +3575,7 @@
                 user_id: s.user.id,
                 nickname: String(prof.nickname || '').trim().slice(0, 16),
                 avatar: String(prof.avatar || '🐳'),
-                show_in_ranking: prof.showInRanking !== false,
+                show_in_ranking: prof.showInRanking === true,
                 updated_at: new Date().toISOString()
               }]
             });

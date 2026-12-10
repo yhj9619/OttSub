@@ -40,12 +40,12 @@
           return {
             nickname: String(parsed.nickname || ''),
             avatar: String(parsed.avatar || '🐳'),
-            showInRanking: parsed.showInRanking !== false
+            showInRanking: parsed.showInRanking === true
           };
         }
       }
     } catch (_) {}
-    return { nickname: '', avatar: '🐳', showInRanking: true };
+    return { nickname: '', avatar: '🐳', showInRanking: false };
   }
 
   function saveCachedProfile(p) {
@@ -54,7 +54,7 @@
       localStorage.setItem(LS_RANK_PROFILE, JSON.stringify({
         nickname: String(p.nickname || ''),
         avatar: String(p.avatar || '🐳'),
-        showInRanking: p.showInRanking !== false
+        showInRanking: p.showInRanking === true
       }));
     } catch (_) {}
   }
@@ -104,7 +104,24 @@
   }
 
   function computeTodayStatsRows(data) {
-    var today = formatLocalDay(new Date());
+    return computeStatsRowsForDay(data, formatLocalDay(new Date()));
+  }
+
+  // 최근 N일(오늘 포함) 학습량 행. 카드 복습 수는 로컬에 오늘치만 남아 있어 지난 날짜는 0으로 계산되므로,
+  // 서버 RPC(upsert_my_daily_stats)가 항목별 greatest로 병합해 기존 값을 줄이지 않는다.
+  function computeRecentStatsRows(data, days) {
+    var n = Math.max(1, Math.min(8, Number(days) || 7));
+    var out = [];
+    var base = new Date();
+    for (var i = 0; i < n; i++) {
+      var d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i, 12, 0, 0);
+      out = out.concat(computeStatsRowsForDay(data, formatLocalDay(d)));
+    }
+    return out;
+  }
+
+  function computeStatsRowsForDay(data, dayStr) {
+    var today = dayStr;
     var vocab = Array.isArray(data && data.vocab) ? data.vocab : [];
     var sents = Array.isArray(data && data.sentences) ? data.sentences : [];
     var quizLog = Array.isArray(data && data.quizLog) ? data.quizLog : [];
@@ -269,7 +286,7 @@
       visLabel.className = 'rank-vis-label';
       var visChk = document.createElement('input');
       visChk.type = 'checkbox';
-      visChk.checked = rankState.profile.showInRanking !== false;
+      visChk.checked = rankState.profile.showInRanking === true;
       visLabel.appendChild(visChk);
       visLabel.appendChild(document.createTextNode(' 랭킹에 내 기록 공개'));
 
@@ -278,6 +295,11 @@
       optRow.appendChild(visLabel);
       optRow.appendChild(msgSpan);
       card.appendChild(optRow);
+
+      var visHint = document.createElement('div');
+      visHint.className = 'lab-hint';
+      visHint.textContent = '기본은 비공개입니다. 닉네임을 입력하고 공개를 체크한 뒤 저장하면 그때부터 다른 사용자의 랭킹에 표시됩니다.';
+      card.appendChild(visHint);
 
       saveBtn.addEventListener('click', async function () {
         var nextNick = String(nickInp.value || '').trim().slice(0, 16);
@@ -673,7 +695,11 @@
 
     var subHint = document.createElement('div');
     subHint.className = 'lab-hint';
-    subHint.textContent = '단어 저장·퀴즈·카드 복습을 할 때마다 오늘 기록이 자동 반영됩니다. (이메일·단어 내용은 비공개)';
+    var isPublic = !!(rankState.profile && rankState.profile.showInRanking === true &&
+      String(rankState.profile.nickname || '').trim());
+    subHint.textContent = isPublic
+      ? '단어 저장·퀴즈·카드 복습을 할 때마다 오늘 기록이 자동 반영됩니다. (이메일·단어 내용은 비공개)'
+      : '🔒 현재 비공개 상태라 내 기록은 다른 사용자에게 보이지 않습니다. 닉네임을 저장하고 공개를 체크하면 랭킹에 참여할 수 있어요.';
     boardHost.appendChild(subHint);
 
     if (rankState.loading) {
@@ -758,8 +784,12 @@
             rankState.profile = {
               nickname: pRes.profile.nickname || '',
               avatar: pRes.profile.avatar || '🐳',
-              showInRanking: pRes.profile.showInRanking !== false
+              showInRanking: pRes.profile.showInRanking === true
             };
+            saveCachedProfile(rankState.profile);
+          } else if (pRes && pRes.ok && !pRes.profile) {
+            // 서버에 프로필이 없으면 예전 기본값(공개)으로 남은 로컬 캐시를 비공개로 되돌림
+            rankState.profile = { nickname: '', avatar: rankState.profile.avatar || '🐳', showInRanking: false };
             saveCachedProfile(rankState.profile);
           }
           var sideCard = containerEl.querySelector('.rank-side-card');
@@ -771,7 +801,7 @@
           }
         }
         if (typeof hostApi.getStatsData === 'function' && typeof hostApi.syncTodayStats === 'function') {
-          var statsRows = computeTodayStatsRows(hostApi.getStatsData());
+          var statsRows = computeRecentStatsRows(hostApi.getStatsData(), 7);
           var sig = JSON.stringify(statsRows);
           if (forceSync || sig !== rankState.lastSyncedSig) {
             rankState.lastSyncedSig = sig;
@@ -794,7 +824,7 @@
       } else {
         var msg = (bRes && bRes.error) || '랭킹을 불러오지 못했습니다.';
         if (/get_leaderboard|function|404|not found/i.test(msg)) {
-          msg = '랭킹 기능 활성화를 위해 Supabase SQL 마이그레이션(ranking-migration.sql)을 1회 실행해 주세요.';
+          msg = '랭킹 기능 활성화를 위해 Supabase SQL Editor에서 schema.sql을 실행해 주세요.';
         }
         rankState.error = msg;
       }
@@ -828,6 +858,7 @@
   global.OttSubRanking = {
     AVATAR_PRESETS: AVATAR_PRESETS,
     computeTodayStatsRows: computeTodayStatsRows,
+    computeRecentStatsRows: computeRecentStatsRows,
     renderRankingInto: renderRankingInto,
     shareStudyCard: shareStudyCard,
     getCachedProfile: loadCachedProfile,
