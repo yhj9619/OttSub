@@ -541,18 +541,20 @@
         <a href="./manual.html">사용 설명서</a>
         <a href="./faq.html" class="active">FAQ</a>
         <span class="nav-sep" aria-hidden="true"></span>
-        <a href="./study.html" class="nav-pill">📖 모바일 복습</a>
-        <a href="./cards.html" class="nav-pill">🗂️ 카드 복습</a>
+        <a href="./study.html" class="nav-pill">📖 복습하기</a>
       </nav>
       <button type="button" class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
     </div>
     <nav class="mobile-drawer is-hidden" id="mobile-drawer" aria-label="모바일 메뉴">
       <div class="drawer-inner">
-        <div class="drawer-label">클라우드 복습 웹앱</div>
-        <div class="drawer-grid">
-          <a class="drawer-link" href="./study.html"><span>📖 모바일 복습</span><span class="drawer-sub">단어장 · 표현 노트 · 퀴즈</span></a>
-          <a class="drawer-link" href="./cards.html"><span>🗂️ 카드 복습</span><span class="drawer-sub">21종 테마 · 간격 반복(SRS)</span></a>
-          <a class="drawer-link" href="./settings.html"><span>⚙️ 학습 · 테마 설정</span><span class="drawer-sub">하루 학습량 · 21종 테마</span></a>
+        <div class="drawer-label">📚 학습</div>
+        <div class="drawer-grid" id="drawer-study-grid">
+          <a class="drawer-link" href="./study.html#vocab" data-nav="vocab"><span>📖 단어·표현</span><span class="drawer-sub">단어장 · 표현 노트</span></a>
+          <a class="drawer-link" href="./cards.html" data-nav="cards"><span>🗂️ 카드</span><span class="drawer-sub">21종 테마 · 간격 반복</span></a>
+          <a class="drawer-link" href="./study.html#quiz" data-nav="quiz"><span>✏️ 퀴즈</span><span class="drawer-sub">6종 복습 퀴즈</span></a>
+          <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span>📊 통계</span><span class="drawer-sub">학습 물결 · 레벨 · 배지</span></a>
+          <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span>🏆 랭킹</span><span class="drawer-sub">일간 · 주간 순위</span></a>
+          <a class="drawer-link" href="./settings.html" data-nav="settings"><span>⚙️ 설정</span><span class="drawer-sub">카드 · 디자인 · 소리 · AI 키</span></a>
         </div>
         <div class="drawer-label">안내 및 정보</div>
         <div class="drawer-grid">
@@ -634,7 +636,7 @@
         <div class="faq-ans">
           <ul>
             <li><strong>영상 시청 · 이중 자막 수집 (PC 확장프로그램)</strong>: Windows/macOS의 <strong>Google Chrome, Microsoft Edge</strong>에서 Netflix · Disney+ · YouTube · 쿠팡플레이를 지원합니다.</li>
-            <li><strong>모바일 스마트폰 복습 (iOS · Android 웹앱)</strong>: 모바일 Chrome과 네이티브 OTT 앱 정책상 영상 위 확장 자막은 PC 전용이지만, PC에서 저장한 단어장과 표현 노트는 <a href="./study.html"><strong>모바일 복습 (study.html)</strong></a>(상단 <code>단어장 / 표현 노트</code> 탭 · 퀴즈), <a href="./cards.html"><strong>카드 복습 (cards.html)</strong></a>(21종 테마 간격 반복 SRS), <a href="./settings.html"><strong>학습 · 테마 설정 (settings.html)</strong></a>에서 바로 이어서 복습할 수 있습니다.</li>
+            <li><strong>모바일 스마트폰 복습 (iOS · Android 웹앱)</strong>: 모바일 Chrome과 네이티브 OTT 앱 정책상 영상 위 확장 자막은 PC 전용이지만, PC에서 저장한 단어장과 표현 노트는 <a href="./study.html"><strong>모바일 복습 (study.html)</strong></a>(상단 <code>단어장 / 표현 노트</code> 탭 · 퀴즈), <a href="./cards.html"><strong>카드 복습 (cards.html)</strong></a>(21종 테마 간격 반복 SRS), <a href="./settings.html"><strong>설정 (settings.html)</strong></a>에서 바로 이어서 복습할 수 있습니다.</li>
           </ul>
           <p>터치스크린 노트북(또는 확장 지원 모바일 브라우저의 YouTube 웹)에서는 단어를 <strong>한 번 탭하면 뜻·발음 보기</strong>, <strong>두 번 탭하면 단어장 저장</strong>으로 동작합니다.</p>
         </div>
@@ -858,7 +860,7 @@
         <div class="faq-ans">
           <p><code>✓ 외움</code> 표시가 되지 않은 카드 중 <strong>복습 기한(<code>dueAt</code>)이 지난 복습 카드</strong>를 먼저 출제하고, 남은 한도만큼 <strong>신규 카드</strong>를 합쳐 오늘의 큐를 만듭니다.</p>
           <ul>
-            <li>기본 한도는 <strong>하루 신규 20장 · 최대 복습 100장</strong>이며, <a href="./settings.html"><strong>학습 · 테마 설정 (settings.html)</strong></a>에서 10~200장 또는 <strong>제한 없음</strong>으로 바꿀 수 있습니다.</li>
+            <li>기본 한도는 <strong>하루 신규 20장 · 최대 복습 100장</strong>이며, <a href="./settings.html"><strong>설정 (settings.html)</strong></a>에서 10~200장 또는 <strong>제한 없음</strong>으로 바꿀 수 있습니다.</li>
             <li>오늘 목표를 모두 끝낸 뒤에도 더 공부하고 싶다면 완료 화면의 <strong>+10장 더 공부하기</strong> 버튼을 누르면 즉시 10장이 추가됩니다.</li>
           </ul>
         </div>
@@ -874,7 +876,7 @@
       <details class="faq-item" id="q-cards-themes" data-cat="vocab" data-keywords="테마 21종 한지 단청 다크모드 성조 강조 예문 상자 설정">
         <summary>카드 테마(21종)와 글꼴·예문 스타일은 어디서 바꿀 수 있나요?</summary>
         <div class="faq-ans">
-          <p>복습 중에는 카드 화면이 깔끔하게 유지되도록 테마·상세 설정을 <a href="./settings.html"><strong>학습 · 테마 설정 페이지</strong></a>로 분리했습니다. 카드 화면 도구 모음의 <strong>⚙️ 설정</strong> 버튼이나 상단 <code>☰</code> 메뉴에서 바로 이동할 수 있습니다.</p>
+          <p>복습 중에는 카드 화면이 깔끔하게 유지되도록 테마·상세 설정을 <a href="./settings.html"><strong>설정 페이지</strong></a>로 분리했습니다. 카드 화면 도구 모음의 <strong>⚙️ 설정</strong> 버튼이나 상단 <code>☰</code> 메뉴에서 바로 이동할 수 있습니다.</p>
           <p>기본 테마 10종 + 한국 전통 테마 11종(한지·오방색·일월오봉도·단청·태극 등 <strong>총 21종</strong>), 글꼴·크기, 예문 속 단어 강조, 중국어 성조 색상, 자동 발음을 미리보기로 확인하며 바꿀 수 있고 로그인 상태에서는 클라우드에 자동 저장됩니다.</p>
         </div>
       </details>

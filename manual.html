@@ -641,18 +641,20 @@
         <a href="./manual.html" class="active">사용 설명서</a>
         <a href="./faq.html">FAQ</a>
         <span class="nav-sep" aria-hidden="true"></span>
-        <a href="./study.html" class="nav-pill">📖 모바일 복습</a>
-        <a href="./cards.html" class="nav-pill">🗂️ 카드 복습</a>
+        <a href="./study.html" class="nav-pill">📖 복습하기</a>
       </nav>
       <button type="button" class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
     </div>
     <nav class="mobile-drawer is-hidden" id="mobile-drawer" aria-label="모바일 메뉴">
       <div class="drawer-inner">
-        <div class="drawer-label">클라우드 복습 웹앱</div>
-        <div class="drawer-grid">
-          <a class="drawer-link" href="./study.html"><span>📖 모바일 복습</span><span class="drawer-sub">단어장 · 표현 노트 · 퀴즈</span></a>
-          <a class="drawer-link" href="./cards.html"><span>🗂️ 카드 복습</span><span class="drawer-sub">21종 테마 · 간격 반복(SRS)</span></a>
-          <a class="drawer-link" href="./settings.html"><span>⚙️ 학습 · 테마 설정</span><span class="drawer-sub">하루 학습량 · 21종 테마</span></a>
+        <div class="drawer-label">📚 학습</div>
+        <div class="drawer-grid" id="drawer-study-grid">
+          <a class="drawer-link" href="./study.html#vocab" data-nav="vocab"><span>📖 단어·표현</span><span class="drawer-sub">단어장 · 표현 노트</span></a>
+          <a class="drawer-link" href="./cards.html" data-nav="cards"><span>🗂️ 카드</span><span class="drawer-sub">21종 테마 · 간격 반복</span></a>
+          <a class="drawer-link" href="./study.html#quiz" data-nav="quiz"><span>✏️ 퀴즈</span><span class="drawer-sub">6종 복습 퀴즈</span></a>
+          <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span>📊 통계</span><span class="drawer-sub">학습 물결 · 레벨 · 배지</span></a>
+          <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span>🏆 랭킹</span><span class="drawer-sub">일간 · 주간 순위</span></a>
+          <a class="drawer-link" href="./settings.html" data-nav="settings"><span>⚙️ 설정</span><span class="drawer-sub">카드 · 디자인 · 소리 · AI 키</span></a>
         </div>
         <div class="drawer-label">안내 및 정보</div>
         <div class="drawer-grid">
@@ -1162,7 +1164,7 @@
           <div class="card">
             <h4>학습량 · 테마 설정 전용 페이지</h4>
             <ul>
-              <li><a href="./settings.html"><strong>학습 · 테마 설정 (settings.html)</strong></a>에서 <strong>하루 신규 카드 한도</strong>(기본 20장)와 <strong>하루 최대 복습량</strong>(기본 100장)을 정할 수 있습니다.</li>
+              <li><a href="./settings.html"><strong>설정 (settings.html)</strong></a>에서 <strong>하루 신규 카드 한도</strong>(기본 20장)와 <strong>하루 최대 복습량</strong>(기본 100장)을 정할 수 있습니다.</li>
               <li><code>오늘의 복습 (SRS)</code>에서는 기한이 된 복습 카드를 먼저 출제하고 남은 한도만큼 신규 카드를 섞어 보여주며, 목표 달성 시 <strong>+10장 더 공부하기</strong>로 이어서 학습할 수 있습니다.</li>
               <li>기본 테마 10종 + 한국 전통 테마 11종(<strong>총 21종</strong>), 글꼴·크기·예문 상자·단어 강조·중국어 성조 색상·자동 발음(TTS)을 실시간 미리보기로 꾸미고 클라우드에 자동 동기화합니다.</li>
             </ul>

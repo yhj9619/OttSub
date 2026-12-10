@@ -810,20 +810,14 @@
 
     <nav class="mobile-drawer is-hidden" id="mobile-drawer" aria-label="사이트 메뉴">
       <div class="drawer-inner">
-        <div class="drawer-group-label">클라우드 복습</div>
-        <div class="drawer-grid">
-          <a class="drawer-link" href="./study.html">
-            <span>📖 모바일 복습</span>
-            <span class="drawer-sub">단어장 · 표현 노트 · 퀴즈</span>
-          </a>
-          <a class="drawer-link active" href="./cards.html">
-            <span>🗂️ 카드 복습</span>
-            <span class="drawer-sub">21종 테마 · 간격 반복(SRS)</span>
-          </a>
-          <a class="drawer-link" href="./settings.html">
-            <span>⚙️ 학습 · 테마 설정</span>
-            <span class="drawer-sub">하루 학습량 · 21종 테마</span>
-          </a>
+        <div class="drawer-group-label">📚 학습</div>
+        <div class="drawer-grid" id="drawer-study-grid">
+          <a class="drawer-link" href="./study.html#vocab" data-nav="vocab"><span>📖 단어·표현</span><span class="drawer-sub">단어장 · 표현 노트</span></a>
+          <a class="drawer-link active" href="./cards.html" data-nav="cards"><span>🗂️ 카드</span><span class="drawer-sub">21종 테마 · 간격 반복</span></a>
+          <a class="drawer-link" href="./study.html#quiz" data-nav="quiz"><span>✏️ 퀴즈</span><span class="drawer-sub">6종 복습 퀴즈</span></a>
+          <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span>📊 통계</span><span class="drawer-sub">학습 물결 · 레벨 · 배지</span></a>
+          <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span>🏆 랭킹</span><span class="drawer-sub">일간 · 주간 순위</span></a>
+          <a class="drawer-link" href="./settings.html" data-nav="settings"><span>⚙️ 설정</span><span class="drawer-sub">카드 · 디자인 · 소리 · AI 키</span></a>
         </div>
         <div class="drawer-group-label">안내 및 정보</div>
         <div class="drawer-grid">
@@ -961,7 +955,7 @@
 
   <div class="toast is-hidden" id="toast" role="status"></div>
 
-  <script src="./assets/tts.js?v=45"></script>
+  <script src="./assets/tts.js?v=46"></script>
   <script>
     (function () {
       'use strict';

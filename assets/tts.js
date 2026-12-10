@@ -113,7 +113,7 @@
         try { u.voice = voice; } catch (_) {}
       } else if (refreshVoices().length > 0) {
         notifyOnce('novoice:' + normLocale(u.lang).split('-')[0],
-          '🔇 이 기기에 ' + langName(u.lang) + ' 음성이 없어 재생되지 않을 수 있어요. 설정 → 🔊 발음 테스트에서 확인해 주세요.');
+          '🔇 이 기기에 ' + langName(u.lang) + ' 음성이 없어 재생되지 않을 수 있어요. 설정 → 🔊 소리 → 발음 테스트에서 확인해 주세요.');
       }
 
       var started = false;
@@ -124,7 +124,7 @@
         var code = ev && ev.error ? String(ev.error) : '';
         if (code && code !== 'interrupted' && code !== 'canceled') {
           notifyOnce('err:' + code,
-            '🔇 발음 재생 실패 (' + code + '). 설정 → 🔊 발음 테스트에서 기기 음성을 확인해 주세요.');
+            '🔇 발음 재생 실패 (' + code + '). 설정 → 🔊 소리 → 발음 테스트에서 기기 음성을 확인해 주세요.');
         }
         finish();
       };

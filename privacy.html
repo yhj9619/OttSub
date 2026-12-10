@@ -169,17 +169,20 @@
         <a href="./manual.html">사용 설명서</a>
         <a href="./faq.html">FAQ</a>
         <span class="nav-sep" aria-hidden="true"></span>
-        <a href="./study.html" class="nav-pill">📖 모바일 복습</a>
-        <a href="./cards.html" class="nav-pill">🗂️ 카드 복습</a>
+        <a href="./study.html" class="nav-pill">📖 복습하기</a>
       </nav>
       <button type="button" class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
     </div>
     <nav class="mobile-drawer is-hidden" id="mobile-drawer" aria-label="모바일 메뉴">
       <div class="drawer-inner">
-        <div class="drawer-label">클라우드 복습 웹앱</div>
-        <div class="drawer-grid">
-          <a class="drawer-link" href="./study.html"><span>📖 모바일 복습</span><span class="drawer-sub">단어장 · 표현 노트 · 퀴즈</span></a>
-          <a class="drawer-link" href="./cards.html"><span>🗂️ 카드 복습</span><span class="drawer-sub">21종 테마 · 간격 반복(SRS)</span></a>
+        <div class="drawer-label">📚 학습</div>
+        <div class="drawer-grid" id="drawer-study-grid">
+          <a class="drawer-link" href="./study.html#vocab" data-nav="vocab"><span>📖 단어·표현</span><span class="drawer-sub">단어장 · 표현 노트</span></a>
+          <a class="drawer-link" href="./cards.html" data-nav="cards"><span>🗂️ 카드</span><span class="drawer-sub">21종 테마 · 간격 반복</span></a>
+          <a class="drawer-link" href="./study.html#quiz" data-nav="quiz"><span>✏️ 퀴즈</span><span class="drawer-sub">6종 복습 퀴즈</span></a>
+          <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span>📊 통계</span><span class="drawer-sub">학습 물결 · 레벨 · 배지</span></a>
+          <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span>🏆 랭킹</span><span class="drawer-sub">일간 · 주간 순위</span></a>
+          <a class="drawer-link" href="./settings.html" data-nav="settings"><span>⚙️ 설정</span><span class="drawer-sub">카드 · 디자인 · 소리 · AI 키</span></a>
         </div>
         <div class="drawer-label">안내 및 정보</div>
         <div class="drawer-grid">

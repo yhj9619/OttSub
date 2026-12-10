@@ -102,10 +102,49 @@
     });
   }
 
+  // ===== 퀴즈 자동 발음 설정 (기기별, 기본 모두 ON) =====
+  var LS_PREFS = 'ottsub_quiz_sound_prefs_v1';
+  var PREF_DEFAULTS = {
+    dictationAutoPlay: true,   // 받아쓰기: 문제 나올 때 원어 자동 재생 (Pages)
+    speakAutoPlay: true,       // 말하기: 문제 나올 때 원어 자동 재생
+    scrambleReadAnswer: true   // 문장 순서: 정답 맞히면 문장 읽어주기
+  };
+
+  function loadPrefs() {
+    try {
+      var raw = global.localStorage.getItem(LS_PREFS);
+      var parsed = raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function getPref(key) {
+    var p = loadPrefs();
+    if (typeof p[key] === 'boolean') return p[key];
+    return PREF_DEFAULTS.hasOwnProperty(key) ? PREF_DEFAULTS[key] : true;
+  }
+
+  function setPref(key, on) {
+    var p = loadPrefs();
+    p[key] = Boolean(on);
+    try { global.localStorage.setItem(LS_PREFS, JSON.stringify(p)); } catch (_) {}
+  }
+
+  function bindPrefToggle(input, key) {
+    if (!input) return;
+    input.checked = getPref(key);
+    input.addEventListener('change', function () { setPref(key, input.checked); });
+  }
+
   global.OttSubSfx = {
     play: play,
     isEnabled: isEnabled,
     setEnabled: setEnabled,
-    bindToggle: bindToggle
+    bindToggle: bindToggle,
+    getPref: getPref,
+    setPref: setPref,
+    bindPrefToggle: bindPrefToggle
   };
 })(typeof window !== 'undefined' ? window : globalThis);

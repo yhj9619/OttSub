@@ -62,6 +62,12 @@
     else S.play(name);
   }
 
+  // 퀴즈 자동 발음 설정 (quiz-sfx.js 미로드 시 기본 ON)
+  function soundPref(key) {
+    var S = global.OttSubSfx;
+    return S && typeof S.getPref === 'function' ? S.getPref(key) : true;
+  }
+
   function emitQuizLog(hostApi, entry) {
     // 짝 맞추기 · 문장 순서 · 말하기 완료 시 1회 호출됨
     sfx('complete', 350);
@@ -677,7 +683,7 @@
       labState.scrambleResults[labState.scrambleIdx] = labState.scrambleCorrect;
       recordWrongItem(item.kind, item.item, !labState.scrambleCorrect);
       sfx(labState.scrambleCorrect ? 'correct' : 'wrong');
-      if (labState.scrambleCorrect) hostApi.speakText(item.text, item.lang);
+      if (labState.scrambleCorrect && soundPref('scrambleReadAnswer')) hostApi.speakText(item.text, item.lang);
       renderScrambleView();
     });
     actions.appendChild(checkBtn);
@@ -1866,7 +1872,7 @@
 
     containerEl.appendChild(card);
 
-    if (autoPlay) {
+    if (autoPlay && soundPref('speakAutoPlay')) {
       hostApi.speakText(targetText, item.lang);
     }
   }
