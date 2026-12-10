@@ -414,6 +414,21 @@
     return Auth.restFetch(path, opts);
   }
 
+  // 태그: DB jsonb 배열 또는 "#회화 #명대사" 문자열 → 중복 없는 배열 (최대 20개, 각 30자)
+  function parseTags(raw) {
+    var list = Array.isArray(raw) ? raw : String(raw || '').split(/[\s,]+/);
+    var out = [];
+    list.forEach(function (t) {
+      var s = String(t || '').trim().replace(/^#+/, '').slice(0, 30);
+      if (s && out.indexOf(s) === -1 && out.length < 20) out.push(s);
+    });
+    return out;
+  }
+
+  function formatTags(tags) {
+    return (Array.isArray(tags) ? tags : []).map(function (t) { return '#' + t; }).join(' ');
+  }
+
   function mapVocabRow(r) {
     var eng = [];
     if (Array.isArray(r.english)) eng = r.english.filter(function (x) { return typeof x === 'string' && x.trim(); });
@@ -429,6 +444,8 @@
       sentenceZh: String(r.sentence_zh || ''),
       sentenceKo: String(r.sentence_ko || ''),
       showTitle: String(r.show_title || ''),
+      note: String(r.note || ''),
+      tags: parseTags(r.tags),
       mastered: Boolean(r.mastered),
       savedAt: r.saved_at || ''
     };
@@ -446,6 +463,8 @@
       timestamp: String(r.timestamp_text || ''),
       sourceUrl: String(r.source_url || ''),
       lang: normalizeLangKey(r.lang),
+      note: String(r.note || ''),
+      tags: parseTags(r.tags),
       mastered: Boolean(r.mastered),
       savedAt: r.saved_at || ''
     };
@@ -730,37 +749,200 @@
     showToast(nextVal ? '외움 상태로 변경됨 ✓' : '복습 중으로 변경됨');
   }
 
-  async function updateKoreanText(kind, item, nextText) {
-    var clean = String(nextText || '').trim();
-    if (kind === 'sentences') {
-      if (clean === item.translation) return;
-      item.translation = clean;
-    } else {
-      if (clean === item.korean) return;
-      item.korean = clean;
-    }
-    saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
-    renderAll(true);
+  // ===== ✏️ 항목 편집 (모달에서 여러 칸을 한 번에 저장) =====
+  var EDIT_FIELDS = {
+    vocab: [
+      { key: 'word', col: 'word', label: '단어 (원문)', required: true, max: 200 },
+      { key: 'pinyin', col: 'pinyin', label: '발음 · 병음', max: 300 },
+      { key: 'korean', col: 'korean', label: '한국어 뜻', max: 2000, multiline: true },
+      { key: 'sentenceZh', col: 'sentence_zh', label: '예문 (원문)', max: 2000, multiline: true },
+      { key: 'sentenceKo', col: 'sentence_ko', label: '예문 (번역)', max: 2000, multiline: true },
+      { key: 'showTitle', col: 'show_title', label: '작품명', max: 200 },
+      { key: 'tags', col: 'tags', label: '태그', max: 400, placeholder: '#회화 #명대사' },
+      { key: 'note', col: 'note', label: '메모', max: 2000, multiline: true }
+    ],
+    sentences: [
+      { key: 'sentence', col: 'sentence', label: '문장 (원문)', required: true, max: 1000, multiline: true },
+      { key: 'pinyin', col: 'pinyin', label: '발음 · 병음', max: 1000, multiline: true },
+      { key: 'translation', col: 'translation', label: '번역', max: 2000, multiline: true },
+      { key: 'showTitle', col: 'show_title', label: '작품명', max: 200 },
+      { key: 'episodeInfo', col: 'episode_info', label: '회차', max: 100, placeholder: '예: S1 E3' },
+      { key: 'tags', col: 'tags', label: '태그', max: 400, placeholder: '#회화 #명대사' },
+      { key: 'note', col: 'note', label: '메모', max: 2000, multiline: true }
+    ]
+  };
+
+  // rowId로 먼저, 못 찾으면 client_id로 다시 PATCH
+  async function patchItemRow(kind, item, body) {
     var s = await ensureSession();
-    if (!s) return;
+    if (!s) return { ok: false, error: '로그인이 필요합니다.' };
     var table = kind === 'sentences' ? 'sentence_items' : 'vocab_items';
-    var body = kind === 'sentences'
-      ? { translation: clean, updated_at: new Date().toISOString() }
-      : { korean: clean, updated_at: new Date().toISOString() };
     var patchHeaders = { Prefer: 'return=representation' };
+    var uidPart = '&user_id=eq.' + encodeURIComponent(s.user.id);
     var byRowId = Boolean(item.rowId);
     var query = byRowId
-      ? (table + '?id=eq.' + encodeURIComponent(item.rowId) + '&user_id=eq.' + encodeURIComponent(s.user.id))
-      : (table + '?client_id=eq.' + encodeURIComponent(item.id) + '&user_id=eq.' + encodeURIComponent(s.user.id));
+      ? (table + '?id=eq.' + encodeURIComponent(item.rowId) + uidPart)
+      : (table + '?client_id=eq.' + encodeURIComponent(item.id) + uidPart);
     var res = await restFetch(query, { method: 'PATCH', headers: patchHeaders, body: body });
     if (res.ok && byRowId && (!Array.isArray(res.data) || res.data.length === 0)) {
-      res = await restFetch(
-        table + '?client_id=eq.' + encodeURIComponent(item.id) + '&user_id=eq.' + encodeURIComponent(s.user.id),
-        { method: 'PATCH', headers: patchHeaders, body: body }
-      );
+      res = await restFetch(table + '?client_id=eq.' + encodeURIComponent(item.id) + uidPart,
+        { method: 'PATCH', headers: patchHeaders, body: body });
     }
-    if (res.ok && Array.isArray(res.data) && res.data.length > 0) showToast('수정 내용이 클라우드에 저장됨');
-    else showToast('수정 저장 실패: ' + (res.error || '대상 항목을 찾을 수 없습니다'));
+    if (res.ok && (!Array.isArray(res.data) || res.data.length === 0)) {
+      return { ok: false, error: '대상 항목을 찾을 수 없습니다' };
+    }
+    if (res.ok && res.data[0] && res.data[0].id) item.rowId = String(res.data[0].id);
+    return res;
+  }
+
+  function isMissingNoteTagsColumn(res) {
+    return Boolean(res && !res.ok && /(note|tags)/i.test(res.error || '') && /column|schema/i.test(res.error || ''));
+  }
+
+  function findDuplicate(kind, item, nextMain) {
+    var key = String(nextMain || '').trim().toLowerCase();
+    var list = kind === 'sentences' ? state.sentences : state.vocab;
+    var mainKey = kind === 'sentences' ? 'sentence' : 'word';
+    for (var i = 0; i < list.length; i++) {
+      var x = list[i];
+      if (x === item || x.id === item.id) continue;
+      if (x.lang === item.lang && String(x[mainKey] || '').trim().toLowerCase() === key) return x;
+    }
+    return null;
+  }
+
+  async function saveItemEdit(kind, item, next) {
+    var fields = EDIT_FIELDS[kind];
+    var prev = {};
+    var body = {};
+    var changed = false;
+    fields.forEach(function (f) {
+      prev[f.key] = Array.isArray(item[f.key]) ? item[f.key].slice() : item[f.key];
+      var a = f.key === 'tags' ? formatTags(item.tags) : String(item[f.key] || '');
+      var b = f.key === 'tags' ? formatTags(next.tags) : String(next[f.key] || '');
+      if (a !== b) {
+        changed = true;
+        body[f.col] = f.key === 'tags' ? next.tags : next[f.key];
+      }
+    });
+    if (!changed) return;
+    // 단어 원문이 바뀌면 간체/번체 칸도 같은 값으로 맞춤 (PC 동기화에서 옛 표기가 남지 않도록)
+    if (kind === 'vocab' && body.word !== undefined) {
+      body.simplified = next.word;
+      body.traditional = next.word;
+    }
+    body.updated_at = new Date().toISOString();
+
+    fields.forEach(function (f) { item[f.key] = next[f.key]; });
+    saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
+    renderAll(true);
+
+    var res = await patchItemRow(kind, item, body);
+    if (isMissingNoteTagsColumn(res)) {
+      // DB에 note/tags 칸이 아직 없음(schema.sql 미실행) → 나머지 칸만 저장
+      var bodyNoNT = Object.assign({}, body);
+      delete bodyNoNT.note;
+      delete bodyNoNT.tags;
+      var onlyNT = Object.keys(bodyNoNT).filter(function (k) { return k !== 'updated_at'; }).length === 0;
+      if (!onlyNT) res = await patchItemRow(kind, item, bodyNoNT);
+      if (onlyNT || res.ok) {
+        item.note = prev.note;
+        item.tags = prev.tags;
+        saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
+        renderAll(true);
+        showToast(onlyNT ? '태그·메모는 아직 저장할 수 없습니다 (DB 업데이트 필요)' : '저장됨 · 태그·메모는 DB 업데이트 후 저장할 수 있습니다');
+        return;
+      }
+    }
+    if (res.ok) {
+      showToast('수정 내용이 클라우드에 저장됨');
+      return;
+    }
+    fields.forEach(function (f) { item[f.key] = prev[f.key]; });
+    saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
+    renderAll(true);
+    showToast('수정 저장 실패: ' + (res.error || '알 수 없는 오류'));
+  }
+
+  function openEditModal(kind, item, focusKey) {
+    var modal = document.getElementById('edit-modal');
+    var form = document.getElementById('edit-form');
+    var warn = document.getElementById('edit-warn');
+    var saveBtn = document.getElementById('edit-save-btn');
+    var cancelBtn = document.getElementById('edit-cancel-btn');
+    if (!modal || !form || !saveBtn || !cancelBtn) return;
+    var fields = EDIT_FIELDS[kind];
+    document.getElementById('edit-title').textContent = kind === 'sentences' ? '표현 편집' : '단어 편집';
+    clearChildren(form);
+    warn.textContent = '';
+    warn.classList.add('is-hidden');
+    saveBtn.textContent = '저장';
+    var inputs = {};
+    fields.forEach(function (f) {
+      var wrap = document.createElement('label');
+      wrap.className = 'edit-field';
+      var cap = document.createElement('span');
+      cap.className = 'edit-label';
+      cap.textContent = f.label + (f.required ? ' *' : '');
+      var inp = document.createElement(f.multiline ? 'textarea' : 'input');
+      inp.className = 'input';
+      if (!f.multiline) inp.type = 'text';
+      else inp.rows = f.key === 'note' || f.key === 'sentence' ? 3 : 2;
+      inp.maxLength = f.max;
+      inp.value = f.key === 'tags' ? formatTags(item.tags) : String(item[f.key] || '');
+      if (f.placeholder) inp.placeholder = f.placeholder;
+      wrap.appendChild(cap);
+      wrap.appendChild(inp);
+      form.appendChild(wrap);
+      inputs[f.key] = inp;
+    });
+    modal.classList.remove('is-hidden');
+    var first = inputs[focusKey] || inputs[fields[0].key];
+    setTimeout(function () { try { first.focus(); } catch (_) {} }, 30);
+
+    var dupWarned = false;
+    function close() {
+      modal.classList.add('is-hidden');
+      saveBtn.removeEventListener('click', onSave);
+      cancelBtn.removeEventListener('click', onCancel);
+      modal.removeEventListener('click', onBackdrop);
+      document.removeEventListener('keydown', onKey);
+    }
+    function showWarn(msg) {
+      warn.textContent = msg;
+      warn.classList.remove('is-hidden');
+    }
+    function onSave() {
+      var next = {};
+      fields.forEach(function (f) {
+        var v = inputs[f.key].value;
+        next[f.key] = f.key === 'tags' ? parseTags(v) : String(v || '').trim();
+      });
+      var mainKey = fields[0].key;
+      if (!next[mainKey]) {
+        showWarn(fields[0].label + '은(는) 비워 둘 수 없습니다.');
+        inputs[mainKey].focus();
+        return;
+      }
+      if (!dupWarned && next[mainKey].toLowerCase() !== String(item[mainKey] || '').trim().toLowerCase() && findDuplicate(kind, item, next[mainKey])) {
+        dupWarned = true;
+        showWarn('같은 언어에 "' + next[mainKey] + '"이(가) 이미 있습니다. 그래도 저장하면 두 항목이 따로 남습니다.');
+        saveBtn.textContent = '그래도 저장';
+        return;
+      }
+      close();
+      saveItemEdit(kind, item, next);
+    }
+    function onCancel() { close(); }
+    function onBackdrop(e) { if (e.target === modal) close(); }
+    function onKey(e) {
+      if (e.key === 'Escape') close();
+      else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) onSave();
+    }
+    saveBtn.addEventListener('click', onSave);
+    cancelBtn.addEventListener('click', onCancel);
+    modal.addEventListener('click', onBackdrop);
+    document.addEventListener('keydown', onKey);
   }
 
   function openConfirmModal(title, desc, okLabel) {
@@ -938,7 +1120,19 @@
         deleteItem(kind, it, card);
       });
 
+      var editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'icon-btn';
+      editBtn.title = '편집';
+      editBtn.setAttribute('aria-label', '편집');
+      editBtn.textContent = '✏️';
+      editBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        openEditModal(kind, it);
+      });
+
       acts.appendChild(spkBtn);
+      acts.appendChild(editBtn);
       acts.appendChild(doneBtn);
       acts.appendChild(delBtn);
 
@@ -955,11 +1149,27 @@
           koEl.classList.add('is-peeked');
           return;
         }
-        var cur = kind === 'sentences' ? it.translation : it.korean;
-        var edited = window.prompt('한국어 뜻 수정 (클라우드 반영)', cur);
-        if (edited !== null) updateKoreanText(kind, it, edited);
+        openEditModal(kind, it, kind === 'sentences' ? 'translation' : 'korean');
       });
       card.appendChild(koEl);
+
+      if ((it.tags && it.tags.length) || it.note) {
+        var extra = document.createElement('div');
+        extra.className = 'card-extra';
+        if (it.tags && it.tags.length) {
+          var tg = document.createElement('div');
+          tg.className = 'card-tags';
+          tg.textContent = formatTags(it.tags);
+          extra.appendChild(tg);
+        }
+        if (it.note) {
+          var nt = document.createElement('div');
+          nt.className = 'card-note';
+          nt.textContent = it.note;
+          extra.appendChild(nt);
+        }
+        card.appendChild(extra);
+      }
 
       if (kind === 'vocab' && (it.sentenceZh || it.sentenceKo)) {
         var ctx = document.createElement('div');

@@ -204,3 +204,9 @@ html[data-theme="dark"] .quiz-result-row {
   background: var(--surface);
   border-color: var(--line);
 }
+
+html[data-theme="dark"] .edit-warn {
+  background: rgba(180, 83, 9, 0.22);
+  color: #fcd34d;
+}
+html[data-theme="dark"] .card-tags { color: #93c5fd; }
