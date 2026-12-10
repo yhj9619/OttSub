@@ -22,10 +22,11 @@
     { key: 'total', label: '🏆 토탈', unit: '점' },
     { key: 'words_saved', label: '📖 단어 저장', unit: '개' },
     { key: 'mc', label: '📝 4지선다', unit: '문제' },
-    { key: 'dictation', label: '⌨️ 받아쓰기', unit: '문제' },
+    { key: 'speed', label: '⚡ 스피드', unit: '문제' },
     { key: 'speak', label: '🎙️ 말하기', unit: '문제' },
     { key: 'match', label: '🃏 짝 맞추기', unit: '쌍' },
     { key: 'scramble', label: '🧩 문장 순서', unit: '문제' },
+    { key: 'rain', label: '🌧️ 단어 비', unit: '문제' },
     { key: 'cards', label: '🗂️ 카드 복습', unit: '장' }
   ];
 
@@ -140,6 +141,8 @@
           speak_count: 0,
           match_count: 0,
           scramble_count: 0,
+          speed_count: 0,
+          rain_count: 0,
           ai_count: 0,
           cards_reviewed: 0,
           total_score: 0
@@ -195,6 +198,8 @@
       else if (q.mode === 'match') target.match_count += cnt;
       else if (q.mode === 'scramble') target.scramble_count += cnt;
       else if (q.mode === 'ai') target.ai_count += cnt;
+      else if (q.mode === 'speed') target.speed_count += cnt;
+      else if (q.mode === 'rain') target.rain_count += cnt;
     });
 
     if (cardDaily && cardDaily.date === today) {
@@ -207,7 +212,9 @@
     return Object.keys(byLang).map(function (k) {
       var r = byLang[k];
       var quizSum = r.mc_count + r.dictation_count + r.speak_count + r.match_count + r.scramble_count + r.ai_count;
-      r.total_score = (r.words_saved * 2) + (quizSum * 2) + r.cards_reviewed;
+      // 스피드 O/X·단어 비는 한 문제가 몇 초짜리라 1점씩 (schema.sql upsert_my_daily_stats와 같은 식)
+      var fastSum = r.speed_count + r.rain_count;
+      r.total_score = (r.words_saved * 2) + (quizSum * 2) + fastSum + r.cards_reviewed;
       return r;
     }).filter(function (r) {
       return r.total_score > 0;
@@ -292,14 +299,33 @@
 
       var msgSpan = document.createElement('span');
       msgSpan.className = 'rank-save-msg';
+      // 공개 설명은 ? 버튼으로 (PC는 마우스를 올리면 툴팁, 휴대폰은 눌러서 펼침)
+      var VIS_HELP = '기본은 비공개입니다. 닉네임을 입력하고 공개를 체크한 뒤 저장하면 그때부터 다른 사용자의 랭킹에 표시됩니다.';
+      var visHelpBtn = document.createElement('button');
+      visHelpBtn.type = 'button';
+      visHelpBtn.className = 'stats-help-btn';
+      visHelpBtn.textContent = '?';
+      visHelpBtn.title = VIS_HELP;
+      visHelpBtn.setAttribute('aria-label', '랭킹 공개 설명 보기');
+      visHelpBtn.setAttribute('aria-expanded', 'false');
       optRow.appendChild(visLabel);
+      optRow.appendChild(visHelpBtn);
       optRow.appendChild(msgSpan);
       card.appendChild(optRow);
 
       var visHint = document.createElement('div');
-      visHint.className = 'lab-hint';
-      visHint.textContent = '기본은 비공개입니다. 닉네임을 입력하고 공개를 체크한 뒤 저장하면 그때부터 다른 사용자의 랭킹에 표시됩니다.';
+      visHint.className = 'stats-hm-help is-hidden';
+      var visHintText = document.createElement('div');
+      visHintText.className = 'stats-hm-help-text';
+      visHintText.style.marginBottom = '0';
+      visHintText.textContent = VIS_HELP;
+      visHint.appendChild(visHintText);
       card.appendChild(visHint);
+      visHelpBtn.addEventListener('click', function () {
+        var open = visHint.classList.toggle('is-hidden') === false;
+        visHelpBtn.classList.toggle('is-open', open);
+        visHelpBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
 
       saveBtn.addEventListener('click', async function () {
         var nextNick = String(nickInp.value || '').trim().slice(0, 16);
@@ -509,7 +535,7 @@
     var tiles = [
       { lbl: '오늘 저장', val: String(Number(o.todaySaves) || 0) + '개' },
       { lbl: '오늘 퀴즈', val: String(Number(o.todayQuizQ) || 0) + '문제' },
-      { lbl: '연속 물결', val: '🔥 ' + String(Number(o.streakDays) || 0) + '일' }
+      { lbl: '연속 물결', val: '🌊 ' + String(Number(o.streakDays) || 0) + '일' }
     ];
     var tileW = 286;
     var gap = 28;

@@ -2227,8 +2227,8 @@ html[data-theme="dark"] #tab-cards .empty-box {
 @media (prefers-reduced-motion: reduce) {
   .speed-bar-fill, .speed-card { transition: none; }
 }
-@media (min-width: 480px) {
-  .quiz-mode-seg { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (min-width: 640px) {
+  .quiz-mode-seg { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 .quiz-meta { font-size: 12.5px; color: var(--muted); text-align: center; }
 .cloze-blank {
@@ -2323,3 +2323,179 @@ html[data-theme="dark"] #tab-cards .empty-box {
 .hm-cell.is-picked { outline: 2px solid #f59e0b; outline-offset: 1px; }
 .stats-hm-day { margin-top: 6px; font-size: 12px; color: var(--text); background: var(--soft); border-radius: 8px; padding: 5px 9px; }
 .stats-hm-day.is-hidden { display: none; }
+
+/* ---------- 🌧️ 단어 비 (공유 study-lab.js renderRainInto) ---------- */
+.rain-lives {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.rain-field {
+  position: relative;
+  height: calc(clamp(340px, 56vh, 520px) + (var(--rain-scale, 1) - 1) * 140px);
+  margin-top: 10px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #bae6fd;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.85) 0 2px, transparent 3px),
+    radial-gradient(circle at 72% 28%, rgba(255, 255, 255, 0.7) 0 1.5px, transparent 2.5px),
+    linear-gradient(180deg, #eef6ff 0%, #dbeafe 55%, #cfe8fb 100%);
+}
+.rain-sea {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34px;
+  background:
+    radial-gradient(18px 10px at 18px 2px, transparent 96%, #3b82f6 100%) 0 0 / 36px 34px repeat-x,
+    linear-gradient(180deg, #3b82f6, #1d4ed8);
+  opacity: 0.85;
+}
+.rain-level {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #1d4ed8;
+  font-size: 11.5px;
+  font-weight: 800;
+  z-index: 1;
+}
+.rain-start {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+.btn.rain-start-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 140px;
+  padding: 12px 18px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+}
+.rain-start-key { font-size: 11.5px; font-weight: 600; opacity: 0.85; }
+.rain-drop {
+  position: absolute;
+  top: 8px;
+  max-width: 62%;
+  padding: 9px 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: #ffffff;
+  border: 2px solid #38bdf8;
+  color: var(--text, #0f172a);
+  font-size: calc(18px * var(--rain-scale, 1));
+  font-weight: 800;
+  line-height: 1.35;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  box-shadow: 0 6px 16px rgba(14, 116, 144, 0.18);
+  z-index: 2;
+  will-change: transform;
+}
+.rain-drop::before { content: '💧 '; }
+.rain-drop.is-hit {
+  border-color: #22c55e;
+  background: #dcfce7;
+  animation: rain-pop 0.42s ease-out forwards;
+}
+.rain-drop.is-wrong,
+.rain-drop.is-miss {
+  border-color: #ef4444;
+  background: #fee2e2;
+  animation: rain-shake 0.4s ease-in-out;
+}
+@keyframes rain-pop {
+  0% { opacity: 1; scale: 1; }
+  60% { opacity: 0.9; scale: 1.12; }
+  100% { opacity: 0; scale: 1.25; }
+}
+@keyframes rain-shake {
+  0%, 100% { translate: 0 0; }
+  25% { translate: -6px 0; }
+  75% { translate: 6px 0; }
+}
+.rain-opts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.rain-opt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: calc(54px * var(--rain-scale, 1));
+  padding: 8px 12px;
+  border: 1.5px solid var(--line, #e2e8f0);
+  border-radius: 12px;
+  background: var(--surface, #ffffff);
+  color: var(--text, #0f172a);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+}
+.rain-opt:hover:not(:disabled) { border-color: #60a5fa; background: #eff6ff; }
+.rain-opt:active:not(:disabled) { transform: scale(0.98); }
+.rain-opt:disabled { cursor: default; }
+.rain-opt.is-ok { border-color: #22c55e; background: #dcfce7; }
+.rain-opt.is-err { border-color: #ef4444; background: #fee2e2; }
+.rain-opt-num {
+  flex-shrink: 0;
+  width: calc(22px * var(--rain-scale, 1));
+  height: calc(22px * var(--rain-scale, 1));
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 12px;
+  font-weight: 800;
+}
+.rain-opt-text { display: flex; flex-direction: column; min-width: 0; }
+.rain-opt-main { font-size: calc(17px * var(--rain-scale, 1)); font-weight: 800; overflow-wrap: anywhere; }
+.rain-opt-sub { font-size: calc(12.5px * var(--rain-scale, 1)); font-weight: 600; color: #0284c7; }
+@media (max-width: 520px) {
+  .rain-field { height: calc(clamp(300px, 48vh, 440px) + (var(--rain-scale, 1) - 1) * 110px); }
+  .rain-drop { font-size: calc(16px * var(--rain-scale, 1)); max-width: 78%; }
+}
+.rain-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted, #64748b);
+}
+.rain-tools .btn { min-width: 38px; padding: 4px 8px; font-weight: 800; }
+.rain-tools-val { min-width: 42px; text-align: center; color: var(--text, #0f172a); }
+
+/* 랭킹 공개 옆 ? 설명 버튼 */
+.rank-opt-row .stats-help-btn { margin-left: -4px; margin-right: auto; }
+.rank-opt-row + .stats-hm-help { margin-top: 2px; }
+
+/* 단어 비 병음 가리기 */
+.rain-card.is-hide-pinyin .rain-opt-sub { display: none; }
+.rain-tools .rain-py-btn { margin-right: auto; min-width: 0; }

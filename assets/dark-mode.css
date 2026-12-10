@@ -231,3 +231,20 @@ html[data-theme="dark"] .hm-cell.is-lvl-3 { background: #1f6fb5; }
 html[data-theme="dark"] .hm-cell.is-lvl-4 { background: #3b8fe0; }
 html[data-theme="dark"] .hm-cell.is-lvl-5 { background: #6cb2f5; }
 html[data-theme="dark"] .hm-cell.is-lvl-6 { background: #bfe0ff; }
+
+/* 🌧️ 단어 비 */
+html[data-theme="dark"] .rain-field {
+  border-color: #1e3a5f;
+  background: linear-gradient(180deg, #0b1424 0%, #0f1e36 60%, #12284a 100%);
+}
+html[data-theme="dark"] .rain-drop { background: #0f172a; border-color: #38bdf8; color: #e2e8f0; }
+html[data-theme="dark"] .rain-drop.is-hit { background: #14532d; border-color: #22c55e; }
+html[data-theme="dark"] .rain-drop.is-wrong,
+html[data-theme="dark"] .rain-drop.is-miss { background: #450a0a; border-color: #ef4444; }
+html[data-theme="dark"] .rain-level { background: rgba(15, 23, 42, 0.85); color: #93c5fd; }
+html[data-theme="dark"] .rain-lives,
+html[data-theme="dark"] .rain-opt-num { background: #0c4a6e; color: #bae6fd; }
+html[data-theme="dark"] .rain-opt:hover:not(:disabled) { background: #172554; border-color: #3b82f6; }
+html[data-theme="dark"] .rain-opt.is-ok { background: #14532d; border-color: #22c55e; }
+html[data-theme="dark"] .rain-opt.is-err { background: #450a0a; border-color: #ef4444; }
+html[data-theme="dark"] .rain-opt-sub { color: #7dd3fc; }

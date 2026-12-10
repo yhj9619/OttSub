@@ -158,6 +158,7 @@
   }
 
   function stop() {
+    stopRain();
     if (labState.matchTimerId) {
       clearInterval(labState.matchTimerId);
       labState.matchTimerId = null;
@@ -478,7 +479,7 @@
     grid.className = 'lab-match-grid';
 
     var hidePinyin = Boolean(loadJson(LS_MATCH_HIDE_PINYIN, false));
-    var hasAnyPinyin = labState.matchSource === 'vocab' && items.some(function (x) { return Boolean(x.pinyin); });
+    var hasAnyPinyin = items.some(function (x) { return Boolean(x.pinyin); });
     if (hasAnyPinyin) {
       var pyToggleBtn = document.createElement('button');
       pyToggleBtn.type = 'button';
@@ -610,7 +611,7 @@
       b.type = 'button';
       b.className = 'lab-tile';
       b.textContent = labState.matchSource === 'sentences' ? it.sentence : it.word;
-      if (it.pinyin && labState.matchSource === 'vocab') {
+      if (it.pinyin && String(it.pinyin).trim() !== String(labState.matchSource === 'sentences' ? it.sentence : it.word).trim()) {
         var sub = document.createElement('span');
         sub.className = 'lab-tile-sub' + (hidePinyin ? ' is-hidden' : '');
         sub.textContent = it.pinyin;
@@ -1257,7 +1258,7 @@
 
     var hmFoot = document.createElement('div');
     hmFoot.className = 'stats-hm-foot';
-    hmFoot.textContent = '최근 4주 중 ' + activeDays + '일 학습 물결 · 연속 🔥 ' + streakDays + '일 (🧊 보호권 ' + stFreeze.freezes + '개)';
+    hmFoot.textContent = '최근 4주 중 ' + activeDays + '일 학습 물결 · 연속 🌊 ' + streakDays + '일 (🧊 보호권 ' + stFreeze.freezes + '개)';
     card.appendChild(hmFoot);
 
     // Language breakdown pills
@@ -1405,12 +1406,13 @@
 
   var QUIZ_MODE_META = [
     { key: 'mc', label: '📝 4지선다' },
-    { key: 'speed', label: '⚡ 스피드', hideIfEmpty: true }, // 모바일 전용 모드 — PC에선 기록이 동기화돼 있을 때만 표시
-    { key: 'dictation', label: '⌨️ 받아쓰기', hideIfEmpty: true }, // 모바일에선 모드 제거됨 — 기록이 있을 때만 표시
+    { key: 'speed', label: '⚡ 스피드' },
+    { key: 'dictation', label: '⌨️ 받아쓰기', retired: true }, // 없어진 모드 — 예전 기록 이름 표시용으로만 남기고 모드별 기록에는 안 보임
     { key: 'speak', label: '🎙️ 말하기' },
     { key: 'match', label: '🃏 짝 맞추기' },
     { key: 'scramble', label: '🧩 문장 순서' },
-    { key: 'ai', label: '✨ AI 퀴즈' }
+    { key: 'rain', label: '🌧️ 단어 비' },
+    { key: 'ai', label: '✨ AI 심화' }
   ];
 
   function getQuizModeLabel(mode) {
@@ -1470,9 +1472,10 @@
       }
       var mk = q.mode || 'mc';
       if (mk === 'dict') mk = 'dictation'; // 모바일 받아쓰기는 'dict'로 기록됨
-      if (!modeMap[mk]) modeMap[mk] = { count: 0, scoreSum: 0, bestSec: null };
+      if (!modeMap[mk]) modeMap[mk] = { count: 0, scoreSum: 0, bestSec: null, bestPts: 0 };
       modeMap[mk].count++;
       modeMap[mk].scoreSum += sc;
+      if (mk === 'rain' && Number(q.points) > modeMap[mk].bestPts) modeMap[mk].bestPts = Number(q.points);
       if (mk === 'match' && typeof q.sec === 'number' && q.sec > 0) {
         if (modeMap[mk].bestSec === null || q.sec < modeMap[mk].bestSec) {
           modeMap[mk].bestSec = q.sec;
@@ -1504,7 +1507,7 @@
       { val: todayQ + '문제', lbl: '오늘 (' + todaySets + '세트)' },
       { val: quizLog.length + '세트', lbl: '누적 ' + totalQ + '문제' },
       { val: quizLog.length > 0 ? (avgScore + '%') : '-', lbl: '평균 점수' },
-      { val: '🔥 ' + streakDays + '일', lbl: '연속 물결' }
+      { val: '🌊 ' + streakDays + '일', lbl: '연속 물결' }
     ].forEach(function (k) {
       var box = document.createElement('div');
       box.className = 'stats-kpi';
@@ -1538,7 +1541,7 @@
     mGrid.className = 'quiz-mode-stat-grid';
     QUIZ_MODE_META.forEach(function (meta) {
       var st = modeMap[meta.key];
-      if (meta.hideIfEmpty && !st) return;
+      if (meta.retired || (meta.hideIfEmpty && !st)) return;
       var item = document.createElement('div');
       item.className = 'quiz-mode-stat-card';
       var lbl = document.createElement('div');
@@ -1550,7 +1553,7 @@
         val.textContent = '0회';
       } else {
         var mAvg = Math.round(st.scoreSum / st.count);
-        val.textContent = st.count + '회 · 평균 ' + mAvg + '%' +
+        val.textContent = st.count + '회 · 평균 ' + mAvg + '%' + (st.bestPts ? (' (최고 ' + st.bestPts + '점)') : '') +
           (st.bestSec !== null ? (' (최고 ' + st.bestSec.toFixed(1) + '초)') : '');
       }
       item.appendChild(lbl);
@@ -1959,7 +1962,7 @@
       { ico: '📚', name: '어휘 수집가', desc: '단어·표현 50개 저장', unlocked: m.totalSaved >= 50 },
       { ico: '👑', name: '어휘 마스터', desc: '단어·표현 200개 저장', unlocked: m.totalSaved >= 200 },
       { ico: '🌊', name: '3일 물결', desc: '연속 3일 학습 달성', unlocked: m.streakDays >= 3 },
-      { ico: '🔥', name: '7일 물결', desc: '연속 7일 학습 달성', unlocked: m.streakDays >= 7 },
+      { ico: '🏄', name: '7일 물결', desc: '연속 7일 학습 달성', unlocked: m.streakDays >= 7 },
       { ico: '💯', name: '퍼펙트', desc: '퀴즈 세트 100% 달성', unlocked: m.hasPerfect },
       { ico: '🎙️', name: '말하기 도전자', desc: '말하기 퀴즈 1세트 완료', unlocked: m.hasSpeakDone },
       { ico: '🎬', name: '작품 정복자', desc: '작품 암기율 90% 달성', unlocked: m.conqueredShows >= 1 }
@@ -2230,8 +2233,444 @@
     renderSpeakQuizView(true);
   }
 
+  // ===== 4. 🌧️ 단어 비 (Quiz tab) =====
+  // 위에서 한국어 뜻이 떨어지고, 바다에 닿기 전에 아래 원어 4개 중 맞는 것을 고른다(키보드 1~4).
+  // 틀리거나 놓치면 목숨 -1 (3개), 맞힐수록 빨라짐. 자주 틀린 단어가 더 자주 떨어짐(pickWeighted).
+  var LS_RAIN_BEST = 'ottsub_rain_best_v1';
+  var RAIN_LIVES = 3;
+  var RAIN_START_MS = 7500;
+  var RAIN_MIN_MS = 2600;
+  var LS_RAIN_SCALE = 'ottsub_rain_scale_v1'; // 단어 비 글씨 배율 (기기별, 0.8 ~ 1.8)
+  var LS_RAIN_HIDE_PINYIN = 'ottsub_rain_hide_pinyin'; // 단어 비 보기에서 병음 가리기 (기기별)
+  var RAIN_SCALE_MIN = 0.8;
+  var RAIN_SCALE_MAX = 1.8;
+  var rainCleanup = null;
+
+  function loadRainScale() {
+    var v = Number(loadJson(LS_RAIN_SCALE, 1));
+    if (!isFinite(v)) v = 1;
+    return Math.max(RAIN_SCALE_MIN, Math.min(RAIN_SCALE_MAX, Math.round(v * 10) / 10));
+  }
+
+  function stopRain() {
+    if (!rainCleanup) return;
+    var fn = rainCleanup;
+    rainCleanup = null;
+    try { fn(); } catch (_) {}
+  }
+
+  function rainFallMs(correctCount) {
+    return Math.max(RAIN_MIN_MS, Math.round(RAIN_START_MS * Math.pow(0.95, correctCount)));
+  }
+
+  function renderRainInto(containerEl, hostApi, sourceKind) {
+    stop();
+    clearEl(containerEl);
+    var src = sourceKind === 'sentences' ? 'sentences' : 'vocab';
+    var mainOf = function (it) { return String((src === 'sentences' ? it.sentence : it.word) || ''); };
+    var meanOf = function (it) { return String((src === 'sentences' ? it.translation : it.korean) || ''); };
+
+    var card = document.createElement('div');
+    card.className = 'lab-card is-speak-card rain-card';
+
+    var top = document.createElement('div');
+    top.className = 'lab-head-row';
+    var titleEl = document.createElement('span');
+    titleEl.style.cssText = 'font-size:13.5px; font-weight:800; color:var(--text);';
+    titleEl.textContent = src === 'sentences' ? '🌧️ 표현 비' : '🌧️ 단어 비';
+    var metaRight = document.createElement('div');
+    metaRight.className = 'lab-meta-row';
+    var livesPill = document.createElement('span');
+    livesPill.className = 'rain-lives';
+    var scorePill = document.createElement('span');
+    scorePill.className = 'lab-timer-pill';
+    var comboPill = document.createElement('span');
+    comboPill.className = 'lab-combo-pill';
+    var bestMap = loadJson(LS_RAIN_BEST, {});
+    var bestPts = Number(bestMap[src]) || 0;
+    var bestPill = document.createElement('span');
+    bestPill.className = 'lab-best-pill';
+    bestPill.textContent = bestPts ? ('최고 ' + bestPts + '점') : '첫 도전';
+    metaRight.appendChild(livesPill);
+    metaRight.appendChild(scorePill);
+    metaRight.appendChild(comboPill);
+    metaRight.appendChild(bestPill);
+    top.appendChild(titleEl);
+    top.appendChild(metaRight);
+    card.appendChild(top);
+
+    var pool = getFilteredPool(hostApi, src);
+    if (pool.length < 4) {
+      var empty = document.createElement('div');
+      empty.className = 'empty-box';
+      empty.style.marginTop = '10px';
+      empty.textContent = '단어 비를 하려면 뜻이 있는 항목이 4개 이상 필요합니다.';
+      card.appendChild(empty);
+      containerEl.appendChild(card);
+      return;
+    }
+
+    var canUseKeyboard = false;
+    try {
+      canUseKeyboard = Boolean(global.matchMedia && global.matchMedia('(hover: hover) and (pointer: fine)').matches);
+    } catch (_) { canUseKeyboard = false; }
+
+    var hint = document.createElement('div');
+    hint.className = 'lab-hint';
+    hint.textContent = '떨어지는 뜻이 바다에 닿기 전에 맞는 ' + (src === 'sentences' ? '표현' : '단어') + '를 고르세요.' +
+      (canUseKeyboard ? ' 키보드 1~4로도 고를 수 있어요.' : '') + ' 틀리거나 놓치면 💧 하나가 줄어요.';
+    card.appendChild(hint);
+
+    // 글씨 크기 (시작 전·게임 중 모두 바꿀 수 있고 기기에 기억됨)
+    var rainScale = loadRainScale();
+    var tools = document.createElement('div');
+    tools.className = 'rain-tools';
+    var toolsLbl = document.createElement('span');
+    toolsLbl.textContent = '글씨 크기';
+    var decBtn = document.createElement('button');
+    decBtn.type = 'button';
+    decBtn.className = 'btn btn-sm';
+    decBtn.textContent = '가-';
+    decBtn.title = '글씨 작게';
+    var scaleVal = document.createElement('span');
+    scaleVal.className = 'rain-tools-val';
+    var incBtn = document.createElement('button');
+    incBtn.type = 'button';
+    incBtn.className = 'btn btn-sm';
+    incBtn.textContent = '가+';
+    incBtn.title = '글씨 크게';
+    function applyRainScale(next, save) {
+      rainScale = Math.max(RAIN_SCALE_MIN, Math.min(RAIN_SCALE_MAX, Math.round(next * 10) / 10));
+      card.style.setProperty('--rain-scale', String(rainScale));
+      scaleVal.textContent = Math.round(rainScale * 100) + '%';
+      decBtn.disabled = rainScale <= RAIN_SCALE_MIN;
+      incBtn.disabled = rainScale >= RAIN_SCALE_MAX;
+      if (save) saveJson(LS_RAIN_SCALE, rainScale);
+    }
+    // 누른 뒤 포커스를 풀어 Space(시작)·숫자 키가 버튼에 먹히지 않게
+    decBtn.addEventListener('click', function () { applyRainScale(rainScale - 0.1, true); decBtn.blur(); });
+    incBtn.addEventListener('click', function () { applyRainScale(rainScale + 0.1, true); incBtn.blur(); });
+    // 병음 가리기 (보기에 병음이 있는 항목이 있을 때만, 기기에 기억)
+    var hasPinyin = pool.some(function (x) { return x.pinyin && String(x.pinyin).trim() !== mainOf(x).trim(); });
+    if (hasPinyin) {
+      var hidePy = Boolean(loadJson(LS_RAIN_HIDE_PINYIN, false));
+      var pyBtn = document.createElement('button');
+      pyBtn.type = 'button';
+      pyBtn.className = 'btn btn-sm rain-py-btn';
+      var applyHidePy = function () {
+        card.classList.toggle('is-hide-pinyin', hidePy);
+        pyBtn.classList.toggle('is-active', hidePy);
+        pyBtn.textContent = hidePy ? '👁️ 병음 보이기' : '🙈 병음 가리기';
+      };
+      pyBtn.addEventListener('click', function () {
+        hidePy = !hidePy;
+        saveJson(LS_RAIN_HIDE_PINYIN, hidePy);
+        applyHidePy();
+        pyBtn.blur();
+      });
+      applyHidePy();
+      tools.appendChild(pyBtn);
+    }
+    tools.appendChild(toolsLbl);
+    tools.appendChild(decBtn);
+    tools.appendChild(scaleVal);
+    tools.appendChild(incBtn);
+    card.appendChild(tools);
+    applyRainScale(rainScale, false);
+
+    var field = document.createElement('div');
+    field.className = 'rain-field';
+    var sea = document.createElement('div');
+    sea.className = 'rain-sea';
+    field.appendChild(sea);
+    var levelTag = document.createElement('div');
+    levelTag.className = 'rain-level';
+    field.appendChild(levelTag);
+
+    var startWrap = document.createElement('div');
+    startWrap.className = 'rain-start';
+    var startBtn = document.createElement('button');
+    startBtn.type = 'button';
+    startBtn.className = 'btn btn-primary rain-start-btn';
+    var startLabel = document.createElement('span');
+    startLabel.textContent = '▶ 시작하기';
+    startBtn.appendChild(startLabel);
+    if (canUseKeyboard) {
+      var keyHint = document.createElement('span');
+      keyHint.className = 'rain-start-key';
+      keyHint.textContent = '(Space)';
+      startBtn.appendChild(keyHint);
+    }
+    startWrap.appendChild(startBtn);
+    field.appendChild(startWrap);
+    card.appendChild(field);
+
+    var optsEl = document.createElement('div');
+    optsEl.className = 'rain-opts';
+    card.appendChild(optsEl);
+    var resultHost = document.createElement('div');
+    card.appendChild(resultHost);
+    containerEl.appendChild(card);
+
+    var g = {
+      started: false, over: false, locked: true,
+      lives: RAIN_LIVES, points: 0, combo: 0, maxCombo: 0, answered: 0, correct: 0,
+      queue: [], cur: null, opts: [], optBtns: [], drop: null,
+      fallMs: RAIN_START_MS, elapsed: 0, lastTs: 0, rafId: 0, timers: [],
+      seen: [] // { it, wrong }
+    };
+
+    function later(fn, ms) { g.timers.push(setTimeout(fn, ms)); }
+
+    function renderHud() {
+      var hearts = '';
+      for (var i = 0; i < RAIN_LIVES; i++) hearts += i < g.lives ? '💧' : '·';
+      livesPill.textContent = hearts;
+      livesPill.title = '남은 기회 ' + g.lives + '개';
+      scorePill.textContent = g.points + '점';
+      comboPill.textContent = '콤보 ' + g.combo;
+      levelTag.textContent = 'Lv ' + (Math.floor(g.correct / 5) + 1);
+    }
+
+    function seenRec(it) {
+      for (var i = 0; i < g.seen.length; i++) if (g.seen[i].it === it) return g.seen[i];
+      var rec = { it: it, wrong: false };
+      g.seen.push(rec);
+      return rec;
+    }
+
+    function nextItem() {
+      if (!g.queue.length) {
+        g.queue = pickWeighted(src, pool, pool.length);
+        // 바로 전 항목이 연달아 나오지 않게
+        if (g.cur && g.queue.length > 1 && g.queue[0] === g.cur) g.queue.push(g.queue.shift());
+      }
+      return g.queue.shift();
+    }
+
+    function buildOptions(cur) {
+      var curMain = mainOf(cur);
+      var curMean = meanOf(cur);
+      var others = pool.filter(function (x) {
+        return x !== cur && mainOf(x) !== curMain && meanOf(x) !== curMean;
+      });
+      var same = shuffleArr(others.filter(function (x) { return x.lang === cur.lang; }));
+      var rest = shuffleArr(others.filter(function (x) { return x.lang !== cur.lang; }));
+      return shuffleArr([cur].concat(same.concat(rest).slice(0, 3)));
+    }
+
+    function renderOptions() {
+      clearEl(optsEl);
+      g.optBtns = g.opts.map(function (it, idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'rain-opt';
+        var num = document.createElement('span');
+        num.className = 'rain-opt-num';
+        num.textContent = String(idx + 1);
+        var txt = document.createElement('span');
+        txt.className = 'rain-opt-text';
+        var mainSpan = document.createElement('span');
+        mainSpan.className = 'rain-opt-main';
+        mainSpan.textContent = mainOf(it);
+        txt.appendChild(mainSpan);
+        if (it.pinyin && String(it.pinyin).trim() !== mainOf(it).trim()) {
+          var py = document.createElement('span');
+          py.className = 'rain-opt-sub';
+          py.textContent = it.pinyin;
+          txt.appendChild(py);
+        }
+        b.appendChild(num);
+        b.appendChild(txt);
+        b.addEventListener('click', function () { answer(idx); });
+        optsEl.appendChild(b);
+        return b;
+      });
+    }
+
+    function spawn() {
+      if (g.over) return;
+      if (g.drop && g.drop.parentNode) g.drop.parentNode.removeChild(g.drop);
+      g.cur = nextItem();
+      seenRec(g.cur);
+      g.opts = buildOptions(g.cur);
+      renderOptions();
+      var drop = document.createElement('div');
+      drop.className = 'rain-drop';
+      drop.textContent = meanOf(g.cur);
+      drop.style.left = (4 + Math.random() * 30) + '%';
+      field.appendChild(drop);
+      g.drop = drop;
+      g.fallMs = rainFallMs(g.correct);
+      g.elapsed = 0;
+      g.lastTs = 0;
+      g.locked = false;
+    }
+
+    function dropTravel() {
+      if (!g.drop) return 0;
+      return Math.max(0, field.clientHeight - g.drop.offsetHeight - sea.offsetHeight + 6);
+    }
+
+    function frame(ts) {
+      g.rafId = 0;
+      if (g.over) return;
+      if (!card.isConnected) { stopRain(); return; }
+      // 탭을 숨기거나 화면에서 안 보이면 잠시 멈춤
+      var visible = !document.hidden && Boolean(card.offsetParent);
+      if (visible && !g.locked && g.drop) {
+        if (g.lastTs) g.elapsed += Math.min(100, ts - g.lastTs);
+        var p = Math.min(1, g.elapsed / g.fallMs);
+        g.drop.style.transform = 'translateY(' + Math.round(p * dropTravel()) + 'px)';
+        if (p >= 1) miss();
+      }
+      g.lastTs = visible ? ts : 0;
+      g.rafId = global.requestAnimationFrame(frame);
+    }
+
+    function revealAnswer(pickedIdx) {
+      g.optBtns.forEach(function (b, i) {
+        b.disabled = true;
+        if (g.opts[i] === g.cur) b.classList.add('is-ok');
+        else if (i === pickedIdx) b.classList.add('is-err');
+      });
+    }
+
+    function loseLife(pickedIdx, isMiss) {
+      g.locked = true;
+      g.answered++;
+      g.combo = 0;
+      g.lives--;
+      seenRec(g.cur).wrong = true;
+      sfx('wrong');
+      revealAnswer(pickedIdx);
+      if (g.drop) g.drop.classList.add(isMiss ? 'is-miss' : 'is-wrong');
+      renderHud();
+      later(function () {
+        if (g.lives <= 0) finish();
+        else spawn();
+      }, 1100);
+    }
+
+    function miss() {
+      if (g.locked) return;
+      loseLife(-1, true);
+    }
+
+    function answer(idx) {
+      if (!g.started || g.locked || g.over || idx < 0 || idx >= g.opts.length) return;
+      if (g.opts[idx] !== g.cur) { loseLife(idx, false); return; }
+      g.locked = true;
+      g.answered++;
+      g.correct++;
+      g.combo++;
+      if (g.combo > g.maxCombo) g.maxCombo = g.combo;
+      var p = Math.min(1, g.elapsed / g.fallMs);
+      // 기본 10점 + 콤보 보너스(최대 +20) + 빨리 맞힐수록 최대 +10
+      g.points += 10 + Math.min(g.combo - 1, 10) * 2 + Math.round((1 - p) * 10);
+      sfx('correct');
+      revealAnswer(idx);
+      if (g.drop) g.drop.classList.add('is-hit');
+      renderHud();
+      later(spawn, 420);
+    }
+
+    function finish() {
+      if (g.over) return;
+      g.over = true;
+      stopRain();
+      if (g.drop && g.drop.parentNode) g.drop.parentNode.removeChild(g.drop);
+      clearEl(optsEl);
+      var isNewBest = g.points > bestPts;
+      if (isNewBest) {
+        bestMap[src] = g.points;
+        saveJson(LS_RAIN_BEST, bestMap);
+        bestPill.textContent = '최고 ' + g.points + '점';
+      }
+      var done = document.createElement('div');
+      done.className = 'lab-done-box';
+      var title = document.createElement('div');
+      title.className = 'lab-done-title';
+      title.textContent = (isNewBest ? '🏆 신기록! ' : '🌊 비가 그쳤어요 · ') + g.points + '점';
+      var sub = document.createElement('div');
+      sub.className = 'lab-done-sub';
+      sub.textContent = g.answered + '개 중 ' + g.correct + '개 맞힘 · 최대 콤보 ' + g.maxCombo +
+        ' · Lv ' + (Math.floor(g.correct / 5) + 1) + '까지';
+      done.appendChild(title);
+      done.appendChild(sub);
+      // 놓친 것 먼저, 같은 항목은 한 번만
+      var rows = g.seen.slice().sort(function (a, b) { return (b.wrong ? 1 : 0) - (a.wrong ? 1 : 0); }).map(function (r) {
+        return {
+          status: r.wrong ? 'err' : 'ok',
+          badge: r.wrong ? '✕' : '✓',
+          main: mainOf(r.it),
+          sub: meanOf(r.it),
+          item: r.it,
+          kind: src
+        };
+      });
+      renderResultList(done, rows, hostApi);
+      var retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'btn btn-primary';
+      retryBtn.style.marginTop = '12px';
+      retryBtn.textContent = '🔄 새 문제';
+      retryBtn.addEventListener('click', function () { renderRainInto(containerEl, hostApi, src); });
+      done.appendChild(retryBtn);
+      resultHost.appendChild(done);
+      g.seen.forEach(function (r) { recordWrongItem(src, r.it, r.wrong); });
+      emitQuizLog(hostApi, {
+        mode: 'rain',
+        source: src,
+        total: g.answered,
+        correct: g.correct,
+        score: g.answered > 0 ? Math.round((g.correct / g.answered) * 100) : 0,
+        points: g.points
+      });
+    }
+
+    function isTypingTarget(t) {
+      var tag = t && t.tagName ? String(t.tagName).toLowerCase() : '';
+      return tag === 'input' || tag === 'textarea' || tag === 'select' || Boolean(t && t.isContentEditable);
+    }
+
+    function onKey(e) {
+      if (!card.isConnected) { stopRain(); return; }
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || isTypingTarget(e.target)) return;
+      if (!card.offsetParent) return;
+      if (!g.started) {
+        if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); startGame(); }
+        return;
+      }
+      var n = /^(Digit|Numpad)([1-4])$/.exec(e.code || '');
+      var idx = n ? Number(n[2]) - 1 : (/^[1-4]$/.test(e.key) ? Number(e.key) - 1 : -1);
+      if (idx >= 0) { e.preventDefault(); answer(idx); }
+    }
+
+    function startGame() {
+      if (g.started) return;
+      g.started = true;
+      if (startWrap.parentNode) startWrap.parentNode.removeChild(startWrap);
+      spawn();
+      if (!g.rafId) g.rafId = global.requestAnimationFrame(frame);
+    }
+
+    rainCleanup = function () {
+      if (g.rafId) global.cancelAnimationFrame(g.rafId);
+      g.rafId = 0;
+      g.timers.forEach(function (t) { clearTimeout(t); });
+      g.timers = [];
+      document.removeEventListener('keydown', onKey);
+    };
+
+    startBtn.addEventListener('click', startGame);
+    document.addEventListener('keydown', onKey);
+    renderHud();
+  }
+
   global.OttSubLab = {
     renderMatchInto: renderMatchInto,
+    renderRainInto: renderRainInto,
     renderScrambleInto: renderScrambleInto,
     renderSpeakQuizInto: renderSpeakQuizInto,
     renderStatsInto: renderStatsInto,

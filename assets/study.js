@@ -522,7 +522,8 @@
       total: Math.max(0, Number(entry.total) || 0),
       correct: Math.max(0, Number(entry.correct) || 0),
       score: Math.max(0, Math.min(100, Math.round(Number(entry.score) || 0))),
-      sec: typeof entry.sec === 'number' ? entry.sec : undefined
+      sec: typeof entry.sec === 'number' ? entry.sec : undefined,
+      points: typeof entry.points === 'number' ? entry.points : undefined
     };
     state.quizLog = mergeQuizLogs([rec], state.quizLog);
     saveJson(LS_QUIZ_LOG, state.quizLog);
@@ -1692,7 +1693,7 @@
   // AI 심화 문제는 별도 탭 없이 4지선다 안의 버튼으로 들어감 (탭 표시는 4지선다)
   var QUIZ_MODE_BUTTONS = [
     ['mc', 'quiz-mode-mc'], ['speed', 'quiz-mode-speed'], ['speak', 'quiz-mode-speak'],
-    ['match', 'quiz-mode-match'], ['scramble', 'quiz-mode-scramble']
+    ['match', 'quiz-mode-match'], ['scramble', 'quiz-mode-scramble'], ['rain', 'quiz-mode-rain']
   ];
 
   // 작품 필터가 걸린 채 퀴즈를 풀 때 위에 표시 + 해제 버튼
@@ -2360,6 +2361,21 @@
         sErr.className = 'empty-box';
         sErr.textContent = '문장 순서 모듈을 불러오는 중입니다. 페이지를 새로고침(Ctrl+Shift+R)해 주세요.';
         stage.appendChild(sErr);
+      }
+      return;
+    }
+    if (state.quizMode === 'rain') {
+      state.quizSetTag = '';
+      state.quizPreset = null;
+      if (scoreEl) scoreEl.classList.add('is-hidden');
+      if (window.OttSubLab && typeof window.OttSubLab.renderRainInto === 'function') {
+        window.OttSubLab.renderRainInto(stage, getLabApi(), src);
+      } else {
+        clearChildren(stage);
+        var rErr = document.createElement('div');
+        rErr.className = 'empty-box';
+        rErr.textContent = '단어 비 모듈을 불러오는 중입니다. 페이지를 새로고침(Ctrl+Shift+R)해 주세요.';
+        stage.appendChild(rErr);
       }
       return;
     }
@@ -3160,7 +3176,7 @@
     if (state.activeTab === 'vocab' || state.activeTab === 'sentences') {
       renderListTab();
     } else if (state.activeTab === 'quiz') {
-      var isExternalMode = state.quizMode === 'match' || state.quizMode === 'scramble' || state.quizMode === 'speak' || state.quizMode === 'speed';
+      var isExternalMode = state.quizMode === 'match' || state.quizMode === 'scramble' || state.quizMode === 'speak' || state.quizMode === 'speed' || state.quizMode === 'rain';
       // 오늘의 3단어 진행 중에는 동기화가 끝나도 세트를 새로 만들지 않음
       if (!keepStudyOrder && !isExternalMode && !state.quizSetTag) {
         buildQuiz();
