@@ -586,11 +586,10 @@ a:hover { text-decoration: underline; }
   font-size: 14.5px;
   font-weight: 600;
   color: var(--text);
-  cursor: pointer;
 }
 
 .card-ko:empty::before {
-  content: '탭하여 뜻 입력...';
+  content: '뜻 없음 · ✏️로 입력';
   color: var(--muted);
   font-weight: 400;
 }
@@ -2013,7 +2012,7 @@ html[data-theme="dark"] #tab-cards .empty-box {
 .edit-field { display: grid; gap: 4px; }
 .edit-label { font-size: 12.5px; font-weight: 700; color: var(--muted); }
 .edit-field .input { width: 100%; box-sizing: border-box; font-size: 16px; }
-.edit-field textarea.input { resize: vertical; min-height: 44px; line-height: 1.45; font-family: inherit; }
+.edit-field textarea.input { resize: none; min-height: 44px; line-height: 1.45; font-family: inherit; }
 .edit-warn {
   margin: 0 0 12px;
   padding: 8px 10px;
@@ -2026,3 +2025,37 @@ html[data-theme="dark"] #tab-cards .empty-box {
 .card-extra { margin-top: 8px; display: grid; gap: 4px; }
 .card-tags { font-size: 12.5px; font-weight: 700; color: var(--cobalt, #2563eb); word-break: break-word; }
 .card-note { font-size: 13px; color: var(--muted); white-space: pre-wrap; word-break: break-word; }
+
+/* 편집 창 도구 · AI 제안 */
+.edit-tools { display: grid; gap: 8px; }
+.edit-tools-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.edit-tools-row .btn { text-decoration: none; }
+.ai-review {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+}
+.ai-review-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px; color: var(--text); }
+.ai-review-msg { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.ai-review-msg a { color: var(--cobalt); font-weight: 700; }
+.ai-review-foot { margin: 0; font-size: 12px; color: var(--muted); }
+.ai-sug {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 4px;
+}
+.ai-sug.is-applied { border-color: var(--green, #16a34a); }
+.ai-sug-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ai-sug-field { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+.ai-sug-diff { font-size: 14px; line-height: 1.5; word-break: break-word; color: var(--text); }
+.ai-sug-old { color: var(--muted); text-decoration: line-through; }
+.ai-sug-new { font-weight: 700; }
+.ai-sug-reason { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+@keyframes ai-filled-flash { from { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35); } to { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); } }
+.input.is-ai-filled { animation: ai-filled-flash 1.2s ease-out; }

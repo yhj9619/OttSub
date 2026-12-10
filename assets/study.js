@@ -864,6 +864,240 @@
     showToast('수정 저장 실패: ' + (res.error || '알 수 없는 오류'));
   }
 
+  // ===== 편집 창 도구: 📖 사전 · ✨ AI 점검(제안만 — 적용은 사용자가 칸별로) =====
+  // ※ 프롬프트·제안 정리 규칙은 PC background.js의 AI_REVIEW_ITEM과 같게 유지
+  var editSessionSeq = 0;
+  var AI_REVIEW_FIELDS = {
+    vocab: ['word', 'pinyin', 'korean', 'sentenceKo'],
+    sentences: ['sentence', 'pinyin', 'translation']
+  };
+
+  function buildAiReviewPrompt(kind, lang, fields) {
+    var isSentence = kind === 'sentences';
+    var guide = isSentence
+      ? '- sentence: fix only obvious typos or wrong characters; keep wording and script variant.\n' +
+        '- pinyin: reading of the sentence (Chinese → Hanyu Pinyin with tone marks, words separated by spaces; Japanese → hiragana). Other languages: leave it.\n' +
+        '- translation: natural Korean translation of the sentence.\n'
+      : '- word: fix only an obvious typo or wrong character; keep the same script variant (simplified/traditional).\n' +
+        '- pinyin: reading of the word (Chinese → Hanyu Pinyin with tone marks; Japanese → hiragana). Other languages: leave it.\n' +
+        '- korean: concise standard Korean dictionary meaning(s) of the word (1-6 words, comma-separated senses allowed); use sentenceZh only to pick the right sense.\n' +
+        '- sentenceKo: natural Korean translation of sentenceZh (only if sentenceZh is not empty).\n';
+    return 'You are a careful bilingual dictionary editor reviewing a Korean learner\'s saved ' +
+      (isSentence ? 'sentence/expression' : 'vocabulary word') + '.\n' +
+      'Language code: ' + (lang || 'auto') + '\n' +
+      'Current fields JSON: ' + JSON.stringify(fields) + '\n' +
+      'Check only these fields:\n' + guide +
+      'Rules:\n' +
+      '1. Suggest a change ONLY when the current value is wrong, clearly unnatural, or empty and you are confident. If it is acceptable, do not include it.\n' +
+      '2. Never change the meaning of the original text and never invent context.\n' +
+      '3. "reason": one short Korean sentence explaining why.\n' +
+      'Return ONLY valid JSON: {"summary": "one short Korean sentence with the overall verdict", "suggestions": [{"field": "korean", "value": "...", "reason": "..."}]}';
+  }
+
+  function parseAiJson(text) {
+    var t = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
+    try { return JSON.parse(t); } catch (_) {}
+    var m = t.match(/\{[\s\S]*\}/);
+    if (m) { try { return JSON.parse(m[0]); } catch (_) {} }
+    return null;
+  }
+
+  // 허용된 칸만, 빈 값·현재 값과 같은 제안은 버림, 칸당 1개
+  function cleanAiSuggestions(kind, raw, current) {
+    var allowed = AI_REVIEW_FIELDS[kind] || [];
+    var out = [];
+    var seen = {};
+    (Array.isArray(raw) ? raw : []).forEach(function (s) {
+      if (!s || typeof s !== 'object') return;
+      var field = String(s.field || '');
+      var value = String(s.value == null ? '' : s.value).trim().slice(0, 2000);
+      if (allowed.indexOf(field) === -1 || seen[field] || !value) return;
+      if (value === String(current[field] || '').trim()) return;
+      seen[field] = true;
+      out.push({ field: field, value: value, reason: String(s.reason || '').trim().slice(0, 200) });
+    });
+    return out;
+  }
+
+  function buildEditTools(kind, item, fields, inputs, isAlive) {
+    var mainKey = fields[0].key;
+    var labels = {};
+    fields.forEach(function (f) { labels[f.key] = f.label; });
+
+    var wrap = document.createElement('div');
+    wrap.className = 'edit-tools';
+    var row = document.createElement('div');
+    row.className = 'edit-tools-row';
+
+    var dict = document.createElement('a');
+    dict.className = 'btn btn-sm';
+    dict.target = '_blank';
+    dict.rel = 'noopener noreferrer';
+    dict.textContent = '📖 사전 ↗';
+    dict.title = kind === 'sentences' ? '원문 일부를 길게 눌러 선택하면 그 부분만 찾습니다' : '입력 중인 원문으로 네이버 사전 열기';
+    dict.href = '#';
+    dict.addEventListener('click', function (e) {
+      var el = inputs[mainKey];
+      var v = String(el.value || '');
+      var s = typeof el.selectionStart === 'number' ? v.slice(el.selectionStart, el.selectionEnd).trim() : '';
+      var q = s || v.trim();
+      if (!q) { e.preventDefault(); showToast('원문을 먼저 입력하세요'); return; }
+      dict.href = Cards && typeof Cards.dictUrl === 'function'
+        ? Cards.dictUrl(q, item.lang)
+        : 'https://dict.naver.com/search.dict?query=' + encodeURIComponent(q);
+    });
+
+    var aiBtn = document.createElement('button');
+    aiBtn.type = 'button';
+    aiBtn.className = 'btn btn-sm';
+    aiBtn.textContent = '✨ AI로 점검';
+    aiBtn.title = 'Gemini가 고칠 점을 제안합니다. 적용은 칸마다 직접 고릅니다.';
+
+    row.appendChild(dict);
+    row.appendChild(aiBtn);
+    wrap.appendChild(row);
+
+    var box = document.createElement('div');
+    box.className = 'ai-review is-hidden';
+    box.setAttribute('aria-live', 'polite');
+    wrap.appendChild(box);
+
+    function boxMessage(text, linkHref, linkText) {
+      clearChildren(box);
+      box.classList.remove('is-hidden');
+      var p = document.createElement('p');
+      p.className = 'ai-review-msg';
+      p.textContent = text;
+      if (linkHref) {
+        p.appendChild(document.createTextNode(' '));
+        var a = document.createElement('a');
+        a.href = linkHref;
+        a.textContent = linkText;
+        p.appendChild(a);
+      }
+      box.appendChild(p);
+    }
+
+    function renderSuggestions(summary, list) {
+      clearChildren(box);
+      box.classList.remove('is-hidden');
+      var head = document.createElement('div');
+      head.className = 'ai-review-head';
+      var title = document.createElement('strong');
+      title.textContent = list.length ? '✨ AI 제안 ' + list.length + '개' : '✨ 고칠 점을 찾지 못했습니다';
+      head.appendChild(title);
+      var applyAll = null;
+      if (list.length > 1) {
+        applyAll = document.createElement('button');
+        applyAll.type = 'button';
+        applyAll.className = 'btn btn-sm';
+        applyAll.textContent = '모두 적용';
+        head.appendChild(applyAll);
+      }
+      box.appendChild(head);
+      if (summary) {
+        var sm = document.createElement('p');
+        sm.className = 'ai-review-msg';
+        sm.textContent = summary;
+        box.appendChild(sm);
+      }
+      var toggles = [];
+      list.forEach(function (sg) {
+        var card = document.createElement('div');
+        card.className = 'ai-sug';
+        var top = document.createElement('div');
+        top.className = 'ai-sug-top';
+        var name = document.createElement('span');
+        name.className = 'ai-sug-field';
+        name.textContent = labels[sg.field] || sg.field;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm btn-primary';
+        btn.textContent = '적용';
+        top.appendChild(name);
+        top.appendChild(btn);
+        card.appendChild(top);
+        var diff = document.createElement('div');
+        diff.className = 'ai-sug-diff';
+        var oldEl = document.createElement('span');
+        oldEl.className = 'ai-sug-old';
+        var newEl = document.createElement('span');
+        newEl.className = 'ai-sug-new';
+        newEl.textContent = sg.value;
+        diff.appendChild(oldEl);
+        diff.appendChild(document.createTextNode(' → '));
+        diff.appendChild(newEl);
+        card.appendChild(diff);
+        if (sg.reason) {
+          var rs = document.createElement('div');
+          rs.className = 'ai-sug-reason';
+          rs.textContent = sg.reason;
+          card.appendChild(rs);
+        }
+        var input = inputs[sg.field];
+        var before = input.value;
+        oldEl.textContent = before.trim() || '(비어 있음)';
+        var applied = false;
+        function setApplied(on) {
+          applied = on;
+          input.value = on ? sg.value : before;
+          btn.textContent = on ? '되돌리기' : '적용';
+          btn.classList.toggle('btn-primary', !on);
+          card.classList.toggle('is-applied', on);
+          input.classList.remove('is-ai-filled');
+          if (on) { void input.offsetWidth; input.classList.add('is-ai-filled'); }
+        }
+        btn.addEventListener('click', function () {
+          if (!applied) before = input.value;
+          setApplied(!applied);
+        });
+        toggles.push(function () { if (!applied) { before = input.value; setApplied(true); } });
+        box.appendChild(card);
+      });
+      if (applyAll) {
+        applyAll.addEventListener('click', function () {
+          toggles.forEach(function (fn) { fn(); });
+          applyAll.disabled = true;
+        });
+      }
+      var foot = document.createElement('p');
+      foot.className = 'ai-review-foot';
+      foot.textContent = list.length ? 'AI 제안은 틀릴 수 있습니다. 적용한 뒤 저장을 눌러야 반영됩니다.' : '';
+      if (list.length) box.appendChild(foot);
+    }
+
+    aiBtn.addEventListener('click', async function () {
+      var main = String(inputs[mainKey].value || '').trim();
+      if (!main) { boxMessage('원문을 먼저 입력하세요.'); return; }
+      if (!getLocalGeminiConfig().key) {
+        boxMessage('Gemini API 키가 연결되어 있지 않습니다.', './settings.html#ai', '설정 → AI API 키 ↗');
+        return;
+      }
+      var current = {};
+      fields.forEach(function (f) { if (f.key !== 'tags' && f.key !== 'note') current[f.key] = String(inputs[f.key].value || '').trim(); });
+      var promptFields = {};
+      (kind === 'sentences' ? ['sentence', 'pinyin', 'translation'] : ['word', 'pinyin', 'korean', 'sentenceZh', 'sentenceKo'])
+        .forEach(function (k) { promptFields[k] = String(current[k] || '').slice(0, 600); });
+      aiBtn.disabled = true;
+      aiBtn.textContent = '점검 중…';
+      boxMessage('Gemini가 살펴보는 중입니다…');
+      try {
+        var text = await callGeminiApi(buildAiReviewPrompt(kind, item.lang, promptFields), true);
+        if (!isAlive()) return;
+        var data = parseAiJson(text);
+        if (!data) throw new Error('AI 응답을 읽지 못했습니다');
+        renderSuggestions(String(data.summary || '').trim().slice(0, 300), cleanAiSuggestions(kind, data.suggestions, current));
+      } catch (err) {
+        if (!isAlive()) return;
+        boxMessage('AI 점검 실패: ' + ((err && err.message) || '알 수 없는 오류'));
+      } finally {
+        aiBtn.disabled = false;
+        aiBtn.textContent = '✨ AI로 점검';
+      }
+    });
+    return wrap;
+  }
+
   function openEditModal(kind, item, focusKey) {
     var modal = document.getElementById('edit-modal');
     var form = document.getElementById('edit-form');
@@ -896,6 +1130,9 @@
       form.appendChild(wrap);
       inputs[f.key] = inp;
     });
+    var sessionId = ++editSessionSeq;
+    var tools = buildEditTools(kind, item, fields, inputs, function () { return sessionId === editSessionSeq && !modal.classList.contains('is-hidden'); });
+    form.insertBefore(tools, form.firstChild);
     modal.classList.remove('is-hidden');
     var first = inputs[focusKey] || inputs[fields[0].key];
     setTimeout(function () { try { first.focus(); } catch (_) {} }, 30);
@@ -1143,13 +1380,9 @@
       var koEl = document.createElement('div');
       koEl.className = 'card-ko' + (state.maskKo ? ' is-masked' : '');
       koEl.textContent = kind === 'sentences' ? it.translation : it.korean;
-      koEl.title = '탭하여 뜻 수정';
+      // 뜻은 보기 전용 — 가리기 중에만 탭해서 살짝 보기. 수정은 ✏️ 편집 모달에서만.
       koEl.addEventListener('click', function () {
-        if (koEl.classList.contains('is-masked') && !koEl.classList.contains('is-peeked')) {
-          koEl.classList.add('is-peeked');
-          return;
-        }
-        openEditModal(kind, it, kind === 'sentences' ? 'translation' : 'korean');
+        if (koEl.classList.contains('is-masked')) koEl.classList.add('is-peeked');
       });
       card.appendChild(koEl);
 

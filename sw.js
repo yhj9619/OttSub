@@ -1,6 +1,6 @@
 'use strict';
 
-var CACHE_NAME = 'ottsub-pwa-v55';
+var CACHE_NAME = 'ottsub-pwa-v57';
 var APP_SHELL = [
   './study.html',
   './settings.html',

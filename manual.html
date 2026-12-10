@@ -1096,6 +1096,7 @@
           <li>🗂️ <strong>카드</strong>: 한 장씩 넘기며 뜻이 기억나는지 확인</li>
           <li>✏️ <strong>퀴즈</strong>: 객관식, 받아쓰기, 말하기, 짝 맞추기 등</li>
           <li>✅ <strong>외움</strong>: 다 외운 단어는 표시해 두면 퀴즈에서 빠집니다.</li>
+          <li>📝 <strong>편집</strong>: 단어 줄 오른쪽 <strong>편집</strong> 버튼을 누르면 편집 창이 열립니다. 단어 철자, 뜻, 예문, 태그, 메모를 한곳에서 고칩니다.</li>
         </ul>
 
         <figure class="shot">
@@ -1112,7 +1113,15 @@
           <div class="more-body">
             <ul>
               <li><strong>언어·작품·상태별 필터링</strong>: 상단 언어 탭, 작품 드롭다운, 암기 상태(<code>오늘의 복습 (SRS)</code> · <code>복습 중 (미암기)</code> · <code>외움 ✓</code>), 개인 <code>#태그</code>, 정렬(최신순·오래된순·단어순·작품명순) 및 통합 검색을 지원합니다.</li>
-              <li><strong>인라인 편집 &amp; 태그·메모</strong>: 표에서 한국어 뜻이나 작품명을 클릭해 바로 고칠 수 있고, 단어마다 개인 <code>#태그</code>와 메모를 붙여 관리할 수 있습니다.</li>
+              <li><strong>편집 창</strong>: 줄마다 있는 <strong>편집</strong> 버튼으로 엽니다. 고칠 수 있는 칸은 아래와 같습니다. 표에서 뜻이나 작품명을 눌러 바로 고치는 방식은 실수로 바뀌는 일을 막기 위해 없앴습니다.
+                <ul>
+                  <li>단어장: 단어(원문), 발음, 한국어 뜻, 예문(원문·번역), 작품명, <code>#태그</code>, 메모</li>
+                  <li>표현 노트: 문장(원문), 발음, 번역, 작품명, 회차, <code>#태그</code>, 메모</li>
+                </ul>
+              </li>
+              <li><strong>편집 창 사용법</strong>: 원문은 비워 둘 수 없습니다. 고친 단어가 같은 언어에 이미 있으면 경고가 뜨고, <code>그래도 저장</code>을 한 번 더 누르면 저장됩니다. 태그는 <code>#회화 #명대사</code>처럼 띄어 쓰면 되고, PC에서는 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>로 저장, <kbd>Esc</kbd>로 닫습니다.</li>
+              <li><strong>📖 사전 · ✨ AI로 점검</strong>: 편집 창 위쪽 버튼입니다. <code>📖 사전</code>은 입력 중인 원문으로 네이버 사전을 엽니다(표현 노트는 원문 일부를 드래그해 선택하면 그 부분만 찾습니다). <code>✨ AI로 점검</code>은 Gemini가 철자·발음·뜻·번역에서 고칠 점을 <strong>제안만</strong> 합니다. 바뀔 내용이 <code>현재 → 제안</code>으로 보이고, <code>적용</code>을 누른 칸만 바뀌며 <code>되돌리기</code>로 취소할 수 있습니다. 저장을 눌러야 최종 반영됩니다. Gemini API 키가 필요합니다.</li>
+              <li><strong>태그로 모아 보기</strong>: 표에 보이는 <code>#태그</code>를 누르면 그 태그가 붙은 항목만 보입니다. 다시 누르면 해제됩니다.</li>
               <li><strong>글씨 크기 &amp; 호버 사전</strong>: <kbd>가-</kbd> / <kbd>100%</kbd> / <kbd>가+</kbd> 버튼으로 글씨 크기를 조절할 수 있으며, 단어에 마우스를 올리면 사전 팝오버와 발음 듣기가 뜹니다.</li>
               <li><strong>플래시카드 · 연속 듣기</strong>: 카드로 원어·발음·뜻·예문을 넘겨 보며 <code>다시</code> · <code>좋음</code> · <code>쉬움</code>으로 복습 간격(SRS)과 연속 학습 기록을 남깁니다. <strong>▶ 연속 듣기</strong>를 켜면 발음 재생 → 뜻 공개 → 다음 카드가 자동으로 반복됩니다.</li>
               <li><strong>6종 복습 퀴즈 (<code>✏️ 퀴즈</code> 탭)</strong>: <code>📝 4지선다</code> · <code>⌨️ 받아쓰기</code> · <code>🎙️ 말하기(음성 인식)</code> · <code>🃏 짝 맞추기</code> · <code>🧩 문장 순서</code> · <code>✨ AI 퀴즈</code>. 짝 맞추기는 <strong>▶ 시작하기</strong>(PC는 <kbd>Space</kbd>)를 누르면 오른쪽 뜻이 열리며 시간이 재기 시작합니다.</li>
@@ -1136,7 +1145,7 @@
           <div class="more-body">
             <ul>
               <li><strong>문장 저장 3가지 방법</strong>: ① 영상 시청 중 <kbd>B</kbd> 키 ② 자막 박스 우측 상단 또는 PiP 우측 하단의 <strong>☆</strong>(<code>☆ 문장 B</code>) 버튼 ③ 우측 대본 사이드바의 대사 옆 <strong>☆</strong> 버튼</li>
-              <li><strong>자동 기록</strong>: 저장 시 작품명, 회차 정보, 재생 시간, 원본 영상 링크가 함께 저장됩니다. 회차 라벨을 눌러 고치거나 시간 링크로 그 장면을 다시 열 수 있습니다.</li>
+              <li><strong>자동 기록</strong>: 저장 시 작품명, 회차 정보, 재생 시간, 원본 영상 링크가 함께 저장됩니다. 시간 링크를 누르면 그 장면을 다시 열 수 있고, 작품명·회차·번역 등은 <strong>편집</strong> 버튼으로 고칩니다.</li>
               <li><strong>AI 문장 해설 보관 &amp; 복습</strong>: Gemini <strong>✨ 문장 해설</strong>을 본 문장은 해설을 다시 펼쳐 복습할 수 있고, 발음 듣기, <strong>원문 가리기 / 뜻 가리기</strong>, 카드, 퀴즈도 단어장과 똑같이 쓸 수 있습니다.</li>
             </ul>
             <figure class="shot">
@@ -1191,6 +1200,7 @@
         <ul class="easy-list">
           <li>하단 탭: <strong>📖 단어·표현 · 🗂️ 카드 · ✏️ 퀴즈 · 📊 통계 · 🏆 랭킹</strong></li>
           <li>🗂️ 카드: 눌러서 뒤집고 얼마나 잘 기억했는지 고릅니다. 잘 기억한 카드일수록 다음 복습이 늦게 돌아옵니다.</li>
+          <li>✏️ 편집: 단어·표현 카드 오른쪽 위 <strong>✏️</strong>를 누르면 편집 창이 열립니다. 고친 내용은 PC에도 반영됩니다.</li>
           <li>홈 화면에 추가하면 앱처럼 바로 열 수 있습니다.</li>
         </ul>
 
@@ -1201,7 +1211,7 @@
               <div class="card">
                 <h4>모바일 복습 (단어장 · 표현 노트 · 퀴즈 · 통계)</h4>
                 <ul>
-                  <li>언어·작품·암기 상태 필터, 검색, 한국어 뜻 바로 고치기, <code>원문 가리기 / 뜻 가리기</code>, 연속 듣기, <strong>6종 퀴즈</strong>, 퀴즈 글씨 크기 조절, 완료 화면 1클릭 <code>외움</code> 처리를 지원합니다.</li>
+                  <li>언어·작품·암기 상태 필터, 검색, <code>✏️</code> 편집 창(원문·뜻·예문·작품명·태그·메모), <code>원문 가리기 / 뜻 가리기</code>, 연속 듣기, <strong>6종 퀴즈</strong>, 퀴즈 글씨 크기 조절, 완료 화면 1클릭 <code>외움</code> 처리를 지원합니다.</li>
                   <li><strong>📊 학습 통계</strong>: 최근 28일 학습 물결과 퀴즈 성과가 PC와 자동으로 동기화되며, Gemini 키를 넣으면 <strong>✨ AI 학습 리포트</strong>도 볼 수 있습니다.</li>
                   <li><strong>다크 모드</strong>: 상단 <code>🌙</code> / <code>☀️</code> 버튼으로 바꿀 수 있습니다.</li>
                   <li>항목을 삭제하면 확인 후 바로 사라지며 클라우드에서도 함께 삭제됩니다.</li>

@@ -1888,6 +1888,10 @@
     pushSettings: pushSettingsToCloud,
     // study.js 목록의 "오늘 복습" 필터·숫자가 카드 탭과 같은 SRS(webCardsSrs)를 쓰도록 공개
     isDue: function (item) { return isCardDue(item); },
+    dictUrl: function (word, lang) {
+      var base = NAVER_DICT_BASE[lang] || NAVER_DICT_BASE[normalizeLangKey(lang)] || 'https://dict.naver.com/search.dict?query=';
+      return base + encodeURIComponent(String(word || ''));
+    },
     LOCAL_KEYS: [LS_PREFS, LS_SRS, LS_LEGACY_SRS, LS_DAILY, LS_UID]
   };
 })();

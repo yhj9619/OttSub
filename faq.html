@@ -638,7 +638,7 @@
 
   <main class="wrap faq-main">
     <div class="toolbar">
-      <span id="faq-result-count">전체 35개 질문</span>
+      <span id="faq-result-count">전체 36개 질문</span>
       <div class="toolbar-actions">
         <button type="button" class="btn" id="faq-expand-all">모두 펼치기</button>
         <button type="button" class="btn" id="faq-collapse-all">모두 접기</button>
@@ -956,6 +956,28 @@
               <ul>
                 <li><strong>단어장</strong>: 자막 속 단어를 클릭해 발음·뜻·예문과 함께 저장합니다. 카드 복습, 연속 듣기, 6종 퀴즈, AI 뜻 보강을 쓸 수 있습니다.</li>
                 <li><strong>표현 노트</strong>: <kbd>B</kbd> 키, <code>☆</code> 버튼, 대본 사이드바로 문장을 저장합니다. 작품명·회차·재생 시간·원본 링크가 함께 기록되며, 원문/뜻 가리기와 AI 문장 해설을 쓸 수 있습니다.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-edit-item" data-cat="vocab" data-keywords="편집 수정 고치기 오타 원문 뜻 예문 작품명 회차 태그 메모 연필 사전 AI 점검 제안 Gemini">
+        <summary>저장한 단어나 문장의 오타·뜻을 고칠 수 있나요?</summary>
+        <div class="faq-ans">
+          <p class="short">네. PC 단어장은 줄 오른쪽 <strong>편집</strong> 버튼, 휴대폰 복습 페이지는 카드의 <strong>✏️</strong> 버튼을 누르면 편집 창이 열립니다. 원문까지 고칠 수 있습니다.</p>
+          <details class="more">
+            <summary>고칠 수 있는 칸과 주의할 점</summary>
+            <div class="more-body">
+              <ul>
+                <li><strong>단어장</strong>: 단어(원문), 발음, 한국어 뜻, 예문(원문·번역), 작품명, <code>#태그</code>, 메모</li>
+                <li><strong>표현 노트</strong>: 문장(원문), 발음, 번역, 작품명, 회차, <code>#태그</code>, 메모</li>
+                <li>원문은 비워 둘 수 없습니다. 고친 단어가 같은 언어에 이미 있으면 경고가 뜨고, <code>그래도 저장</code>을 누르면 두 항목이 따로 남습니다.</li>
+                <li>표에서 뜻이나 작품명을 눌러 바로 고치는 방식은 실수로 바뀌는 일을 막기 위해 없앴습니다. 뜻 가리기 중에 뜻을 누르면 내용만 잠깐 보입니다.</li>
+                <li>로그인해 두었다면 한쪽에서 고친 내용이 PC와 휴대폰 양쪽에 반영됩니다. PC 확장프로그램 쪽은 다음 동기화 때 반영됩니다.</li>
+                <li>PC에서는 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>로 저장, <kbd>Esc</kbd>로 닫을 수 있습니다.</li>
+                <li><strong>📖 사전</strong>: 편집 창 위쪽 버튼으로, 입력 중인 원문을 네이버 사전에서 바로 찾습니다.</li>
+                <li><strong>✨ AI로 점검</strong>: Gemini가 철자·발음·뜻·번역에서 고칠 점을 제안합니다. 자동으로 바꾸지 않고, <code>적용</code>을 누른 칸만 바뀝니다(<code>되돌리기</code> 가능). Gemini API 키가 필요하며, 키는 이 기기에만 저장됩니다.</li>
               </ul>
             </div>
           </details>
