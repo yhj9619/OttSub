@@ -1,6 +1,6 @@
 'use strict';
 
-var CACHE_NAME = 'ottsub-pwa-v48';
+var CACHE_NAME = 'ottsub-pwa-v49';
 var APP_SHELL = [
   './study.html',
   './settings.html',
@@ -73,7 +73,10 @@ self.addEventListener('fetch', function (event) {
       }
       return res;
     }).catch(function () {
-      return caches.match(req);
+      // 오프라인: ?v= 쿼리가 달라도 APP_SHELL 사본으로 대체
+      return caches.match(req).then(function (hit) {
+        return hit || caches.match(req, { ignoreSearch: true });
+      });
     })
   );
 });

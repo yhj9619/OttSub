@@ -949,7 +949,12 @@
     state.pushTimer = setTimeout(pushSettingsToCloud, 1200);
   }
 
-  async function pushSettingsToCloud() {
+  function pushSettingsToCloud() {
+    var A = window.OttSubAuth;
+    return (A && A.withSettingsLock) ? A.withSettingsLock(pushSettingsToCloudNow) : pushSettingsToCloudNow();
+  }
+
+  async function pushSettingsToCloudNow() {
     var s = await ensureSession();
     if (!s || !s.user || !s.user.id) return false;
     var stRes = await restFetch('user_settings?user_id=eq.' + encodeURIComponent(s.user.id) + '&limit=1');
@@ -1881,6 +1886,8 @@
     show: show,
     resetAccount: resetAccount,
     pushSettings: pushSettingsToCloud,
+    // study.js 목록의 "오늘 복습" 필터·숫자가 카드 탭과 같은 SRS(webCardsSrs)를 쓰도록 공개
+    isDue: function (item) { return isCardDue(item); },
     LOCAL_KEYS: [LS_PREFS, LS_SRS, LS_LEGACY_SRS, LS_DAILY, LS_UID]
   };
 })();

@@ -307,7 +307,16 @@
     clearAuthStorage();
   }
 
+  // user_settings 읽기-병합-쓰기를 한 페이지 안에서 한 번에 하나씩 실행 (퀴즈 로그 · 카드 설정 푸시가 겹쳐 서로 덮어쓰지 않도록)
+  var settingsChain = Promise.resolve();
+  function withSettingsLock(fn) {
+    var run = settingsChain.then(function () { return fn(); });
+    settingsChain = run.catch(function () {});
+    return run;
+  }
+
   window.OttSubAuth = {
+    withSettingsLock: withSettingsLock,
     SUPABASE_URL: SUPABASE_URL,
     SUPABASE_ANON_KEY: SUPABASE_ANON_KEY,
     getRememberMe: getRememberMe,

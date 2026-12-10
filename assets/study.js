@@ -465,7 +465,11 @@
       .slice(0, 200);
   }
 
-  async function pushQuizLogToCloud() {
+  function pushQuizLogToCloud() {
+    return (Auth && Auth.withSettingsLock) ? Auth.withSettingsLock(pushQuizLogToCloudNow) : pushQuizLogToCloudNow();
+  }
+
+  async function pushQuizLogToCloudNow() {
     try {
       var s = await ensureSession();
       if (!s || !s.user || !s.user.id) return;
@@ -559,6 +563,8 @@
 
   function isSrsDue(id, mastered) {
     if (mastered) return false;
+    // 카드 탭 SRS(webCardsSrs)를 기준으로 판정 — 예전 ottsub_web_srs는 더 이상 기록되지 않음
+    if (Cards && typeof Cards.isDue === 'function') return Cards.isDue({ id: id, mastered: mastered });
     var rec = state.srs[id];
     if (!rec || !rec.dueAt) return true;
     return Date.now() >= rec.dueAt;
