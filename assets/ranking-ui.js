@@ -190,7 +190,7 @@
       var target = ensureLang(q.lang || primaryLang);
       var cnt = Math.max(1, Number(q.total) || 1);
       if (q.mode === 'mc') target.mc_count += cnt;
-      else if (q.mode === 'dictation') target.dictation_count += cnt;
+      else if (q.mode === 'dictation' || q.mode === 'dict') target.dictation_count += cnt;
       else if (q.mode === 'speak') target.speak_count += cnt;
       else if (q.mode === 'match') target.match_count += cnt;
       else if (q.mode === 'scramble') target.scramble_count += cnt;

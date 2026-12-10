@@ -105,9 +105,10 @@
   // ===== 퀴즈 자동 발음 설정 (기기별, 기본 모두 ON) =====
   var LS_PREFS = 'ottsub_quiz_sound_prefs_v1';
   var PREF_DEFAULTS = {
-    dictationAutoPlay: true,   // 받아쓰기: 문제 나올 때 원어 자동 재생 (Pages)
+    dictationAutoPlay: true,   // 듣고 고르기(옛 받아쓰기): 문제 나올 때 원어 자동 재생 (Pages)
     speakAutoPlay: true,       // 말하기: 문제 나올 때 원어 자동 재생
-    scrambleReadAnswer: true   // 문장 순서: 정답 맞히면 문장 읽어주기
+    scrambleReadAnswer: true,  // 문장 순서: 정답 맞히면 문장 읽어주기
+    mcReadAnswer: true         // 4지선다: 답을 고르면 넘어가기 전에 원어 읽어주기 (Pages)
   };
 
   function loadPrefs() {

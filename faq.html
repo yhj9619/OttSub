@@ -582,7 +582,7 @@
         <div class="drawer-grid" id="drawer-study-grid">
           <a class="drawer-link" href="./study.html#vocab" data-nav="vocab"><span>📖 단어·표현</span><span class="drawer-sub">단어장 · 표현 노트</span></a>
           <a class="drawer-link" href="./study.html#cards" data-nav="cards"><span>🗂️ 카드</span><span class="drawer-sub">21종 테마 · 간격 반복</span></a>
-          <a class="drawer-link" href="./study.html#quiz" data-nav="quiz"><span>✏️ 퀴즈</span><span class="drawer-sub">6종 복습 퀴즈</span></a>
+          <a class="drawer-link" href="./study.html#quiz" data-nav="quiz"><span>✏️ 퀴즈</span><span class="drawer-sub">복습 퀴즈 · 스피드 O/X</span></a>
           <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span>📊 통계</span><span class="drawer-sub">학습 물결 · 레벨 · 배지</span></a>
           <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span>🏆 랭킹</span><span class="drawer-sub">일간 · 주간 순위</span></a>
           <a class="drawer-link" href="./settings.html" data-nav="settings"><span>⚙️ 설정</span><span class="drawer-sub">카드 · 디자인 · 소리 · AI 키</span></a>
@@ -954,7 +954,7 @@
             <summary>저장 방법과 기능 차이</summary>
             <div class="more-body">
               <ul>
-                <li><strong>단어장</strong>: 자막 속 단어를 클릭해 발음·뜻·예문과 함께 저장합니다. 카드 복습, 연속 듣기, 6종 퀴즈, AI 뜻 보강을 쓸 수 있습니다.</li>
+                <li><strong>단어장</strong>: 자막 속 단어를 클릭해 발음·뜻·예문과 함께 저장합니다. 카드 복습, 연속 듣기, 여러 가지 퀴즈, AI 뜻 보강을 쓸 수 있습니다.</li>
                 <li><strong>표현 노트</strong>: <kbd>B</kbd> 키, <code>☆</code> 버튼, 대본 사이드바로 문장을 저장합니다. 작품명·회차·재생 시간·원본 링크가 함께 기록되며, 원문/뜻 가리기와 AI 문장 해설을 쓸 수 있습니다.</li>
               </ul>
             </div>
@@ -1054,17 +1054,23 @@
         </div>
       </details>
 
-      <details class="faq-item" id="q-quiz-six-modes" data-cat="vocab" data-keywords="퀴즈 6종 4지선다 받아쓰기 말하기 짝 맞추기 문장 순서 AI 퀴즈 병음 가리기 외움 제외 글씨 크기 시작 스페이스">
+      <details class="faq-item" id="q-quiz-six-modes" data-cat="vocab" data-keywords="퀴즈 점수 자주 틀림 취약 단어 4지선다 대사 빈칸 듣기 스피드 OX 오늘의 3단어 작품별 진행률 받아쓰기 말하기 짝 맞추기 문장 순서 AI 퀴즈 AI 심화 병음 가리기 외움 제외 글씨 크기 시작 스페이스">
         <summary>퀴즈는 어떤 모드가 있고, 이미 외운 단어는 제외되나요?</summary>
         <div class="faq-ans">
-          <p class="short">객관식, 받아쓰기, 말하기, 짝 맞추기, 문장 순서, AI 퀴즈 <strong>6가지</strong>가 있으며, <strong>외움 표시한 단어는 기본적으로 빠집니다</strong>.</p>
+          <p class="short">휴대폰에서는 <strong>4지선다 · ⚡ 스피드 · 말하기 · 짝 맞추기 · 문장 순서</strong> 5가지가 있고(4지선다 아래 칩 줄에서 <code>🎬 대사 빈칸</code>·<code>🎧 듣기</code>만 골라 풀거나 <code>✨ AI 심화</code>로 넘어갈 수 있음), <strong>외움 표시한 단어는 기본적으로 빠집니다</strong>.</p>
           <details class="more">
             <summary>모드별 설명 · 외운 단어 다시 풀기</summary>
             <div class="more-body">
               <ul>
-                <li><strong>6종 모드</strong>: <code>📝 4지선다</code> · <code>⌨️ 받아쓰기</code> · <code>🎙️ 말하기(음성 인식)</code> · <code>🃏 짝 맞추기</code> · <code>🧩 문장 순서</code> · <code>✨ AI 퀴즈</code>. PC 확장 프로그램과 <a href="./study.html#quiz">모바일 복습 페이지</a> 모두 같습니다.</li>
+                <li><strong>📝 4지선다</strong>: 아래 칩 줄에서 유형을 고릅니다. <code>🔀 섞어서</code>(기본)는 뜻 고르기에 <strong>🎬 대사 빈칸</strong>(저장할 때 들어온 원래 자막 문장에서 단어를 가린 문제)과 <strong>🎧 듣고 고르기</strong>가 섞여 나오고, <code>📝 뜻</code> · <code>🎬 대사 빈칸</code> · <code>🎧 듣기</code>를 누르면 그 유형만 나옵니다(고른 유형은 기억됨). 답을 고르면 넘어가기 전에 단어를 한 번 읽어 주며, 설정 › 소리에서 끌 수 있습니다. 소리를 낼 수 없을 땐 <code>🙈 소리 없이 글자로 보기</code>를 누르세요. 더 어려운 문제를 원하면 칩 줄 끝 <code>✨ AI 심화</code>를 누르면 Gemini가 문맥·뉘앙스 문제와 해설을 만듭니다(Gemini API 키 필요).</li>
+                <li><strong>⚡ 스피드</strong>: 60초 동안 단어와 뜻이 맞으면 ⭕, 틀리면 ❌. 최고 기록이 남고, 끝나면 이번 판에 나온 단어를 맞힘/헷갈림으로 모아 보여 줍니다. PC에서는 <kbd>←</kbd>/<kbd>→</kbd> 키로도 됩니다.</li>
+                <li><strong>☀️ 오늘의 3단어</strong>: 단어장을 열면 맨 위에 틀렸던 것·복습할 때가 된 것 3개가 뜹니다. <code>▶ 시작</code> 한 번으로 1분 안에 끝납니다.</li>
+                <li><strong>🔥 자주 틀리는 단어는 더 자주</strong>: 단어마다 퀴즈 점수가 있습니다(처음 0점, 틀리면 −2, 맞히면 +1). 점수가 낮을수록 더 자주 나오고, 0점 아래면 <code>🔥 취약 단어</code> 버튼으로 모아 풀 수 있으며 단어장에 <code>🔥 자주 틀림</code>이 표시됩니다. 한 번 찍어서 맞혔다고 바로 빠지지 않습니다. 퀴즈에서 틀린 단어는 카드 복습 오늘 목록에도 들어갑니다. 점수는 로그인하면 PC와 휴대폰이 함께 씁니다.</li>
+                <li><strong>🎬 작품별 진행률</strong>: <code>📊 통계</code>에서 작품마다 외운 비율을 보고, <code>퀴즈 ▶</code>로 그 작품 단어만 풀 수 있습니다.</li>
+                <li><strong>PC 단어장</strong>: 다음 확장 프로그램 업데이트부터 휴대폰과 같은 구성(받아쓰기 탭 없음, <code>✨ AI 심화</code> 칩, 오늘의 3단어 · 작품별 진행률 포함)으로 바뀝니다.</li>
                 <li><strong>짝 맞추기</strong>: <strong>▶ 시작하기</strong>(PC는 <kbd>Space</kbd>)를 누르면 오른쪽 뜻이 열리고 시간이 재기 시작합니다. 중국어는 병음 가리기도 됩니다.</li>
                 <li><strong>외운 단어 다시 풀기</strong>: 필터에서 <code>외움 ✓</code>을 선택하면 됩니다.</li>
+                <li><strong>결과 목록의 병음</strong>: 퀴즈가 끝난 뒤 결과 목록에는 단어 아래 병음(발음 표기)도 함께 나옵니다.</li>
                 <li><strong>완료 화면</strong>: 결과 목록에서 바로 <code>외움</code> 처리하거나 <code>🔄 새 문제</code>를 풀 수 있습니다. 상단에서 단어장/표현 노트 전환과 글씨 크기(<kbd>가-</kbd>/<kbd>100%</kbd>/<kbd>가+</kbd>) 조절도 가능합니다.</li>
               </ul>
             </div>
@@ -1085,7 +1091,7 @@
         </div>
       </details>
 
-      <details class="faq-item" id="q-stats-wave" data-cat="vocab" data-keywords="학습 통계 물결 28일 잔디 히트맵 퀴즈 기록 스트릭 연속 동기화 AI 리포트">
+      <details class="faq-item" id="q-stats-wave" data-cat="vocab" data-keywords="학습 통계 물결 28일 잔디 히트맵 카드 복습 짙기 기준 단계 퀴즈 기록 스트릭 연속 동기화 AI 리포트">
         <summary>퀴즈를 풀면 학습 통계에 기록되나요? PC와 모바일이 동기화되나요?</summary>
         <div class="faq-ans">
           <p class="short">네. 퀴즈를 끝낼 때마다 <strong>📊 학습 통계</strong>에 기록되고, 로그인 상태라면 PC와 휴대폰이 자동으로 맞춰집니다.</p>
@@ -1093,7 +1099,7 @@
             <summary>통계에서 볼 수 있는 것</summary>
             <div class="more-body">
               <ul>
-                <li><strong>🌊 최근 28일 학습 물결</strong>: 단어를 저장한 날과 퀴즈를 푼 날이 표시되며, 연속 학습일(🔥)을 이어갈 수 있습니다.</li>
+                <li><strong>🌊 최근 28일 학습 물결</strong>: 하루 동안 저장한 단어·표현, 푼 퀴즈 문제, 복습한 카드 수를 더한 만큼 칸이 짙어집니다(잔물결 1~4 · 물결 5~14 · 너울 15~29 · 큰 물결 30~49 · 파도 50~99 · 큰 파도 100+). 제목 옆 <code>?</code>를 누르면 기준이 보이고, 칸을 누르면 그날 기록이 나옵니다. 연속 학습일(🔥)도 이어갈 수 있습니다.</li>
                 <li><strong>🎯 퀴즈 학습 성과</strong>: 오늘 푼 문제 수, 누적 기록, 평균 점수, 모드별 성적(짝 맞추기 최고 기록 포함), 최근 10건의 기록을 볼 수 있습니다.</li>
               </ul>
             </div>

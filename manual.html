@@ -749,7 +749,7 @@
         <div class="drawer-grid" id="drawer-study-grid">
           <a class="drawer-link" href="./study.html#vocab" data-nav="vocab"><span>📖 단어·표현</span><span class="drawer-sub">단어장 · 표현 노트</span></a>
           <a class="drawer-link" href="./study.html#cards" data-nav="cards"><span>🗂️ 카드</span><span class="drawer-sub">21종 테마 · 간격 반복</span></a>
-          <a class="drawer-link" href="./study.html#quiz" data-nav="quiz"><span>✏️ 퀴즈</span><span class="drawer-sub">6종 복습 퀴즈</span></a>
+          <a class="drawer-link" href="./study.html#quiz" data-nav="quiz"><span>✏️ 퀴즈</span><span class="drawer-sub">복습 퀴즈 · 스피드 O/X</span></a>
           <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span>📊 통계</span><span class="drawer-sub">학습 물결 · 레벨 · 배지</span></a>
           <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span>🏆 랭킹</span><span class="drawer-sub">일간 · 주간 순위</span></a>
           <a class="drawer-link" href="./settings.html" data-nav="settings"><span>⚙️ 설정</span><span class="drawer-sub">카드 · 디자인 · 소리 · AI 키</span></a>
@@ -1094,7 +1094,7 @@
 
         <ul class="easy-list">
           <li>🗂️ <strong>카드</strong>: 한 장씩 넘기며 뜻이 기억나는지 확인</li>
-          <li>✏️ <strong>퀴즈</strong>: 객관식, 받아쓰기, 말하기, 짝 맞추기 등</li>
+          <li>✏️ <strong>퀴즈</strong>: 4지선다, 스피드 O/X, 말하기, 짝 맞추기 등</li>
           <li>✅ <strong>외움</strong>: 다 외운 단어는 표시해 두면 퀴즈에서 빠집니다.</li>
           <li>📝 <strong>편집</strong>: 단어 줄 오른쪽 <strong>편집</strong> 버튼을 누르면 편집 창이 열립니다. 단어 철자, 뜻, 예문, 태그, 메모를 한곳에서 고칩니다.</li>
         </ul>
@@ -1124,7 +1124,10 @@
               <li><strong>태그로 모아 보기</strong>: 표에 보이는 <code>#태그</code>를 누르면 그 태그가 붙은 항목만 보입니다. 다시 누르면 해제됩니다.</li>
               <li><strong>글씨 크기 &amp; 호버 사전</strong>: <kbd>가-</kbd> / <kbd>100%</kbd> / <kbd>가+</kbd> 버튼으로 글씨 크기를 조절할 수 있으며, 단어에 마우스를 올리면 사전 팝오버와 발음 듣기가 뜹니다.</li>
               <li><strong>플래시카드 · 연속 듣기</strong>: 카드로 원어·발음·뜻·예문을 넘겨 보며 <code>다시</code> · <code>좋음</code> · <code>쉬움</code>으로 복습 간격(SRS)과 연속 학습 기록을 남깁니다. <strong>▶ 연속 듣기</strong>를 켜면 발음 재생 → 뜻 공개 → 다음 카드가 자동으로 반복됩니다.</li>
-              <li><strong>6종 복습 퀴즈 (<code>✏️ 퀴즈</code> 탭)</strong>: <code>📝 4지선다</code> · <code>⌨️ 받아쓰기</code> · <code>🎙️ 말하기(음성 인식)</code> · <code>🃏 짝 맞추기</code> · <code>🧩 문장 순서</code> · <code>✨ AI 퀴즈</code>. 짝 맞추기는 <strong>▶ 시작하기</strong>(PC는 <kbd>Space</kbd>)를 누르면 오른쪽 뜻이 열리며 시간이 재기 시작합니다.</li>
+              <li><strong>복습 퀴즈 (<code>✏️ 퀴즈</code> 탭)</strong>: <code>📝 4지선다</code> · <code>⚡ 스피드</code> · <code>🎙️ 말하기(음성 인식)</code> · <code>🃏 짝 맞추기</code> · <code>🧩 문장 순서</code>. 4지선다 아래 칩 줄에서 문제 유형을 고릅니다: <code>🔀 섞어서</code>(기본) · <code>📝 뜻</code> · <code>🎬 대사 빈칸</code>(저장할 때 들어온 원래 자막 문장에서 단어를 가린 문제) · <code>🎧 듣기</code>(발음만 듣고 뜻 고르기). 고른 유형은 기억됩니다. 줄 끝 <code>✨ AI 심화</code>를 누르면 Gemini가 문맥·뉘앙스를 묻는 한 단계 어려운 문제를 만듭니다. 답을 고르면 다음 문제로 넘어가기 전에 단어를 한 번 읽어 줍니다(설정 › 소리에서 끌 수 있음). <code>⚡ 스피드</code>는 60초 동안 단어와 뜻이 맞는지 ⭕/❌로 빠르게 고르는 게임으로, 최고 기록이 남고 끝나면 이번 판에 나온 단어를 맞힘/헷갈림으로 모아 보여 줍니다. 퀴즈가 끝난 뒤 결과 목록에는 병음(발음 표기)도 함께 나옵니다. 짝 맞추기는 <strong>▶ 시작하기</strong>(PC는 <kbd>Space</kbd>)를 누르면 오른쪽 뜻이 열리며 시간이 재기 시작합니다. PC 단어장도 다음 확장 프로그램 업데이트부터 같은 구성(오늘의 3단어 · 작품별 진행률 · 🔥 자주 틀림 표시 포함)으로 바뀝니다.</li>
+              <li><strong>☀️ 오늘의 3단어</strong> (모바일, PC는 다음 업데이트부터): 단어장을 열면 맨 위에 오늘 복습할 3개가 뜹니다. 틀렸던 것과 복습할 때가 된 것부터 고르며, <code>▶ 시작</code> 한 번이면 1분 안에 끝납니다. 끝난 뒤에는 <code>🔁 3개 더</code>로 이어 풀 수 있고, <code>✕</code>를 누르면 그날은 숨겨집니다.</li>
+              <li><strong>🎬 작품별 진행률</strong> (<code>📊 통계</code>): 작품마다 저장한 단어·표현 중 외운 비율을 막대로 보여 주고, <code>퀴즈 ▶</code>를 누르면 그 작품에서 저장한 것만 출제됩니다.</li>
+              <li><strong>🔥 자주 틀리는 단어는 더 자주</strong>: 퀴즈에서 단어마다 점수를 매깁니다. 처음은 0점이고, 틀리면 −2점, 맞히면 +1점입니다(스피드 O/X는 찍어서 맞힐 수 있어 틀리면 −1점만). 점수가 낮을수록 퀴즈와 오늘의 3단어에 더 자주 나오고, 0점 아래면 <code>🔥 취약 단어</code>에 들어가며 단어장에 <code>🔥 자주 틀림</code> 표시가 붙습니다. 2주 넘게 안 나온 단어는 다시 나오게 하고, 퀴즈에서 틀린 단어는 카드 복습의 오늘 목록에도 넣습니다. 점수는 로그인하면 PC와 휴대폰이 함께 씁니다.</li>
               <li><strong>외움 제외 &amp; 완료 후 원클릭 처리</strong>: 퀴즈는 기본적으로 미암기 항목만 출제되며, 완료 화면에서 <strong><code>외움 ✓</code></strong> 처리와 <strong><code>🔄 새 문제</code></strong>를 할 수 있습니다.</li>
               <li><strong>📊 학습 통계 · 🏆 랭킹</strong>: 저장 수, 암기율, 최근 28일 학습 물결, 퀴즈 성과를 확인하고, 원하면 닉네임으로 랭킹에 참여할 수 있습니다(기본은 비공개).</li>
               <li><strong>⚙️ 설정</strong>: 단어장 상단 설정에서 <code>카드 학습</code> · <code>카드 디자인</code> · <code>소리</code>(효과음·자동 발음) · <code>AI API 키</code>를 바꿀 수 있습니다.</li>
@@ -1211,7 +1214,7 @@
               <div class="card">
                 <h4>모바일 복습 (단어장 · 표현 노트 · 퀴즈 · 통계)</h4>
                 <ul>
-                  <li>언어·작품·암기 상태 필터, 검색, <code>✏️</code> 편집 창(원문·뜻·예문·작품명·태그·메모), <code>원문 가리기 / 뜻 가리기</code>, 연속 듣기, <strong>6종 퀴즈</strong>, 퀴즈 글씨 크기 조절, 완료 화면 1클릭 <code>외움</code> 처리를 지원합니다.</li>
+                  <li>언어·작품·암기 상태 필터, 검색, <code>✏️</code> 편집 창(원문·뜻·예문·작품명·태그·메모), <code>원문 가리기 / 뜻 가리기</code>, 연속 듣기, <strong>☀️ 오늘의 3단어</strong>, <strong>복습 퀴즈</strong>(4지선다 · 대사 빈칸 · 듣고 고르기 · ⚡ 스피드 O/X · 말하기 · 짝 맞추기 · 문장 순서 · ✨ AI 심화), <strong>🎬 작품별 진행률</strong>, 퀴즈 글씨 크기 조절, 완료 화면 1클릭 <code>외움</code> 처리를 지원합니다.</li>
                   <li><strong>📊 학습 통계</strong>: 최근 28일 학습 물결과 퀴즈 성과가 PC와 자동으로 동기화되며, Gemini 키를 넣으면 <strong>✨ AI 학습 리포트</strong>도 볼 수 있습니다.</li>
                   <li><strong>다크 모드</strong>: 상단 <code>🌙</code> / <code>☀️</code> 버튼으로 바꿀 수 있습니다.</li>
                   <li>항목을 삭제하면 확인 후 바로 사라지며 클라우드에서도 함께 삭제됩니다.</li>

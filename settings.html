@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" href="./assets/icon.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./assets/dark-mode.css?v=23" />
+  <link rel="stylesheet" href="./assets/dark-mode.css?v=27" />
   <script src="./assets/dark-mode.js?v=23"></script>
   <style>
     :root {
@@ -524,7 +524,7 @@
         <div class="drawer-grid" id="drawer-study-grid">
           <a class="drawer-link" href="./study.html#vocab" data-nav="vocab"><span>📖 단어·표현</span><span class="drawer-sub">단어장 · 표현 노트</span></a>
           <a class="drawer-link" href="./study.html#cards" data-nav="cards"><span>🗂️ 카드</span><span class="drawer-sub">21종 테마 · 간격 반복</span></a>
-          <a class="drawer-link" href="./study.html#quiz" data-nav="quiz"><span>✏️ 퀴즈</span><span class="drawer-sub">6종 복습 퀴즈</span></a>
+          <a class="drawer-link" href="./study.html#quiz" data-nav="quiz"><span>✏️ 퀴즈</span><span class="drawer-sub">복습 퀴즈 · 스피드 O/X</span></a>
           <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span>📊 통계</span><span class="drawer-sub">학습 물결 · 레벨 · 배지</span></a>
           <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span>🏆 랭킹</span><span class="drawer-sub">일간 · 주간 순위</span></a>
           <a class="drawer-link active" href="./settings.html" data-nav="settings"><span>⚙️ 설정</span><span class="drawer-sub">카드 · 디자인 · 소리 · AI 키</span></a>
@@ -698,7 +698,8 @@
 
       <div class="sec-label">퀴즈 자동 발음</div>
       <div class="check-row">
-        <label class="check-pill"><input type="checkbox" id="opt-dictation-autoplay" /> ⌨️ 받아쓰기 문제 나올 때 자동 재생</label>
+        <label class="check-pill"><input type="checkbox" id="opt-dictation-autoplay" /> 🎧 듣기 문제 나올 때 자동 재생</label>
+        <label class="check-pill"><input type="checkbox" id="opt-mc-read" /> 📝 4지선다 답 고르면 단어 읽어주기</label>
         <label class="check-pill"><input type="checkbox" id="opt-speak-autoplay" /> 🎙️ 말하기 문제 나올 때 자동 재생</label>
         <label class="check-pill"><input type="checkbox" id="opt-scramble-read" /> 🧩 문장 순서 정답 시 문장 읽어주기</label>
       </div>
@@ -765,8 +766,8 @@
   <div class="toast is-hidden" id="toast" role="status"></div>
 
   <script src="./assets/tts.js?v=46"></script>
-  <script src="./assets/quiz-sfx.js?v=46"></script>
+  <script src="./assets/quiz-sfx.js?v=47"></script>
   <script src="./assets/auth-core.js?v=49"></script>
-  <script src="./assets/settings.js?v=1"></script>
+  <script src="./assets/settings.js?v=2"></script>
 </body>
 </html>

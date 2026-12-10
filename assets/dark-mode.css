@@ -210,3 +210,24 @@ html[data-theme="dark"] .edit-warn {
   color: #fcd34d;
 }
 html[data-theme="dark"] .card-tags { color: #93c5fd; }
+
+/* 오늘의 3단어 · 스피드 O/X (퀴즈 추가 기능) */
+html[data-theme="dark"] .daily3-card { background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(59, 130, 246, 0.12) 100%); border-color: rgba(245, 158, 11, 0.35); }
+html[data-theme="dark"] .daily3-card.is-done { background: var(--surface); border-color: var(--line); }
+html[data-theme="dark"] .speed-btn.is-no { border-color: rgba(248, 113, 113, 0.45); }
+html[data-theme="dark"] .speed-btn.is-yes { border-color: rgba(96, 165, 250, 0.45); }
+html[data-theme="dark"] .speed-card.is-ok { border-color: rgba(74, 222, 128, 0.5); }
+html[data-theme="dark"] .speed-card.is-bad { border-color: rgba(248, 113, 113, 0.5); }
+html[data-theme="dark"] .speed-best { color: #fbbf24; }
+html[data-theme="dark"] .quiz-type-chip.is-ai { color: #c4b5fd; border-color: rgba(167, 139, 250, 0.4); background: rgba(139, 92, 246, 0.14); }
+html[data-theme="dark"] .quiz-type-chip.is-ai.is-active { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+html[data-theme="dark"] .weak-pill { color: #fca5a5; }
+html[data-theme="dark"] .stats-hm-next { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
+html[data-theme="dark"] .stats-hm-next.is-max { background: #2563eb; color: #fff; }
+html[data-theme="dark"] .hm-cell.is-today { box-shadow: 0 0 0 2px #93c5fd inset; }
+html[data-theme="dark"] .hm-cell.is-lvl-1 { background: #16324f; }
+html[data-theme="dark"] .hm-cell.is-lvl-2 { background: #1b4f82; }
+html[data-theme="dark"] .hm-cell.is-lvl-3 { background: #1f6fb5; }
+html[data-theme="dark"] .hm-cell.is-lvl-4 { background: #3b8fe0; }
+html[data-theme="dark"] .hm-cell.is-lvl-5 { background: #6cb2f5; }
+html[data-theme="dark"] .hm-cell.is-lvl-6 { background: #bfe0ff; }

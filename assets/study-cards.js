@@ -1002,6 +1002,28 @@
     return Date.now() >= rec.d;
   }
 
+  // 퀴즈에서 틀린 카드를 오늘 복습에 넣기: 이미 복습 일정이 있는 카드만 기한을 지금으로 당김
+  // (아직 카드로 안 본 새 카드는 그대로 — 새 카드 몫으로 따로 나옴)
+  function markDueToday(item) {
+    if (!item || item.mastered || item.id == null) return false;
+    var now = Date.now();
+    var changed = false;
+    [String(item.id), String(item.id) + '::rev'].forEach(function (k) {
+      var rec = normalizeSrsRecord(state.srs[k]);
+      if (rec && rec.d > now) {
+        rec.d = now;
+        rec.u = now;
+        state.srs[k] = rec;
+        changed = true;
+      }
+    });
+    if (changed) {
+      saveJson(LS_SRS, state.srs);
+      scheduleSettingsPush();
+    }
+    return changed;
+  }
+
   function isCardNew(item) {
     return !item.mastered && !state.srs[getSrsKey(item.id)];
   }
@@ -1623,6 +1645,8 @@
     var next = computeNextSrs(sk, rating);
     state.srs[sk] = next.record;
     saveJson(LS_SRS, state.srs);
+    // 📊 학습 물결: 날짜별 카드 복습 수
+    if (window.OttSubLab && typeof window.OttSubLab.recordCardReview === 'function') window.OttSubLab.recordCardReview();
 
     if (rating === 'again') {
       var insertAt = Math.min(state.queue.length, state.qIndex + 4);
@@ -1888,6 +1912,12 @@
     pushSettings: pushSettingsToCloud,
     // study.js 목록의 "오늘 복습" 필터·숫자가 카드 탭과 같은 SRS(webCardsSrs)를 쓰도록 공개
     isDue: function (item) { return isCardDue(item); },
+    markDueToday: markDueToday,
+    // 📊 학습 물결(공유 study-lab.js)용: 카드 일정(마지막 복습 시각 u)과 오늘 복습 수
+    getStatsInfo: function () {
+      var dl = normalizeDaily(state.daily);
+      return { srs: state.srs || {}, today: (Number(dl.newDone) || 0) + (Number(dl.reviewDone) || 0) };
+    },
     dictUrl: function (word, lang) {
       var base = NAVER_DICT_BASE[lang] || NAVER_DICT_BASE[normalizeLangKey(lang)] || 'https://dict.naver.com/search.dict?query=';
       return base + encodeURIComponent(String(word || ''));

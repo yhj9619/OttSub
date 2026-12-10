@@ -4,7 +4,11 @@
   var LS_MATCH_BEST = 'ottsub_lab_match_best_v1';
   var LS_MATCH_HIDE_PINYIN = 'ottsub_lab_match_hide_pinyin';
   var LS_AI_REPORT = 'ottsub_lab_ai_report_v1';
-  var LS_WRONG_ITEMS = 'ottsub_wrong_items_v1';
+  var LS_WRONG_ITEMS = 'ottsub_wrong_items_v1'; // 예전 틀림 횟수 (점수로 옮겨 감)
+  var LS_QUIZ_SCORE = 'ottsub_quiz_score_v1';   // 항목별 퀴즈 점수 { key: [점수, 마지막 출제 ms] }
+  var LS_QUIZ_SCORE_DIRTY = 'ottsub_quiz_score_dirty_v1'; // 아직 서버에 안 올린 점수 키
+  var LS_QUIZ_SCORE_UID = 'ottsub_quiz_score_uid';       // 이 기기 점수의 주인(로그인 사용자)
+  var LS_CARD_DAYS = 'ottsub_card_days_v1';           // 날짜별 카드 복습 수 { "YYYY-MM-DD": n } (최근 60일, 학습 물결용)
 
   var LANG_NAMES = {
     zh: '중국어', 'zh-Hans': '중국어(간체)', 'zh-Hant': '중국어(번체)',
@@ -96,6 +100,14 @@
       main.className = 'quiz-res-main';
       main.textContent = r.main;
       txt.appendChild(main);
+      // 중국어 병음 등 발음 표기를 함께 (원문이 그대로 보이는 행만)
+      var pin = r.item && r.item.pinyin ? String(r.item.pinyin).trim() : '';
+      if (pin && pin !== String(r.main || '').trim()) {
+        var pinEl = document.createElement('div');
+        pinEl.className = 'quiz-res-pin';
+        pinEl.textContent = pin;
+        txt.appendChild(pinEl);
+      }
       if (r.sub) {
         var sub = document.createElement('div');
         sub.className = 'quiz-res-sub';
@@ -189,23 +201,168 @@
     return raw ? (k + ':' + String(raw).trim().toLowerCase()) : '';
   }
 
-  function recordWrongItem(kind, item, isWrong) {
+  // ===== 항목별 퀴즈 점수 (기기별 localStorage) =====
+  // 기본 0점, 틀리면 -2 · 맞히면 +1 (찍어서 맞을 수 있으니 틀린 쪽을 더 크게), 범위 -6 ~ +4.
+  // 스피드 O/X처럼 찍기 확률이 높은 모드는 light: 틀리면 -1 · 맞혀도 0.
+  // 점수가 낮을수록 출제 확률이 높고(pickWeighted), 0 미만이면 🔥 취약 단어.
+  // 예전 틀림 횟수(LS_WRONG_ITEMS)는 처음 읽을 때 점수로 옮김(횟수 × -2).
+  var SCORE_MIN = -6;
+  var SCORE_MAX = 4;
+  var STALE_MS = 14 * 86400000;
+
+  function loadScoreMap() {
+    var map = loadJson(LS_QUIZ_SCORE, null);
+    if (map && typeof map === 'object') return map;
+    map = {};
+    var dirty = {};
+    var legacy = loadJson(LS_WRONG_ITEMS, {});
+    Object.keys(legacy || {}).forEach(function (k) {
+      var n = Number(legacy[k]) || 0;
+      // 언제 풀었는지 모르므로 가장 오래된 시각(1ms)으로 — 다른 기기의 실제 기록이 있으면 그쪽이 이김
+      if (n > 0) { map[k] = [Math.max(SCORE_MIN, -2 * n), 1]; dirty[k] = 1; }
+    });
+    saveJson(LS_QUIZ_SCORE, map);
+    saveJson(LS_QUIZ_SCORE_DIRTY, dirty);
+    return map;
+  }
+
+  function getItemScoreRec(map, kind, item) {
+    var key = getWrongItemKey(kind, item);
+    var rec = key ? map[key] : null;
+    return Array.isArray(rec) ? { s: Number(rec[0]) || 0, t: Number(rec[1]) || 0 } : null;
+  }
+
+  function getItemScore(kind, item) {
+    var rec = getItemScoreRec(loadScoreMap(), kind, item);
+    return rec ? rec.s : 0;
+  }
+
+  function recordWrongItem(kind, item, isWrong, opts) {
     var key = getWrongItemKey(kind, item);
     if (!key) return;
-    var map = loadJson(LS_WRONG_ITEMS, {});
+    var light = Boolean(opts && opts.light);
+    var map = loadScoreMap();
+    var cur = Array.isArray(map[key]) ? (Number(map[key][0]) || 0) : 0;
+    var delta = isWrong ? (light ? -1 : -2) : (light ? 0 : 1);
+    var next = Math.max(SCORE_MIN, Math.min(SCORE_MAX, cur + delta));
+    map[key] = [next, Date.now()];
+    saveJson(LS_QUIZ_SCORE, map);
+    var dirty = loadJson(LS_QUIZ_SCORE_DIRTY, {});
+    dirty[key] = 1;
+    saveJson(LS_QUIZ_SCORE_DIRTY, dirty);
+    try { global.dispatchEvent(new global.CustomEvent('ottsub:quiz-score-changed')); } catch (_) {}
+    // 틀린 항목을 카드 복습 등 다른 기능이 알 수 있게 알림 (Pages: 카드 복습에 오늘 넣기)
     if (isWrong) {
-      map[key] = (Number(map[key]) || 0) + 1;
-    } else if (map[key]) {
-      delete map[key];
+      try {
+        global.dispatchEvent(new global.CustomEvent('ottsub:quiz-wrong', { detail: { kind: kind, item: item } }));
+      } catch (_) {}
     }
-    saveJson(LS_WRONG_ITEMS, map);
   }
 
   function isWrongItem(kind, item) {
+    return getItemScore(kind, item) < 0;
+  }
+
+  // 항목을 지우면 이 기기의 점수도 지움 (서버 쪽은 DB 트리거가 지움)
+  function forgetItemScore(kind, item) {
     var key = getWrongItemKey(kind, item);
-    if (!key) return false;
-    var map = loadJson(LS_WRONG_ITEMS, {});
-    return Number(map[key] || 0) > 0;
+    if (!key) return;
+    var map = loadScoreMap();
+    var dirty = loadJson(LS_QUIZ_SCORE_DIRTY, {});
+    if (!(key in map) && !(key in dirty)) return;
+    delete map[key];
+    delete dirty[key];
+    saveJson(LS_QUIZ_SCORE, map);
+    saveJson(LS_QUIZ_SCORE_DIRTY, dirty);
+  }
+
+  // ===== 퀴즈 점수 클라우드 동기화 (네트워크는 각 앱이: Pages study.js / PC vocab.js→background) =====
+  // 서버 테이블 quiz_item_scores: item_key · score · seen_at. 쓰기는 rpc/upsert_my_quiz_scores.
+  // 계정이 바뀌면(로그인 사용자 다름) 이 기기의 점수를 비움. 로그인 전에 푼 기록은 처음 로그인한 계정으로 올림.
+  function setScoreOwner(uid) {
+    uid = String(uid || '');
+    if (!uid) return;
+    var prev = '';
+    try { prev = global.localStorage.getItem(LS_QUIZ_SCORE_UID) || ''; } catch (_) {}
+    if (prev && prev !== uid) {
+      saveJson(LS_QUIZ_SCORE, {});
+      saveJson(LS_QUIZ_SCORE_DIRTY, {});
+    }
+    try { global.localStorage.setItem(LS_QUIZ_SCORE_UID, uid); } catch (_) {}
+  }
+
+  // 아직 서버에 안 올린 점수 (최대 limit개)
+  function getDirtyScoreRows(limit) {
+    var map = loadScoreMap();
+    var dirty = loadJson(LS_QUIZ_SCORE_DIRTY, {});
+    var rows = [];
+    Object.keys(dirty).forEach(function (k) {
+      if (rows.length >= (limit || 500)) return;
+      var rec = map[k];
+      if (!Array.isArray(rec)) return;
+      var ms = Number(rec[1]) || 1;
+      rows.push({ item_key: k, score: Number(rec[0]) || 0, seen_at: new Date(ms).toISOString() });
+    });
+    return rows;
+  }
+
+  // 올린 뒤: 그사이 다시 바뀌지 않은 항목만 '올림' 처리
+  function markScoresSynced(rows) {
+    var map = loadScoreMap();
+    var dirty = loadJson(LS_QUIZ_SCORE_DIRTY, {});
+    (rows || []).forEach(function (r) {
+      var rec = map[r.item_key];
+      if (Array.isArray(rec) && new Date(Number(rec[1]) || 0).toISOString() === r.seen_at) delete dirty[r.item_key];
+    });
+    saveJson(LS_QUIZ_SCORE_DIRTY, dirty);
+  }
+
+  // 서버 점수 합치기: 더 최근에 푼 쪽(seen_at)이 이김. 반영한 개수를 돌려줌
+  function mergeRemoteScores(rows) {
+    if (!Array.isArray(rows) || !rows.length) return 0;
+    var map = loadScoreMap();
+    var dirty = loadJson(LS_QUIZ_SCORE_DIRTY, {});
+    var changed = 0;
+    rows.forEach(function (r) {
+      if (!r || !r.item_key) return;
+      var k = String(r.item_key);
+      var ms = Date.parse(r.seen_at) || 0;
+      var s = Math.max(SCORE_MIN, Math.min(SCORE_MAX, Number(r.score) || 0));
+      var rec = map[k];
+      var localMs = Array.isArray(rec) ? (Number(rec[1]) || 0) : -1;
+      if (ms > localMs) {
+        map[k] = [s, ms];
+        delete dirty[k];
+        changed++;
+      } else if (ms === localMs && Array.isArray(rec) && Number(rec[0]) === s) {
+        delete dirty[k];
+      }
+    });
+    saveJson(LS_QUIZ_SCORE, map);
+    saveJson(LS_QUIZ_SCORE_DIRTY, dirty);
+    return changed;
+  }
+
+  // 출제 가중치: -6 → 4배, 0 → 1배, +4 → 0.3배. 퀴즈에 한 번도 안 나온 항목 1.2배,
+  // 2주 넘게 안 나온 항목은 점수가 높아도 1배 이상으로 되살림(잊어버릴 때쯤 다시 확인)
+  function itemWeight(map, kind, item, now) {
+    var rec = getItemScoreRec(map, kind, item);
+    if (!rec) return 1.2;
+    var w = rec.s < 0 ? 1 + (-rec.s) * 0.5 : 1 - rec.s * 0.175;
+    if (rec.t && now - rec.t > STALE_MS) w = Math.max(w, 1) * 1.3;
+    return Math.max(0.3, w);
+  }
+
+  // 가중 무작위 n개 (같은 항목 중복 없음). 감싼 객체면 getRef(x) → { kind, item }으로 실제 항목을 알려 줌
+  function pickWeighted(kind, items, n, getRef) {
+    var list = Array.isArray(items) ? items : [];
+    var map = loadScoreMap();
+    var now = Date.now();
+    return list.map(function (it) {
+      var ref = getRef ? getRef(it) : null;
+      var w = ref ? itemWeight(map, ref.kind, ref.item, now) : itemWeight(map, kind, it, now);
+      return { it: it, key: Math.pow(Math.random(), 1 / w) };
+    }).sort(function (a, b) { return b.key - a.key; }).slice(0, n).map(function (x) { return x.it; });
   }
 
   function getFilteredPool(apiObj, sourceKind) {
@@ -277,7 +434,7 @@
       return;
     }
 
-    var items = shuffleArr(pool).slice(0, Math.min(6, pool.length));
+    var items = pickWeighted(labState.matchSource, pool, Math.min(6, pool.length));
 
     labState.matchCombo = 0;
     labState.matchMistakes = 0;
@@ -568,7 +725,7 @@
       return splitSentenceToChips(c.text, c.lang).length >= 2;
     });
     if (multiChip.length > 0) candidates = multiChip;
-    return shuffleArr(candidates).slice(0, 10);
+    return pickWeighted('', candidates, 10, function (c) { return { kind: c.kind, item: c.item }; });
   }
 
   function loadScrambleItem(idx) {
@@ -791,6 +948,50 @@
   }
 
   // ===== 3. Learning Stats & AI Report Tab =====
+  // 카드 한 장을 평가할 때마다 호스트(Pages study-cards.js · PC vocab.js)가 호출 → 오늘 날짜 칸 +1 (60일 보관)
+  function loadCardDays() {
+    try {
+      var raw = global.localStorage.getItem(LS_CARD_DAYS);
+      var v = raw ? JSON.parse(raw) : null;
+      return v && typeof v === 'object' ? v : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function recordCardReview() {
+    var map = loadCardDays();
+    var k = formatDayKey(new Date());
+    map[k] = (Number(map[k]) || 0) + 1;
+    var keys = Object.keys(map).sort();
+    while (keys.length > 60) delete map[keys.shift()];
+    try { global.localStorage.setItem(LS_CARD_DAYS, JSON.stringify(map)); } catch (_) {}
+  }
+
+  // 날짜별 카드 복습 수: 이 기기 기록과, 동기화된 카드 일정(마지막 복습 시각 u)으로 센 수 중 큰 값.
+  // 오늘은 카드 일일 기록(cardToday)과도 비교 (다른 기기에서 한 복습도 반영되도록)
+  function computeCardsByDay(data) {
+    var out = {};
+    var log = loadCardDays();
+    Object.keys(log).forEach(function (k) { out[k] = Number(log[k]) || 0; });
+    var srs = data && data.cardSrs && typeof data.cardSrs === 'object' ? data.cardSrs : null;
+    if (srs) {
+      var fromSrs = {};
+      Object.keys(srs).forEach(function (key) {
+        var rec = srs[key];
+        var u = rec && Number(rec.u);
+        if (!u) return;
+        var k = formatDayKey(new Date(u));
+        fromSrs[k] = (fromSrs[k] || 0) + 1;
+      });
+      Object.keys(fromSrs).forEach(function (k) { out[k] = Math.max(out[k] || 0, fromSrs[k]); });
+    }
+    var todayK = formatDayKey(new Date());
+    var ct = Number(data && data.cardToday) || 0;
+    if (ct > (out[todayK] || 0)) out[todayK] = ct;
+    return out;
+  }
+
   function formatDayKey(d) {
     var y = d.getFullYear();
     var m = d.getMonth() + 1;
@@ -956,14 +1157,74 @@
     var activeDayMap = {};
     Object.keys(saveByDay).forEach(function (k) { if (saveByDay[k] > 0) activeDayMap[k] = true; });
     Object.keys(quizSetsByDay).forEach(function (k) { if (quizSetsByDay[k] > 0) activeDayMap[k] = true; });
+    var cardDaysForStreak = computeCardsByDay(data);
+    Object.keys(cardDaysForStreak).forEach(function (k) { if (cardDaysForStreak[k] > 0) activeDayMap[k] = true; });
     var stFreeze = computeStreakWithFreeze(activeDayMap);
     var streakDays = stFreeze.streak;
 
+    // 물결 짙기 = 그날 저장한 단어·표현 + 푼 퀴즈 문제 + 복습한 카드 수 (6단계)
+    var HM_STEPS = [1, 5, 15, 30, 50, 100];
+    var HM_NAMES = ['활동 없음', '잔물결', '물결', '너울', '큰 물결', '파도', '큰 파도'];
+    var hmLevel = function (n) {
+      for (var si = HM_STEPS.length - 1; si >= 0; si--) { if (n >= HM_STEPS[si]) return si + 1; }
+      return 0;
+    };
+    var hmRangeLabel = function (li) {
+      if (li === 0) return '0';
+      var lo = HM_STEPS[li - 1];
+      var hi = li < HM_STEPS.length ? HM_STEPS[li] - 1 : 0;
+      return hi ? (lo + '~' + hi) : (lo + '+');
+    };
+
     var hmTitle = document.createElement('div');
-    hmTitle.className = 'stats-sub-title';
-    hmTitle.textContent = '🌊 최근 28일 학습 물결';
+    hmTitle.className = 'stats-sub-title stats-hm-title';
+    var hmTitleText = document.createElement('span');
+    hmTitleText.textContent = '🌊 최근 28일 학습 물결';
+    hmTitle.appendChild(hmTitleText);
+    var hmHelpBtn = document.createElement('button');
+    hmHelpBtn.type = 'button';
+    hmHelpBtn.className = 'stats-help-btn';
+    hmHelpBtn.textContent = '?';
+    hmHelpBtn.setAttribute('aria-label', '학습 물결 설명');
+    hmHelpBtn.setAttribute('aria-expanded', 'false');
+    hmTitle.appendChild(hmHelpBtn);
     card.appendChild(hmTitle);
 
+    // 설명 상자 (? 누르면 펼침 — 휴대폰은 마우스 올리기가 없어서 누르기로)
+    var hmHelp = document.createElement('div');
+    hmHelp.className = 'stats-hm-help is-hidden';
+    var hmHelpP = document.createElement('div');
+    hmHelpP.className = 'stats-hm-help-text';
+    hmHelpP.textContent = '하루 동안 저장한 단어·표현, 푼 퀴즈 문제, 복습한 카드 수를 모두 더한 만큼 칸이 짙어집니다. 칸을 누르면(PC는 마우스를 올려도) 그날 기록이 보입니다.';
+    hmHelp.appendChild(hmHelpP);
+    var hmScale = document.createElement('div');
+    hmScale.className = 'stats-hm-scale';
+    var helpTitleLines = [];
+    for (var li = 0; li <= HM_STEPS.length; li++) {
+      var stepEl = document.createElement('span');
+      stepEl.className = 'stats-hm-step';
+      var sw = document.createElement('span');
+      sw.className = 'hm-cell hm-swatch is-lvl-' + li;
+      var tx = document.createElement('span');
+      tx.textContent = HM_NAMES[li] + ' ' + hmRangeLabel(li);
+      stepEl.appendChild(sw);
+      stepEl.appendChild(tx);
+      hmScale.appendChild(stepEl);
+      helpTitleLines.push(HM_NAMES[li] + ': ' + hmRangeLabel(li));
+    }
+    hmHelp.appendChild(hmScale);
+    card.appendChild(hmHelp);
+    hmHelpBtn.title = '하루 저장 + 퀴즈 문제 + 카드 복습 수만큼 짙어집니다\n' + helpTitleLines.join(' · ');
+    hmHelpBtn.addEventListener('click', function () {
+      var open = hmHelp.classList.toggle('is-hidden') === false;
+      hmHelpBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      hmHelpBtn.classList.toggle('is-open', open);
+    });
+
+    var cardsByDay = computeCardsByDay(data);
+    // 칸을 누르면 그날 기록을 아래 한 줄로 (휴대폰은 마우스 올리기 툴팁이 없어서)
+    var hmDay = document.createElement('div');
+    hmDay.className = 'stats-hm-day is-hidden';
     var hmGrid = document.createElement('div');
     hmGrid.className = 'stats-heatmap';
     var activeDays = 0;
@@ -973,17 +1234,26 @@
       var sCnt = saveByDay[k] || 0;
       var qSets = quizSetsByDay[k] || 0;
       var qCnt = quizQByDay[k] || 0;
-      var totalAct = sCnt + qCnt;
+      var cCnt = cardsByDay[k] || 0;
+      var totalAct = sCnt + qCnt + cCnt;
       if (totalAct > 0) activeDays++;
-      var lvl = totalAct === 0 ? 0 : (totalAct <= 3 ? 1 : (totalAct <= 10 ? 2 : 3));
+      var lvl = hmLevel(totalAct);
       var cell = document.createElement('div');
-      cell.className = 'hm-cell is-lvl-' + lvl;
-      cell.title = totalAct > 0
-        ? (k + ': 저장 ' + sCnt + '개 · 퀴즈 ' + qSets + '세트(' + qCnt + '문제)')
-        : (k + ': 활동 없음');
+      cell.className = 'hm-cell is-lvl-' + lvl + (offset === 0 ? ' is-today' : '');
+      cell.title = (offset === 0 ? '오늘 ' : '') + (totalAct > 0
+        ? (k + ': ' + HM_NAMES[lvl] + ' · 저장 ' + sCnt + ' + 퀴즈 ' + qCnt + '문제(' + qSets + '세트) + 카드 ' + cCnt + '장 = ' + totalAct)
+        : (k + ': 활동 없음'));
+      cell.addEventListener('click', (function (txt, el) {
+        return function () {
+          hmDay.textContent = txt;
+          hmDay.classList.remove('is-hidden');
+          Array.prototype.forEach.call(hmGrid.children, function (c) { c.classList.toggle('is-picked', c === el); });
+        };
+      })(cell.title, cell));
       hmGrid.appendChild(cell);
     }
     card.appendChild(hmGrid);
+    card.appendChild(hmDay);
 
     var hmFoot = document.createElement('div');
     hmFoot.className = 'stats-hm-foot';
@@ -1135,7 +1405,8 @@
 
   var QUIZ_MODE_META = [
     { key: 'mc', label: '📝 4지선다' },
-    { key: 'dictation', label: '⌨️ 받아쓰기' },
+    { key: 'speed', label: '⚡ 스피드', hideIfEmpty: true }, // 모바일 전용 모드 — PC에선 기록이 동기화돼 있을 때만 표시
+    { key: 'dictation', label: '⌨️ 받아쓰기', hideIfEmpty: true }, // 모바일에선 모드 제거됨 — 기록이 있을 때만 표시
     { key: 'speak', label: '🎙️ 말하기' },
     { key: 'match', label: '🃏 짝 맞추기' },
     { key: 'scramble', label: '🧩 문장 순서' },
@@ -1198,6 +1469,7 @@
         todayQ += t;
       }
       var mk = q.mode || 'mc';
+      if (mk === 'dict') mk = 'dictation'; // 모바일 받아쓰기는 'dict'로 기록됨
       if (!modeMap[mk]) modeMap[mk] = { count: 0, scoreSum: 0, bestSec: null };
       modeMap[mk].count++;
       modeMap[mk].scoreSum += sc;
@@ -1266,6 +1538,7 @@
     mGrid.className = 'quiz-mode-stat-grid';
     QUIZ_MODE_META.forEach(function (meta) {
       var st = modeMap[meta.key];
+      if (meta.hideIfEmpty && !st) return;
       var item = document.createElement('div');
       item.className = 'quiz-mode-stat-card';
       var lbl = document.createElement('div');
@@ -1949,7 +2222,7 @@
     labState.speakApi = hostApi;
     labState.speakSource = sourceKind === 'sentences' ? 'sentences' : 'vocab';
     var pool = getFilteredPool(hostApi, labState.speakSource);
-    labState.speakDeck = shuffleArr(pool).slice(0, 10);
+    labState.speakDeck = pickWeighted(labState.speakSource, pool, 10);
     labState.speakIdx = 0;
     labState.speakScores = {};
     labState.speakLogged = false;
@@ -1965,6 +2238,14 @@
     computeWaveLevel: computeWaveLevel,
     recordWrongItem: recordWrongItem,
     isWrongItem: isWrongItem,
+    getItemScore: getItemScore,
+    pickWeighted: pickWeighted,
+    setScoreOwner: setScoreOwner,
+    getDirtyScoreRows: getDirtyScoreRows,
+    markScoresSynced: markScoresSynced,
+    mergeRemoteScores: mergeRemoteScores,
+    forgetItemScore: forgetItemScore,
+    recordCardReview: recordCardReview,
     stop: stop
   };
 })(window);

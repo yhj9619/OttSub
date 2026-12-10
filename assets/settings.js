@@ -768,6 +768,7 @@
       window.OttSubSfx.bindPrefToggle(document.getElementById('opt-dictation-autoplay'), 'dictationAutoPlay');
       window.OttSubSfx.bindPrefToggle(document.getElementById('opt-speak-autoplay'), 'speakAutoPlay');
       window.OttSubSfx.bindPrefToggle(document.getElementById('opt-scramble-read'), 'scrambleReadAnswer');
+      window.OttSubSfx.bindPrefToggle(document.getElementById('opt-mc-read'), 'mcReadAnswer');
     }
     bindTtsDiagnostics();
     bindPref('opt-card-font', 'cardFont');

@@ -1397,6 +1397,18 @@ a:hover { text-decoration: underline; }
 #quiz-stage .lab-chip { font-size: calc(14px * var(--quiz-scale, 1)); }
 #quiz-stage .stt-diff-row { font-size: calc(18px * var(--quiz-scale, 1)); }
 #quiz-stage .stt-spoken-text { font-size: calc(17.5px * var(--quiz-scale, 1)); }
+/* 결과 화면 · 안내 문구도 퀴즈 글씨 크기(가-/가+)를 따름 */
+#quiz-stage .lab-done-title { font-size: calc(16px * var(--quiz-scale, 1)); }
+#quiz-stage .lab-done-sub { font-size: calc(13px * var(--quiz-scale, 1)); }
+#quiz-stage .quiz-res-main { font-size: calc(13.5px * var(--quiz-scale, 1)); }
+#quiz-stage .quiz-res-pin { font-size: calc(12px * var(--quiz-scale, 1)); }
+#quiz-stage .quiz-res-sub { font-size: calc(11.5px * var(--quiz-scale, 1)); }
+#quiz-stage .quiz-res-badge { font-size: calc(11.5px * var(--quiz-scale, 1)); }
+#quiz-stage .quiz-result-row .status-toggle-btn { font-size: calc(12px * var(--quiz-scale, 1)); height: calc(30px * var(--quiz-scale, 1)); }
+#quiz-stage .quiz-meta { font-size: calc(12.5px * var(--quiz-scale, 1)); }
+#quiz-stage .quiz-sub { font-size: calc(13.5px * var(--quiz-scale, 1)); }
+#quiz-stage .quiz-cloze-hint { font-size: calc(13px * var(--quiz-scale, 1)); }
+#quiz-stage .ai-quiz-exp { font-size: calc(13px * var(--quiz-scale, 1)); }
 .quiz-result-list {
   margin-top: 10px;
   display: flex;
@@ -1429,6 +1441,7 @@ a:hover { text-decoration: underline; }
 .quiz-res-badge.is-skip { background: var(--soft); color: var(--muted); }
 .quiz-res-text { min-width: 0; flex: 1; }
 .quiz-res-main { font-size: 13.5px; font-weight: 700; color: var(--text); word-break: break-word; }
+.quiz-res-pin { font-size: 12px; color: var(--cobalt); font-weight: 600; word-break: break-word; }
 .quiz-res-sub { font-size: 11.5px; color: var(--muted); word-break: break-word; }
 
 .modal-backdrop {
@@ -2085,3 +2098,228 @@ html[data-theme="dark"] #tab-cards .empty-box {
 }
 .boot-text { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--text); }
 .boot-sub { margin: 0; font-size: 13px; color: var(--muted); }
+
+/* ── ☀️ 오늘의 3단어 ── */
+.daily3-card {
+  position: relative;
+  background: linear-gradient(135deg, #fff7ed 0%, #eff6ff 100%);
+  border: 1px solid #fde68a;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.daily3-card.is-done {
+  background: var(--surface);
+  border-color: var(--line);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+}
+.daily3-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.daily3-card.is-done .daily3-head { flex: 1; min-width: 0; }
+.daily3-title { font-size: 15px; font-weight: 800; color: var(--text); }
+.daily3-card.is-done .daily3-title { font-size: 13px; color: var(--muted); }
+.daily3-close {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.daily3-card.is-done .daily3-close { order: 3; }
+.daily3-sub { font-size: 12.5px; color: var(--muted); margin: 2px 0 8px; }
+.daily3-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.daily3-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.daily3-go { width: 100%; }
+.daily3-card.is-done .daily3-go { width: auto; flex-shrink: 0; }
+
+/* ── 4지선다 유형: 대사 빈칸 · 듣고 고르기 ── */
+#quiz-stage .quiz-q.is-cloze {
+  font-size: calc(18px * var(--quiz-scale, 1));
+  font-weight: 700;
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#quiz-stage .quiz-q.is-listen { font-size: calc(17px * var(--quiz-scale, 1)); color: var(--muted); }
+.quiz-cloze-hint { flex-basis: 100%; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.quiz-cloze-ask { font-size: 12.5px; font-weight: 700; color: var(--cobalt); }
+.quiz-show-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: var(--cobalt-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--cobalt);
+}
+.quiz-show-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quiz-show-chip .btn { flex-shrink: 0; }
+
+/* ── ⚡ 60초 스피드 O/X ── */
+.speed-card { text-align: center; max-width: 520px; margin-left: auto; margin-right: auto; transition: background-color 0.15s, border-color 0.15s; }
+.speed-title { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+.speed-desc { font-size: 13px; color: var(--muted); line-height: 1.55; margin-bottom: 8px; }
+.speed-best { font-size: 14px; font-weight: 800; color: var(--amber); margin-bottom: 12px; }
+.speed-start { min-width: 160px; }
+.speed-kbd { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+.speed-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.speed-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--soft);
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.speed-pill.is-score { background: var(--green-soft); color: var(--green); }
+.speed-bar { height: 6px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+.speed-bar-fill { height: 100%; width: 100%; background: var(--cobalt); transition: width 0.2s linear; }
+.speed-word { margin-top: 18px; overflow-wrap: anywhere; }
+.speed-mean { font-size: calc(17px * var(--quiz-scale, 1)); font-weight: 700; color: var(--text); margin: 4px 0 18px; min-height: 1.5em; overflow-wrap: anywhere; }
+.speed-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.speed-btn {
+  padding: 18px 0;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 28px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.speed-btn:active { transform: scale(0.97); }
+.speed-btn.is-no { border-color: #fecaca; }
+.speed-btn.is-yes { border-color: #bfdbfe; }
+.speed-card.is-ok { background: var(--green-soft); border-color: #86efac; }
+.speed-card.is-bad { background: var(--red-soft); border-color: #fecaca; }
+
+/* ── 🎬 작품별 진행률 ── */
+.show-prog-sub { font-size: 12.5px; color: var(--muted); margin: -4px 0 10px; line-height: 1.5; }
+.show-prog-list { display: flex; flex-direction: column; gap: 12px; }
+.show-prog-line { display: flex; align-items: baseline; gap: 8px; }
+.show-prog-name { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.show-prog-num { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.show-prog-clear { font-size: 12px; font-weight: 800; color: var(--green); flex-shrink: 0; }
+.show-prog-bar { height: 7px; border-radius: 999px; background: var(--soft); overflow: hidden; margin: 5px 0 6px; }
+.show-prog-fill { height: 100%; background: var(--cobalt); border-radius: 999px; }
+.show-prog-row.is-clear .show-prog-fill { background: var(--green); }
+.show-prog-go { font-size: 12px; }
+.show-prog-more { margin-top: 10px; width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .speed-bar-fill, .speed-card { transition: none; }
+}
+@media (min-width: 480px) {
+  .quiz-mode-seg { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+.quiz-meta { font-size: 12.5px; color: var(--muted); text-align: center; }
+.cloze-blank {
+  display: inline-block;
+  width: 3.2em;
+  height: 1.05em;
+  margin: 0 3px;
+  vertical-align: -0.15em;
+  border-bottom: 3px solid var(--cobalt);
+  background: var(--cobalt-soft);
+  border-radius: 4px 4px 0 0;
+}
+.show-prog-line { align-items: center; }
+.show-prog-go { padding: 3px 9px; flex-shrink: 0; }
+/* 4지선다 문제 유형 칩 줄 */
+.quiz-type-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: -2px 0 10px;
+  padding-bottom: 2px;
+}
+.quiz-type-chip {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.quiz-type-chip.is-active { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+.quiz-type-chip.is-ai { margin-left: auto; color: #7c3aed; border-color: #ddd6fe; background: #f5f3ff; }
+.quiz-type-chip.is-ai.is-active { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+.weak-pill {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--red-soft);
+  color: #b91c1c;
+  font-size: 11.5px;
+  font-weight: 800;
+  width: fit-content;
+}
+/* 오늘의 3단어 글씨 키우기 */
+.daily3-card { padding: 14px 16px; }
+.daily3-title { font-size: 18px; }
+.daily3-card.is-done .daily3-title { font-size: 14.5px; }
+.daily3-sub { font-size: 14px; margin: 4px 0 10px; }
+.daily3-chips { gap: 8px; margin-bottom: 12px; }
+.daily3-chip { font-size: 18px; padding: 7px 14px; }
+.daily3-go { font-size: 16px; padding-top: 11px; padding-bottom: 11px; }
+.daily3-card.is-done .daily3-go { font-size: 14px; padding-top: 6px; padding-bottom: 6px; }
+.daily3-close { font-size: 16px; width: 32px; height: 32px; }
+
+/* 28일 물결 범례 · 오늘 안내 */
+.hm-cell.is-today { box-shadow: 0 0 0 2px var(--cobalt) inset; }
+.hm-cell.is-today.is-lvl-3 { box-shadow: 0 0 0 2px #93c5fd inset; }
+.stats-hm-legend { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+.stats-hm-scale { display: inline-flex; align-items: center; gap: 8px; }
+.stats-hm-step { display: inline-flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; }
+.hm-cell.hm-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; aspect-ratio: auto; }
+.stats-hm-next { margin-top: 6px; padding: 6px 10px; border-radius: 8px; background: #eff6ff; color: #1d4ed8; font-size: 12.5px; font-weight: 700; }
+.stats-hm-next.is-max { background: #1d4ed8; color: #fff; }
+
+/* 학습 물결 6단계 · ? 설명 */
+.hm-cell.is-lvl-1 { background: #cfeefe; }
+.hm-cell.is-lvl-2 { background: #93d8fb; }
+.hm-cell.is-lvl-3 { background: #4fbaf0; }
+.hm-cell.is-lvl-4 { background: #1d93d9; }
+.hm-cell.is-lvl-5 { background: #1d5fd0; }
+.hm-cell.is-lvl-6 { background: #1e3a8a; }
+.hm-cell.is-today.is-lvl-4, .hm-cell.is-today.is-lvl-5, .hm-cell.is-today.is-lvl-6 { box-shadow: 0 0 0 2px #fbbf24 inset; }
+.stats-hm-title { display: flex; align-items: center; gap: 6px; }
+.stats-help-btn {
+  width: 18px; height: 18px; padding: 0; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+  font-family: inherit; font-size: 11px; font-weight: 800; line-height: 1; cursor: help;
+}
+.stats-help-btn:hover, .stats-help-btn.is-open { border-color: var(--cobalt); color: var(--cobalt); }
+.stats-hm-help { margin: 0 0 8px; padding: 9px 11px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); }
+.stats-hm-help.is-hidden { display: none; }
+.stats-hm-help-text { font-size: 12.5px; color: var(--text); line-height: 1.55; margin-bottom: 7px; }
+.stats-hm-help .stats-hm-scale { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.stats-hm-help .stats-hm-step { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+.stats-heatmap .hm-cell { cursor: pointer; }
+.hm-cell.is-picked { outline: 2px solid #f59e0b; outline-offset: 1px; }
+.stats-hm-day { margin-top: 6px; font-size: 12px; color: var(--text); background: var(--soft); border-radius: 8px; padding: 5px 9px; }
+.stats-hm-day.is-hidden { display: none; }
