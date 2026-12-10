@@ -1,5 +1,5 @@
 /*
- * OttSub Pages TTS helper (window.OttSubTts) — Pages 전용 (study.html · cards.html · settings.html)
+ * OttSub Pages TTS helper (window.OttSubTts) — Pages 전용 (study.html · settings.html)
  * 모바일(특히 안드로이드 Chrome/PWA, 삼성 기기)에서 Web Speech 발음이 조용히 실패하는 문제 보완:
  *  - 재생 중일 때만 cancel() (cancel 직후 speak가 씹히는 Chrome 계열 버그 회피)
  *  - paused 상태로 멈춘 엔진 resume()

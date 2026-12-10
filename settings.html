@@ -504,7 +504,7 @@
 <body>
   <header class="app-header">
     <div class="app-header-inner">
-      <a class="brand" href="./cards.html">
+      <a class="brand" href="./index.html">
         <img src="./assets/icon.png" alt="OttSub" />
         <div>
           <div class="brand-title">OttSub 설정</div>
@@ -513,7 +513,7 @@
       </a>
       <div class="header-actions">
         <button type="button" class="btn btn-sm" data-theme-toggle title="다크 모드 전환">🌙</button>
-        <a class="btn btn-sm btn-nav-pill" href="./cards.html">← 카드 복습</a>
+        <a class="btn btn-sm btn-nav-pill" href="./study.html#cards">← 카드 복습</a>
         <button type="button" class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
       </div>
     </div>
@@ -523,7 +523,7 @@
         <div class="drawer-group-label">📚 학습</div>
         <div class="drawer-grid" id="drawer-study-grid">
           <a class="drawer-link" href="./study.html#vocab" data-nav="vocab"><span>📖 단어·표현</span><span class="drawer-sub">단어장 · 표현 노트</span></a>
-          <a class="drawer-link" href="./cards.html" data-nav="cards"><span>🗂️ 카드</span><span class="drawer-sub">21종 테마 · 간격 반복</span></a>
+          <a class="drawer-link" href="./study.html#cards" data-nav="cards"><span>🗂️ 카드</span><span class="drawer-sub">21종 테마 · 간격 반복</span></a>
           <a class="drawer-link" href="./study.html#quiz" data-nav="quiz"><span>✏️ 퀴즈</span><span class="drawer-sub">6종 복습 퀴즈</span></a>
           <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span>📊 통계</span><span class="drawer-sub">학습 물결 · 레벨 · 배지</span></a>
           <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span>🏆 랭킹</span><span class="drawer-sub">일간 · 주간 순위</span></a>
@@ -758,7 +758,7 @@
 
     <div class="action-bar">
       <button type="button" class="btn" id="reset-all-btn">기본값으로 초기화</button>
-      <a class="btn btn-primary" href="./cards.html">✓ 설정 완료 · 카드 복습하러 가기</a>
+      <a class="btn btn-primary" href="./study.html#cards">✓ 설정 완료 · 카드 복습하러 가기</a>
     </div>
   </main>
 
@@ -766,6 +766,7 @@
 
   <script src="./assets/tts.js?v=46"></script>
   <script src="./assets/quiz-sfx.js?v=46"></script>
+  <script src="./assets/auth-core.js?v=48"></script>
   <script>
     (function () {
       'use strict';
@@ -1451,6 +1452,8 @@
       }
 
       async function ensureSession() {
+        // 공통 로그인 모듈(assets/auth-core.js)이 있으면 같은 세션 갱신 로직을 사용
+        if (window.OttSubAuth) return window.OttSubAuth.ensureSession();
         var s = loadSessionStore();
         if (!s || !s.access_token) return null;
         if (s.expires_at && Date.now() < s.expires_at - 60000) return s;
@@ -1891,7 +1894,7 @@
             renderPreview();
           }
           try { localStorage.setItem(LS_UID, s.user.id); } catch (_) {}
-          document.getElementById('sync-status-sub').textContent = (s.user.email || '로그인됨') + ' · 클라우드 자동 반영';
+          document.getElementById('sync-status-sub').textContent = '☁️ 로그인됨 · 클라우드 자동 반영'; // 이메일은 화면에 표시하지 않음
           try {
             var res = await fetch(SUPABASE_URL + '/rest/v1/user_settings?user_id=eq.' + encodeURIComponent(s.user.id) + '&limit=1', {
               headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + s.access_token }

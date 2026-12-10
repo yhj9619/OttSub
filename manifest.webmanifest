@@ -44,7 +44,7 @@
     {
       "name": "테마 카드 복습 (SRS)",
       "short_name": "카드 복습",
-      "url": "./cards.html",
+      "url": "./study.html#cards",
       "icons": [
         {
           "src": "./assets/icon-192.png",

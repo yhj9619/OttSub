@@ -550,7 +550,7 @@
         <div class="drawer-label">📚 학습</div>
         <div class="drawer-grid" id="drawer-study-grid">
           <a class="drawer-link" href="./study.html#vocab" data-nav="vocab"><span>📖 단어·표현</span><span class="drawer-sub">단어장 · 표현 노트</span></a>
-          <a class="drawer-link" href="./cards.html" data-nav="cards"><span>🗂️ 카드</span><span class="drawer-sub">21종 테마 · 간격 반복</span></a>
+          <a class="drawer-link" href="./study.html#cards" data-nav="cards"><span>🗂️ 카드</span><span class="drawer-sub">21종 테마 · 간격 반복</span></a>
           <a class="drawer-link" href="./study.html#quiz" data-nav="quiz"><span>✏️ 퀴즈</span><span class="drawer-sub">6종 복습 퀴즈</span></a>
           <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span>📊 통계</span><span class="drawer-sub">학습 물결 · 레벨 · 배지</span></a>
           <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span>🏆 랭킹</span><span class="drawer-sub">일간 · 주간 순위</span></a>
@@ -636,7 +636,7 @@
         <div class="faq-ans">
           <ul>
             <li><strong>영상 시청 · 이중 자막 수집 (PC 확장프로그램)</strong>: Windows/macOS의 <strong>Google Chrome, Microsoft Edge</strong>에서 Netflix · Disney+ · YouTube · 쿠팡플레이를 지원합니다.</li>
-            <li><strong>모바일 스마트폰 복습 (iOS · Android 웹앱)</strong>: 모바일 Chrome과 네이티브 OTT 앱 정책상 영상 위 확장 자막은 PC 전용이지만, PC에서 저장한 단어장과 표현 노트는 <a href="./study.html"><strong>모바일 복습 (study.html)</strong></a>(상단 <code>단어장 / 표현 노트</code> 탭 · 퀴즈), <a href="./cards.html"><strong>카드 복습 (cards.html)</strong></a>(21종 테마 간격 반복 SRS), <a href="./settings.html"><strong>설정 (settings.html)</strong></a>에서 바로 이어서 복습할 수 있습니다.</li>
+            <li><strong>모바일 스마트폰 복습 (iOS · Android 웹앱)</strong>: 모바일 Chrome과 네이티브 OTT 앱 정책상 영상 위 확장 자막은 PC 전용이지만, PC에서 저장한 단어장과 표현 노트는 <a href="./study.html"><strong>모바일 복습 (study.html)</strong></a>(상단 <code>단어장 / 표현 노트</code> 탭 · 퀴즈), <a href="./study.html#cards"><strong>카드 복습 (study.html 🗂️ 카드 탭)</strong></a>(21종 테마 간격 반복 SRS), <a href="./settings.html"><strong>설정 (settings.html)</strong></a>에서 바로 이어서 복습할 수 있습니다.</li>
           </ul>
           <p>터치스크린 노트북(또는 확장 지원 모바일 브라우저의 YouTube 웹)에서는 단어를 <strong>한 번 탭하면 뜻·발음 보기</strong>, <strong>두 번 탭하면 단어장 저장</strong>으로 동작합니다.</p>
         </div>
@@ -662,7 +662,7 @@
         <summary>스마트폰 홈 화면에 앱처럼 설치하려면 어떻게 하나요?</summary>
         <div class="faq-ans">
           <ul>
-            <li><strong>Android Chrome · PC Chrome/Edge</strong>: <a href="./study.html">모바일 복습</a>, <a href="./cards.html">카드 복습</a>, 또는 <a href="./index.html">홈</a>에 접속하면 상단·메인에 <strong>📲 앱 설치</strong> 버튼이 자동으로 뜹니다. 누르면 브라우저 설정 메뉴에 들어가지 않아도 홈 화면·바탕화면에 즉시 설치됩니다.</li>
+            <li><strong>Android Chrome · PC Chrome/Edge</strong>: <a href="./study.html">모바일 복습</a>, <a href="./study.html#cards">카드 복습</a>, 또는 <a href="./index.html">홈</a>에 접속하면 상단·메인에 <strong>📲 앱 설치</strong> 버튼이 자동으로 뜹니다. 누르면 브라우저 설정 메뉴에 들어가지 않아도 홈 화면·바탕화면에 즉시 설치됩니다.</li>
             <li><strong>iPhone / iPad (iOS Safari)</strong>: Apple 정책상 자동 설치 팝업이 지원되지 않으므로 Safari 하단 <strong>공유(□↑) → 홈 화면에 추가</strong>를 선택해 설치해 주세요.</li>
             <li><strong>카카오톡·네이버·인스타그램 인앱 브라우저</strong>: 인앱 브라우저는 앱 설치와 세션 유지를 제한하므로, 우측 메뉴에서 <code>Chrome으로 열기</code> 또는 <code>Safari로 열기</code>를 선택한 뒤 설치·로그인하는 것을 권장합니다.</li>
           </ul>
@@ -869,7 +869,7 @@
       <details class="faq-item" id="q-cards-direction-srs" data-cat="vocab" data-keywords="학습 방향 외국어 한국어 자막 문맥 역방향 SRS 따로">
         <summary>'외국어 → 한국어'와 '한국어 → 외국어' 방향을 바꿔 공부하면 복습 기록이 섞이나요?</summary>
         <div class="faq-ans">
-          <p>섞이지 않습니다. <a href="./cards.html">카드 복습</a> 상단의 <strong><code>외국어 → 한국어</code> | <code>자막 문맥 → 한국어</code> | <code>한국어 → 외국어</code></strong> 버튼을 누르면 즉시 방향을 전환해 연습할 수 있으며, <strong>인식용(<code>외→한</code>·<code>문맥→한</code>)</strong>과 <strong>말하기/회상용(<code>한→외</code>)</strong>의 간격 반복(SRS) 일정은 별도로 기록됩니다.</p>
+          <p>섞이지 않습니다. <a href="./study.html#cards">카드 복습</a> 상단의 <strong><code>외국어 → 한국어</code> | <code>자막 문맥 → 한국어</code> | <code>한국어 → 외국어</code></strong> 버튼을 누르면 즉시 방향을 전환해 연습할 수 있으며, <strong>인식용(<code>외→한</code>·<code>문맥→한</code>)</strong>과 <strong>말하기/회상용(<code>한→외</code>)</strong>의 간격 반복(SRS) 일정은 별도로 기록됩니다.</p>
         </div>
       </details>
 
@@ -917,7 +917,7 @@
       <details class="faq-item" id="q-global-dark-mode" data-cat="vocab" data-keywords="다크모드 야간모드 검정 어두운 테마 달 버튼">
         <summary>모바일 웹앱에서 다크 모드는 어디서 켜고 끌 수 있나요?</summary>
         <div class="faq-ans">
-          <p>모바일 복습 웹앱(<a href="./study.html">단어장·퀴즈·통계</a>, <a href="./cards.html">카드 복습</a>, <a href="./settings.html">설정</a>) 상단 헤더 우측의 <strong><code>🌙</code> / <code>☀️</code> 버튼</strong>을 누르면 전체 화면에 다크 모드가 즉시 적용되며, 로그인 시 기기 간에도 유지됩니다.</p>
+          <p>모바일 복습 웹앱(<a href="./study.html">단어장·퀴즈·통계</a>, <a href="./study.html#cards">카드 복습</a>, <a href="./settings.html">설정</a>) 상단 헤더 우측의 <strong><code>🌙</code> / <code>☀️</code> 버튼</strong>을 누르면 전체 화면에 다크 모드가 즉시 적용되며, 로그인 시 기기 간에도 유지됩니다.</p>
         </div>
       </details>
     </div>
@@ -951,7 +951,7 @@
       <details class="faq-item" id="q-mobile-login-share" data-cat="account" data-keywords="모바일 복습 카드 복습 로그인 공유 세션 각각 로그인 유지">
         <summary>모바일 복습(단어장)과 카드 복습에서 각각 로그인해야 하나요?</summary>
         <div class="faq-ans">
-          <p>아니요. <a href="./study.html">모바일 복습</a>, <a href="./cards.html">카드 복습</a>, <a href="./settings.html">설정 페이지</a>는 모두 같은 세션 저장소(<code>ottsub_web_session</code>)를 공유합니다. <strong>이 기기에서 로그인 유지</strong>를 켠 상태로 한쪽에서 한 번만 로그인하면 다른 화면으로 이동해도 추가 로그인 없이 바로 이어집니다.</p>
+          <p>아니요. <a href="./study.html">모바일 복습</a>, <a href="./study.html#cards">카드 복습</a>, <a href="./settings.html">설정 페이지</a>는 모두 같은 세션 저장소(<code>ottsub_web_session</code>)를 공유합니다. <strong>이 기기에서 로그인 유지</strong>를 켠 상태로 한쪽에서 한 번만 로그인하면 다른 화면으로 이동해도 추가 로그인 없이 바로 이어집니다.</p>
           <p><em>※ 단, 로그인 유지를 끄고 새 탭을 열었거나, 일반 Safari/카카오톡 인앱 브라우저와 "홈 화면에 추가"한 앱은 저장소가 분리되므로 설치한 앱 안에서 한 번 로그인해 두세요.</em></p>
         </div>
       </details>
@@ -972,7 +972,7 @@
   <footer>
     <div class="wrap">
       <span>OttSub · 사전 데이터: <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener noreferrer">CC-CEDICT</a> · <a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noopener noreferrer">JMdict/EDRDG</a> (CC BY-SA 4.0)</span>
-      <span><a href="./index.html">홈</a> · <a href="./manual.html">사용 설명서</a> · <a href="./study.html">모바일 복습</a> · <a href="./cards.html">카드 복습</a> · <a href="./settings.html">설정</a> · <a href="./privacy.html">개인정보처리방침</a> · <a href="./terms.html">서비스 약관</a> · <a href="mailto:ottsubapp@gmail.com">문의</a></span>
+      <span><a href="./index.html">홈</a> · <a href="./manual.html">사용 설명서</a> · <a href="./study.html">모바일 복습</a> · <a href="./study.html#cards">카드 복습</a> · <a href="./settings.html">설정</a> · <a href="./privacy.html">개인정보처리방침</a> · <a href="./terms.html">서비스 약관</a> · <a href="mailto:ottsubapp@gmail.com">문의</a></span>
     </div>
   </footer>
 

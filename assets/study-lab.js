@@ -288,10 +288,34 @@
     labState.matchStartMs = 0;
     labState.matchElapsedEl = timerSpan;
 
+    var started = false;
+    var canUseKeyboard = false;
+    try {
+      canUseKeyboard = Boolean(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+    } catch (_) { canUseKeyboard = false; }
+
     var hint = document.createElement('div');
     hint.className = 'lab-hint';
-    hint.textContent = '왼쪽 원어와 오른쪽 한국어 뜻을 빠르게 짝지어 보세요!';
+    hint.textContent = '왼쪽 단어를 먼저 훑어보고, 시작하면 오른쪽 뜻이 나타납니다. 빠르게 짝지어 보세요!';
     card.appendChild(hint);
+
+    // Start button floats in the vertical middle of the (still hidden) meaning column, so the left words stay readable.
+    var startRow = document.createElement('div');
+    startRow.style.cssText = 'position:absolute; top:0; bottom:0; right:0; left:calc(50% + 4px); display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:2;';
+    var startBtn = document.createElement('button');
+    startBtn.type = 'button';
+    startBtn.className = 'btn btn-primary';
+    startBtn.style.cssText = 'pointer-events:auto; display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-width:132px; max-width:92%; padding:12px 18px; font-size:15px; font-weight:800; line-height:1.2; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.22);';
+    var startLabel = document.createElement('span');
+    startLabel.textContent = '▶ 시작하기';
+    startBtn.appendChild(startLabel);
+    if (canUseKeyboard) {
+      var keyHint = document.createElement('span');
+      keyHint.style.cssText = 'font-size:11.5px; font-weight:600; opacity:0.85;';
+      keyHint.textContent = '(Space)';
+      startBtn.appendChild(keyHint);
+    }
+    startRow.appendChild(startBtn);
 
     var grid = document.createElement('div');
     grid.className = 'lab-match-grid';
@@ -436,7 +460,7 @@
         b.appendChild(sub);
       }
       b.addEventListener('click', function () {
-        if (b.disabled) return;
+        if (b.disabled || !started) return;
         ensureTimerStarted();
         if (labState.matchPickedLeft) labState.matchPickedLeft.el.classList.remove('is-selected');
         b.classList.add('is-selected');
@@ -450,9 +474,12 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'lab-tile is-meaning';
-      b.textContent = labState.matchSource === 'sentences' ? it.translation : it.korean;
+      b.textContent = '❔';
+      b.style.opacity = '0.55';
+      b.setAttribute('aria-label', '시작하면 뜻이 공개됩니다');
+      b.setAttribute('data-meaning', labState.matchSource === 'sentences' ? it.translation : it.korean);
       b.addEventListener('click', function () {
-        if (b.disabled) return;
+        if (b.disabled || !started) return;
         ensureTimerStarted();
         if (labState.matchPickedRight) labState.matchPickedRight.el.classList.remove('is-selected');
         b.classList.add('is-selected');
@@ -466,7 +493,46 @@
       grid.appendChild(makeLeftBtn(leftList[i]));
       grid.appendChild(makeRightBtn(rightList[i]));
     }
-    card.appendChild(grid);
+
+    function onStartKey(e) {
+      if (started || !card.isConnected) {
+        document.removeEventListener('keydown', onStartKey);
+        return;
+      }
+      if (e.code !== 'Space' && e.key !== ' ') return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      var t = e.target;
+      var tag = t && t.tagName ? String(t.tagName).toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable)) return;
+      // Only when the match card is actually on screen (quiz tab visible)
+      if (!card.offsetParent) return;
+      e.preventDefault();
+      startGame();
+    }
+
+    function startGame() {
+      if (started) return;
+      started = true;
+      document.removeEventListener('keydown', onStartKey);
+      Array.prototype.slice.call(grid.querySelectorAll('.lab-tile.is-meaning')).forEach(function (el) {
+        el.textContent = el.getAttribute('data-meaning') || '';
+        el.removeAttribute('data-meaning');
+        el.removeAttribute('aria-label');
+        el.style.opacity = '';
+      });
+      if (startRow.parentNode) startRow.parentNode.removeChild(startRow);
+      hint.textContent = '왼쪽 원어와 오른쪽 한국어 뜻을 빠르게 짝지어 보세요!';
+      ensureTimerStarted();
+    }
+
+    startBtn.addEventListener('click', startGame);
+    document.addEventListener('keydown', onStartKey);
+
+    var boardWrap = document.createElement('div');
+    boardWrap.style.position = 'relative';
+    boardWrap.appendChild(grid);
+    boardWrap.appendChild(startRow);
+    card.appendChild(boardWrap);
     card.appendChild(resultHost);
     containerEl.appendChild(card);
   }
