@@ -191,6 +191,24 @@
       gap: 10px;
     }
 
+    .start-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 4px;
+    }
+    .start-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px 20px 16px;
+      background: var(--bg);
+    }
+    .start-card .start-q { margin: 0 0 6px; font-size: 18px; letter-spacing: -0.01em; }
+    .start-card .start-d { margin: 0 0 14px; font-size: 14.5px; color: var(--muted); }
+    .start-card .start-sub { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+    .start-card .btn { padding: 9px 13px; font-size: 14px; }
+    @media (max-width: 760px) { .start-grid { grid-template-columns: 1fr; } }
+
     .promo-video {
       margin-top: 28px;
       position: relative;
@@ -332,7 +350,13 @@
       border-radius: 10px;
       padding: 16px 16px 14px;
     }
-    .feature-icon { font-size: 24px; line-height: 1; margin-bottom: 8px; }
+    .feature-icon { width: 52px; height: 52px; border-radius: 14px; background: #eef6ff; border: 1px solid #dbeafe; display: flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1; margin-bottom: 10px; }
+    .feature-icon img.oi { width: 34px; height: 34px; margin: 0; vertical-align: middle; }
+    .ui-ico { width: 20px; height: 20px; vertical-align: -5px; margin-right: 6px; flex-shrink: 0; }
+    img.oi { width: 1.2em; height: 1.2em; vertical-align: -0.22em; display: inline-block; object-fit: contain; }
+    img.oi-lead { margin-right: 0.3em; }
+    img.oi-tail { margin-left: 0.3em; }
+    img.oi-mid { margin: 0 0.3em; }
     .feature h3 { margin: 0 0 6px; font-size: 16px; }
     .feature p { margin: 0; font-size: 14.5px; color: var(--muted); }
 
@@ -448,14 +472,26 @@
     <div class="wrap hero">
       <h1>OTT를 보면서<br />자막 속 단어를 바로 확인하세요</h1>
       <p class="lead">외국어 자막과 한국어 자막을 함께 보여 주고, 단어에 마우스를 올리면 뜻과 발음을 알려 주는 Chrome · Edge 확장 프로그램입니다. 기본 기능은 모두 무료입니다.</p>
-      <p class="sites">Netflix · Disney+ · YouTube · 쿠팡플레이 지원 · 휴대폰에서는 <a href="./study.html">복습 페이지</a>로 이어서 공부</p>
-      <div class="actions">
-        <a class="btn primary" href="https://chromewebstore.google.com/detail/bcmibfndbnamaplmpghbgdnonlgmaaom" target="_blank" rel="noopener noreferrer">🧩 Chrome에 설치</a>
-        <a class="btn primary" href="https://microsoftedge.microsoft.com/addons/detail/fgplnbhaglgblgnkechhallkabfalfll" target="_blank" rel="noopener noreferrer">🧩 Edge에 설치</a>
-        <a class="btn" href="#install">설치 안내</a>
-        <a class="btn" href="./manual.html">사용 설명서</a>
-        <a class="btn" href="./study.html">📖 휴대폰으로 복습</a>
-        <button type="button" class="btn primary is-hidden" id="pwa-install-btn">📲 웹앱 바로 설치</button>
+      <p class="sites">Netflix · Disney+ · YouTube · 쿠팡플레이 지원</p>
+      <div class="start-grid">
+        <div class="start-card">
+          <h2 class="start-q">처음 사용하신다면?</h2>
+          <p class="start-d">브라우저에 확장 프로그램을 설치하면 바로 쓸 수 있어요. 가입이나 API 키는 필요 없어요.</p>
+          <div class="actions">
+            <a class="btn primary" href="https://chromewebstore.google.com/detail/bcmibfndbnamaplmpghbgdnonlgmaaom" target="_blank" rel="noopener noreferrer">🧩 Chrome에 설치</a>
+            <a class="btn primary" href="https://microsoftedge.microsoft.com/addons/detail/fgplnbhaglgblgnkechhallkabfalfll" target="_blank" rel="noopener noreferrer">🧩 Edge에 설치</a>
+          </div>
+          <p class="start-sub"><a href="./manual.html">사용 설명서 보기</a></p>
+        </div>
+        <div class="start-card">
+          <h2 class="start-q">저장한 단어를 복습하고 싶다면?</h2>
+          <p class="start-d">로그인하면 PC에서 저장한 단어를 휴대폰 브라우저에서 바로 이어서 복습해요. 앱 설치는 필요 없어요.</p>
+          <div class="actions">
+            <a class="btn primary" href="./study.html">📖 복습하러 가기</a>
+            <button type="button" class="btn is-hidden" id="pwa-install-btn">📲 홈 화면에 추가</button>
+          </div>
+          <p class="start-sub">카드 · 퀴즈 · 통계 · 랭킹</p>
+        </div>
       </div>
       <div class="promo-video">
         <iframe
@@ -600,22 +636,6 @@
       </div>
     </section>
 
-    <section id="install">
-      <div class="wrap">
-        <h2>설치와 업데이트</h2>
-        <p class="sub">쓰는 브라우저의 스토어에서 설치하며, 업데이트는 자동으로 받습니다.</p>
-
-        <div class="actions">
-          <a class="btn primary" href="https://chromewebstore.google.com/detail/bcmibfndbnamaplmpghbgdnonlgmaaom" target="_blank" rel="noopener noreferrer">🧩 Chrome 웹 스토어에서 설치</a>
-          <a class="btn primary" href="https://microsoftedge.microsoft.com/addons/detail/fgplnbhaglgblgnkechhallkabfalfll" target="_blank" rel="noopener noreferrer">🧩 Edge 애드온에서 설치</a>
-        </div>
-
-        <div class="note">
-          로그인하지 않아도 바로 쓸 수 있고, 이메일이나 Google 계정으로 로그인하면 여러 PC와 휴대폰에서 단어장이 자동으로 맞춰집니다.
-        </div>
-      </div>
-    </section>
-
     <section id="anki">
       <div class="wrap">
         <h2>Anki로 가져오기</h2>
@@ -655,6 +675,7 @@
     </div>
   </footer>
 
+  <script src="./assets/ottsub-icons.js?v=4"></script>
   <script>
     (function () {
       var btn = document.getElementById('menu-toggle');

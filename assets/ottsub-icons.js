@@ -20,7 +20,7 @@
     '🏃': 'runner', '🎪': 'tent', '🎉': 'party', '💡': 'bulb', '🔊': 'speaker', '📸': 'camera',
     '🏁': 'flag', '💪': 'dumbbell', '👍': 'thumbs', '⭐': 'star', '🌟': 'star', '🏄': 'surf',
     '⏱': 'timer', '⏳': 'timer', '🫧': 'bubbles', '🌀': 'whirl', '🌌': 'galaxy', '🐳': 'whale',
-    '🔒': 'lock', '⭕': 'ox_o', '❌': 'ox_x', '🔔': 'bell', '✅': 'check'
+    '🔒': 'lock', '⭕': 'ox_o', '❌': 'ox_x', '🔔': 'bell', '✅': 'check', '🏠': 'home', '📘': 'manual', '❓': 'faq', '📄': 'terms', '🔍': 'search', '🔑': 'key', '📲': 'phone', '📱': 'phone', '🌙': 'moon', '🪟': 'window', '📜': 'scroll'
   };
 
   var AVATARS = {
