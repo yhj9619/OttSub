@@ -14,9 +14,9 @@
   <link rel="icon" type="image/png" href="./assets/icon.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./assets/dark-mode.css?v=40" />
+  <link rel="stylesheet" href="./assets/dark-mode.css?v=46" />
   <script src="./assets/dark-mode.js?v=34"></script>
-  <link rel="stylesheet" href="./assets/study.css?v=66" />
+  <link rel="stylesheet" href="./assets/study.css?v=75" />
 </head>
 <body>
   <header class="app-header">
@@ -40,7 +40,7 @@
         <div class="drawer-grid" id="drawer-study-grid">
           <a class="drawer-link active" href="./study.html#vocab" data-nav="vocab"><span>📖 단어·표현</span><span class="drawer-sub">단어장 · 표현 노트</span></a>
           <a class="drawer-link" href="./study.html#cards" data-nav="cards"><span>🗂️ 카드</span><span class="drawer-sub">21종 테마 · 간격 반복</span></a>
-          <a class="drawer-link" href="./study.html#quiz" data-nav="quiz"><span>✏️ 퀴즈</span><span class="drawer-sub">복습 퀴즈 · 스피드 O/X</span></a>
+          <a class="drawer-link" href="./study.html#quiz" data-nav="quiz"><span>✏️ 퀴즈</span><span class="drawer-sub">복습 퀴즈 · OX 퀴즈</span></a>
           <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span>📊 통계</span><span class="drawer-sub">학습 물결 · 레벨 · 배지</span></a>
           <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span>🏆 랭킹</span><span class="drawer-sub">일간 · 주간 순위</span></a>
           <a class="drawer-link" href="./settings.html" data-nav="settings"><span>⚙️ 설정</span><span class="drawer-sub">카드 · 디자인 · 소리 · AI 키</span></a>
@@ -200,32 +200,25 @@
 
       <!-- Tab: Quiz -->
       <div class="is-hidden study-panel" id="tab-quiz">
-        <div class="view-seg" id="quiz-src-seg" role="tablist" aria-label="퀴즈 대상 선택">
-          <button type="button" class="view-seg-btn is-active" id="quiz-src-vocab" role="tab" aria-selected="true">📖 단어장</button>
-          <button type="button" class="view-seg-btn" id="quiz-src-sent" role="tab" aria-selected="false">💬 표현 노트</button>
-        </div>
         <select class="is-hidden" id="quiz-source" aria-hidden="true">
           <option value="vocab">단어장 퀴즈</option>
           <option value="sentences">표현 노트 퀴즈</option>
         </select>
         <div class="quiz-mode-seg" id="quiz-mode-seg" role="tablist" aria-label="퀴즈 종류 선택">
-          <button type="button" class="quiz-mode-tab is-active" id="quiz-mode-mc" role="tab" title="뜻 고르기·대사 빈칸·듣기 문제를 4개 보기 중에서 고릅니다">📝 4지선다</button>
-          <button type="button" class="quiz-mode-tab" id="quiz-mode-speed" role="tab" title="60초 동안 단어와 뜻이 맞으면 ⭕, 틀리면 ❌ — 최고 기록에 도전">⚡ 스피드</button>
-          <button type="button" class="quiz-mode-tab" id="quiz-mode-speak" role="tab" title="원어를 소리 내어 읽으면 음성 인식으로 발음을 채점합니다 (마이크 필요)">🎙️ 말하기</button>
-          <button type="button" class="quiz-mode-tab" id="quiz-mode-match" role="tab" title="단어와 뜻을 짝지어 빠르게 맞춥니다 — 기록 시간 측정">🃏 짝 맞추기</button>
-          <button type="button" class="quiz-mode-tab" id="quiz-mode-scramble" role="tab" title="뒤섞인 조각을 순서대로 눌러 문장을 완성합니다">🧩 문장 순서</button>
-          <button type="button" class="quiz-mode-tab" id="quiz-mode-rain" role="tab" title="떨어지는 뜻이 바다에 닿기 전에 맞는 단어를 고르는 게임 — 맞힐수록 빨라집니다">🌧️ 단어 비</button>
+          <button type="button" class="quiz-mode-tab is-active" id="quiz-mode-mc" role="tab" title="뜻 고르기·대사 빈칸·듣기 문제를 4개 보기 중에서 고릅니다"><span class="qm-ico">📝</span><span class="qm-lbl">4지선다</span></button>
+          <button type="button" class="quiz-mode-tab" id="quiz-mode-speed" role="tab" title="60초 동안 단어와 뜻이 맞으면 ⭕, 틀리면 ❌ — 최고 기록에 도전하는 OX 퀴즈"><span class="qm-ico">⚡</span><span class="qm-lbl">OX 퀴즈</span></button>
+          <button type="button" class="quiz-mode-tab" id="quiz-mode-speak" role="tab" title="원어를 소리 내어 읽으면 음성 인식으로 발음을 채점합니다 (마이크 필요)"><span class="qm-ico">🎙️</span><span class="qm-lbl">말하기</span></button>
+          <button type="button" class="quiz-mode-tab" id="quiz-mode-match" role="tab" title="단어와 뜻을 짝지어 빠르게 맞춥니다 — 기록 시간 측정"><span class="qm-ico">🃏</span><span class="qm-lbl">짝 맞추기</span></button>
+          <button type="button" class="quiz-mode-tab" id="quiz-mode-scramble" role="tab" title="뒤섞인 조각을 순서대로 눌러 문장을 완성합니다"><span class="qm-ico">🧩</span><span class="qm-lbl">문장 순서</span></button>
+          <button type="button" class="quiz-mode-tab" id="quiz-mode-rain" role="tab" title="떨어지는 뜻이 바다에 닿기 전에 맞는 단어를 고르는 게임 — 맞힐수록 빨라집니다"><span class="qm-ico">🌧️</span><span class="qm-lbl">단어 비</span></button>
         </div>
-        <div class="quiz-type-row" id="quiz-type-row" role="group" aria-label="4지선다 문제 유형">
-          <button type="button" class="quiz-type-chip is-active" data-qtype="mix" title="뜻 고르기·대사 빈칸·듣기 문제를 섞어서 냅니다">🔀 섞어서</button>
-          <button type="button" class="quiz-type-chip" data-qtype="meaning" title="단어를 보고 한국어 뜻을 고릅니다">📝 뜻</button>
-          <button type="button" class="quiz-type-chip" data-qtype="cloze" title="저장할 때 함께 들어온 원래 대사에서 단어를 가리고, 빈칸에 들어갈 단어를 고릅니다">🎬 대사 빈칸</button>
-          <button type="button" class="quiz-type-chip" data-qtype="listen" title="발음만 듣고 뜻을 고릅니다 (소리가 나옵니다)">🎧 듣기</button>
-          <button type="button" class="quiz-type-chip is-ai" id="quiz-type-ai" title="한 단계 어려운 문제: Gemini가 문맥·뉘앙스를 묻는 문제와 해설을 만듭니다 (Gemini API 키 필요)">✨ AI 심화</button>
-        </div>
-        <div class="study-bar">
-          <span id="quiz-score" style="font-size:13px; font-weight:700; color:var(--cobalt);"></span>
-          <div style="display:flex; gap:6px; align-items:center; margin-left:auto; flex-wrap:wrap;">
+        <div class="study-bar quiz-toolrow">
+          <div class="quiz-src-compact" id="quiz-src-seg" role="tablist" aria-label="퀴즈 대상 선택">
+            <button type="button" class="quiz-src-chip is-active" id="quiz-src-vocab" role="tab" aria-selected="true">단어장</button>
+            <button type="button" class="quiz-src-chip" id="quiz-src-sent" role="tab" aria-selected="false">표현 노트</button>
+          </div>
+          <span id="quiz-score" class="quiz-score-pill"></span>
+          <div class="quiz-tool-actions">
             <div class="quiz-zoom-group" aria-label="퀴즈 글씨 크기 조절">
               <button type="button" class="btn btn-sm" id="quiz-font-dec" title="글씨 작게">가-</button>
               <button type="button" class="btn btn-sm" id="quiz-font-reset" title="기본 크기 (100%)">100%</button>
@@ -234,6 +227,13 @@
             <button type="button" class="btn btn-sm" id="quiz-weak-only-btn" title="퀴즈 점수가 0점 아래인(자주 틀린) 단어만 모아서 냅니다">🔥 취약 단어</button>
             <button type="button" class="btn btn-sm" id="quiz-new-btn" title="같은 조건으로 새 문제 세트를 만듭니다">🔄 새 문제</button>
           </div>
+        </div>
+        <div class="quiz-type-row" id="quiz-type-row" role="group" aria-label="4지선다 문제 유형">
+          <button type="button" class="quiz-type-chip is-active" data-qtype="mix" title="뜻 고르기·대사 빈칸·듣기 문제를 섞어서 냅니다">섞어서</button>
+          <button type="button" class="quiz-type-chip" data-qtype="meaning" title="단어를 보고 한국어 뜻을 고릅니다">뜻</button>
+          <button type="button" class="quiz-type-chip" data-qtype="cloze" title="저장할 때 함께 들어온 원래 대사에서 단어를 가리고, 빈칸에 들어갈 단어를 고릅니다">대사 빈칸</button>
+          <button type="button" class="quiz-type-chip" data-qtype="listen" title="발음만 듣고 뜻을 고릅니다 (소리가 나옵니다)">듣기</button>
+          <button type="button" class="quiz-type-chip is-ai" id="quiz-type-ai" title="한 단계 어려운 문제: Gemini가 문맥·뉘앙스를 묻는 문제와 해설을 만듭니다 (Gemini API 키 필요)">✨ AI 심화</button>
         </div>
         <div id="quiz-stage"></div>
       </div>
@@ -300,10 +300,10 @@
   <script src="./assets/tts.js?v=46"></script>
   <script src="./assets/quiz-sfx.js?v=47"></script>
   <script src="./assets/stt-shadowing.js?v=42"></script>
-  <script src="./assets/study-lab.js?v=60"></script>
+  <script src="./assets/study-lab.js?v=69"></script>
   <script src="./assets/ranking-ui.js?v=48"></script>
   <script src="./assets/auth-core.js?v=58"></script>
   <script src="./assets/study-cards.js?v=60"></script>
-  <script src="./assets/study.js?v=62"></script>
+  <script src="./assets/study.js?v=68"></script>
 </body>
 </html>

@@ -22,7 +22,7 @@
     { key: 'total', label: '🏆 토탈', unit: '점' },
     { key: 'words_saved', label: '📖 단어 저장', unit: '개' },
     { key: 'mc', label: '📝 4지선다', unit: '문제' },
-    { key: 'speed', label: '⚡ 스피드', unit: '문제' },
+    { key: 'speed', label: '⚡ OX 퀴즈', unit: '문제' },
     { key: 'speak', label: '🎙️ 말하기', unit: '문제' },
     { key: 'match', label: '🃏 짝 맞추기', unit: '쌍' },
     { key: 'scramble', label: '🧩 문장 순서', unit: '문제' },

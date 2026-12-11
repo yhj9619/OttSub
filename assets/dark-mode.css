@@ -248,3 +248,68 @@ html[data-theme="dark"] .rain-opt:hover:not(:disabled) { background: #172554; bo
 html[data-theme="dark"] .rain-opt.is-ok { background: #14532d; border-color: #22c55e; }
 html[data-theme="dark"] .rain-opt.is-err { background: #450a0a; border-color: #ef4444; }
 html[data-theme="dark"] .rain-opt-sub { color: #7dd3fc; }
+
+/* 디자인 다듬기: 링·히어로·막대·칩 다크 모드 */
+html[data-theme="dark"] .ss-ring-track, html[data-theme="dark"] .ss-progress { stroke: #24324d; background: #24324d; }
+html[data-theme="dark"] .ss-ring-track { background: transparent; }
+html[data-theme="dark"] .stats-hero { background: linear-gradient(135deg, #14213d 0%, #0f2a43 100%); border-color: #1e3a5f; }
+html[data-theme="dark"] .stats-hero-title { color: #bfdbfe; }
+html[data-theme="dark"] .stats-hero-xp { color: #94a3b8; }
+html[data-theme="dark"] .ss-chip { background: #1a253d; border-color: #24324d; color: #e2e8f0; }
+html[data-theme="dark"] .ss-chip.is-ok { background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.35); color: #86efac; }
+html[data-theme="dark"] .ss-chip.is-err { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+html[data-theme="dark"] .ss-chip.is-streak { background: rgba(14, 165, 233, 0.16); border-color: rgba(14, 165, 233, 0.35); color: #7dd3fc; }
+html[data-theme="dark"] .ss-chip.is-today { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.35); color: #6ee7b7; }
+html[data-theme="dark"] .ss-chip.is-week { background: rgba(139, 92, 246, 0.18); border-color: rgba(139, 92, 246, 0.38); color: #c4b5fd; }
+html[data-theme="dark"] .stats-kpi.is-blue .stats-kpi-ico { background: rgba(59, 130, 246, 0.22); }
+html[data-theme="dark"] .stats-kpi.is-green .stats-kpi-ico { background: rgba(34, 197, 94, 0.2); }
+html[data-theme="dark"] .stats-kpi.is-violet .stats-kpi-ico { background: rgba(139, 92, 246, 0.22); }
+html[data-theme="dark"] .stats-kpi.is-amber .stats-kpi-ico { background: rgba(245, 158, 11, 0.22); }
+html[data-theme="dark"] .stats-kpi.is-green .stats-kpi-val { color: #86efac; }
+html[data-theme="dark"] .stats-kpi.is-violet .stats-kpi-val { color: #c4b5fd; }
+html[data-theme="dark"] .stats-kpi.is-amber .stats-kpi-val { color: #fcd34d; }
+html[data-theme="dark"] .stats-week-bar.is-empty { background: #24324d; }
+html[data-theme="dark"] .quiz-opt:hover:not(.is-correct):not(.is-wrong) { background: #1a253d; border-color: #3b82f6; }
+
+/* 스피드·말하기 다크 모드 */
+html[data-theme="dark"] .speed-panel { background: #1a253d; border-color: #24324d; }
+html[data-theme="dark"] .speed-panel .speed-mean { background: #111a2e; border-color: #3b82f6; color: #93c5fd; }
+html[data-theme="dark"] .speed-btn.is-no { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.4); }
+html[data-theme="dark"] .speed-btn.is-yes { background: rgba(14, 165, 233, 0.12); border-color: rgba(14, 165, 233, 0.4); }
+html[data-theme="dark"] .speed-card.is-ok .speed-panel { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.5); }
+html[data-theme="dark"] .speed-card.is-bad .speed-panel { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.5); }
+html[data-theme="dark"] .speed-pill.is-combo { background: rgba(249, 115, 22, 0.2); color: #fdba74; }
+html[data-theme="dark"] .speed-pill.is-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+html[data-theme="dark"] .speak-orig { background: rgba(59, 130, 246, 0.14); border-color: rgba(59, 130, 246, 0.4); }
+html[data-theme="dark"] .speak-quiz .speak-meaning { background: #1a253d; border-color: #24324d; }
+
+/* 퀴즈 화면 정리 다크 모드 */
+html[data-theme="dark"] #quiz-stage > .quiz-q { background: linear-gradient(160deg, #14213d 0%, #111a2e 100%); border-color: #1e3a5f; }
+html[data-theme="dark"] .quiz-type-chip.is-active { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+html[data-theme="dark"] .quiz-type-chip.is-ai.is-active { background: rgba(139, 92, 246, 0.22); color: #c4b5fd; }
+html[data-theme="dark"] .quiz-opt.is-correct { background: rgba(34, 197, 94, 0.18); color: #bbf7d0; }
+html[data-theme="dark"] .quiz-opt.is-wrong { background: rgba(239, 68, 68, 0.18); color: #fecaca; }
+
+html[data-theme="dark"] .quiz-src-compact, html[data-theme="dark"] .quiz-toolrow .quiz-zoom-group { background: #1a253d; }
+html[data-theme="dark"] .quiz-toolrow .btn.is-weak-on { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+
+/* 문장 순서 다크 모드 */
+html[data-theme="dark"] .scramble-quiz .lab-scramble-prompt { background: linear-gradient(160deg, #14213d 0%, #111a2e 100%); border-color: #1e3a5f; }
+html[data-theme="dark"] .scramble-quiz .lab-scramble-prompt.is-listen { background: linear-gradient(160deg, #1e1b3a 0%, #111a2e 100%); border-color: #3b3470; }
+html[data-theme="dark"] .scr-dot { border-color: #3b4a68; }
+html[data-theme="dark"] .scr-slot { border-color: #3b4a68; color: #3b4a68; }
+html[data-theme="dark"] .scramble-quiz .lab-chip.is-right { background: rgba(34, 197, 94, 0.2); border-color: rgba(34, 197, 94, 0.5); color: #bbf7d0; }
+html[data-theme="dark"] .scramble-quiz .lab-chip.is-misplaced { background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.5); color: #fecaca; }
+html[data-theme="dark"] .scr-confirm { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.4); }
+html[data-theme="dark"] .scr-confirm-text { color: #fcd34d; }
+
+/* 🏅 배지 컬렉션 단계 색 (다크) */
+html[data-theme="dark"] .bdg-tier-1 { border-color: #9a6a3e; background: rgba(205, 127, 50, 0.16); }
+html[data-theme="dark"] .bdg-tier-2 { border-color: #7c8a99; background: rgba(148, 163, 184, 0.16); }
+html[data-theme="dark"] .bdg-tier-3 { border-color: #c9a227; background: rgba(234, 179, 8, 0.16); }
+html[data-theme="dark"] .bdg-tier-4 { border-color: #2fa89b; background: rgba(45, 212, 191, 0.14); }
+html[data-theme="dark"] .bdg-tier-5 { border-color: #7c84f5; background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(168, 85, 247, 0.18)); }
+html[data-theme="dark"] .bdg-tier-h { border-color: #a855f7; background: rgba(168, 85, 247, 0.16); }
+html[data-theme="dark"] .bdg-toast { background: #111a2e; color: #f1f5f9; border-color: #334a7a; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+html[data-theme="dark"] .bdg-toast-top { color: #60a5fa; }
+html[data-theme="dark"] .bdg-toast-desc { color: #94a3b8; }

@@ -13,7 +13,7 @@
   var LS_PWA_DISMISSED = 'ottsub_pwa_dismissed';
   var LS_ACCOUNT_UID = 'ottsub_cards_uid';
   // 계정이 바뀌면 지우는 이 기기 전용 학습 데이터
-  var ACCOUNT_SCOPED_KEYS = ['ottsub_cards_prefs', 'ottsub_cards_srs', 'ottsub_cards_daily', 'ottsub_web_srs', 'ottsub_web_cache', 'ottsub_lab_ai_report_v1', 'ottsub_lab_match_best_v1', 'ottsub_daily3_v1', 'ottsub_speed_best_v1', 'ottsub_quiz_score_v1', 'ottsub_quiz_score_dirty_v1', 'ottsub_quiz_score_uid', 'ottsub_wrong_items_v1', 'ottsub_card_days_v1'];
+  var ACCOUNT_SCOPED_KEYS = ['ottsub_cards_prefs', 'ottsub_cards_srs', 'ottsub_cards_daily', 'ottsub_web_srs', 'ottsub_web_cache', 'ottsub_lab_ai_report_v1', 'ottsub_lab_match_best_v1', 'ottsub_daily3_v1', 'ottsub_speed_best_v1', 'ottsub_quiz_score_v1', 'ottsub_quiz_score_dirty_v1', 'ottsub_quiz_score_uid', 'ottsub_wrong_items_v1', 'ottsub_card_days_v1', 'ottsub_badges_v1', 'ottsub_rain_best_v1'];
   var VALID_TABS = ['vocab', 'sentences', 'cards', 'quiz', 'stats', 'ranking', 'lab'];
 
   function clearChildren(el) {
@@ -500,6 +500,10 @@
       state.quizLog = mergeQuizLogs(state.quizLog, remote.quizActivityLog);
       saveJson(LS_QUIZ_LOG, state.quizLog);
       base.quizActivityLog = state.quizLog;
+      // 배지 컬렉션 (다른 기기와 합쳐서 올림 — study-lab.js mergeBadgeState)
+      if (window.OttSubLab && typeof window.OttSubLab.mergeBadgeState === 'function') {
+        base.ottsubBadges = window.OttSubLab.mergeBadgeState(remote.ottsubBadges, getLabApi()).state;
+      }
       await restFetch('user_settings?on_conflict=user_id', {
         method: 'POST',
         headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
@@ -507,6 +511,17 @@
       });
     } catch (_) {}
   }
+
+  // 카드 복습·약점 극복 등으로 배지 상태가 바뀌면 잠시 모았다가 올림
+  var badgePushTimer = null;
+  function scheduleBadgePush() {
+    if (badgePushTimer) clearTimeout(badgePushTimer);
+    badgePushTimer = setTimeout(function () {
+      badgePushTimer = null;
+      pushQuizLogToCloud();
+    }, 4000);
+  }
+  window.addEventListener('ottsub:badges-changed', scheduleBadgePush);
 
   function recordQuizLog(entry) {
     if (!entry || typeof entry !== 'object') return;
@@ -527,6 +542,10 @@
     };
     state.quizLog = mergeQuizLogs([rec], state.quizLog);
     saveJson(LS_QUIZ_LOG, state.quizLog);
+    // 새 배지 확인 (알림 표시) — 바로 아래에서 클라우드에 올리므로 따로 알리지 않음
+    if (window.OttSubLab && typeof window.OttSubLab.checkBadges === 'function') {
+      try { window.OttSubLab.checkBadges(getLabApi(), { noNotify: true }); } catch (_) {}
+    }
     pushQuizLogToCloud();
     if (typeof syncTodayRankingStats === 'function') syncTodayRankingStats();
   }
@@ -627,6 +646,12 @@
         if (Array.isArray(remoteLog)) {
           state.quizLog = mergeQuizLogs(state.quizLog, remoteLog);
           saveJson(LS_QUIZ_LOG, state.quizLog);
+        }
+        // 배지: 다른 기기 기록 합치기 (이 기기에 더 많은 게 있으면 올림)
+        if (window.OttSubLab && typeof window.OttSubLab.mergeBadgeState === 'function') {
+          try {
+            if (window.OttSubLab.mergeBadgeState(stRes.data[0].settings.ottsubBadges, getLabApi()).changed) scheduleBadgePush();
+          } catch (_) {}
         }
         // 카드 설정 · SRS · 일일 학습량 병합
         if (Cards) Cards.applyRemoteSettings(stRes.data[0].settings);
@@ -1924,7 +1949,7 @@
     var title = document.createElement('div');
     title.className = 'daily3-title';
     title.textContent = doneToday
-      ? '☀️ 오늘의 3단어 완료 ✓ · ' + cur.d.seen.length + '개 복습'
+      ? '☀️ 오늘의 3' + (cur.kind === 'sentences' ? '표현' : '단어') + ' 끝 ✓ · ' + cur.d.seen.length + '개 복습했어요'
       : '☀️ 오늘의 3' + (cur.kind === 'sentences' ? '표현' : '단어');
     var close = document.createElement('button');
     close.type = 'button';
@@ -1946,7 +1971,7 @@
     if (!doneToday) {
       var sub = document.createElement('div');
       sub.className = 'daily3-sub';
-      sub.textContent = '1분이면 끝나요 · 틀렸던 것과 복습할 때가 된 것부터';
+      sub.textContent = '헷갈렸던 ' + (cur.kind === 'sentences' ? '표현' : '단어') + '부터 골랐어요 · 1분이면 끝나요';
       card.appendChild(sub);
       var chips = document.createElement('div');
       chips.className = 'daily3-chips';
@@ -1964,7 +1989,7 @@
     go.type = 'button';
     go.className = 'btn ' + (doneToday ? 'btn-sm' : 'btn-primary') + ' daily3-go';
     go.textContent = doneToday ? '🔁 3개 더' : '▶ 시작';
-    go.title = doneToday ? '오늘의 묶음 다음 3개를 이어서 풉니다' : '자주 틀린 것·복습할 때가 된 것 3개를 1분 안에 풉니다';
+    go.title = doneToday ? '3개 더 풀어요' : '헷갈렸던 ' + (cur.kind === 'sentences' ? '표현' : '단어') + ' 3개, 1분이면 끝나요';
     go.addEventListener('click', function () { startDaily3(doneToday); });
     card.appendChild(go);
     host.appendChild(card);
@@ -2005,16 +2030,16 @@
     card.className = 'lab-card speed-card';
     var h = document.createElement('div');
     h.className = 'speed-title';
-    h.textContent = '⚡ 60초 스피드 O/X';
-    var desc = document.createElement('div');
-    desc.className = 'speed-desc';
-    desc.textContent = '단어와 뜻이 맞으면 ⭕, 틀리면 ❌. 60초 동안 몇 개나 맞힐 수 있을까요?';
+    h.textContent = '60초 OX 퀴즈';
     var bestEl = document.createElement('div');
     bestEl.className = 'speed-best';
-    bestEl.textContent = best > 0 ? '🏆 내 최고 기록: ' + best + '개' : '🏆 아직 기록이 없어요';
+    bestEl.textContent = best > 0 ? '🏆 최고 ' + best + '개' : '';
+    var heroIco = document.createElement('div');
+    heroIco.className = 'speed-hero-ico';
+    heroIco.textContent = '⭕❌';
+    card.appendChild(heroIco);
     card.appendChild(h);
-    card.appendChild(desc);
-    card.appendChild(bestEl);
+    if (best > 0) card.appendChild(bestEl);
 
     if (pool.length < 4 || Object.keys(meanings).length < 2) {
       var few = document.createElement('div');
@@ -2024,16 +2049,13 @@
       stage.appendChild(card);
       return;
     }
-    var kbd = document.createElement('div');
-    kbd.className = 'speed-kbd';
-    kbd.textContent = '키보드: ← ❌ · → ⭕';
     var start = document.createElement('button');
     start.type = 'button';
     start.className = 'btn btn-primary speed-start';
     start.textContent = '▶ 시작';
+    start.title = '단어와 뜻이 맞으면 ⭕, 틀리면 ❌ (키보드 ← ❌ · → ⭕)';
     start.addEventListener('click', function () { runSpeed(stage, src, pool, best); });
     card.appendChild(start);
-    card.appendChild(kbd);
     stage.appendChild(card);
   }
 
@@ -2045,6 +2067,8 @@
       onKey: null,
       deadline: Date.now() + SPEED_SECONDS * 1000,
       correct: 0,
+      combo: 0,
+      bestCombo: 0,
       answered: 0,
       wrong: [],
       right: [],
@@ -2063,7 +2087,10 @@
     timeEl.className = 'speed-pill';
     var scoreEl = document.createElement('span');
     scoreEl.className = 'speed-pill is-score';
+    var comboEl = document.createElement('span');
+    comboEl.className = 'speed-pill is-combo is-hidden';
     top.appendChild(timeEl);
+    top.appendChild(comboEl);
     top.appendChild(scoreEl);
     var bar = document.createElement('div');
     bar.className = 'speed-bar';
@@ -2079,19 +2106,30 @@
     var noBtn = document.createElement('button');
     noBtn.type = 'button';
     noBtn.className = 'speed-btn is-no';
-    noBtn.textContent = '❌';
     noBtn.setAttribute('aria-label', '틀림');
     var yesBtn = document.createElement('button');
     yesBtn.type = 'button';
     yesBtn.className = 'speed-btn is-yes';
-    yesBtn.textContent = '⭕';
     yesBtn.setAttribute('aria-label', '맞음');
+    [[noBtn, '❌', '틀려요 ←'], [yesBtn, '⭕', '맞아요 →']].forEach(function (b) {
+      var ico = document.createElement('span');
+      ico.className = 'speed-btn-ico';
+      ico.textContent = b[1];
+      var lbl = document.createElement('span');
+      lbl.className = 'speed-btn-lbl';
+      lbl.textContent = b[2];
+      b[0].appendChild(ico);
+      b[0].appendChild(lbl);
+    });
     btns.appendChild(noBtn);
     btns.appendChild(yesBtn);
+    var panel = document.createElement('div');
+    panel.className = 'speed-panel';
+    panel.appendChild(wordEl);
+    panel.appendChild(meanEl);
     card.appendChild(top);
     card.appendChild(bar);
-    card.appendChild(wordEl);
-    card.appendChild(meanEl);
+    card.appendChild(panel);
     card.appendChild(btns);
     stage.appendChild(card);
 
@@ -2124,9 +2162,19 @@
       var ok = sayTrue === run.cur.isTrue;
       if (ok) {
         run.correct++;
+        run.combo++;
+        if (run.combo > run.bestCombo) run.bestCombo = run.combo;
         run.right.push(run.cur.item);
       } else {
+        run.combo = 0;
         run.wrong.push(run.cur.item);
+      }
+      comboEl.textContent = '🔥 ' + run.combo + '콤보';
+      comboEl.classList.toggle('is-hidden', run.combo < 3);
+      if (run.combo >= 3) {
+        comboEl.classList.remove('is-pop');
+        void comboEl.offsetWidth;
+        comboEl.classList.add('is-pop');
       }
       // 스피드는 찍기 확률이 50%라 약하게 반영 (틀리면 -1, 맞히면 점수 그대로·출제 시각만 기록)
       if (window.OttSubLab && typeof window.OttSubLab.recordWrongItem === 'function') window.OttSubLab.recordWrongItem(src, run.cur.item, !ok, { light: true });
@@ -2140,6 +2188,9 @@
       var left = Math.max(0, run.deadline - Date.now());
       timeEl.textContent = '⏱ ' + Math.ceil(left / 1000) + '초';
       barFill.style.width = (left / (SPEED_SECONDS * 1000) * 100) + '%';
+      barFill.classList.toggle('is-warn', left <= 20000 && left > 10000);
+      barFill.classList.toggle('is-danger', left <= 10000);
+      timeEl.classList.toggle('is-danger', left <= 10000);
       if (left <= 0) finishSpeed(stage, src, run, best);
     }
 
@@ -2182,6 +2233,10 @@
     sub.textContent = isBest
       ? (best > 0 ? '이전 최고 ' + best + '개를 넘었어요!' : '첫 기록이에요. 다음엔 더 많이!')
       : '최고 기록 ' + best + '개' + (best - run.correct <= 3 ? ' · 거의 다 왔어요!' : '');
+    if (run.bestCombo >= 3) sub.textContent += ' · 🔥 최고 ' + run.bestCombo + '콤보';
+    if (run.answered > 0 && window.OttSubLab && typeof window.OttSubLab.buildScoreSummary === 'function') {
+      done.appendChild(window.OttSubLab.buildScoreSummary(run.correct, run.answered));
+    }
     done.appendChild(title);
     done.appendChild(sub);
     // 이번 판에 나온 항목 전체: 한 번이라도 틀린 것(✕) 먼저, 모두 맞힌 것(✓) 뒤에
@@ -2648,6 +2703,9 @@
       var subMsg = document.createElement('div');
       subMsg.className = 'lab-done-sub';
       subMsg.textContent = isDaily ? '오늘도 한 번 더 봤어요. 조금 더 해 볼까요?' : '이번 세트 결과 요약';
+      if (window.OttSubLab && typeof window.OttSubLab.buildScoreSummary === 'function') {
+        done.appendChild(window.OttSubLab.buildScoreSummary(state.quizCorrect, qs.length));
+      }
       done.appendChild(title);
       done.appendChild(subMsg);
 
@@ -2696,6 +2754,9 @@
       aiMeta.className = 'quiz-meta';
       aiMeta.textContent = '✨ AI 문제 ' + (state.quizIdx + 1) + ' / ' + qs.length;
       stage.appendChild(aiMeta);
+      if (window.OttSubLab && typeof window.OttSubLab.buildProgressBar === 'function') {
+        stage.appendChild(window.OttSubLab.buildProgressBar(state.quizIdx, qs.length));
+      }
 
       var aiQEl = document.createElement('div');
       aiQEl.className = 'quiz-q';
@@ -2784,6 +2845,9 @@
       (qType && qType !== 'meaning' ? ' · ' + QUIZ_TYPE_LABEL[qType] : '') +
       (q.showTitle ? ' · ' + q.showTitle : '');
     stage.appendChild(meta);
+    if (window.OttSubLab && typeof window.OttSubLab.buildProgressBar === 'function') {
+      stage.appendChild(window.OttSubLab.buildProgressBar(state.quizIdx, qs.length));
+    }
 
     if (state.quizMode === 'mc') {
       var qEl = document.createElement('div');
