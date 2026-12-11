@@ -1,6 +1,6 @@
 'use strict';
 
-var CACHE_NAME = 'ottsub-pwa-v92';
+var CACHE_NAME = 'ottsub-pwa-v98';
 var APP_SHELL = [
   './study.html',
   './settings.html',
@@ -19,7 +19,14 @@ var APP_SHELL = [
   './assets/settings.js',
   './assets/icon.png',
   './assets/icon-192.png',
-  './assets/icon-512.png'
+  './assets/icon-512.png',
+  './assets/icons/vocab.png',
+  './assets/icons/sentences.png',
+  './assets/icons/cards.png',
+  './assets/icons/quiz.png',
+  './assets/icons/stats.png',
+  './assets/icons/rank.png',
+  './assets/icons/settings.png'
 ];
 
 self.addEventListener('install', function (event) {

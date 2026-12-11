@@ -313,3 +313,24 @@ html[data-theme="dark"] .bdg-tier-h { border-color: #a855f7; background: rgba(16
 html[data-theme="dark"] .bdg-toast { background: #111a2e; color: #f1f5f9; border-color: #334a7a; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
 html[data-theme="dark"] .bdg-toast-top { color: #60a5fa; }
 html[data-theme="dark"] .bdg-toast-desc { color: #94a3b8; }
+
+html[data-theme="dark"] .stats-cat-chip { background: var(--soft); border-color: var(--line); color: var(--muted); }
+html[data-theme="dark"] .stats-cat-chip.is-active { background: #2563eb; border-color: #2563eb; color: #ffffff; }html[data-theme="dark"] .rank-pick-btn { background: var(--soft); border-color: var(--line); color: var(--text); }
+html[data-theme="dark"] .rank-pick-title,
+html[data-theme="dark"] .rank-pick-caret { color: var(--muted); }html[data-theme="dark"] .rank-platform-tag,
+html[data-theme="dark"] .rank-popular-bar { background: #23314f; }
+html[data-theme="dark"] .rank-platform-tag { color: var(--text); }
+html[data-theme="dark"] .rank-popular-score small { color: var(--muted); }
+/* 대표 배지 */
+html[data-theme="dark"] .bdg-feat { background: #0f172a; border-color: #334155; }
+html[data-theme="dark"] .bdg-feat-label, html[data-theme="dark"] .bdg-feat-name { color: #f1f5f9; }
+html[data-theme="dark"] .bdg-feat-slot { background: #111a2e; border-color: #334155; }
+html[data-theme="dark"] .bdg-feat-slot.bdg-tier-1 { border-color: #9a6a3e; background: #111a2e; }
+html[data-theme="dark"] .bdg-feat-slot.bdg-tier-2 { border-color: #7c8a99; background: #111a2e; }
+html[data-theme="dark"] .bdg-feat-slot.bdg-tier-3 { border-color: #c9a227; background: #111a2e; }
+html[data-theme="dark"] .bdg-feat-slot.bdg-tier-4 { border-color: #2fa89b; background: #111a2e; }
+html[data-theme="dark"] .bdg-feat-slot.bdg-tier-5 { border-color: #7c84f5; background: #111a2e; }
+html[data-theme="dark"] .bdg-feat-slot.bdg-tier-h { border-color: #a855f7; background: #111a2e; }
+html[data-theme="dark"] .bdg-feat-btn { background: rgba(234, 179, 8, 0.16); border-color: #c9a227; color: #fde68a; }
+html[data-theme="dark"] .bdg-feat-btn.is-on { background: transparent; border-color: #475569; color: #cbd5e1; }
+html[data-theme="dark"] .bdg-feat-msg { color: #f87171; }

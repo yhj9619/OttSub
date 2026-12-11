@@ -441,6 +441,7 @@
       sentenceZh: String(r.sentence_zh || ''),
       sentenceKo: String(r.sentence_ko || ''),
       showTitle: String(r.show_title || ''),
+      platform: String(r.platform || ''),
       note: String(r.note || ''),
       tags: parseTags(r.tags),
       mastered: Boolean(r.mastered),
@@ -459,6 +460,7 @@
       episodeInfo: String(r.episode_info || ''),
       timestamp: String(r.timestamp_text || ''),
       sourceUrl: String(r.source_url || ''),
+      platform: String(r.platform || ''),
       lang: normalizeLangKey(r.lang),
       note: String(r.note || ''),
       tags: parseTags(r.tags),
@@ -736,6 +738,14 @@
     });
   }
 
+  // 목록 전환 버튼: 아이콘 이미지는 두고 글자(.seg-lbl)만 바꿈 — 예전 HTML이 캐시에 남아 있으면 이모지 글자로
+  function setSegLabel(btn, fallback, label) {
+    if (!btn) return;
+    var lbl = btn.querySelector('.seg-lbl');
+    if (lbl) lbl.textContent = label;
+    else btn.textContent = fallback;
+  }
+
   function renderStatsAndFilters() {
     var statsPills = document.getElementById('stats-pills');
     clearChildren(statsPills);
@@ -759,8 +769,8 @@
 
     var segVocab = document.getElementById('seg-vocab-btn');
     var segSent = document.getElementById('seg-sent-btn');
-    if (segVocab) segVocab.textContent = '📖 단어장 (' + state.vocab.length + ')';
-    if (segSent) segSent.textContent = '💬 표현 노트 (' + sCount + ')';
+    setSegLabel(segVocab, '📖 단어장 (' + state.vocab.length + ')', '단어장 (' + state.vocab.length + ')');
+    setSegLabel(segSent, '💬 표현 노트 (' + sCount + ')', '표현 노트 (' + sCount + ')');
 
     // Language chips from current list
     var list = getActiveList();
@@ -3156,6 +3166,14 @@
             p_today: params.today || window.OttSubRanking.formatLocalDay(new Date()),
             p_limit: params.limit || 20
           }
+        });
+        return res.ok ? { ok: true, rows: Array.isArray(res.data) ? res.data : [] } : { ok: false, error: res.error };
+      },
+      fetchPopularShows: async function (params) {
+        var p = params || {};
+        var res = await restFetch('rpc/popular_shows', {
+          method: 'POST',
+          body: { p_platform: p.platform || 'all', p_lang: p.lang || 'all', p_days: p.days || 30, p_limit: p.limit || 10 }
         });
         return res.ok ? { ok: true, rows: Array.isArray(res.data) ? res.data : [] } : { ok: false, error: res.error };
       }

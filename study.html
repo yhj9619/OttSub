@@ -14,9 +14,9 @@
   <link rel="icon" type="image/png" href="./assets/icon.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./assets/dark-mode.css?v=46" />
+  <link rel="stylesheet" href="./assets/dark-mode.css?v=48" />
   <script src="./assets/dark-mode.js?v=34"></script>
-  <link rel="stylesheet" href="./assets/study.css?v=75" />
+  <link rel="stylesheet" href="./assets/study.css?v=78" />
 </head>
 <body>
   <header class="app-header">
@@ -38,12 +38,12 @@
       <div class="drawer-inner">
         <div class="drawer-group-label">📚 학습</div>
         <div class="drawer-grid" id="drawer-study-grid">
-          <a class="drawer-link active" href="./study.html#vocab" data-nav="vocab"><span>📖 단어·표현</span><span class="drawer-sub">단어장 · 표현 노트</span></a>
-          <a class="drawer-link" href="./study.html#cards" data-nav="cards"><span>🗂️ 카드</span><span class="drawer-sub">21종 테마 · 간격 반복</span></a>
-          <a class="drawer-link" href="./study.html#quiz" data-nav="quiz"><span>✏️ 퀴즈</span><span class="drawer-sub">복습 퀴즈 · OX 퀴즈</span></a>
-          <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span>📊 통계</span><span class="drawer-sub">학습 물결 · 레벨 · 배지</span></a>
-          <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span>🏆 랭킹</span><span class="drawer-sub">일간 · 주간 순위</span></a>
-          <a class="drawer-link" href="./settings.html" data-nav="settings"><span>⚙️ 설정</span><span class="drawer-sub">카드 · 디자인 · 소리 · AI 키</span></a>
+          <a class="drawer-link active" href="./study.html#vocab" data-nav="vocab"><span><img class="ui-ico" src="./assets/icons/vocab.png" alt="" width="20" height="20">단어·표현</span><span class="drawer-sub">단어장 · 표현 노트</span></a>
+          <a class="drawer-link" href="./study.html#cards" data-nav="cards"><span><img class="ui-ico" src="./assets/icons/cards.png" alt="" width="20" height="20">카드</span><span class="drawer-sub">21종 테마 · 간격 반복</span></a>
+          <a class="drawer-link" href="./study.html#quiz" data-nav="quiz"><span><img class="ui-ico" src="./assets/icons/quiz.png" alt="" width="20" height="20">퀴즈</span><span class="drawer-sub">복습 퀴즈 · OX 퀴즈</span></a>
+          <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span><img class="ui-ico" src="./assets/icons/stats.png" alt="" width="20" height="20">통계</span><span class="drawer-sub">학습 물결 · 레벨 · 배지</span></a>
+          <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span><img class="ui-ico" src="./assets/icons/rank.png" alt="" width="20" height="20">랭킹</span><span class="drawer-sub">일간 · 주간 순위</span></a>
+          <a class="drawer-link" href="./settings.html" data-nav="settings"><span><img class="ui-ico" src="./assets/icons/settings.png" alt="" width="20" height="20">설정</span><span class="drawer-sub">카드 · 디자인 · 소리 · AI 키</span></a>
         </div>
         <div class="drawer-group-label">안내 및 정보</div>
         <div class="drawer-grid">
@@ -113,8 +113,8 @@
     <!-- Logged-in App View -->
     <section class="is-hidden" id="app-view">
       <div class="view-seg" id="view-seg" role="tablist" aria-label="목록 전환">
-        <button type="button" class="view-seg-btn is-active" id="seg-vocab-btn" role="tab" aria-selected="true">📖 단어장 (0)</button>
-        <button type="button" class="view-seg-btn" id="seg-sent-btn" role="tab" aria-selected="false">💬 표현 노트 (0)</button>
+        <button type="button" class="view-seg-btn is-active" id="seg-vocab-btn" role="tab" aria-selected="true"><img class="ui-ico" src="./assets/icons/vocab.png" alt="" width="20" height="20"><span class="seg-lbl">단어장 (0)</span></button>
+        <button type="button" class="view-seg-btn" id="seg-sent-btn" role="tab" aria-selected="false"><img class="ui-ico" src="./assets/icons/sentences.png" alt="" width="20" height="20"><span class="seg-lbl">표현 노트 (0)</span></button>
       </div>
 
       <div class="stats-strip" id="stats-strip">
@@ -249,23 +249,23 @@
   <nav class="bottom-nav is-hidden" id="bottom-nav" aria-label="하단 메뉴">
     <div class="bottom-nav-inner">
       <button type="button" class="nav-tab is-active" data-tab="vocab">
-        <span class="nav-ico">📖</span>
+        <span class="nav-ico"><img src="./assets/icons/vocab.png" alt="" width="26" height="26"></span>
         <span>단어·표현</span>
       </button>
       <button type="button" class="nav-tab" data-tab="cards">
-        <span class="nav-ico">🗂️</span>
+        <span class="nav-ico"><img src="./assets/icons/cards.png" alt="" width="26" height="26"></span>
         <span>카드</span>
       </button>
       <button type="button" class="nav-tab" data-tab="quiz">
-        <span class="nav-ico">✏️</span>
+        <span class="nav-ico"><img src="./assets/icons/quiz.png" alt="" width="26" height="26"></span>
         <span>퀴즈</span>
       </button>
       <button type="button" class="nav-tab" data-tab="stats">
-        <span class="nav-ico">📊</span>
+        <span class="nav-ico"><img src="./assets/icons/stats.png" alt="" width="26" height="26"></span>
         <span>통계</span>
       </button>
       <button type="button" class="nav-tab" data-tab="ranking">
-        <span class="nav-ico">🏆</span>
+        <span class="nav-ico"><img src="./assets/icons/rank.png" alt="" width="26" height="26"></span>
         <span>랭킹</span>
       </button>
     </div>
@@ -300,10 +300,11 @@
   <script src="./assets/tts.js?v=46"></script>
   <script src="./assets/quiz-sfx.js?v=47"></script>
   <script src="./assets/stt-shadowing.js?v=42"></script>
-  <script src="./assets/study-lab.js?v=69"></script>
-  <script src="./assets/ranking-ui.js?v=48"></script>
+  <script src="./assets/ottsub-icons.js?v=2"></script>
+  <script src="./assets/study-lab.js?v=73"></script>
+  <script src="./assets/ranking-ui.js?v=52"></script>
   <script src="./assets/auth-core.js?v=58"></script>
   <script src="./assets/study-cards.js?v=60"></script>
-  <script src="./assets/study.js?v=68"></script>
+  <script src="./assets/study.js?v=69"></script>
 </body>
 </html>

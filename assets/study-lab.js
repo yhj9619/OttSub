@@ -56,7 +56,7 @@
     speakIdx: 0,
     speakHideOrig: true,
     speakScores: {},
-    speakLogged: false,
+    speakLoggedIdx: {}, // 이미 퀴즈 기록에 넣은 문제 번호 (세트 중간에 나가도 말한 만큼 기록)
     speakUseExample: false
   };
 
@@ -245,12 +245,40 @@
     }
   }
 
+  // 말하기: 결과 화면까지 가지 않아도 채점된 항목은 기록에 넣음 (문장 순서와 같은 방식).
+  // total = 이번에 새로 기록하는 채점 항목 수, correct = 그중 60점 이상, score = 평균 발음 점수
+  function flushSpeakLog(withSound) {
+    var api = labState.speakApi;
+    if (!api) return;
+    var scores = labState.speakScores || {};
+    if (!labState.speakLoggedIdx) labState.speakLoggedIdx = {};
+    var logged = labState.speakLoggedIdx;
+    var total = 0;
+    var ok = 0;
+    var sum = 0;
+    Object.keys(scores).forEach(function (k) {
+      var sc = scores[k];
+      if (typeof sc !== 'number' || logged[k]) return;
+      logged[k] = 1;
+      total++;
+      sum += sc;
+      if (sc >= 60) ok++;
+    });
+    if (!total) return;
+    var entry = { mode: 'speak', source: labState.speakSource, total: total, correct: ok, score: Math.round(sum / total) };
+    if (withSound) { emitQuizLog(api, entry); return; }
+    if (typeof api.recordQuizLog === 'function') {
+      try { api.recordQuizLog(entry); } catch (_) {}
+    }
+  }
+
   if (global.addEventListener) {
-    global.addEventListener('pagehide', function () { flushScrambleLog(false); });
+    global.addEventListener('pagehide', function () { flushScrambleLog(false); flushSpeakLog(false); });
   }
 
   function stop() {
     flushScrambleLog(false);
+    flushSpeakLog(false);
     stopRain();
     unbindScrambleKey();
     if (labState.matchTimerId) {
@@ -2520,7 +2548,8 @@
     root.appendChild(card);
   }
 
-  // ===== 배지 컬렉션: 단계 배지 13종(브론즈→다이아) + 숨은 배지 6종 =====
+  // ===== 배지 컬렉션: 단계 배지 16종(브론즈→다이아) + 히든 배지 8종 = 24종 =====
+  // 대표 배지 f: {ids: 최대 3개(트랙 id 또는 히든 id), t: 고른 ms} — 합칠 때 t가 큰 쪽
   // 상태는 localStorage LS_BADGES. 클라우드 동기화 몫(exportBadgeState)은 user_settings.ottsubBadges —
   //   e: 딴 배지 { id: 처음 딴 ms } (합집합·이른 시각), d: 공부한 날 목록(합집합),
   //   b: 최고 기록·누적 값(큰 값, match만 작은 값), c: 기기별 카드·약점 극복 수 { 기기: {cards, recover} } (기기마다 큰 값 → 모든 기기 합),
@@ -2541,7 +2570,10 @@
     { id: 'shows', ico: '🎬', name: '작품 정복', goals: [1, 3, 10], desc: '작품 {n}개를 90% 외우기' },
     { id: 'langs', ico: '🌍', name: '다국어', goals: [2, 3, 5], desc: '{n}개 언어 저장' },
     { id: 'cards', ico: '🗂️', name: '카드 복습', goals: [100, 1000, 5000], desc: '카드 {n}장 복습' },
-    { id: 'recover', ico: '🔥', name: '약점 극복', goals: [10, 50, 200], desc: '틀렸던 것 {n}개 다시 맞히기' }
+    { id: 'recover', ico: '🔥', name: '약점 극복', goals: [10, 50, 200], desc: '틀렸던 것 {n}개 다시 맞히기' },
+    { id: 'sents', ico: '💬', name: '표현 수집가', goals: [10, 50, 200, 500], desc: '표현 노트 {n}개 저장' },
+    { id: 'scramble', ico: '🧩', name: '문장 퍼즐', goals: [1, 10, 50], desc: '문장 퍼즐 {n}세트' },
+    { id: 'aiq', ico: '✨', name: 'AI 퀴즈', goals: [1, 10, 30], desc: 'AI 퀴즈 {n}세트' }
   ];
   var BADGE_HIDDEN = [
     { id: 'h_owl', ico: '🦉', name: '올빼미', desc: '밤 12시~새벽 4시에 공부', hint: '모두가 잠든 시간에…' },
@@ -2549,7 +2581,9 @@
     { id: 'h_combo', ico: '🎯', name: '30콤보', desc: '단어 비에서 30콤보', hint: '단어 비에서 한 번도 안 놓치고…' },
     { id: 'h_weekend', ico: '🏖️', name: '주말 전사', desc: '같은 주말 토·일 모두 공부', hint: '쉬는 날에도…' },
     { id: 'h_marathon', ico: '🏃', name: '퀴즈 마라톤', desc: '하루에 퀴즈 10세트', hint: '하루에 아주 많이…' },
-    { id: 'h_all', ico: '🎪', name: '올라운더', desc: '퀴즈 6종 모두 해 보기', hint: '모든 종류를…' }
+    { id: 'h_all', ico: '🎪', name: '올라운더', desc: '퀴즈 6종 모두 해 보기', hint: '모든 종류를…' },
+    { id: 'h_bigday', ico: '🎉', name: '폭풍 저장', desc: '하루에 단어·표현 30개 저장', hint: '하루에 아주 많이 모으면…' },
+    { id: 'h_comeback', ico: '🔄', name: '돌아온 학습자', desc: '14일 넘게 쉬었다가 다시 공부', hint: '오랜만에 다시…' }
   ];
   var BADGE_ALL_MODES = ['mc', 'speed', 'speak', 'match', 'scramble', 'rain'];
   var badgeCheckTimer = null;
@@ -2588,6 +2622,14 @@
       if (typeof k === 'string' && k.length <= 20) ms[k] = 1;
     });
     out.m = Object.keys(ms).sort();
+    // f: 대표 배지 {ids: 최대 3개, t: 고른 시각 ms} — 합칠 때는 나중에 고른 쪽
+    if (o.f && typeof o.f === 'object' && Array.isArray(o.f.ids) && Number(o.f.t) > 0) {
+      var fids = [];
+      o.f.ids.forEach(function (k) {
+        if (typeof k === 'string' && k && k.length <= 40 && fids.indexOf(k) === -1 && fids.length < 3) fids.push(k);
+      });
+      out.f = { ids: fids, t: Number(o.f.t) };
+    }
     return out;
   }
 
@@ -2611,6 +2653,7 @@
         Object.keys(cc[dev]).forEach(function (k) { r[k] = Math.max(r[k] || 0, cc[dev][k]); });
       });
     });
+    if (x.f || y.f) out.f = (!y.f || (x.f && x.f.t >= y.f.t)) ? x.f : y.f;
     return normalizeBadgeSync(out);
   }
 
@@ -2699,7 +2742,9 @@
     st.d.forEach(function (k) { days[k] = 1; });
 
     b.saved = Math.max(b.saved || 0, items.length);
+    b.sents = Math.max(b.sents || 0, sents.length);
     var langs = {};
+    var savesPerDay = {};
     items.forEach(function (it) {
       if (!it) return;
       var l = String(it.lang || '').toLowerCase().split(/[-_]/)[0];
@@ -2707,7 +2752,10 @@
       if (it.savedAt) {
         var dt = new Date(it.savedAt);
         if (!isNaN(dt.getTime())) {
-          days[formatDayKey(dt)] = 1;
+          var sk = formatDayKey(dt);
+          days[sk] = 1;
+          savesPerDay[sk] = (savesPerDay[sk] || 0) + 1;
+          if (savesPerDay[sk] >= 30) b.bigday = 1;
           noteBadgeHour(b, dt.getTime());
         }
       }
@@ -2721,12 +2769,15 @@
     var perDay = {};
     var modes = {};
     st.m.forEach(function (k) { modes[k] = 1; });
+    var backfill2 = !b.bk2 && quizLog.length > 0;
+    var bf = { scramble: 0, aiq: 0 };
     quizLog.forEach(function (q) {
       if (!q || typeof q !== 'object') return;
       var key = badgeLogKey(q);
       nextSeen.push(key);
       var mode = q.mode || 'mc';
-      if (mode === 'ai') mode = 'mc';
+      var isAi = mode === 'ai';
+      if (isAi) mode = 'mc';
       var total = Math.max(0, Number(q.total) || 0);
       var score = Number(q.score) || 0;
       var k = q.day ? String(q.day) : '';
@@ -2744,15 +2795,29 @@
       if (mode === 'match' && total >= 6 && typeof q.sec === 'number' && q.sec > 0) {
         b.match = b.match ? Math.min(b.match, q.sec) : q.sec;
       }
+      // 배지 추가(문장 퍼즐·AI 퀴즈) 전 기록은 처음 한 번 남은 퀴즈 기록 전체로 셈
+      if (backfill2) {
+        if (mode === 'scramble') bf.scramble++;
+        if (isAi) bf.aiq++;
+      }
       if (seen[key]) return;
       seen[key] = 1;
       modes[mode] = 1;
       b.quizq = (b.quizq || 0) + Math.max(1, total);
       if (mode === 'speak') b.speak = (b.speak || 0) + 1;
+      if (!backfill2) {
+        if (mode === 'scramble') b.scramble = (b.scramble || 0) + 1;
+        if (isAi) b.aiq = (b.aiq || 0) + 1;
+      }
       if (score >= 100 && total >= 5 && (mode === 'mc' || mode === 'scramble' || mode === 'speak')) {
         b.perfect = (b.perfect || 0) + 1;
       }
     });
+    if (backfill2) {
+      b.scramble = Math.max(b.scramble || 0, bf.scramble);
+      b.aiq = Math.max(b.aiq || 0, bf.aiq);
+      b.bk2 = 1;
+    }
     st.seen = nextSeen.slice(0, 400);
     st.m = Object.keys(modes).sort();
     Object.keys(perDay).forEach(function (k) { if (perDay[k] >= 10) b.marathon = 1; });
@@ -2814,6 +2879,11 @@
     });
     var modes = {};
     st.m.forEach(function (k) { modes[k] = 1; });
+    // 공부한 날 사이가 15일 이상 벌어진 적 있음 = 14일 넘게 쉬고 돌아옴
+    var comeback = false;
+    for (var di = 1; di < st.d.length && !comeback; di++) {
+      if (Math.round((parseDayKey(st.d[di]) - parseDayKey(st.d[di - 1])) / 86400000) > 14) comeback = true;
+    }
     return {
       saved: b.saved || 0,
       streak: best,
@@ -2828,6 +2898,11 @@
       langs: b.langs || 0,
       cards: cards,
       recover: recover,
+      sents: b.sents || 0,
+      scramble: b.scramble || 0,
+      aiq: b.aiq || 0,
+      h_bigday: Boolean(b.bigday),
+      h_comeback: comeback,
       h_owl: Boolean(b.owl),
       h_dawn: Boolean(b.dawn),
       h_combo: (b.combo || 0) >= 30,
@@ -2871,7 +2946,7 @@
     BADGE_HIDDEN.forEach(function (h) {
       if (!vals[h.id] || st.e[h.id]) return;
       st.e[h.id] = now;
-      fresh.push({ ico: h.ico, name: '숨은 배지 · ' + h.name, desc: h.desc, tier: 0 });
+      fresh.push({ ico: h.ico, name: '히든 배지 · ' + h.name, desc: h.desc, tier: 0 });
     });
     return fresh;
   }
@@ -2905,6 +2980,7 @@
     var hadData = ingestBadgeData(st, getBadgeApiData(hostApi || labState.badgeApi));
     var merged = mergeBadgeSync(st, remote);
     ['e', 'd', 'b', 'c', 'm'].forEach(function (k) { st[k] = merged[k]; });
+    if (merged.f) st.f = merged.f;
     if (st.init || hadData) {
       evaluateBadges(st, computeBadgeValues(st));
       st.init = 1;
@@ -2941,6 +3017,7 @@
         var top = doc.createElement('div');
         top.className = 'bdg-toast-top';
         top.textContent = '새 배지!';
+        if (b.tier >= 1 && b.tier <= 5) top.appendChild(tierEmblem(b.tier, true, 'bdg-toast-emblem'));
         var name = doc.createElement('div');
         name.className = 'bdg-toast-name';
         name.textContent = b.name;
@@ -2959,6 +3036,91 @@
         setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 4300);
       }, 900 + i * 450);
     });
+  }
+
+  // 대표 배지: 트랙은 id('saved' → 지금 딴 가장 높은 단계), 히든은 id('h_owl'). 딴 배지만 유효
+  var BADGE_FEATURED_MAX = 3;
+
+  function badgeInfoByKey(st, key) {
+    for (var i = 0; i < BADGE_TRACKS.length; i++) {
+      var t = BADGE_TRACKS[i];
+      if (t.id !== key) continue;
+      var tier = badgeEarnedTier(st, t);
+      if (!tier) return null;
+      var ts = st.e[t.id + ':' + tier] || 0;
+      return { key: key, ico: t.ico, name: t.name, tierName: BADGE_TIER_NAMES[tier - 1], tier: tier, ts: ts };
+    }
+    for (var j = 0; j < BADGE_HIDDEN.length; j++) {
+      var h = BADGE_HIDDEN[j];
+      if (h.id !== key) continue;
+      if (!st.e[h.id]) return null;
+      return { key: key, ico: h.ico, name: h.name, tierName: '히든', tier: 0, ts: st.e[h.id] };
+    }
+    return null;
+  }
+
+  function chosenFeaturedKeys(st) {
+    var ids = st.f && Array.isArray(st.f.ids) ? st.f.ids : [];
+    return ids.filter(function (k) { return Boolean(badgeInfoByKey(st, k)); }).slice(0, BADGE_FEATURED_MAX);
+  }
+
+  // 고른 게 없으면 자동으로: 높은 단계(히든은 플래티넘급으로 침) → 최근 순 3개
+  function featuredBadgeList(st) {
+    var keys = chosenFeaturedKeys(st);
+    if (keys.length) {
+      return { auto: false, list: keys.map(function (k) { return badgeInfoByKey(st, k); }) };
+    }
+    var pool = [];
+    BADGE_TRACKS.forEach(function (t) { var b = badgeInfoByKey(st, t.id); if (b) pool.push(b); });
+    BADGE_HIDDEN.forEach(function (h) { var b = badgeInfoByKey(st, h.id); if (b) pool.push(b); });
+    pool.sort(function (a, b) {
+      var ra = a.tier || 4;
+      var rb = b.tier || 4;
+      return rb - ra || b.ts - a.ts;
+    });
+    return { auto: true, list: pool.slice(0, BADGE_FEATURED_MAX) };
+  }
+
+  function getFeaturedBadges() {
+    try {
+      return featuredBadgeList(loadBadgeState()).list.map(function (b) {
+        return { key: b.key, ico: b.ico, name: b.name, tierName: b.tierName, tier: b.tier };
+      });
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function setFeaturedBadges(ids) {
+    var st = loadBadgeState();
+    var clean = [];
+    (Array.isArray(ids) ? ids : []).forEach(function (k) {
+      if (clean.length < BADGE_FEATURED_MAX && clean.indexOf(k) === -1 && badgeInfoByKey(st, k)) clean.push(k);
+    });
+    st.f = { ids: clean, t: Date.now() };
+    saveBadgeState(st);
+    try { global.dispatchEvent(new global.CustomEvent('ottsub:badges-changed')); } catch (_) {}
+    return clean;
+  }
+
+  // 단계 엠블럼 그림 (icons/tier_bronze…tier_diamond.png) — 못 딴 단계는 회색. 그림 모듈이 없으면 이모지
+  var BADGE_TIER_FILES = ['tier_bronze', 'tier_silver', 'tier_gold', 'tier_platinum', 'tier_diamond'];
+  var BADGE_TIER_EMOJI = ['🥉', '🥈', '🥇', '💠', '💎'];
+  function tierEmblem(tier, earned, cls) {
+    var I = global.OttSubIcons;
+    var el;
+    if (I && typeof I.url === 'function') {
+      el = document.createElement('img');
+      el.src = I.url(BADGE_TIER_FILES[tier - 1]);
+      el.alt = BADGE_TIER_NAMES[tier - 1];
+      el.draggable = false;
+    } else {
+      el = document.createElement('span');
+      el.textContent = BADGE_TIER_EMOJI[tier - 1];
+    }
+    el.className = 'bdg-emblem' + (earned ? '' : ' is-off') + (cls ? ' ' + cls : '');
+    el.setAttribute('data-no-ico', '');
+    return el;
   }
 
   function formatBadgeDate(ms) {
@@ -3026,6 +3188,86 @@
       rec.className = 'bdg-recent';
       rec.textContent = '최근 ' + recent.ico + ' ' + recent.name + ' · ' + formatBadgeDate(recent.ts);
       card.appendChild(rec);
+    }
+
+    // 대표 배지 3칸 — 오공완 카드에 찍힘. 전체 보기에서 배지를 눌러 고름
+    var feat = document.createElement('div');
+    feat.className = 'bdg-feat';
+    function drawFeat() {
+      clearEl(feat);
+      var fl = featuredBadgeList(st);
+      var lab = document.createElement('div');
+      lab.className = 'bdg-feat-label';
+      var labTxt = document.createElement('span');
+      labTxt.textContent = '⭐ 대표 배지';
+      lab.appendChild(labTxt);
+      var note = document.createElement('span');
+      note.className = 'bdg-feat-note';
+      note.textContent = fl.auto ? (fl.list.length ? '자동 선택 · 오공완 카드에 표시' : '배지를 따면 여기에 표시돼요') : '오공완 카드에 표시';
+      lab.appendChild(note);
+      feat.appendChild(lab);
+      var slots = document.createElement('div');
+      slots.className = 'bdg-feat-slots';
+      for (var i = 0; i < BADGE_FEATURED_MAX; i++) {
+        var b = fl.list[i];
+        var slot = document.createElement('div');
+        slot.className = 'bdg-feat-slot' + (b ? ' bdg-tier-' + (b.tier || 'h') : ' is-empty') + (fl.auto ? ' is-auto' : '');
+        var si = document.createElement('span');
+        si.className = 'bdg-feat-ico';
+        si.textContent = b ? b.ico : '＋';
+        var sn = document.createElement('span');
+        sn.className = 'bdg-feat-name';
+        sn.textContent = b ? b.name : '빈 칸';
+        var sl = document.createElement('span');
+        sl.className = 'bdg-feat-lv';
+        sl.textContent = b ? b.tierName : '';
+        slot.appendChild(si);
+        slot.appendChild(sn);
+        if (b && b.tier) sl.insertBefore(tierEmblem(b.tier, true, 'bdg-feat-emblem'), sl.firstChild);
+        if (b) slot.appendChild(sl);
+        slots.appendChild(slot);
+      }
+      feat.appendChild(slots);
+      var tip = document.createElement('div');
+      tip.className = 'bdg-feat-tip';
+      tip.textContent = '아래 전체 배지 보기에서 딴 배지를 눌러 대표로 고를 수 있어요 (최대 3개)';
+      feat.appendChild(tip);
+    }
+    drawFeat();
+    card.appendChild(feat);
+
+    // 배지 자세히 보기 안의 대표 배지 버튼
+    function featToggle(box, key) {
+      var wrap = document.createElement('div');
+      wrap.className = 'bdg-feat-act';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bdg-feat-btn';
+      var msg = document.createElement('span');
+      msg.className = 'bdg-feat-msg';
+      function sync() {
+        var on = chosenFeaturedKeys(st).indexOf(key) !== -1;
+        btn.textContent = on ? '대표에서 빼기' : '⭐ 대표 배지로';
+        btn.classList.toggle('is-on', on);
+      }
+      btn.addEventListener('click', function () {
+        var cur = chosenFeaturedKeys(st);
+        var at = cur.indexOf(key);
+        if (at !== -1) cur.splice(at, 1);
+        else if (cur.length >= BADGE_FEATURED_MAX) {
+          msg.textContent = '대표 배지는 3개까지예요. 먼저 하나를 빼 주세요.';
+          return;
+        } else cur.push(key);
+        msg.textContent = '';
+        st.f = { ids: setFeaturedBadges(cur), t: Date.now() };
+        sync();
+        drawFeat();
+        sfx('tick');
+      });
+      sync();
+      wrap.appendChild(btn);
+      wrap.appendChild(msg);
+      box.appendChild(wrap);
     }
 
     // 다음 목표: 가장 가까운 2개
@@ -3108,6 +3350,7 @@
       var lv = document.createElement('span');
       lv.className = 'bdg-tile-lv';
       lv.textContent = tier + '/' + t.goals.length;
+      if (tier) btn.appendChild(tierEmblem(tier, true, 'bdg-tile-emblem'));
       btn.appendChild(ico);
       btn.appendChild(nm);
       btn.appendChild(lv);
@@ -3122,7 +3365,9 @@
             var row = document.createElement('div');
             row.className = 'bdg-detail-row' + (ts ? ' is-done' : '');
             var a = document.createElement('span');
-            a.textContent = (ts ? '✅ ' : '⬜ ') + BADGE_TIER_NAMES[i] + ' — ' + badgeGoalText(t, i);
+            a.className = 'bdg-detail-lbl';
+            a.appendChild(tierEmblem(i + 1, Boolean(ts)));
+            a.appendChild(document.createTextNode(BADGE_TIER_NAMES[i] + ' — ' + badgeGoalText(t, i)));
             var b2 = document.createElement('span');
             b2.className = 'bdg-detail-when';
             b2.textContent = ts ? formatBadgeDate(ts) : badgeProgressText(t, vals[t.id], g);
@@ -3130,6 +3375,7 @@
             row.appendChild(b2);
             box.appendChild(row);
           });
+          if (tier) featToggle(box, t.id);
         });
       });
       grid.appendChild(btn);
@@ -3148,7 +3394,7 @@
       nm.textContent = ts ? hb.name : '???';
       var lv = document.createElement('span');
       lv.className = 'bdg-tile-lv';
-      lv.textContent = ts ? '숨은 배지' : '비밀';
+      lv.textContent = '히든 배지';
       btn.appendChild(ico);
       btn.appendChild(nm);
       btn.appendChild(lv);
@@ -3156,12 +3402,13 @@
         showDetail(btn, function (box) {
           var h = document.createElement('div');
           h.className = 'bdg-detail-title';
-          h.textContent = ts ? (hb.ico + ' ' + hb.name + ' · 숨은 배지') : '❔ 숨은 배지';
+          h.textContent = ts ? (hb.ico + ' ' + hb.name + ' · 히든 배지') : '❔ 히든 배지';
           var p = document.createElement('div');
           p.className = 'bdg-detail-row' + (ts ? ' is-done' : '');
           p.textContent = ts ? ('✅ ' + hb.desc + ' · ' + formatBadgeDate(ts)) : ('힌트: ' + hb.hint);
           box.appendChild(h);
           box.appendChild(p);
+          if (ts) featToggle(box, hb.id);
         });
       });
       grid.appendChild(btn);
@@ -3173,16 +3420,89 @@
     root.appendChild(card);
   }
 
+  // 통계 카테고리: 한 번에 한 묶음만 보여 줌 (위쪽 칩 줄). 호스트가 뒤에 붙이는 카드(작품별 진행률)는 'shows'
+  var STATS_CATS = [
+    ['summary', '📊', '한눈에'],
+    ['mission', '🎯', '오늘 미션'],
+    ['quiz', '✏️', '퀴즈 성과'],
+    ['badge', '🏅', '배지'],
+    ['shows', '🎬', '작품'],
+    ['ai', '💡', 'AI 리포트'],
+    ['all', '📚', '전체']
+  ];
+  var LS_STATS_CAT = 'ottsub_stats_cat_v1';
+
+  function tagStatsCards(containerEl, from, cat) {
+    for (var i = from; i < containerEl.children.length; i++) {
+      var c = containerEl.children[i];
+      if (c.classList.contains('stats-cat-bar')) continue;
+      if (!c.hasAttribute('data-stats-cat')) c.setAttribute('data-stats-cat', cat);
+    }
+  }
+
+  function applyStatsCategory(containerEl, bar, cat) {
+    containerEl.classList.toggle('is-cat-filtered', cat !== 'all');
+    Array.prototype.slice.call(containerEl.children).forEach(function (c) {
+      var cc = c.getAttribute('data-stats-cat');
+      if (!cc) return;
+      c.classList.toggle('is-cat-hidden', cat !== 'all' && cc !== cat);
+    });
+    Array.prototype.slice.call(bar.querySelectorAll('.stats-cat-chip')).forEach(function (b) {
+      var on = b.getAttribute('data-cat') === cat;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+
+  function buildStatsCategoryBar(containerEl, bar) {
+    tagStatsCards(containerEl, 0, 'shows');
+    var present = {};
+    Array.prototype.slice.call(containerEl.children).forEach(function (c) {
+      var cc = c.getAttribute('data-stats-cat');
+      if (cc) present[cc] = true;
+    });
+    clearEl(bar);
+    var cats = STATS_CATS.filter(function (c) { return c[0] === 'all' || present[c[0]]; });
+    var saved = '';
+    try { saved = localStorage.getItem(LS_STATS_CAT) || ''; } catch (e) { /* ignore */ }
+    var cur = cats.some(function (c) { return c[0] === saved; }) ? saved : 'summary';
+    cats.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'stats-cat-chip';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('data-cat', c[0]);
+      b.textContent = c[1] + ' ' + c[2];
+      b.addEventListener('click', function () {
+        try { localStorage.setItem(LS_STATS_CAT, c[0]); } catch (e) { /* ignore */ }
+        applyStatsCategory(containerEl, bar, c[0]);
+      });
+      bar.appendChild(b);
+    });
+    applyStatsCategory(containerEl, bar, cur);
+  }
+
   function renderStatsInto(containerEl, hostApi) {
     if (!containerEl || !hostApi) return;
     labState.statsHost = containerEl;
     labState.statsApi = hostApi;
     clearEl(containerEl);
-    renderStatsOverviewCard(containerEl, hostApi);
-    renderDailyMissionsCard(containerEl, hostApi);
-    renderQuizStatsCard(containerEl, hostApi);
-    renderBadgesCard(containerEl, hostApi);
-    renderAiReportCard(containerEl, hostApi);
+    var bar = document.createElement('div');
+    bar.className = 'stats-cat-bar';
+    bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-label', '통계 묶음');
+    containerEl.appendChild(bar);
+    var n = containerEl.children.length;
+    renderStatsOverviewCard(containerEl, hostApi); tagStatsCards(containerEl, n, 'summary'); n = containerEl.children.length;
+    renderDailyMissionsCard(containerEl, hostApi); tagStatsCards(containerEl, n, 'mission'); n = containerEl.children.length;
+    renderQuizStatsCard(containerEl, hostApi); tagStatsCards(containerEl, n, 'quiz'); n = containerEl.children.length;
+    renderBadgesCard(containerEl, hostApi); tagStatsCards(containerEl, n, 'badge'); n = containerEl.children.length;
+    renderAiReportCard(containerEl, hostApi); tagStatsCards(containerEl, n, 'ai');
+    buildStatsCategoryBar(containerEl, bar);
+    // 호스트가 바로 뒤에 붙이는 작품별 진행률 카드까지 묶음에 넣기
+    setTimeout(function () {
+      if (bar.parentNode === containerEl) buildStatsCategoryBar(containerEl, bar);
+    }, 0);
   }
 
   // ===== 4. Speaking (STT) Quiz Mode =====
@@ -3274,16 +3594,7 @@
       sDoneBox.appendChild(sRetryBtn);
       card.appendChild(sDoneBox);
       containerEl.appendChild(card);
-      if (!labState.speakLogged) {
-        labState.speakLogged = true;
-        emitQuizLog(hostApi, {
-          mode: 'speak',
-          source: labState.speakSource,
-          total: deck.length,
-          correct: attempted,
-          score: avgScore
-        });
-      }
+      flushSpeakLog(true);
       return;
     }
     var item = deck[labState.speakIdx];
@@ -3420,7 +3731,7 @@
     labState.speakDeck = pickWeighted(labState.speakSource, pool, 10);
     labState.speakIdx = 0;
     labState.speakScores = {};
-    labState.speakLogged = false;
+    labState.speakLoggedIdx = {};
     labState.speakUseExample = false;
     renderSpeakQuizView(true);
   }
@@ -3899,6 +4210,8 @@
     exportBadgeState: exportBadgeState,
     mergeBadgeState: mergeBadgeState,
     mergeBadgeSync: mergeBadgeSync,
+    getFeaturedBadges: getFeaturedBadges,
+    setFeaturedBadges: setFeaturedBadges,
     stop: stop
   };
 })(window);

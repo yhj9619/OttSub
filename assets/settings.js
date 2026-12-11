@@ -521,7 +521,9 @@
           sw.style.borderWidth = '3px'; sw.style.borderStyle = 'solid';
           sw.style.borderColor = BANGWI_COLORS.top + ' ' + BANGWI_COLORS.right + ' ' + BANGWI_COLORS.bottom + ' ' + BANGWI_COLORS.left;
         }
-        var ico = document.createElement('span'); ico.textContent = th.icon; sw.appendChild(ico);
+        var ico = (window.OttSubIcons && typeof window.OttSubIcons.theme === 'function') ? window.OttSubIcons.theme(th.id, th.icon) : document.createElement('span');
+        if (!ico.getAttribute('data-oi')) ico.textContent = th.icon;
+        sw.appendChild(ico);
         var lbl = document.createElement('span'); lbl.textContent = th.name;
         btn.appendChild(sw); btn.appendChild(lbl);
         btn.addEventListener('click', function () {

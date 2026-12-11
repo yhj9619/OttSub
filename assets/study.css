@@ -2936,3 +2936,163 @@ html[data-theme="dark"] #tab-cards .empty-box {
 .bdg-toast-desc { font-size: 12px; color: #64748b; }
 @keyframes bdgIn { from { opacity: 0; transform: translateY(-14px) scale(0.96); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .bdg-toast { animation: none; } }
+
+/* ── 직접 만든 아이콘 이미지 (assets/icons/*.png, 96px 투명 PNG) ── */
+.ui-ico {
+  width: 20px;
+  height: 20px;
+  vertical-align: -5px;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+.view-seg-btn { display: inline-flex; align-items: center; justify-content: center; }
+.view-seg-btn .ui-ico { margin-right: 5px; }
+.nav-tab .nav-ico img {
+  display: block;
+  width: 26px;
+  height: 26px;
+  opacity: 0.78;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+.nav-tab.is-active .nav-ico img {
+  opacity: 1;
+  transform: scale(1.08);
+}
+/* ── 이모지 → 아이콘 그림 (ottsub-icons.js) ── */
+img.oi {
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.22em;
+  display: inline-block;
+  object-fit: contain;
+}
+img.oi-lead { margin-right: 0.3em; }
+img.oi-tail { margin-left: 0.3em; }
+img.oi-mid { margin: 0 0.3em; }
+img.oi-avatar {
+  width: 1.3em;
+  height: 1.3em;
+  vertical-align: -0.28em;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.45);
+}
+img.oi-theme { width: 1.7em; height: 1.7em; vertical-align: middle; }
+/* ── 통계 묶음 칩 (study-lab.js renderStatsInto) ── */
+.stats-cat-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 2px 12px;
+  column-span: all;
+  -webkit-column-span: all;
+  scrollbar-width: none;
+}
+.stats-cat-bar::-webkit-scrollbar { display: none; }
+.stats-cat-chip {
+  flex: 0 0 auto;
+  border: 1px solid #d8dee4;
+  background: #ffffff;
+  color: #57606a;
+  border-radius: 999px;
+  padding: 7px 13px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.stats-cat-chip:hover { background: #f6f8fa; color: #1f2328; }
+.stats-cat-chip.is-active { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+.is-cat-hidden { display: none !important; }
+/* ── 랭킹 언어·종목 접이식 선택 (ranking-ui.js) ── */
+.rank-pick-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.rank-pick { flex: 1 1 160px; min-width: 0; }
+.rank-pick-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid #d8dee4;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1f2328;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+.rank-pick-btn:hover { background: #f6f8fa; }
+.rank-pick-btn[aria-expanded="true"] { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15); }
+.rank-pick-title { font-size: 12px; font-weight: 600; color: #57606a; flex-shrink: 0; }
+.rank-pick-val { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-pick-caret { color: #57606a; font-size: 12px; transition: transform 0.14s ease; }
+.rank-pick-btn[aria-expanded="true"] .rank-pick-caret { transform: rotate(180deg); }
+.rank-pick-list { margin-top: 8px; }
+/* ── 🔥 지금 많이 보는 작품 (ranking-ui.js) ── */
+.rank-popular-card { margin-top: 16px; }
+.rank-platform-row { margin-top: 10px; }
+.rank-popular-row { align-items: center; }
+.rank-popular-name { flex-wrap: wrap; row-gap: 5px; }
+.rank-popular-name .rank-name { white-space: normal; word-break: keep-all; }
+.rank-platform-tag {
+  font-size: 11px;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: #eef2f7;
+  color: #475569;
+}
+.rank-platform-tag.is-netflix { background: #fee2e2; color: #b91c1c; }
+.rank-platform-tag.is-disneyplus { background: #dbeafe; color: #1e40af; }
+.rank-platform-tag.is-youtube { background: #ffe4e6; color: #be123c; }
+.rank-platform-tag.is-coupangplay { background: #ede9fe; color: #5b21b6; }
+.rank-popular-bar {
+  flex-basis: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: #eef2f7;
+  overflow: hidden;
+}
+.rank-popular-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #2563eb);
+}
+.rank-popular-score { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+.rank-popular-score small { font-size: 11px; font-weight: 600; color: #64748b; }
+/* 대표 배지 3칸 (오공완 카드에 표시) */
+.bdg-feat { margin: 2px 0 12px; padding: 10px 11px; border-radius: 12px; background: var(--soft, #f8fafc); border: 1px solid var(--line, #e2e8f0); }
+.bdg-feat-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 800; color: var(--text, #0f172a); margin-bottom: 8px; }
+.bdg-feat-note { font-size: 11.5px; font-weight: 600; color: var(--muted, #64748b); }
+.bdg-feat-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.bdg-feat-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; border: 2px solid var(--line, #e2e8f0); background: #fff; min-width: 0; }
+.bdg-feat-slot.is-empty { border-style: dashed; color: var(--muted, #94a3b8); }
+.bdg-feat-slot.is-auto { opacity: 0.85; }
+.bdg-feat-ico { font-size: 24px; line-height: 1.2; }
+.bdg-feat-ico img.oi { width: 30px; height: 30px; }
+.bdg-feat-name { font-size: 12px; font-weight: 800; color: var(--text, #0f172a); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bdg-feat-slot.is-empty .bdg-feat-name { color: var(--muted, #94a3b8); font-weight: 600; }
+.bdg-feat-lv { font-size: 10.5px; font-weight: 700; color: var(--muted, #64748b); }
+.bdg-feat-tip { margin-top: 7px; font-size: 11.5px; color: var(--muted, #64748b); }
+.bdg-feat-act { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.bdg-feat-btn { border: 1px solid #f0c64a; background: #fff8de; color: #8a6200; font-weight: 800; font-size: 12.5px; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.bdg-feat-btn.is-on { border-color: var(--line, #cbd5e1); background: #fff; color: var(--muted, #475569); }
+.bdg-feat-msg { font-size: 12px; color: #dc2626; font-weight: 600; }.bdg-feat-slot.bdg-tier-1 { border-color: #e3b58a; background: #fdf3e8; }
+.bdg-feat-slot.bdg-tier-2 { border-color: #b6c2cf; background: #f1f4f8; }
+.bdg-feat-slot.bdg-tier-3 { border-color: #f0c64a; background: #fff8de; }
+.bdg-feat-slot.bdg-tier-4 { border-color: #6fd0c6; background: #e8faf7; }
+.bdg-feat-slot.bdg-tier-5 { border-color: #8b93ff; background: linear-gradient(135deg, #eef0ff, #f5e9ff); }
+.bdg-feat-slot.bdg-tier-h { border-color: #c084fc; background: #f7efff; }
+/* 단계 엠블럼 (브론즈~다이아 그림) */
+.bdg-emblem { display: inline-block; width: 18px; height: 18px; object-fit: contain; vertical-align: -4px; margin-right: 5px; font-size: 14px; line-height: 18px; text-align: center; }
+.bdg-emblem.is-off { filter: grayscale(1); opacity: 0.35; }
+.bdg-detail-lbl { display: inline-flex; align-items: center; min-width: 0; }
+.bdg-detail-row .bdg-emblem { width: 20px; height: 20px; flex: 0 0 20px; }
+.bdg-tile { position: relative; }
+.bdg-tile-emblem { position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; margin: 0; }
+.bdg-feat-emblem { width: 14px; height: 14px; margin-right: 3px; vertical-align: -2px; }
+.bdg-toast-emblem { width: 15px; height: 15px; margin: 0 0 0 5px; vertical-align: -3px; }

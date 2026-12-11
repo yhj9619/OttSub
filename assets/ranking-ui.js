@@ -1,8 +1,39 @@
 (function (global) {
   'use strict';
 
-  var AVATAR_PRESETS = [
-    '🐳', '🐬', '🦦', '🦊',
+  // 캐릭터 그림(ottsub-icons.js의 3D 점토 그림) — 모듈이 없으면 이모지 글자 그대로
+  function putAvatar(el, emo) {
+    if (global.OttSubIcons && typeof global.OttSubIcons.setAvatar === 'function') global.OttSubIcons.setAvatar(el, emo);
+    else el.textContent = emo;
+  }
+
+  // 인증 카드용 캐릭터 그림 불러오기 (2초 안에 못 불러오면 null → 이모지 글자로 그림)
+  function loadAvatarImage(emo) {
+    var src = global.OttSubIcons && typeof global.OttSubIcons.avatarUrl === 'function' ? global.OttSubIcons.avatarUrl(emo) : '';
+    return loadCardImage(src);
+  }
+
+  // 배지 아이콘 그림 (없으면 null → 이모지 글자)
+  function loadIconImage(emo) {
+    var I = global.OttSubIcons;
+    var f = I && typeof I.fileFor === 'function' ? I.fileFor(emo) : '';
+    return loadCardImage(f ? I.url(f) : '');
+  }
+
+  function loadCardImage(src) {
+    if (!src) return Promise.resolve(null);
+    return new Promise(function (resolve) {
+      var done = false;
+      var im = new Image();
+      var finish = function (v) { if (!done) { done = true; resolve(v); } };
+      im.onload = function () { finish(im); };
+      im.onerror = function () { finish(null); };
+      setTimeout(function () { finish(null); }, 2000);
+      im.src = src;
+    });
+  }
+
+  var AVATAR_PRESETS = [    '🐳', '🐬', '🦦', '🦊',
     '🐼', '🐱', '🐶', '🐰',
     '🦉', '🐧', '🐻', '🦁',
     '🐯', '🐸', '🦄', '🐝'
@@ -243,7 +274,7 @@
       var avBtn = document.createElement('button');
       avBtn.type = 'button';
       avBtn.className = 'rank-avatar-btn';
-      avBtn.textContent = rankState.profile.avatar || '🐳';
+      putAvatar(avBtn, rankState.profile.avatar || '🐳');
       avBtn.title = '클릭해서 프로필 캐릭터 변경';
 
       var nickInp = document.createElement('input');
@@ -269,14 +300,15 @@
         var eb = document.createElement('button');
         eb.type = 'button';
         eb.className = 'rank-avatar-opt' + (rankState.profile.avatar === emo ? ' is-active' : '');
-        eb.textContent = emo;
+        putAvatar(eb, emo);
+        eb.setAttribute('aria-label', '캐릭터 ' + emo);
         eb.addEventListener('click', function () {
           rankState.profile.avatar = emo;
-          avBtn.textContent = emo;
+          putAvatar(avBtn, emo);
           rankState.pickerOpen = false;
           pickerGrid.classList.add('is-hidden');
           Array.prototype.slice.call(pickerGrid.querySelectorAll('.rank-avatar-opt')).forEach(function (x) {
-            x.classList.toggle('is-active', x.textContent === emo);
+            x.classList.toggle('is-active', (x.getAttribute('data-avatar') || x.textContent) === emo);
           });
         });
         pickerGrid.appendChild(eb);
@@ -383,50 +415,65 @@
     });
     card.appendChild(pSeg);
 
-    // Language filter
-    var lLbl = document.createElement('div');
-    lLbl.className = 'stats-sub-title';
-    lLbl.textContent = '학습 언어';
-    card.appendChild(lLbl);
+    // 학습 언어 · 랭킹 종목: 평소엔 지금 고른 값 하나만, 누르면 선택지가 펼쳐짐 (기본 전체 · 토탈)
+    var pickRow = document.createElement('div');
+    pickRow.className = 'rank-pick-row';
+    card.appendChild(pickRow);
+    [
+      { title: '학습 언어', list: LANG_FILTERS, stateKey: 'lang' },
+      { title: '랭킹 종목', list: CATEGORY_FILTERS, stateKey: 'category' }
+    ].forEach(function (grp) {
+      var cur = grp.list.filter(function (x) { return x.key === rankState[grp.stateKey]; })[0] || grp.list[0];
+      var wrap = document.createElement('div');
+      wrap.className = 'rank-pick';
+      var toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'rank-pick-btn';
+      toggle.setAttribute('aria-expanded', 'false');
+      var t = document.createElement('span');
+      t.className = 'rank-pick-title';
+      t.textContent = grp.title;
+      var v = document.createElement('span');
+      v.className = 'rank-pick-val';
+      v.textContent = cur.label;
+      var caret = document.createElement('span');
+      caret.className = 'rank-pick-caret';
+      caret.textContent = '▾';
+      toggle.appendChild(t);
+      toggle.appendChild(v);
+      toggle.appendChild(caret);
+      wrap.appendChild(toggle);
+      pickRow.appendChild(wrap);
 
-    var lRow = document.createElement('div');
-    lRow.className = 'rank-pill-row';
-    LANG_FILTERS.forEach(function (lf) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'rank-pill' + (rankState.lang === lf.key ? ' is-active' : '');
-      b.textContent = lf.label;
-      b.addEventListener('click', function () {
-        if (rankState.lang === lf.key) return;
-        rankState.lang = lf.key;
-        renderRankingInto(parent, hostApi);
+      var row = document.createElement('div');
+      row.className = 'rank-pill-row rank-pick-list is-hidden';
+      grp.list.forEach(function (lf) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'rank-pill' + (rankState[grp.stateKey] === lf.key ? ' is-active' : '');
+        b.textContent = lf.label;
+        b.addEventListener('click', function () {
+          if (rankState[grp.stateKey] === lf.key) {
+            row.classList.add('is-hidden');
+            toggle.setAttribute('aria-expanded', 'false');
+            return;
+          }
+          rankState[grp.stateKey] = lf.key;
+          renderRankingInto(parent, hostApi);
+        });
+        row.appendChild(b);
       });
-      lRow.appendChild(b);
-    });
-    card.appendChild(lRow);
-
-    // Category filter
-    var cLbl = document.createElement('div');
-    cLbl.className = 'stats-sub-title';
-    cLbl.textContent = '랭킹 종목';
-    card.appendChild(cLbl);
-
-    var cRow = document.createElement('div');
-    cRow.className = 'rank-pill-row';
-    CATEGORY_FILTERS.forEach(function (cf) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'rank-pill' + (rankState.category === cf.key ? ' is-active' : '');
-      b.textContent = cf.label;
-      b.addEventListener('click', function () {
-        if (rankState.category === cf.key) return;
-        rankState.category = cf.key;
-        renderRankingInto(parent, hostApi);
+      toggle.addEventListener('click', function () {
+        var open = row.classList.contains('is-hidden');
+        Array.prototype.slice.call(card.querySelectorAll('.rank-pick-list')).forEach(function (r) { r.classList.add('is-hidden'); });
+        Array.prototype.slice.call(card.querySelectorAll('.rank-pick-btn')).forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
+        if (open) {
+          row.classList.remove('is-hidden');
+          toggle.setAttribute('aria-expanded', 'true');
+        }
       });
-      cRow.appendChild(b);
+      card.appendChild(row);
     });
-    card.appendChild(cRow);
-
     return card;
   }
 
@@ -478,6 +525,8 @@
     ctx.closePath();
     ctx.fill();
 
+    var waveImg = await loadIconImage('🌊');
+
     // Header pill
     var todayStr = formatLocalDay(new Date()).replace(/-/g, '.');
     ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
@@ -487,7 +536,12 @@
     ctx.font = '700 28px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.fillText('🌊 OttSub 오공완 · 오늘 공부 완료', 106, 98);
+    if (waveImg) {
+      ctx.drawImage(waveImg, 100, 98 - 22, 44, 44);
+      ctx.fillText('OttSub 오공완 · 오늘 공부 완료', 154, 98);
+    } else {
+      ctx.fillText('🌊 OttSub 오공완 · 오늘 공부 완료', 106, 98);
+    }
     ctx.textAlign = 'right';
     ctx.fillStyle = '#bae6fd';
     ctx.fillText(todayStr, 974, 98);
@@ -503,8 +557,22 @@
 
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
-    ctx.font = '112px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
-    ctx.fillText(String(o.avatar || '🐳'), 540, 298);
+    var avImg = await loadAvatarImage(o.avatar || '🐳');
+    if (avImg) {
+      // 캐릭터 그림(흰 배경)을 원 안으로 잘라 그림 — 네모로 튀어나오지 않게
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(540, 290, 98, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(540 - 98, 290 - 98, 196, 196);
+      ctx.drawImage(avImg, 540 - 98, 290 - 98, 196, 196);
+      ctx.restore();
+    } else {
+      ctx.font = '112px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+      ctx.fillText(String(o.avatar || '🐳'), 540, 298);
+    }
 
     // Nickname & optional level pill
     ctx.fillStyle = '#ffffff';
@@ -535,7 +603,7 @@
     var tiles = [
       { lbl: '오늘 저장', val: String(Number(o.todaySaves) || 0) + '개' },
       { lbl: '오늘 퀴즈', val: String(Number(o.todayQuizQ) || 0) + '문제' },
-      { lbl: '연속 물결', val: '🌊 ' + String(Number(o.streakDays) || 0) + '일' }
+      { lbl: '연속 물결', val: (waveImg ? '' : '🌊 ') + String(Number(o.streakDays) || 0) + '일', wave: true }
     ];
     var tileW = 286;
     var gap = 28;
@@ -557,7 +625,81 @@
 
       ctx.fillStyle = '#ffffff';
       ctx.font = '800 46px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
-      ctx.fillText(tiles[i].val, tx + tileW / 2, tileY + 132);
+      if (tiles[i].wave && waveImg) {
+        var vw = ctx.measureText(tiles[i].val).width;
+        var left = tx + tileW / 2 - (52 + 10 + vw) / 2;
+        ctx.drawImage(waveImg, left, tileY + 132 - 26, 52, 52);
+        ctx.textAlign = 'left';
+        ctx.fillText(tiles[i].val, left + 62, tileY + 132);
+        ctx.textAlign = 'center';
+      } else {
+        ctx.fillText(tiles[i].val, tx + tileW / 2, tileY + 132);
+      }
+    }
+
+    // 대표 배지 (최대 3개) — 안 넘기면 배지 모듈에서 가져옴
+    var badges = Array.isArray(o.badges) ? o.badges : null;
+    if (!badges && global.OttSubLab && typeof global.OttSubLab.getFeaturedBadges === 'function') {
+      try { badges = global.OttSubLab.getFeaturedBadges(); } catch (_) { badges = null; }
+    }
+    badges = (badges || []).filter(function (b) { return b && b.name; }).slice(0, 3);
+    if (badges.length) {
+      var BADGE_TINT = { 1: '#f0b27a', 2: '#e2e8f0', 3: '#fde047', 4: '#a5f3fc', 5: '#c4b5fd' };
+      var pillW = 300;
+      var pillGap = 18;
+      var pillH = 76;
+      var pillY = 834;
+      var pillX0 = (1080 - (pillW * badges.length + pillGap * (badges.length - 1))) / 2;
+      var icons = await Promise.all(badges.map(function (b) { return loadIconImage(b.ico); }));
+      var TIER_FILES = ['tier_bronze', 'tier_silver', 'tier_gold', 'tier_platinum', 'tier_diamond'];
+      var OI = global.OttSubIcons;
+      var emblems = await Promise.all(badges.map(function (b) {
+        var f = TIER_FILES[(Number(b.tier) || 0) - 1];
+        return loadCardImage(f && OI && typeof OI.url === 'function' ? OI.url(f) : '');
+      }));
+      for (var bi = 0; bi < badges.length; bi++) {
+        var bb = badges[bi];
+        var px = pillX0 + bi * (pillW + pillGap);
+        var tint = BADGE_TINT[bb.tier] || '#f9a8d4';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
+        drawRoundRect(ctx, px, pillY, pillW, pillH, 38);
+        ctx.fill();
+        ctx.strokeStyle = tint;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        // 아이콘 원
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(px + 40, pillY + pillH / 2, 28, 0, Math.PI * 2);
+        ctx.fill();
+        if (icons[bi]) {
+          ctx.drawImage(icons[bi], px + 18, pillY + pillH / 2 - 22, 44, 44);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.font = '30px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+          ctx.fillStyle = '#0f172a';
+          ctx.fillText(String(bb.ico || '🏅'), px + 40, pillY + pillH / 2 + 2);
+        }
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 26px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+        var bname = String(bb.name);
+        var maxW = pillW - 90;
+        while (bname.length > 1 && ctx.measureText(bname).width > maxW) bname = bname.slice(0, -1);
+        if (bname !== String(bb.name)) bname = bname.slice(0, -1) + '…';
+        ctx.fillText(bname, px + 80, pillY + 27);
+        var tx2 = px + 80;
+        if (emblems[bi]) {
+          var ew = emblems[bi].naturalWidth || 96;
+          var eh = emblems[bi].naturalHeight || 96;
+          var es = 24 / Math.max(ew, eh);
+          ctx.drawImage(emblems[bi], tx2, pillY + 54 - eh * es / 2, ew * es, eh * es);
+          tx2 += ew * es + 5;
+        }
+        ctx.fillStyle = tint;
+        ctx.font = '700 20px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+        ctx.fillText(String(bb.tierName || '') + ' 배지', tx2, pillY + 54);
+      }
     }
 
     // Footer
@@ -767,7 +909,7 @@
 
       var av = document.createElement('span');
       av.className = 'rank-row-avatar';
-      av.textContent = r.avatar || '🐳';
+      putAvatar(av, r.avatar || '🐳');
 
       var nameWrap = document.createElement('div');
       nameWrap.className = 'rank-name-wrap';
@@ -862,6 +1004,214 @@
     }
   }
 
+  // ===== 🔥 지금 많이 보는 작품 (popular_shows RPC — 3명 이상이 저장한 작품만, 개인 정보 없음) =====
+  var PLATFORM_FILTERS = [
+    { key: 'all', label: '전체' },
+    { key: 'netflix', label: '넷플릭스' },
+    { key: 'disneyplus', label: '디즈니+' },
+    { key: 'youtube', label: '유튜브' },
+    { key: 'coupangplay', label: '쿠팡플레이' }
+  ];
+  var POPULAR_PERIODS = [
+    { key: 7, label: '최근 7일' },
+    { key: 30, label: '최근 30일' },
+    { key: 90, label: '최근 90일' }
+  ];
+  var popState = { platform: 'all', lang: 'all', days: 30, rows: [], loading: false, error: '', seq: 0 };
+
+  function platformLabel(key) {
+    var p = PLATFORM_FILTERS.filter(function (x) { return x.key === key; })[0];
+    return p && p.key !== 'all' ? p.label : '';
+  }
+
+  // 접이식 선택: 지금 값 하나만 보이고 누르면 선택지가 펼쳐짐
+  function buildPick(card, title, list, curKey, onPick) {
+    var cur = list.filter(function (x) { return x.key === curKey; })[0] || list[0];
+    var wrap = document.createElement('div');
+    wrap.className = 'rank-pick';
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'rank-pick-btn';
+    toggle.setAttribute('aria-expanded', 'false');
+    var t = document.createElement('span');
+    t.className = 'rank-pick-title';
+    t.textContent = title;
+    var v = document.createElement('span');
+    v.className = 'rank-pick-val';
+    v.textContent = cur.label;
+    var caret = document.createElement('span');
+    caret.className = 'rank-pick-caret';
+    caret.textContent = '▾';
+    toggle.appendChild(t);
+    toggle.appendChild(v);
+    toggle.appendChild(caret);
+    wrap.appendChild(toggle);
+    var row = document.createElement('div');
+    row.className = 'rank-pill-row rank-pick-list is-hidden';
+    list.forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rank-pill' + (it.key === cur.key ? ' is-active' : '');
+      b.textContent = it.label;
+      b.addEventListener('click', function () { onPick(it.key); });
+      row.appendChild(b);
+    });
+    toggle.addEventListener('click', function () {
+      var open = row.classList.contains('is-hidden');
+      Array.prototype.slice.call(card.querySelectorAll('.rank-pick-list')).forEach(function (r) { r.classList.add('is-hidden'); });
+      Array.prototype.slice.call(card.querySelectorAll('.rank-pick-btn')).forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
+      if (open) {
+        row.classList.remove('is-hidden');
+        toggle.setAttribute('aria-expanded', 'true');
+      }
+    });
+    return { wrap: wrap, list: row };
+  }
+
+  function renderPopularShowsCard(card, hostApi) {
+    clearEl(card);
+    card.className = 'lab-card rank-popular-card';
+
+    var head = document.createElement('div');
+    head.className = 'lab-head-row';
+    var title = document.createElement('div');
+    title.className = 'lab-section-title';
+    title.style.marginBottom = '0';
+    title.textContent = '🔥 지금 많이 보는 작품';
+    var refBtn = document.createElement('button');
+    refBtn.type = 'button';
+    refBtn.className = 'btn btn-sm';
+    refBtn.textContent = '↻ 새로고침';
+    refBtn.addEventListener('click', function () { loadPopularShows(card, hostApi); });
+    head.appendChild(title);
+    head.appendChild(refBtn);
+    card.appendChild(head);
+
+    var hint = document.createElement('div');
+    hint.className = 'lab-hint';
+    hint.textContent = 'OttSub 사용자들이 단어·표현을 많이 저장한 작품이에요. 3명 이상이 저장한 작품만 보이고, 누가 저장했는지는 보이지 않아요.';
+    card.appendChild(hint);
+
+    var pRow = document.createElement('div');
+    pRow.className = 'rank-pill-row rank-platform-row';
+    PLATFORM_FILTERS.forEach(function (pf) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rank-pill' + (popState.platform === pf.key ? ' is-active' : '');
+      b.textContent = pf.label;
+      b.addEventListener('click', function () {
+        if (popState.platform === pf.key) return;
+        popState.platform = pf.key;
+        loadPopularShows(card, hostApi);
+      });
+      pRow.appendChild(b);
+    });
+    card.appendChild(pRow);
+
+    var pickRow = document.createElement('div');
+    pickRow.className = 'rank-pick-row';
+    card.appendChild(pickRow);
+    var langPick = buildPick(card, '학습 언어', LANG_FILTERS, popState.lang, function (k) {
+      popState.lang = k;
+      loadPopularShows(card, hostApi);
+    });
+    var dayPick = buildPick(card, '기간', POPULAR_PERIODS, popState.days, function (k) {
+      popState.days = k;
+      loadPopularShows(card, hostApi);
+    });
+    pickRow.appendChild(langPick.wrap);
+    pickRow.appendChild(dayPick.wrap);
+    card.appendChild(langPick.list);
+    card.appendChild(dayPick.list);
+
+    var box = document.createElement('div');
+    if (popState.loading) {
+      box.className = 'empty-box';
+      box.textContent = '인기 작품을 불러오는 중...';
+      card.appendChild(box);
+      return;
+    }
+    if (popState.error) {
+      box.className = 'empty-box';
+      box.textContent = popState.error;
+      card.appendChild(box);
+      return;
+    }
+    var rows = Array.isArray(popState.rows) ? popState.rows : [];
+    if (rows.length === 0) {
+      box.className = 'empty-box';
+      box.textContent = '아직 이 조건에서 3명 이상이 저장한 작품이 없어요. 기간이나 플랫폼을 넓혀 보세요.';
+      card.appendChild(box);
+      return;
+    }
+    var list = document.createElement('div');
+    list.className = 'rank-list rank-popular-list';
+    var maxUsers = Math.max.apply(null, rows.map(function (r) { return Number(r.users) || 0; }).concat([1]));
+    rows.forEach(function (r) {
+      var row = document.createElement('div');
+      row.className = 'rank-row rank-popular-row';
+      var medal = document.createElement('span');
+      medal.className = 'rank-medal';
+      medal.textContent = r.rank === 1 ? '🥇' : (r.rank === 2 ? '🥈' : (r.rank === 3 ? '🥉' : String(r.rank)));
+      var nameWrap = document.createElement('div');
+      nameWrap.className = 'rank-name-wrap rank-popular-name';
+      var nameEl = document.createElement('span');
+      nameEl.className = 'rank-name';
+      nameEl.textContent = String(r.show_title || '');
+      nameWrap.appendChild(nameEl);
+      var pl = platformLabel(String(r.platform || ''));
+      if (pl) {
+        var tag = document.createElement('span');
+        tag.className = 'rank-platform-tag is-' + String(r.platform);
+        tag.textContent = pl;
+        nameWrap.appendChild(tag);
+      }
+      var bar = document.createElement('div');
+      bar.className = 'rank-popular-bar';
+      var fill = document.createElement('span');
+      fill.style.width = Math.max(6, Math.round((Number(r.users) || 0) / maxUsers * 100)) + '%';
+      bar.appendChild(fill);
+      nameWrap.appendChild(bar);
+      var scoreEl = document.createElement('span');
+      scoreEl.className = 'rank-score rank-popular-score';
+      scoreEl.textContent = Number(r.users || 0).toLocaleString() + '명';
+      var sub = document.createElement('small');
+      sub.textContent = '저장 ' + Number(r.saves || 0).toLocaleString();
+      scoreEl.appendChild(sub);
+      row.appendChild(medal);
+      row.appendChild(nameWrap);
+      row.appendChild(scoreEl);
+      list.appendChild(row);
+    });
+    card.appendChild(list);
+  }
+
+  async function loadPopularShows(card, hostApi) {
+    if (!hostApi || typeof hostApi.fetchPopularShows !== 'function') return;
+    var mySeq = ++popState.seq;
+    popState.loading = true;
+    popState.error = '';
+    renderPopularShowsCard(card, hostApi);
+    try {
+      var res = await hostApi.fetchPopularShows({ platform: popState.platform, lang: popState.lang, days: popState.days, limit: 10 });
+      if (mySeq !== popState.seq) return;
+      if (res && res.ok) {
+        popState.rows = Array.isArray(res.rows) ? res.rows : [];
+      } else {
+        var msg = (res && res.error) || '인기 작품을 불러오지 못했습니다.';
+        if (/popular_shows|function|404|not found|platform/i.test(msg)) {
+          msg = '인기 작품 기능을 켜려면 Supabase SQL Editor에서 schema.sql을 다시 실행해 주세요.';
+        }
+        popState.error = msg;
+      }
+    } catch (err) {
+      if (mySeq !== popState.seq) return;
+      popState.error = (err && err.message) || '인기 작품 조회 중 오류가 발생했습니다.';
+    }
+    popState.loading = false;
+    renderPopularShowsCard(card, hostApi);
+  }
+
   function renderRankingInto(containerEl, hostApi) {
     if (!containerEl || !hostApi) return;
     clearEl(containerEl);
@@ -877,6 +1227,12 @@
     layout.appendChild(sideCard);
     layout.appendChild(boardHost);
     containerEl.appendChild(layout);
+
+    if (typeof hostApi.fetchPopularShows === 'function') {
+      var popCard = document.createElement('div');
+      containerEl.appendChild(popCard);
+      loadPopularShows(popCard, hostApi);
+    }
 
     loadBoardData(containerEl, hostApi, boardHost, false);
   }

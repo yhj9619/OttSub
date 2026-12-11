@@ -6,7 +6,7 @@ Netflix · Disney+ · YouTube · 쿠팡플레이에서 다국어 이중 자막, 
 - **사용 설명서**: https://yhj9619.github.io/OttSub/manual.html
 - **자주 묻는 질문 (FAQ)**: https://yhj9619.github.io/OttSub/faq.html
 - **모바일 복습 웹앱**: https://yhj9619.github.io/OttSub/study.html
-- **소개 영상 (YouTube)**: https://www.youtube.com/watch?v=yLsFQ3pX3eM
+- **소개 영상 (YouTube)**: https://www.youtube.com/watch?v=r2s1hOZiae4
 - **개인정보처리방침**: https://yhj9619.github.io/OttSub/privacy.html
 - **서비스 약관**: https://yhj9619.github.io/OttSub/terms.html
 - **문의**: ottsubapp@gmail.com
