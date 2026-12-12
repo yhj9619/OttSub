@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>자주 묻는 질문 (FAQ) — OttSub</title>
-  <meta name="description" content="OttSub 자주 묻는 질문(FAQ): 설치, 자막·싱크·단축키, 중국어·일본어 내장 사전, Gemini API 무료 한도 및 429 해제 시간, 분리 자막 창(PiP), 단어장·표현 노트·Anki 안내" />
+  <meta name="description" content="OttSub 자주 묻는 질문(FAQ): 설치, 자막·싱크·단축키, 중국어·영어·일본어 등 7개 언어 내장 사전, Gemini API 무료 한도 및 429 해제 시간, 분리 자막 창(PiP), 단어장·표현 노트·Anki 안내" />
   <link rel="icon" type="image/png" href="./assets/icon.png" />
   <style>
     :root {
@@ -676,7 +676,7 @@
           <details class="more">
             <summary>무료로 쓸 수 있는 기능</summary>
             <div class="more-body">
-              <p>이중 자막, 단어 호버 사전(Google 번역 + 중국어/일본어 내장 사전), 발음 듣기, 단축키, 배속 조절, 대본 사이드바, 분리 자막 창(PiP), 단어장·표현 노트·Anki 내보내기가 모두 무료입니다. Google/이메일 로그인(클라우드 동기화)과 개인 Gemini/DeepL API 키 연결은 필요할 때만 선택하면 됩니다.</p>
+              <p>이중 자막, 단어 호버 사전(Google 번역 + 7개 언어 내장 사전), 발음 듣기, 단축키, 배속 조절, 대본 사이드바, 분리 자막 창(PiP), 단어장·표현 노트·Anki 내보내기가 모두 무료입니다. Google/이메일 로그인(클라우드 동기화)과 개인 Gemini/DeepL API 키 연결은 필요할 때만 선택하면 됩니다.</p>
             </div>
           </details>
         </div>
@@ -827,7 +827,7 @@
     <div class="faq-group" data-group="dict-ai">
       <h2 class="faq-group-title">사전 · 번역 · AI <span class="faq-group-tag">Dictionary &amp; Gemini</span></h2>
 
-      <details class="faq-item" id="q-need-gemini" data-cat="dict-ai" data-keywords="Google Gemini 차이 API 키 꼭 필요 중국어 일본어 내장 사전">
+      <details class="faq-item" id="q-need-gemini" data-cat="dict-ai" data-keywords="Google Gemini 차이 API 키 꼭 필요 중국어 일본어 영어 스페인어 포르투갈어 아랍어 인도네시아어 말레이어 내장 사전">
         <summary>Gemini API 키가 없으면 단어 뜻 품질이 떨어지나요?</summary>
         <div class="faq-ans">
           <p class="short">아니요. 키가 없어도 단어 뜻은 충분히 정확합니다. Gemini 키는 <strong>문장 해설 같은 AI 기능</strong>이 필요할 때만 연결하면 됩니다.</p>
@@ -835,6 +835,7 @@
             <summary>키 없이도 정확한 이유 · AI 기능 목록</summary>
             <div class="more-body">
               <p>중국어와 일본어는 Google 번역의 어색한 직역을 피하기 위해 <strong>내장 사전(중국어 약 3.3만 · 일본어 약 2.5만 단어)</strong>과 <strong>조사·허사 문법 사전</strong>을 확장 프로그램 안에 넣어 두었습니다. 그래서 인터넷 지연 없이 바로 뜻이 나옵니다.</p>
+              <p>영어·스페인어·포르투갈어·아랍어·인도네시아어/말레이어도 영화·드라마 자막에 자주 나오는 단어(언어마다 약 2.3만~2.7만 개)를 <strong>내장 사전</strong>으로 넣어 두었습니다. <code>estava</code>처럼 활용된 형태는 <code>원형 estar</code>를 함께 보여 줍니다. 사전에 없는 단어는 Google 번역으로 보여 줍니다.</p>
               <p>Gemini 키를 연결하면 <code>✨ 문장 해설</code>(의역·직역·문법·말투), <code>🎯 유의어·예문</code>, 단어장 <code>AI 뜻 보강</code>, <code>AI 복습 퀴즈</code>를 추가로 쓸 수 있습니다.</p>
             </div>
           </details>
