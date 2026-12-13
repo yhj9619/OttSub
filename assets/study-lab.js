@@ -3743,17 +3743,8 @@
   var RAIN_LIVES = 3;
   var RAIN_START_MS = 7500;
   var RAIN_MIN_MS = 2600;
-  var LS_RAIN_SCALE = 'ottsub_rain_scale_v1'; // 단어 비 글씨 배율 (기기별, 0.8 ~ 1.8)
   var LS_RAIN_HIDE_PINYIN = 'ottsub_rain_hide_pinyin'; // 단어 비 보기에서 병음 가리기 (기기별)
-  var RAIN_SCALE_MIN = 0.8;
-  var RAIN_SCALE_MAX = 1.8;
   var rainCleanup = null;
-
-  function loadRainScale() {
-    var v = Number(loadJson(LS_RAIN_SCALE, 1));
-    if (!isFinite(v)) v = 1;
-    return Math.max(RAIN_SCALE_MIN, Math.min(RAIN_SCALE_MAX, Math.round(v * 10) / 10));
-  }
 
   function stopRain() {
     if (!rainCleanup) return;
@@ -3824,35 +3815,9 @@
       (canUseKeyboard ? ' 키보드 1~4로도 고를 수 있어요.' : '') + ' 틀리거나 놓치면 💧 하나가 줄어요.';
     card.appendChild(hint);
 
-    // 글씨 크기 (시작 전·게임 중 모두 바꿀 수 있고 기기에 기억됨)
-    var rainScale = loadRainScale();
+    // 글씨 크기는 퀴즈 공용 글씨 크기(Pages --quiz-scale · PC --vocab-scale)를 따른다 — CSS에서 --rain-scale로 연결
     var tools = document.createElement('div');
     tools.className = 'rain-tools';
-    var toolsLbl = document.createElement('span');
-    toolsLbl.textContent = '글씨 크기';
-    var decBtn = document.createElement('button');
-    decBtn.type = 'button';
-    decBtn.className = 'btn btn-sm';
-    decBtn.textContent = '가-';
-    decBtn.title = '글씨 작게';
-    var scaleVal = document.createElement('span');
-    scaleVal.className = 'rain-tools-val';
-    var incBtn = document.createElement('button');
-    incBtn.type = 'button';
-    incBtn.className = 'btn btn-sm';
-    incBtn.textContent = '가+';
-    incBtn.title = '글씨 크게';
-    function applyRainScale(next, save) {
-      rainScale = Math.max(RAIN_SCALE_MIN, Math.min(RAIN_SCALE_MAX, Math.round(next * 10) / 10));
-      card.style.setProperty('--rain-scale', String(rainScale));
-      scaleVal.textContent = Math.round(rainScale * 100) + '%';
-      decBtn.disabled = rainScale <= RAIN_SCALE_MIN;
-      incBtn.disabled = rainScale >= RAIN_SCALE_MAX;
-      if (save) saveJson(LS_RAIN_SCALE, rainScale);
-    }
-    // 누른 뒤 포커스를 풀어 Space(시작)·숫자 키가 버튼에 먹히지 않게
-    decBtn.addEventListener('click', function () { applyRainScale(rainScale - 0.1, true); decBtn.blur(); });
-    incBtn.addEventListener('click', function () { applyRainScale(rainScale + 0.1, true); incBtn.blur(); });
     // 병음 가리기 (보기에 병음이 있는 항목이 있을 때만, 기기에 기억)
     var hasPinyin = pool.some(function (x) { return x.pinyin && String(x.pinyin).trim() !== mainOf(x).trim(); });
     if (hasPinyin) {
@@ -3874,12 +3839,7 @@
       applyHidePy();
       tools.appendChild(pyBtn);
     }
-    tools.appendChild(toolsLbl);
-    tools.appendChild(decBtn);
-    tools.appendChild(scaleVal);
-    tools.appendChild(incBtn);
-    card.appendChild(tools);
-    applyRainScale(rainScale, false);
+    if (tools.firstChild) card.appendChild(tools);
 
     var field = document.createElement('div');
     field.className = 'rain-field';

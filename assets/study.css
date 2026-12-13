@@ -2489,8 +2489,8 @@ html[data-theme="dark"] #tab-cards .empty-box {
   font-weight: 700;
   color: var(--muted, #64748b);
 }
-.rain-tools .btn { min-width: 38px; padding: 4px 8px; font-weight: 800; }
-.rain-tools-val { min-width: 42px; text-align: center; color: var(--text, #0f172a); }
+/* 단어 비 글씨 크기 = 퀴즈 공용 글씨 크기 (따로 두던 가-/가+ 버튼은 v1.3.0에서 뺌) */
+#quiz-stage .rain-card { --rain-scale: var(--quiz-scale, 1); }
 
 /* 랭킹 공개 옆 ? 설명 버튼 */
 .rank-opt-row .stats-help-btn { margin-left: -4px; margin-right: auto; }
