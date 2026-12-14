@@ -658,6 +658,7 @@
     showBadge: true,
     dictLink: true,
     collapseDict: true,
+    hideDict: false,
     autoTts: false,
     updatedAt: 0
   };
@@ -1523,7 +1524,7 @@
       }
 
       // Dictionary definitions
-      if (!isSent && Array.isArray(item.english) && item.english.length > 0) {
+      if (!isSent && !state.prefs.hideDict && Array.isArray(item.english) && item.english.length > 0) {
         var dictItems = item.english.join('; ').split(/\s*;\s*/).map(function (s) { return s.trim(); }).filter(Boolean);
         if (dictItems.length) {
           var shouldCollapse = Boolean(state.prefs.collapseDict) && dictItems.length > 2 && !state.dictExpanded;

@@ -31,6 +31,7 @@
       showBadge: true,
       dictLink: true,
       collapseDict: true,
+      hideDict: false,
       autoTts: false,
       updatedAt: 0
     };
@@ -554,6 +555,7 @@
       document.getElementById('opt-show-badge').checked = Boolean(state.prefs.showBadge);
       document.getElementById('opt-dict-link').checked = Boolean(state.prefs.dictLink);
       document.getElementById('opt-collapse-dict').checked = Boolean(state.prefs.collapseDict);
+      document.getElementById('opt-hide-dict').checked = Boolean(state.prefs.hideDict);
       var nb = document.getElementById('preview-night-btn');
       nb.textContent = state.prefs.night ? '☀️ 라이트' : '🌙 다크';
       nb.classList.toggle('is-active', Boolean(state.prefs.night));
@@ -782,6 +784,7 @@
     bindPref('opt-show-badge', 'showBadge', Boolean);
     bindPref('opt-dict-link', 'dictLink', Boolean);
     bindPref('opt-collapse-dict', 'collapseDict', Boolean);
+    bindPref('opt-hide-dict', 'hideDict', Boolean);
 
     document.getElementById('preview-flip-btn').addEventListener('click', function () {
       state.previewBack = !state.previewBack;

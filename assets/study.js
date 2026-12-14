@@ -869,6 +869,7 @@
       { key: 'word', col: 'word', label: '단어 (원문)', required: true, max: 200 },
       { key: 'pinyin', col: 'pinyin', label: '발음 · 병음', max: 300 },
       { key: 'korean', col: 'korean', label: '한국어 뜻', max: 2000, multiline: true },
+      { key: 'english', col: 'english', label: '사전 뜻 (한 줄에 하나)', max: 4000, multiline: true, list: true, placeholder: '비워 두면 사전 뜻을 지웁니다' },
       { key: 'sentenceZh', col: 'sentence_zh', label: '예문 (원문)', max: 2000, multiline: true },
       { key: 'sentenceKo', col: 'sentence_ko', label: '예문 (번역)', max: 2000, multiline: true },
       { key: 'showTitle', col: 'show_title', label: '작품명', max: 200 },
@@ -885,6 +886,15 @@
       { key: 'note', col: 'note', label: '메모', max: 2000, multiline: true }
     ]
   };
+
+  // 사전 뜻(english 배열) ↔ 편집 칸: 한 줄에 뜻 하나
+  function formatEditList(arr) {
+    if (Array.isArray(arr)) return arr.filter(function (x) { return typeof x === 'string' && x.trim(); }).join('\n');
+    return typeof arr === 'string' ? arr.trim() : '';
+  }
+  function parseEditList(raw) {
+    return String(raw || '').split(/\r?\n/).map(function (x) { return x.trim().slice(0, 300); }).filter(Boolean).slice(0, 12);
+  }
 
   // rowId로 먼저, 못 찾으면 client_id로 다시 PATCH
   async function patchItemRow(kind, item, body) {
@@ -932,8 +942,8 @@
     var changed = false;
     fields.forEach(function (f) {
       prev[f.key] = Array.isArray(item[f.key]) ? item[f.key].slice() : item[f.key];
-      var a = f.key === 'tags' ? formatTags(item.tags) : String(item[f.key] || '');
-      var b = f.key === 'tags' ? formatTags(next.tags) : String(next[f.key] || '');
+      var a = f.key === 'tags' ? formatTags(item.tags) : f.list ? JSON.stringify(parseEditList(formatEditList(item[f.key]))) : String(item[f.key] || '');
+      var b = f.key === 'tags' ? formatTags(next.tags) : f.list ? JSON.stringify(next[f.key]) : String(next[f.key] || '');
       if (a !== b) {
         changed = true;
         body[f.col] = f.key === 'tags' ? next.tags : next[f.key];
@@ -1189,7 +1199,7 @@
         return;
       }
       var current = {};
-      fields.forEach(function (f) { if (f.key !== 'tags' && f.key !== 'note') current[f.key] = String(inputs[f.key].value || '').trim(); });
+      fields.forEach(function (f) { if (f.key !== 'tags' && f.key !== 'note' && !f.list) current[f.key] = String(inputs[f.key].value || '').trim(); });
       var promptFields = {};
       (kind === 'sentences' ? ['sentence', 'pinyin', 'translation'] : ['word', 'pinyin', 'korean', 'sentenceZh', 'sentenceKo'])
         .forEach(function (k) { promptFields[k] = String(current[k] || '').slice(0, 600); });
@@ -1236,9 +1246,9 @@
       var inp = document.createElement(f.multiline ? 'textarea' : 'input');
       inp.className = 'input';
       if (!f.multiline) inp.type = 'text';
-      else inp.rows = f.key === 'note' || f.key === 'sentence' ? 3 : 2;
+      else inp.rows = f.key === 'note' || f.key === 'sentence' || f.list ? 3 : 2;
       inp.maxLength = f.max;
-      inp.value = f.key === 'tags' ? formatTags(item.tags) : String(item[f.key] || '');
+      inp.value = f.key === 'tags' ? formatTags(item.tags) : f.list ? formatEditList(item[f.key]) : String(item[f.key] || '');
       if (f.placeholder) inp.placeholder = f.placeholder;
       wrap.appendChild(cap);
       wrap.appendChild(inp);
@@ -1268,7 +1278,7 @@
       var next = {};
       fields.forEach(function (f) {
         var v = inputs[f.key].value;
-        next[f.key] = f.key === 'tags' ? parseTags(v) : String(v || '').trim();
+        next[f.key] = f.key === 'tags' ? parseTags(v) : f.list ? parseEditList(v) : String(v || '').trim();
       });
       var mainKey = fields[0].key;
       if (!next[mainKey]) {
