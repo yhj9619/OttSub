@@ -419,7 +419,7 @@
       b.addEventListener('click', function () {
         if (rankState.period === p.key) return;
         rankState.period = p.key;
-        renderRankingInto(parent, hostApi);
+        refreshBoard(parent, hostApi);
       });
       pSeg.appendChild(b);
     });
@@ -469,14 +469,14 @@
             return;
           }
           rankState[grp.stateKey] = lf.key;
-          renderRankingInto(parent, hostApi);
+          refreshBoard(parent, hostApi);
         });
         row.appendChild(b);
       });
       toggle.addEventListener('click', function () {
         var open = row.classList.contains('is-hidden');
-        Array.prototype.slice.call(card.querySelectorAll('.rank-pick-list')).forEach(function (r) { r.classList.add('is-hidden'); });
-        Array.prototype.slice.call(card.querySelectorAll('.rank-pick-btn')).forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
+        Array.prototype.slice.call(filterSec.querySelectorAll('.rank-pick-list')).forEach(function (r) { r.classList.add('is-hidden'); });
+        Array.prototype.slice.call(filterSec.querySelectorAll('.rank-pick-btn')).forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
         if (open) {
           row.classList.remove('is-hidden');
           toggle.setAttribute('aria-expanded', 'true');
@@ -812,7 +812,8 @@
     title.style.marginBottom = '0';
     var catObj = CATEGORY_FILTERS.filter(function (c) { return c.key === rankState.category; })[0] || CATEGORY_FILTERS[0];
     var periodTxt = rankState.period === 'weekly' ? '이번 주' : '오늘';
-    title.textContent = '🏆 ' + periodTxt + ' ' + catObj.label + ' TOP 20';
+    var catName = catObj.label.replace(/^\S+\s+/, '');
+    title.textContent = '🏆 ' + periodTxt + ' ' + catName + ' TOP 20';
 
     var btnGroup = document.createElement('div');
     btnGroup.className = 'btn-row';
@@ -832,7 +833,7 @@
         var unit = getCategoryUnit(rankState.category);
         var rankLabel = myRow
           ? ((myRow.rank === 1 ? '🥇 ' : myRow.rank === 2 ? '🥈 ' : myRow.rank === 3 ? '🥉 ' : '') +
-             periodTxt + ' ' + catObj.label + ' ' + myRow.rank + '위 (' + Number(myRow.score || 0).toLocaleString() + unit + ')')
+             periodTxt + ' ' + catName + ' ' + myRow.rank + '위 (' + Number(myRow.score || 0).toLocaleString() + unit + ')')
           : '';
         var lvLabel = (global.OttSubLab && typeof global.OttSubLab.computeWaveLevel === 'function' && hostApi && typeof hostApi.getStatsData === 'function')
           ? global.OttSubLab.computeWaveLevel(hostApi.getStatsData()).label
@@ -869,6 +870,18 @@
 
     btnGroup.appendChild(shareBtn);
     btnGroup.appendChild(refBtn);
+    if (hostApi.splitLayout === true) {
+      var myBtn = document.createElement('button');
+      myBtn.type = 'button';
+      myBtn.className = 'btn btn-sm rank-my-btn';
+      myBtn.textContent = '⚙️ 내 설정';
+      myBtn.title = '닉네임 · 캐릭터 · 랭킹 공개';
+      myBtn.addEventListener('click', function () {
+        var modal = containerEl.querySelector('.rank-profile-modal');
+        if (modal) modal.classList.remove('is-hidden');
+      });
+      btnGroup.appendChild(myBtn);
+    }
     head.appendChild(title);
     head.appendChild(btnGroup);
     boardHost.appendChild(head);
@@ -974,10 +987,7 @@
           }
           var sideCard = containerEl.querySelector('.rank-side-card');
           if (sideCard && sideCard.parentNode) {
-            var newSide = renderProfileAndFiltersCard(containerEl, hostApi, function (f) {
-              loadBoardData(containerEl, hostApi, boardHost, f);
-            });
-            sideCard.parentNode.replaceChild(newSide, sideCard);
+            sideCard.parentNode.replaceChild(mountSideCard(containerEl, hostApi, boardHost), sideCard);
           }
         }
         if (typeof hostApi.getStatsData === 'function' && typeof hostApi.syncTodayStats === 'function') {
@@ -1100,7 +1110,9 @@
 
     var hint = document.createElement('div');
     hint.className = 'lab-hint';
-    hint.textContent = 'OttSub 사용자들이 단어·표현을 많이 저장한 작품이에요. 3명 이상이 저장한 작품만 보이고, 누가 저장했는지는 보이지 않아요.';
+    hint.textContent = hostApi.splitLayout === true
+      ? '3명 이상이 저장한 작품만 보여요 (누가 저장했는지는 비공개)'
+      : 'OttSub 사용자들이 단어·표현을 많이 저장한 작품이에요. 3명 이상이 저장한 작품만 보이고, 누가 저장했는지는 보이지 않아요.';
     card.appendChild(hint);
 
     var pRow = document.createElement('div');
@@ -1254,6 +1266,59 @@
     return bar;
   }
 
+  // 프로필 · 필터 카드. splitLayout(PC 단어장)에서는 필터를 랭킹 목록 위로 옮기고 카드는 '내 설정' 창에 둠
+  function mountSideCard(containerEl, hostApi, boardHost) {
+    var card = renderProfileAndFiltersCard(containerEl, hostApi, function (forceSync) {
+      loadBoardData(containerEl, hostApi, boardHost, forceSync);
+    });
+    if (hostApi.splitLayout === true) {
+      var slot = containerEl.querySelector('.rank-filter-slot');
+      var filters = card.querySelector('.rank-sec-filters');
+      if (slot && filters) {
+        clearEl(slot);
+        slot.appendChild(filters);
+      }
+    }
+    return card;
+  }
+
+  // 기간 · 언어 · 종목을 바꾸면 필터와 사용자 랭킹만 다시 그림 (많이 보는 작품은 그대로 둠)
+  function refreshBoard(containerEl, hostApi) {
+    var boardHost = containerEl.querySelector('.rank-board-card');
+    var sideCard = containerEl.querySelector('.rank-side-card');
+    if (!boardHost || !sideCard) {
+      renderRankingInto(containerEl, hostApi);
+      return;
+    }
+    // 불러오는 동안 높이가 줄었다 늘지 않게 지금 높이를 잠깐 유지
+    if (hostApi.splitLayout === true) boardHost.style.minHeight = boardHost.offsetHeight + 'px';
+    sideCard.parentNode.replaceChild(mountSideCard(containerEl, hostApi, boardHost), sideCard);
+    loadBoardData(containerEl, hostApi, boardHost, false).then(function () {
+      boardHost.style.minHeight = '';
+    });
+  }
+
+  function buildProfileModal() {
+    var modal = document.createElement('div');
+    modal.className = 'rank-profile-modal is-hidden';
+    var dialog = document.createElement('div');
+    dialog.className = 'rank-profile-dialog';
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-label', '내 랭킹 설정');
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'btn btn-sm rank-profile-close';
+    close.textContent = '닫기 ✕';
+    var hide = function () { modal.classList.add('is-hidden'); };
+    close.addEventListener('click', hide);
+    modal.addEventListener('click', function (e) { if (e.target === modal) hide(); });
+    modal.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+    dialog.appendChild(close);
+    modal.appendChild(dialog);
+    return { root: modal, body: dialog };
+  }
+
   function renderRankingInto(containerEl, hostApi) {
     if (!containerEl || !hostApi) return;
     clearEl(containerEl);
@@ -1263,19 +1328,30 @@
     containerEl.appendChild(buildRankTabs(containerEl));
 
     var boardHost = document.createElement('div');
-    var sideCard = renderProfileAndFiltersCard(containerEl, hostApi, function (forceSync) {
-      loadBoardData(containerEl, hostApi, boardHost, forceSync);
-    });
+    var popCard = typeof hostApi.fetchPopularShows === 'function' ? document.createElement('div') : null;
 
-    layout.appendChild(sideCard);
-    layout.appendChild(boardHost);
-    containerEl.appendChild(layout);
-
-    if (typeof hostApi.fetchPopularShows === 'function') {
-      var popCard = document.createElement('div');
-      containerEl.appendChild(popCard);
-      loadPopularShows(popCard, hostApi);
+    if (hostApi.splitLayout === true) {
+      // 왼쪽 사용자 랭킹(필터 + 목록) · 오른쪽 많이 보는 작품 · 프로필은 창
+      layout.className = 'rank-layout is-split' + (popCard ? '' : ' is-single');
+      var main = document.createElement('div');
+      main.className = 'rank-main';
+      var slot = document.createElement('div');
+      slot.className = 'rank-filter-slot';
+      main.appendChild(slot);
+      main.appendChild(boardHost);
+      layout.appendChild(main);
+      if (popCard) layout.appendChild(popCard);
+      containerEl.appendChild(layout);
+      var modal = buildProfileModal();
+      containerEl.appendChild(modal.root);
+      modal.body.appendChild(mountSideCard(containerEl, hostApi, boardHost));
+    } else {
+      layout.appendChild(mountSideCard(containerEl, hostApi, boardHost));
+      layout.appendChild(boardHost);
+      containerEl.appendChild(layout);
+      if (popCard) containerEl.appendChild(popCard);
     }
+    if (popCard) loadPopularShows(popCard, hostApi);
 
     loadBoardData(containerEl, hostApi, boardHost, false);
   }

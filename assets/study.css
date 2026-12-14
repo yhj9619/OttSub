@@ -3465,3 +3465,11 @@ body.quiz-playing .study-sub-seg { display: none; }
   .study-sub-seg { margin-bottom: 6px; padding: 3px; }
   .study-sub-btn { padding: 5px 4px; font-size: 13px; }
 }
+
+/* PC(모바일 화면이 아닐 때): 모든 탭의 내용이 같은 폭. 통계 · 랭킹은 바깥 상자를 없애 안쪽 카드가 그 폭을 씀 */
+html { scrollbar-gutter: stable; }
+@media (min-width: 681px) and (pointer: fine), (min-width: 681px) and (min-height: 501px) {
+  .study-sub-seg, #tab-quiz { max-width: none; }
+  #tab-stats.study-panel, #tab-ranking.study-panel { border: 0; background: transparent; padding: 0; }
+  #tab-stats > .lab-card, #tab-stats > * { max-width: none; width: 100%; margin-left: 0; margin-right: 0; }
+}
