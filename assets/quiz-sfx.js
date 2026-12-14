@@ -107,7 +107,7 @@
   var PREF_DEFAULTS = {
     dictationAutoPlay: true,   // 듣고 고르기(옛 받아쓰기): 문제 나올 때 원어 자동 재생 (Pages)
     speakAutoPlay: true,       // 말하기: 문제 나올 때 원어 자동 재생
-    scrambleReadAnswer: true,  // 문장 순서: 정답 맞히면 문장 읽어주기
+    scrambleReadAnswer: true,  // 문장 순서: 정답 확인하면 문장 읽어주기 (오답 포함)
     mcReadAnswer: true         // 4지선다: 답을 고르면 넘어가기 전에 원어 읽어주기 (Pages)
   };
 

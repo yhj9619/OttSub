@@ -95,6 +95,7 @@
     period: 'daily',
     lang: 'all',
     category: 'total',
+    view: 'board',
     profile: loadCachedProfile(),
     profileLoaded: false,
     pickerOpen: false,
@@ -258,15 +259,24 @@
 
     var title = document.createElement('div');
     title.className = 'lab-section-title';
-    title.textContent = '👤 내 프로필 · 필터';
-    card.appendChild(title);
+    title.textContent = '👤 내 프로필';
+    var titleExtra = document.createElement('span');
+    titleExtra.className = 'rank-title-extra';
+    titleExtra.textContent = ' · 필터';
+    title.appendChild(titleExtra);
+    // 모바일에서는 프로필(설정 탭)과 필터(사용자 랭킹 탭)를 따로 보여 줌
+    var profileSec = document.createElement('div');
+    profileSec.className = 'rank-sec-profile';
+    var filterSec = document.createElement('div');
+    filterSec.className = 'rank-sec-filters';
+    profileSec.appendChild(title);
 
     if (!hostApi.isSignedIn || !hostApi.isSignedIn()) {
       var authBox = document.createElement('div');
       authBox.className = 'empty-box';
       authBox.style.marginBottom = '12px';
       authBox.textContent = '클라우드 계정으로 로그인하면 내 닉네임과 캐릭터를 설정하고 실시간 랭킹에 참여할 수 있습니다.';
-      card.appendChild(authBox);
+      profileSec.appendChild(authBox);
     } else {
       var profRow = document.createElement('div');
       profRow.className = 'rank-profile-row';
@@ -292,7 +302,7 @@
       profRow.appendChild(avBtn);
       profRow.appendChild(nickInp);
       profRow.appendChild(saveBtn);
-      card.appendChild(profRow);
+      profileSec.appendChild(profRow);
 
       var pickerGrid = document.createElement('div');
       pickerGrid.className = 'rank-avatar-grid' + (rankState.pickerOpen ? '' : ' is-hidden');
@@ -317,7 +327,7 @@
         rankState.pickerOpen = !rankState.pickerOpen;
         pickerGrid.classList.toggle('is-hidden', !rankState.pickerOpen);
       });
-      card.appendChild(pickerGrid);
+      profileSec.appendChild(pickerGrid);
 
       var optRow = document.createElement('div');
       optRow.className = 'rank-opt-row';
@@ -343,7 +353,7 @@
       optRow.appendChild(visLabel);
       optRow.appendChild(visHelpBtn);
       optRow.appendChild(msgSpan);
-      card.appendChild(optRow);
+      profileSec.appendChild(optRow);
 
       var visHint = document.createElement('div');
       visHint.className = 'stats-hm-help is-hidden';
@@ -352,7 +362,7 @@
       visHintText.style.marginBottom = '0';
       visHintText.textContent = VIS_HELP;
       visHint.appendChild(visHintText);
-      card.appendChild(visHint);
+      profileSec.appendChild(visHint);
       visHelpBtn.addEventListener('click', function () {
         var open = visHint.classList.toggle('is-hidden') === false;
         visHelpBtn.classList.toggle('is-open', open);
@@ -394,7 +404,7 @@
     var pLbl = document.createElement('div');
     pLbl.className = 'stats-sub-title';
     pLbl.textContent = '기간';
-    card.appendChild(pLbl);
+    filterSec.appendChild(pLbl);
 
     var pSeg = document.createElement('div');
     pSeg.className = 'rank-period-seg';
@@ -413,12 +423,12 @@
       });
       pSeg.appendChild(b);
     });
-    card.appendChild(pSeg);
+    filterSec.appendChild(pSeg);
 
     // 학습 언어 · 랭킹 종목: 평소엔 지금 고른 값 하나만, 누르면 선택지가 펼쳐짐 (기본 전체 · 토탈)
     var pickRow = document.createElement('div');
     pickRow.className = 'rank-pick-row';
-    card.appendChild(pickRow);
+    filterSec.appendChild(pickRow);
     [
       { title: '학습 언어', list: LANG_FILTERS, stateKey: 'lang' },
       { title: '랭킹 종목', list: CATEGORY_FILTERS, stateKey: 'category' }
@@ -472,8 +482,10 @@
           toggle.setAttribute('aria-expanded', 'true');
         }
       });
-      card.appendChild(row);
+      filterSec.appendChild(row);
     });
+    card.appendChild(profileSec);
+    card.appendChild(filterSec);
     return card;
   }
 
@@ -867,7 +879,7 @@
       String(rankState.profile.nickname || '').trim());
     subHint.textContent = isPublic
       ? '단어 저장·퀴즈·카드 복습을 할 때마다 오늘 기록이 자동 반영됩니다. (이메일·단어 내용은 비공개)'
-      : '🔒 현재 비공개 상태라 내 기록은 다른 사용자에게 보이지 않습니다. 닉네임을 저장하고 공개를 체크하면 랭킹에 참여할 수 있어요.';
+      : '🔒 비공개 중 — 닉네임 저장 후 공개를 체크하면 참여돼요.';
     boardHost.appendChild(subHint);
 
     if (rankState.loading) {
@@ -1009,7 +1021,6 @@
     { key: 'all', label: '전체' },
     { key: 'netflix', label: '넷플릭스' },
     { key: 'disneyplus', label: '디즈니+' },
-    { key: 'youtube', label: '유튜브' },
     { key: 'coupangplay', label: '쿠팡플레이' }
   ];
   var POPULAR_PERIODS = [
@@ -1193,10 +1204,12 @@
     popState.error = '';
     renderPopularShowsCard(card, hostApi);
     try {
-      var res = await hostApi.fetchPopularShows({ platform: popState.platform, lang: popState.lang, days: popState.days, limit: 10 });
+      var res = await hostApi.fetchPopularShows({ platform: popState.platform, lang: popState.lang, days: popState.days, limit: 30 });
       if (mySeq !== popState.seq) return;
       if (res && res.ok) {
-        popState.rows = Array.isArray(res.rows) ? res.rows : [];
+        // 유튜브 영상 제목은 '작품' 랭킹에서 제외하고 순위를 다시 매김
+        popState.rows = (Array.isArray(res.rows) ? res.rows : []).filter(function (r) { return r && r.platform !== 'youtube'; }).slice(0, 10)
+          .map(function (r, i) { return Object.assign({}, r, { rank: i + 1 }); });
       } else {
         var msg = (res && res.error) || '인기 작품을 불러오지 못했습니다.';
         if (/popular_shows|function|404|not found|platform/i.test(msg)) {
@@ -1212,12 +1225,42 @@
     renderPopularShowsCard(card, hostApi);
   }
 
+  // 모바일(CSS)에서만 보이는 탭: 사용자 랭킹 · 인기 작품 · 설정. 넓은 화면은 세 묶음을 모두 표시
+  var RANK_VIEWS = [['board', '🏆 사용자 랭킹'], ['shows', '🔥 인기 작품'], ['settings', '⚙️ 내 설정']];
+
+  function buildRankTabs(containerEl) {
+    var bar = document.createElement('div');
+    bar.className = 'rank-tabs';
+    bar.setAttribute('role', 'tablist');
+    var sync = function () {
+      containerEl.setAttribute('data-rank-view', rankState.view);
+      Array.prototype.slice.call(bar.children).forEach(function (b) {
+        var on = b.getAttribute('data-view') === rankState.view;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    };
+    RANK_VIEWS.forEach(function (v) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rank-tab';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('data-view', v[0]);
+      b.textContent = v[1];
+      b.addEventListener('click', function () { rankState.view = v[0]; sync(); });
+      bar.appendChild(b);
+    });
+    sync();
+    return bar;
+  }
+
   function renderRankingInto(containerEl, hostApi) {
     if (!containerEl || !hostApi) return;
     clearEl(containerEl);
 
     var layout = document.createElement('div');
     layout.className = 'rank-layout';
+    containerEl.appendChild(buildRankTabs(containerEl));
 
     var boardHost = document.createElement('div');
     var sideCard = renderProfileAndFiltersCard(containerEl, hostApi, function (forceSync) {

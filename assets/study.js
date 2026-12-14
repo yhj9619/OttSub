@@ -14,7 +14,8 @@
   var LS_ACCOUNT_UID = 'ottsub_cards_uid';
   // 계정이 바뀌면 지우는 이 기기 전용 학습 데이터
   var ACCOUNT_SCOPED_KEYS = ['ottsub_cards_prefs', 'ottsub_cards_srs', 'ottsub_cards_daily', 'ottsub_web_srs', 'ottsub_web_cache', 'ottsub_lab_ai_report_v1', 'ottsub_lab_match_best_v1', 'ottsub_daily3_v1', 'ottsub_speed_best_v1', 'ottsub_quiz_score_v1', 'ottsub_quiz_score_dirty_v1', 'ottsub_quiz_score_uid', 'ottsub_wrong_items_v1', 'ottsub_card_days_v1', 'ottsub_badges_v1', 'ottsub_rain_best_v1'];
-  var VALID_TABS = ['vocab', 'sentences', 'cards', 'quiz', 'stats', 'ranking', 'lab'];
+  var VALID_TABS = ['vocab', 'sentences', 'cards', 'quiz', 'stats', 'ranking', 'lab', 'study'];
+  var LS_STUDY_SUB = 'ottsub_study_sub_v1'; // '공부' 탭에서 마지막에 본 쪽 (quiz · cards)
 
   function clearChildren(el) {
     if (!el) return;
@@ -109,6 +110,7 @@
     quizAnswered: 0,
     quizLoading: false,
     quizError: '',
+    quizScreen: 'setup', // 모바일 퀴즈 화면: setup(선택) · play(풀기)
     quizWeakOnly: false,
     quizLogged: false,
     quizTypes: [],       // 4지선다 문제별 유형: meaning(뜻 고르기) · cloze(대사 빈칸) · listen(듣고 고르기)
@@ -321,6 +323,14 @@
       : { thinkingBudget: 0 };
   }
 
+  // 한국 인터넷 비하 은어 목록 · 모든 Gemini 질문 앞에 붙이는 한국어 표현 규칙
+  // (확장 background.js KO_SLUR_RE/KO_OUTPUT_RULE · 사전 스크립트 SLUR_RE와 같은 내용 — 함께 고칠 것)
+  var KO_SLUR_RE = /이기야|된장녀|된장남|김치녀|김치남|한남충|틀딱|짱깨|쪽바리|급식충|맘충|홍어족/;
+  var KO_OUTPUT_RULE =
+    'Korean wording rule: never use Korean internet hate slang or derogatory memes (e.g. 이기야, 된장녀, 김치녀, 한남충, 틀딱, 짱깨). ' +
+    'Translate profanity or slang with ordinary Korean equivalents (mark a dictionary meaning with "(속어)" or "(욕설)"), ' +
+    'and translate calls or interjections with plain words such as "이봐" or "저기요".\n\n';
+
   var webGeminiSupportsThinking = true;
 
   async function callGeminiApi(prompt, jsonMode) {
@@ -340,7 +350,7 @@
       if (jsonMode) genCfg.responseMimeType = 'application/json';
       if (useThinkingOff) genCfg.thinkingConfig = buildThinkingOffConfig(modelName);
       return JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
+        contents: [{ parts: [{ text: KO_OUTPUT_RULE + prompt }] }],
         generationConfig: genCfg
       });
     };
@@ -1017,6 +1027,7 @@
       var value = String(s.value == null ? '' : s.value).trim().slice(0, 2000);
       if (allowed.indexOf(field) === -1 || seen[field] || !value) return;
       if (value === String(current[field] || '').trim()) return;
+      if (KO_SLUR_RE.test(value)) return;
       seen[field] = true;
       out.push({ field: field, value: value, reason: String(s.reason || '').trim().slice(0, 200) });
     });
@@ -1758,7 +1769,7 @@
     buildQuiz(Boolean(getLocalGeminiConfig().key));
   }
 
-  // 4지선다 문제 유형 칩 줄: 🔀 섞어서 · 📝 뜻 · 🎬 대사 빈칸 · 🎧 듣기 · ✨ AI 심화 (4지선다·AI일 때만 보임)
+  // 4지선다 문제 유형 칩 줄: 전체 유형 · 📝 뜻 · 🎬 대사 빈칸 · 🎧 듣기 · ✨ AI 심화 (4지선다·AI일 때만 보임)
   var LS_QUIZ_TYPE = 'ottsub_quiz_type_pref';
   var QUIZ_TYPE_PREFS = ['mix', 'meaning', 'cloze', 'listen'];
   var quizTypePref = 'mix';
@@ -1767,7 +1778,21 @@
     if (QUIZ_TYPE_PREFS.indexOf(savedType) !== -1) quizTypePref = savedType;
   } catch (_) {}
 
+  function syncScrambleTypeRow() {
+    var row = document.getElementById('scramble-type-row');
+    var lab = window.OttSubLab;
+    if (!row || !lab || typeof lab.getScrambleType !== 'function') return;
+    row.classList.toggle('is-hidden', state.quizMode !== 'scramble');
+    var cur = lab.getScrambleType();
+    Array.prototype.slice.call(row.querySelectorAll('.quiz-type-chip')).forEach(function (b) {
+      var on = b.getAttribute('data-stype') === cur;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
   function syncQuizTypeRow() {
+    syncScrambleTypeRow();
     var row = document.getElementById('quiz-type-row');
     if (!row) return;
     var show = state.quizMode === 'mc' || state.quizMode === 'ai';
@@ -1932,7 +1957,7 @@
     state.quizPreset = { tag: 'daily3', src: cur.kind, items: items };
     setQuizModeUi('mc');
     setQuizSourceUi(cur.kind);
-    switchTab('quiz');
+    switchTab('quiz', true);
   }
 
   function finishDaily3(items) {
@@ -2350,7 +2375,7 @@
           if (sIn) sIn.value = '';
           if (state.quizMode === 'ai' || state.quizMode === 'speak' || state.quizMode === 'scramble') setQuizModeUi('mc');
           setQuizSourceUi(s.leftVocab > 0 ? 'vocab' : 'sentences');
-          switchTab('quiz');
+          switchTab('quiz', true);
         });
         line.appendChild(go);
       } else {
@@ -2378,6 +2403,124 @@
     host.insertBefore(card, anchor);
   }
 
+  // ── 모바일 퀴즈: 선택 화면(setup) ↔ 전체 화면 플레이(play). PC 폭에서는 예전처럼 한 화면 ──
+  // 미디어 조건은 study.css의 '모바일 퀴즈 화면' 블록과 같아야 함
+  var quizMobileMq = window.matchMedia ? window.matchMedia('(max-width: 680px), (pointer: coarse) and (max-height: 500px)') : null;
+
+  function isQuizMobile() { return Boolean(quizMobileMq && quizMobileMq.matches); }
+
+  // 선택 화면이 화면 높이를 넘치면 한 단계씩 압축해 스크롤이 생기지 않게 함 (study.css의 .fit-1 ~ .fit-5)
+  var quizFitTimer = null;
+  function fitQuizSetup() {
+    clearTimeout(quizFitTimer);
+    quizFitTimer = setTimeout(function () {
+      var body = document.body;
+      body.classList.remove('fit-1', 'fit-2', 'fit-3', 'fit-4', 'fit-5');
+      if (!body.classList.contains('quiz-setup')) return;
+      for (var i = 1; i <= 5; i++) {
+        if (document.documentElement.scrollHeight <= window.innerHeight) return;
+        body.classList.add('fit-' + i);
+      }
+    }, 0);
+  }
+  window.addEventListener('resize', fitQuizSetup);
+  // 모바일 카드 탭: 랭킹과 같은 방식으로 남는 높이에 맞춤 (카드 영역이 늘고 줄며, 긴 내용은 카드 안에서 스크롤)
+  function fitCardsHeight() {
+    fitPaneHeight('tab-stats', 'stats', 'stats-on');
+    fitPaneHeight('tab-cards', 'cards', 'cards-on');
+  }
+
+  function fitPaneHeight(hostId, tabName, bodyClass) {
+    var host = document.getElementById(hostId);
+    if (!host) return;
+    var on = state.activeTab === tabName && isQuizMobile();
+    document.body.classList.toggle(bodyClass, on);
+    if (!on) return;
+    var nav = document.getElementById('bottom-nav');
+    var top = host.getBoundingClientRect().top + window.scrollY;
+    var h = Math.max(360, Math.floor(window.innerHeight - top - (nav ? nav.offsetHeight : 0) - 8)) + 'px';
+    if (host.style.getPropertyValue('--pane-h') !== h) host.style.setProperty('--pane-h', h);
+  }
+
+  // 모바일 랭킹: 머리글과 하단 메뉴 사이 높이에 맞춰 페이지 스크롤이 생기지 않게 함 (목록만 안에서 스크롤)
+  function fitRankingHeight() {
+    fitCardsHeight();
+    var host = document.getElementById('tab-ranking');
+    if (!host) return;
+    var on = state.activeTab === 'ranking' && isQuizMobile();
+    document.body.classList.toggle('ranking-on', on);
+    if (!on) return;
+    var nav = document.getElementById('bottom-nav');
+    var top = host.getBoundingClientRect().top + window.scrollY;
+    var h = Math.max(320, Math.floor(window.innerHeight - top - (nav ? nav.offsetHeight : 0) - 8)) + 'px';
+    if (host.style.getPropertyValue('--rank-h') !== h) host.style.setProperty('--rank-h', h);
+  }
+  window.addEventListener('resize', fitRankingHeight);
+
+  // F5 직후처럼 동기화 결과·앱 설치 안내·아이콘이 늦게 들어와 높이가 바뀌면, 카드를 누르기 전에 바로 다시 맞춤
+  // (맞춤은 body 클래스만 바꾸므로 main 안을 감시해도 되풀이되지 않음)
+  (function () {
+    var main = document.querySelector('main.wrap');
+    if (!main) return;
+    function refit() {
+      if (document.body.classList.contains('quiz-setup')) fitQuizSetup();
+      if (state.activeTab === 'ranking' || state.activeTab === 'cards' || state.activeTab === 'stats') fitRankingHeight();
+    }
+    if (window.MutationObserver) new MutationObserver(refit).observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    if (window.ResizeObserver) new ResizeObserver(refit).observe(main);
+    window.addEventListener('load', refit);
+  })();
+
+
+  function syncQuizScreen() {
+    var panel = document.getElementById('tab-quiz');
+    if (!panel) return;
+    var mobile = isQuizMobile() && state.activeTab === 'quiz';
+    var playing = mobile && state.quizScreen === 'play';
+    document.body.classList.toggle('quiz-playing', playing);
+    panel.classList.toggle('is-setup', mobile && !playing);
+    panel.classList.toggle('is-playing', playing);
+    var previewMode = state.quizMode;
+    Array.prototype.slice.call(panel.querySelectorAll('#quiz-preview .qp-item')).forEach(function (el) {
+      el.classList.toggle('is-hidden', el.getAttribute('data-mode') !== previewMode);
+    });
+    // 작품·상태 필터는 선택 화면에서 '퀴즈 범위' 안으로 옮겨 보여 주고, 벗어나면 제자리로
+    var filters = document.getElementById('list-controls');
+    var listPanel = document.getElementById('tab-list');
+    var modeSeg = document.getElementById('quiz-mode-seg');
+    if (filters && listPanel && modeSeg) {
+      if (mobile && !playing) {
+        if (filters.parentNode !== panel) panel.insertBefore(filters, modeSeg);
+      } else if (filters.parentNode === panel) {
+        listPanel.parentNode.insertBefore(filters, listPanel);
+      }
+    }
+    document.body.classList.toggle('quiz-setup', mobile && !playing);
+    fitQuizSetup();
+    var title = document.getElementById('quiz-play-title');
+    var active = document.querySelector('#quiz-mode-seg .quiz-mode-tab.is-active .qm-lbl');
+    if (title) title.textContent = state.quizSetTag === 'daily3' ? '오늘의 3개' : (state.quizMode === 'ai' ? '✨ AI 심화' : (active ? active.textContent : '퀴즈'));
+  }
+
+  // 휴대폰의 뒤로 가기(제스처)가 선택 화면으로 돌아오도록 기록을 하나 쌓음
+  function pushQuizPlayHistory() {
+    if (!isQuizMobile() || (history.state && history.state.ottsubQuizPlay)) return;
+    try { history.pushState({ ottsubQuizPlay: true }, '', window.location.href); } catch (_) {}
+  }
+
+  function enterQuizPlay() {
+    state.quizScreen = 'play';
+    pushQuizPlayHistory();
+    buildQuiz(state.quizMode === 'ai' && Boolean(getLocalGeminiConfig().key));
+    window.scrollTo(0, 0);
+  }
+
+  function exitQuizPlay() {
+    state.quizScreen = 'setup';
+    buildQuiz();
+    window.scrollTo(0, 0);
+  }
+
   async function buildQuiz(triggerAiGeneration) {
     stopSpeed();
     if (window.OttSubStt && typeof window.OttSubStt.stopActive === 'function') window.OttSubStt.stopActive();
@@ -2390,6 +2533,19 @@
     }
     var stage = document.getElementById('quiz-stage');
     state.quizLogged = false;
+    syncQuizScreen();
+    if (isQuizMobile() && state.quizScreen !== 'play') {
+      // 선택 화면에서는 문제를 만들거나 게임을 시작하지 않음
+      state.quizSetTag = '';
+      state.quizPreset = null;
+      state.quizQuestions = [];
+      state.quizLoading = false;
+      state.quizError = '';
+      if (scoreEl) scoreEl.textContent = '';
+      clearChildren(stage);
+      syncQuizTypeRow();
+      return;
+    }
     if (state.quizMode === 'speak') {
       if (scoreEl) scoreEl.classList.add('is-hidden');
       if (window.OttSubLab && typeof window.OttSubLab.renderSpeakQuizInto === 'function') {
@@ -2457,6 +2613,7 @@
     var preset = state.quizPreset;
     state.quizPreset = null;
     state.quizSetTag = preset ? preset.tag : '';
+    syncQuizScreen();
     if (preset && state.quizMode === 'mc') {
       state.quizIdx = 0;
       state.quizCorrect = 0;
@@ -2511,6 +2668,7 @@
       state.quizQuestions = [];
       if (!sample.length) {
         state.quizLoading = false;
+        if (state.quizMode !== 'ai' || (isQuizMobile() && state.quizScreen !== 'play')) return;
         renderQuiz();
         return;
       }
@@ -2600,6 +2758,7 @@
         state.quizQuestions = [];
       } finally {
         state.quizLoading = false;
+        if (state.quizMode !== 'ai' || (isQuizMobile() && state.quizScreen !== 'play')) return;
         renderQuiz();
       }
       return;
@@ -3194,12 +3353,33 @@
     }
   }
 
-  function switchTab(tab) {
+  function lastStudySub() {
+    try { return localStorage.getItem(LS_STUDY_SUB) === 'cards' ? 'cards' : 'quiz'; } catch (_) { return 'quiz'; }
+  }
+
+  function syncStudySubSeg(tab) {
+    var seg = document.getElementById('study-sub-seg');
+    if (!seg) return;
+    seg.classList.toggle('is-hidden', tab !== 'quiz' && tab !== 'cards');
+    Array.prototype.slice.call(seg.querySelectorAll('.study-sub-btn')).forEach(function (b) {
+      var on = b.getAttribute('data-sub') === tab;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+
+  function switchTab(tab, playQuiz) {
     if (tab === 'lab') tab = 'stats';
+    if (tab === 'study') tab = lastStudySub();
+    if (tab === 'quiz' || tab === 'cards') {
+      try { localStorage.setItem(LS_STUDY_SUB, tab); } catch (_) {}
+    }
     if (window.OttSubStt) window.OttSubStt.stopActive();
     if (window.OttSubLab && tab !== 'quiz') window.OttSubLab.stop();
     if (tab !== 'quiz') stopSpeed();
     state.activeTab = tab;
+    state.quizScreen = (tab === 'quiz' && playQuiz) ? 'play' : 'setup';
+    syncQuizScreen();
     // 주소창 #탭을 현재 탭과 맞춰 새로고침해도 같은 탭이 열리게 함 (replaceState는 hashchange를 일으키지 않음)
     if (state.session && (window.location.hash || '') !== '#' + tab) {
       try { history.replaceState(null, '', window.location.pathname + window.location.search + '#' + tab); } catch (_) {}
@@ -3210,8 +3390,9 @@
     });
     Array.prototype.slice.call(document.querySelectorAll('button.nav-tab[data-tab]')).forEach(function (b) {
       var bt = b.getAttribute('data-tab');
-      b.classList.toggle('is-active', bt === tab || (bt === 'vocab' && tab === 'sentences'));
+      b.classList.toggle('is-active', bt === tab || (bt === 'vocab' && tab === 'sentences') || (bt === 'study' && (tab === 'quiz' || tab === 'cards')));
     });
+    syncStudySubSeg(tab);
     var segWrap = document.getElementById('view-seg');
     var segVocab = document.getElementById('seg-vocab-btn');
     var segSent = document.getElementById('seg-sent-btn');
@@ -3240,7 +3421,9 @@
     document.getElementById('study-toggles').classList.toggle('is-hidden', tab !== 'vocab' && tab !== 'sentences');
 
     renderStatsAndFilters();
+    fitRankingHeight();
     if (tab === 'quiz') {
+      if (playQuiz) pushQuizPlayHistory();
       buildQuiz();
     } else if (tab === 'cards') {
       renderCardsTab();
@@ -3248,6 +3431,7 @@
       renderStatsTab();
     } else if (tab === 'ranking') {
       renderRankingTab();
+      window.scrollTo(0, 0);
     } else {
       renderListTab();
     }
@@ -3257,7 +3441,7 @@
     renderStatsAndFilters();
     if (state.activeTab === 'vocab' || state.activeTab === 'sentences') {
       renderListTab();
-    } else if (state.activeTab === 'quiz') {
+    } else if (state.activeTab === 'quiz' && !(isQuizMobile() && state.quizScreen !== 'play')) {
       var isExternalMode = state.quizMode === 'match' || state.quizMode === 'scramble' || state.quizMode === 'speak' || state.quizMode === 'speed' || state.quizMode === 'rain';
       // 오늘의 3단어 진행 중에는 동기화가 끝나도 세트를 새로 만들지 않음
       if (!keepStudyOrder && !isExternalMode && !state.quizSetTag) {
@@ -3590,6 +3774,14 @@
   });
   var quizTypeAiBtn = document.getElementById('quiz-type-ai');
   if (quizTypeAiBtn) quizTypeAiBtn.addEventListener('click', goAiQuiz);
+  Array.prototype.slice.call(document.querySelectorAll('#scramble-type-row .quiz-type-chip')).forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!window.OttSubLab || typeof window.OttSubLab.setScrambleType !== 'function') return;
+      window.OttSubLab.setScrambleType(b.getAttribute('data-stype'));
+      syncScrambleTypeRow();
+      buildQuiz(false);
+    });
+  });
   syncQuizTypeRow();
 
   QUIZ_MODE_BUTTONS.forEach(function (pair) {
@@ -3605,6 +3797,32 @@
     btn.addEventListener('click', function () {
       switchTab(btn.getAttribute('data-tab'));
     });
+  });
+
+  document.getElementById('quiz-start-btn').addEventListener('click', enterQuizPlay);
+  document.getElementById('quiz-back-btn').addEventListener('click', function () {
+    if (history.state && history.state.ottsubQuizPlay) history.back();
+    else exitQuizPlay();
+  });
+  window.addEventListener('popstate', function () {
+    if (state.activeTab === 'quiz' && state.quizScreen === 'play' && isQuizMobile()) exitQuizPlay();
+  });
+  if (quizMobileMq && quizMobileMq.addEventListener) {
+    // 화면 폭이 바뀌면(회전·창 크기) 배치만 다시 맞춤 — PC 폭으로 넓어지면 빈 무대를 채움
+    quizMobileMq.addEventListener('change', function () {
+      if (state.activeTab !== 'quiz') return;
+      var stageEl = document.getElementById('quiz-stage');
+      if (stageEl && stageEl.firstChild) {
+        if (isQuizMobile()) { state.quizScreen = 'play'; pushQuizPlayHistory(); }
+        syncQuizScreen();
+      } else {
+        buildQuiz();
+      }
+    });
+  }
+
+  Array.prototype.slice.call(document.querySelectorAll('#study-sub-seg .study-sub-btn')).forEach(function (btn) {
+    btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-sub')); });
   });
 
   var segVocabBtn = document.getElementById('seg-vocab-btn');

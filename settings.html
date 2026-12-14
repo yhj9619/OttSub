@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>OttSub 설정 — 카드 학습 · 디자인 · 소리 · AI 키</title>
-  <meta name="description" content="OttSub 카드 복습의 하루 신규·복습 한도, 학습 방향, 21종 테마와 OttSub 카드 서식을 설정하고 클라우드에 저장합니다." />
+  <meta name="description" content="OttSub 효과음·자동 발음과 AI API 키를 설정합니다. 카드 화면에서 들어오면 하루 학습량, 복습 방식, 카드 디자인을 설정합니다." />
   <meta name="theme-color" content="#2563eb" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -14,8 +14,8 @@
   <link rel="icon" type="image/png" href="./assets/icon.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./assets/dark-mode.css?v=28" />
-  <script src="./assets/dark-mode.js?v=23"></script>
+  <link rel="stylesheet" href="./assets/dark-mode.css?v=49" />
+  <script src="./assets/dark-mode.js?v=34"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -506,6 +506,17 @@
     img.oi-mid { margin: 0 0.3em; }
     img.oi-theme { width: 1.7em; height: 1.7em; vertical-align: middle; }
     .theme-swatch img.oi-theme { width: 22px; height: 22px; }
+    /* 하단 메뉴 (study.css의 .bottom-nav와 같은 모양) */
+    body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--line, #e2e8f0); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .bottom-nav-inner { width: min(820px, 100%); height: 64px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+    .bottom-nav .nav-tab { border: 0; background: transparent; padding: 0; line-height: normal; color: var(--muted, #64748b); font-family: inherit; font-size: 12px; font-weight: 600; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
+    .bottom-nav .nav-tab:hover { text-decoration: none; }
+    .bottom-nav .nav-ico { font-size: 18px; line-height: 1; }
+    .bottom-nav .nav-ico img { display: block; width: 26px; height: 26px; opacity: 0.78; transition: opacity 0.14s ease, transform 0.14s ease; }
+    .bottom-nav .nav-tab.is-active { color: var(--cobalt, #2563eb); font-weight: 800; }
+    .bottom-nav .nav-tab.is-active .nav-ico img { opacity: 1; transform: scale(1.08); }
+    .toast { bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important; }
 </style>
 </head>
 <body>
@@ -520,7 +531,7 @@
       </a>
       <div class="header-actions">
         <button type="button" class="btn btn-sm" data-theme-toggle title="다크 모드 전환">🌙</button>
-        <a class="btn btn-sm btn-nav-pill" href="./study.html#cards">← 카드 복습</a>
+        <a class="btn btn-sm btn-nav-pill" id="back-to-cards-btn" href="./study.html#cards">← 카드 복습</a>
         <button type="button" class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
       </div>
     </div>
@@ -534,7 +545,7 @@
           <a class="drawer-link" href="./study.html#quiz" data-nav="quiz"><span><img class="ui-ico" src="./assets/icons/quiz.png" alt="" width="20" height="20">퀴즈</span><span class="drawer-sub">복습 퀴즈 · OX 퀴즈</span></a>
           <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span><img class="ui-ico" src="./assets/icons/stats.png" alt="" width="20" height="20">통계</span><span class="drawer-sub">학습 물결 · 레벨 · 배지</span></a>
           <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span><img class="ui-ico" src="./assets/icons/rank.png" alt="" width="20" height="20">랭킹</span><span class="drawer-sub">일간 · 주간 순위</span></a>
-          <a class="drawer-link active" href="./settings.html" data-nav="settings"><span><img class="ui-ico" src="./assets/icons/settings.png" alt="" width="20" height="20">설정</span><span class="drawer-sub">카드 · 디자인 · 소리 · AI 키</span></a>
+          <a class="drawer-link active" href="./settings.html" data-nav="settings"><span><img class="ui-ico" src="./assets/icons/settings.png" alt="" width="20" height="20">설정</span><span class="drawer-sub">소리 · AI API 키</span></a>
         </div>
         <div class="drawer-group-label">안내 및 정보</div>
         <div class="drawer-grid">
@@ -708,7 +719,7 @@
         <label class="check-pill"><input type="checkbox" id="opt-dictation-autoplay" /> 🎧 듣기 문제 나올 때 자동 재생</label>
         <label class="check-pill"><input type="checkbox" id="opt-mc-read" /> 📝 4지선다 답 고르면 단어 읽어주기</label>
         <label class="check-pill"><input type="checkbox" id="opt-speak-autoplay" /> 🎙️ 말하기 문제 나올 때 자동 재생</label>
-        <label class="check-pill"><input type="checkbox" id="opt-scramble-read" /> 🧩 문장 순서 정답 시 문장 읽어주기</label>
+        <label class="check-pill"><input type="checkbox" id="opt-scramble-read" /> 🧩 문장 순서 정답 확인 시 문장 읽어주기</label>
       </div>
       <p class="hint-note" style="margin-top:0;">꺼도 각 문제의 🔊 듣기 버튼으로 언제든 직접 들을 수 있습니다.</p>
 
@@ -770,12 +781,23 @@
     </div>
   </main>
 
+  <!-- 복습 페이지와 같은 하단 메뉴 -->
+  <nav class="bottom-nav" aria-label="하단 메뉴">
+    <div class="bottom-nav-inner">
+      <a class="nav-tab" href="./study.html#vocab"><span class="nav-ico"><img src="./assets/icons/vocab.png" alt="" width="26" height="26"></span><span>단어·표현</span></a>
+      <a class="nav-tab" href="./study.html#study"><span class="nav-ico"><img src="./assets/icons/quiz.png" alt="" width="26" height="26"></span><span>공부</span></a>
+      <a class="nav-tab" href="./study.html#stats"><span class="nav-ico"><img src="./assets/icons/stats.png" alt="" width="26" height="26"></span><span>통계</span></a>
+      <a class="nav-tab" href="./study.html#ranking"><span class="nav-ico"><img src="./assets/icons/rank.png" alt="" width="26" height="26"></span><span>랭킹</span></a>
+      <a class="nav-tab is-active" href="./settings.html" aria-current="page"><span class="nav-ico"><img src="./assets/icons/settings.png" alt="" width="26" height="26"></span><span>설정</span></a>
+    </div>
+  </nav>
+
   <div class="toast is-hidden" id="toast" role="status"></div>
 
   <script src="./assets/tts.js?v=46"></script>
   <script src="./assets/quiz-sfx.js?v=47"></script>
   <script src="./assets/auth-core.js?v=49"></script>
   <script src="./assets/ottsub-icons.js?v=4"></script>
-  <script src="./assets/settings.js?v=3"></script>
+  <script src="./assets/settings.js?v=5"></script>
 </body>
 </html>

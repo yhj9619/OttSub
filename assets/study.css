@@ -3096,3 +3096,372 @@ img.oi-theme { width: 1.7em; height: 1.7em; vertical-align: middle; }
 .bdg-tile-emblem { position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; margin: 0; }
 .bdg-feat-emblem { width: 14px; height: 14px; margin-right: 3px; vertical-align: -2px; }
 .bdg-toast-emblem { width: 15px; height: 15px; margin: 0 0 0 5px; vertical-align: -3px; }
+/* ── 모바일 퀴즈 화면: 선택(setup) ↔ 전체 화면 플레이(play) — study.js의 quizMobileMq와 같은 조건 ── */
+.quiz-playbar, .quiz-start-btn { display: none; }
+@media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
+  /* 선택 화면: 범위 → 종류 → (4지선다 유형) → 시작 */
+  #tab-quiz.is-setup { display: flex; flex-direction: column; gap: 10px; border: 0; background: transparent; padding: 0; }
+  #tab-quiz.is-setup #list-controls { order: 3; }
+  #tab-quiz.is-setup #list-controls .filter-grid { margin-bottom: 0; }
+  #tab-quiz.is-setup .filter-search-row:has(input:placeholder-shown) { display: none; }
+  body.quiz-setup #stats-strip { display: none; }
+  #tab-quiz.is-setup .study-bar.quiz-toolrow { order: 2; margin: 0; gap: 8px; flex-wrap: nowrap; }
+  #tab-quiz.is-setup .quiz-toolrow .quiz-src-compact .quiz-src-chip { padding: 9px 16px; font-size: 14px; }
+  #tab-quiz.is-setup .quiz-toolrow .quiz-tool-actions { margin-left: auto; width: auto; }
+  #tab-quiz.is-setup .quiz-zoom-group,
+  #tab-quiz.is-setup #quiz-new-btn,
+  #tab-quiz.is-setup #quiz-score,
+  #tab-quiz.is-setup #quiz-stage { display: none; }
+  #tab-quiz.is-setup .quiz-mode-seg { order: 5; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+  #tab-quiz.is-setup .quiz-mode-tab { min-height: 88px; gap: 8px; font-size: 13.5px; border-radius: 16px; }
+  #tab-quiz.is-setup .quiz-mode-tab .qm-ico { font-size: 30px; }
+  #tab-quiz.is-setup .quiz-type-row { order: 6; margin: 0; justify-content: center; gap: 4px; }
+  #tab-quiz.is-setup .quiz-type-chip { font-size: 13.5px; padding: 8px 9px; }
+  #tab-quiz.is-setup .quiz-type-chip.is-ai { margin-left: 0; }
+  #tab-quiz.is-setup .quiz-start-btn {
+    display: flex; order: 7; justify-content: center; width: 100%; padding: 16px; font-size: 17px; font-weight: 800; border-radius: 18px;
+    position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 10px); z-index: 5;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+  }
+
+  /* 플레이 화면: 머리글·하단 메뉴를 숨기고 화면 전체를 사용 */
+  body.quiz-playing { padding-bottom: 0; }
+  body.quiz-playing .app-header,
+  body.quiz-playing .bottom-nav,
+  body.quiz-playing #stats-strip,
+  body.quiz-playing #list-controls,
+  body.quiz-playing #view-seg,
+  body.quiz-playing #pwa-banner { display: none; }
+  body.quiz-playing .wrap { padding: 0; width: 100%; }
+  #tab-quiz.is-playing {
+    display: flex; flex-direction: column; max-width: none; margin: 0; border: 0; border-radius: 0;
+    min-height: 100vh; min-height: 100dvh;
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  }
+  #tab-quiz.is-playing .quiz-mode-seg,
+  #tab-quiz.is-playing .quiz-type-row,
+  #tab-quiz.is-playing #quiz-src-seg,
+  #tab-quiz.is-playing #quiz-weak-only-btn { display: none; }
+  #tab-quiz.is-playing .quiz-playbar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+  .quiz-back-btn {
+    width: 44px; height: 44px; border: 0; border-radius: 999px; background: var(--soft); color: var(--text);
+    font-size: 28px; line-height: 1; cursor: pointer; font-family: inherit;
+  }
+  .quiz-play-title { text-align: center; font-size: 16.5px; font-weight: 800; }
+  #tab-quiz.is-playing .study-bar.quiz-toolrow { flex-wrap: nowrap; margin: 4px 0; min-height: 0; }
+  #tab-quiz.is-playing .quiz-toolrow .quiz-tool-actions { margin-left: auto; width: auto; }
+
+  #tab-quiz.is-playing #quiz-stage { flex: 1; display: flex; flex-direction: column; }
+  #tab-quiz.is-playing #quiz-stage > * { flex-shrink: 0; }
+  /* 4지선다: 문제 카드가 남는 높이를 채우고 보기는 엄지가 닿는 아래쪽 */
+  #tab-quiz.is-playing #quiz-stage > .quiz-q {
+    flex: 1 0 auto; min-height: 160px; max-height: 380px; margin: 10px 0;
+    display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center;
+  }
+  #tab-quiz.is-playing #quiz-stage > .quiz-opts { margin-top: auto; gap: 10px; }
+  #tab-quiz.is-playing #quiz-stage .quiz-opt { min-height: 60px; border-radius: 16px; }
+  /* 게임 카드: 테두리 없이 화면을 채움 */
+  #tab-quiz.is-playing #quiz-stage > .lab-card {
+    flex: 1 0 auto; display: flex; flex-direction: column; width: 100%; max-width: none; margin: 0;
+    padding: 6px 0 0; border: 0; border-radius: 0; box-shadow: none; background: transparent;
+  }
+  #tab-quiz.is-playing #quiz-stage .speed-card:not(.is-running) { justify-content: center; }
+  #tab-quiz.is-playing #quiz-stage .speed-card.is-running .speed-panel { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  #tab-quiz.is-playing #quiz-stage .speed-card.is-running .speed-btn { min-height: 130px; }
+  #tab-quiz.is-playing #quiz-stage .lab-tile { min-height: 76px; }
+  #tab-quiz.is-playing #quiz-stage .rain-card .rain-field { flex: 1 0 auto; min-height: 340px; }
+}
+/* 세로가 낮은 폰(예: 360×640) — 한 화면에 들어오도록 간격을 줄임 */
+@media (max-width: 680px) and (max-height: 700px) {
+  #tab-quiz.is-setup { gap: 7px; }
+  #tab-quiz.is-setup .quiz-mode-tab { min-height: 64px; gap: 4px; }
+  #tab-quiz.is-setup .quiz-mode-tab .qm-ico { font-size: 22px; }
+  #tab-quiz.is-setup .quiz-start-btn { padding: 12px; }
+  #tab-quiz.is-playing #quiz-stage > .quiz-q { min-height: 100px; margin: 6px 0; }
+  #tab-quiz.is-playing #quiz-stage > .quiz-opts { gap: 7px; }
+  #tab-quiz.is-playing #quiz-stage .quiz-opt { min-height: 50px; padding-top: 9px; padding-bottom: 9px; }
+  #tab-quiz.is-playing #quiz-stage .speed-card.is-running .speed-btn { min-height: 100px; }
+}
+/* 짝 맞추기 · 단어 비는 스크롤 없이 한 화면에 — 타일·비 영역이 남는 높이에 맞춰 늘고 줄어듦 (결과 화면은 제외) */
+@media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
+  #tab-quiz.is-playing:has(.lab-match-grid, .rain-card):not(:has(.lab-done-box)) { height: 100vh; height: 100dvh; min-height: 0; }
+  #tab-quiz.is-playing:has(.lab-match-grid, .rain-card):not(:has(.lab-done-box)) #quiz-stage { min-height: 0; }
+  #tab-quiz.is-playing:has(.lab-match-grid, .rain-card):not(:has(.lab-done-box)) #quiz-stage > .lab-card { flex: 1 1 0; min-height: 0; }
+  #tab-quiz.is-playing:has(.lab-match-grid, .rain-card) #quiz-stage .lab-hint { display: none; }
+  #tab-quiz.is-playing:not(:has(.lab-done-box)) #quiz-stage .lab-match-board { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  #tab-quiz.is-playing:not(:has(.lab-done-box)) #quiz-stage .lab-match-grid { flex: 1 1 0; min-height: 0; grid-auto-rows: minmax(0, 1fr); margin-top: 8px; }
+  #tab-quiz.is-playing:not(:has(.lab-done-box)) #quiz-stage .lab-match-grid .lab-tile { min-height: 0; padding: 4px 8px; overflow: hidden; }
+  #tab-quiz.is-playing:not(:has(.lab-done-box)) #quiz-stage .rain-card .rain-field { flex: 1 1 0; height: auto; min-height: 140px; }
+}
+
+/* 선택 화면의 퀴즈 설명 + 예시 그림 */
+.quiz-preview { display: none; }
+@media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
+  #tab-quiz.is-setup .quiz-preview { display: block; order: 7; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
+  #tab-quiz.is-setup .quiz-start-btn { order: 8; }
+}
+.qp-desc { margin: 0 0 10px; font-size: 13.5px; text-align: center; color: var(--text); }
+.qp-demo { display: flex; flex-direction: column; gap: 6px; max-width: 250px; margin: 0 auto; padding: 10px; border-radius: 12px; background: var(--soft); pointer-events: none; user-select: none; }
+.qp-q { text-align: center; font-size: 16px; font-weight: 800; }
+.qp-q small { font-size: 13px; font-weight: 700; color: var(--cobalt); }
+.qp-sub { text-align: center; font-size: 12px; color: var(--muted); font-weight: 700; }
+.qp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.qp-row { display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; }
+.qp-row.is-slot { padding: 6px; border: 1px dashed var(--line); border-radius: 10px; }
+.qp-box { display: block; text-align: center; padding: 5px 9px; border-radius: 9px; background: var(--surface); border: 1px solid var(--line); font-size: 12.5px; font-weight: 700; }
+.qp-box.is-ok { border-color: #22c55e; background: rgba(34, 197, 94, 0.16); }
+.qp-box.is-no { border-color: #ef4444; background: rgba(239, 68, 68, 0.12); }
+.qp-box.is-pick { border-color: var(--cobalt); background: rgba(37, 99, 235, 0.14); }
+.qp-slot { width: 30px; height: 26px; border-radius: 8px; border: 1px dashed var(--muted); opacity: 0.5; }
+.qp-mic { font-size: 20px; }
+.qp-sky { position: relative; height: 44px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: rgba(56, 189, 248, 0.14); }
+.qp-drop { position: absolute; left: 34%; top: 4px; padding: 3px 9px; border-radius: 10px; background: var(--surface); border: 1.5px solid #38bdf8; font-size: 12px; font-weight: 800; animation: qp-fall 2.4s linear infinite; }
+.qp-sea { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: #3b82f6; }
+@keyframes qp-fall { from { transform: translateY(-6px); } to { transform: translateY(14px); } }
+@media (max-width: 680px) and (max-height: 700px) { .qp-demo { padding: 7px; gap: 4px; } .qp-desc { margin-bottom: 7px; font-size: 12.5px; } }
+@media (prefers-reduced-motion: reduce) { .qp-drop { animation: none; } }
+
+/* 선택 화면 맞춤: study.js fitQuizSetup이 넘칠 때만 fit-1 → fit-4를 차례로 붙임 */
+@media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
+  body.quiz-setup { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 6px); }
+  body.fit-1 .wrap { padding-top: 8px; }
+  body.fit-1 #tab-quiz.is-setup { gap: 7px; }
+  body.fit-1 #list-controls .chip-scroll { margin-bottom: 6px; padding-bottom: 0; }
+
+  body.fit-2 #tab-quiz.is-setup .quiz-mode-tab { min-height: 58px; gap: 3px; font-size: 12.5px; padding-top: 6px; padding-bottom: 6px; }
+  body.fit-2 #tab-quiz.is-setup .quiz-mode-tab .qm-ico, body.fit-2 #tab-quiz.is-setup .quiz-mode-tab .qm-ico img { font-size: 20px; width: 22px; height: 22px; }
+  body.fit-2 #tab-quiz.is-setup .quiz-type-chip { padding-top: 5px; padding-bottom: 5px; }
+  body.fit-2 #tab-quiz.is-setup .quiz-start-btn { padding: 11px; font-size: 16px; }
+  body.fit-2 #tab-quiz.is-setup .quiz-preview { padding: 8px; }
+  body.fit-2 .qp-demo { zoom: 0.85; }
+  body.fit-2 .qp-desc { margin-bottom: 6px; font-size: 12.5px; }
+
+  body.fit-3 .qp-demo { zoom: 0.7; }
+  body.fit-3 #tab-quiz.is-setup { gap: 5px; }
+
+  body.fit-4 .qp-demo { display: none; }
+  body.fit-4 .qp-desc { margin-bottom: 0; }
+}
+
+/* 선택 화면은 어떤 퀴즈를 골라도 같은 높이 — 설명은 가장 큰 것에 맞춰 겹쳐 두고, 칩 줄이 없는 퀴즈도 자리는 남김 */
+@media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
+  #tab-quiz.is-setup .quiz-preview { display: grid; }
+  #tab-quiz.is-setup .qp-item { grid-area: 1 / 1; align-self: center; min-width: 0; }
+  #tab-quiz.is-setup .qp-item.is-hidden { display: block !important; visibility: hidden; }
+  #tab-quiz.is-setup .quiz-type-row { flex-wrap: nowrap; min-height: 36px; align-items: center; }
+  #tab-quiz.is-setup:has(#scramble-type-row.is-hidden) #quiz-type-row.is-hidden { display: flex !important; visibility: hidden; }
+}
+@media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
+  body.fit-5 #tab-quiz.is-setup .quiz-preview { display: none; }
+}
+
+/* ── 모바일 랭킹: 사용자 랭킹 · 인기 작품 · 설정 탭, 페이지 스크롤 없이 목록만 안에서 스크롤 ── */
+.rank-tabs { display: none; }
+@media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
+  body.ranking-on { padding-bottom: 0; }
+  body.ranking-on #stats-strip, body.ranking-on #view-seg { display: none; }
+  #tab-ranking { display: flex; flex-direction: column; gap: 8px; height: var(--rank-h, 70vh); border: 0; background: transparent; padding: 0; margin: 0; }
+  #tab-ranking .rank-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: var(--soft); flex: 0 0 auto; }
+  .rank-tab { border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: 13.5px; font-weight: 800; padding: 9px 2px; border-radius: 11px; cursor: pointer; white-space: nowrap; }
+  .rank-tab.is-active { background: var(--surface); color: var(--cobalt); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14); }
+
+  #tab-ranking[data-rank-view="board"] .rank-popular-card,
+  #tab-ranking[data-rank-view="board"] .rank-sec-profile,
+  #tab-ranking[data-rank-view="shows"] .rank-layout,
+  #tab-ranking[data-rank-view="settings"] .rank-popular-card,
+  #tab-ranking[data-rank-view="settings"] .rank-board-card,
+  #tab-ranking[data-rank-view="settings"] .rank-sec-filters { display: none; }
+
+  #tab-ranking .lab-card { margin: 0; padding: 10px 12px; }
+  #tab-ranking .rank-layout { flex: 1 1 0; min-height: 0; gap: 8px; }
+  #tab-ranking[data-rank-view="settings"] .rank-layout { overflow-y: auto; }
+  #tab-ranking .rank-side-card { flex: 0 0 auto; }
+  #tab-ranking[data-rank-view="board"] .rank-sec-filters .stats-sub-title { display: none; }
+  #tab-ranking .rank-board-card,
+  #tab-ranking .rank-popular-card { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  #tab-ranking .rank-board-card > *, #tab-ranking .rank-popular-card > * { flex-shrink: 0; }
+  #tab-ranking .rank-list { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  #tab-ranking .rank-list > * { flex-shrink: 0; }
+  #tab-ranking .rank-popular-card > .lab-hint { display: none; }
+}
+@media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
+  #tab-ranking .rank-title-extra { display: none; }
+  #tab-ranking .rank-pick-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  #tab-ranking .rank-pick-btn { min-width: 0; padding-left: 8px; padding-right: 6px; gap: 4px; }
+  #tab-ranking .rank-pick-title { font-size: 11px; }
+  #tab-ranking .rank-pick-val { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tab-ranking .rank-board-card .lab-head-row { flex-wrap: nowrap; gap: 6px; }
+  #tab-ranking .rank-board-card .lab-section-title { font-size: 13.5px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tab-ranking .rank-board-card .btn-row { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; }
+  #tab-ranking .rank-board-card .btn-row .btn { padding: 5px 8px; font-size: 12px; white-space: nowrap; }
+  #tab-ranking .rank-board-card .lab-hint { font-size: 11.5px; margin: 4px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tab-ranking .rank-list { margin-top: 6px; gap: 5px; }
+  #tab-ranking .rank-row { padding-top: 7px; padding-bottom: 7px; }
+}
+
+/* ── 모바일 카드 탭: 상단 선택을 퀴즈와 같은 모양으로, 페이지 스크롤 없이 ── */
+.deck-mobile-top, #deck-lang-chips { display: none; }
+@media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
+  body.cards-on { padding-bottom: 0; }
+  body.cards-on #view-seg, body.cards-on #stats-strip { display: none; }
+  body.cards-on .wrap { padding-top: 10px; }
+  #tab-cards:not(.is-hidden) { display: flex; flex-direction: column; height: var(--pane-h, 75vh); }
+  #tab-cards .deck-bar { flex: 0 0 auto; display: flex; flex-direction: column; gap: 7px; border: 0; background: transparent; padding: 0; margin: 0 0 7px; }
+  #tab-cards .deck-mobile-top { order: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  #tab-cards .deck-mobile-top .quiz-src-chip {
+    border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: 14px; font-weight: 800; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+  }
+  #tab-cards .deck-mobile-top .quiz-src-chip.is-active { background: var(--surface); color: var(--cobalt); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14); }
+  #tab-cards .deck-mobile-top .btn { border-color: transparent; background: transparent; color: var(--muted); }
+  #tab-cards #deck-lang-chips { order: 2; display: flex; margin: 0; padding: 0; }
+  #tab-cards .deck-grid { order: 3; grid-template-columns: 1fr 1fr; }
+  #tab-cards #deck-source, #tab-cards #deck-lang { display: none; }
+  #tab-cards .dir-seg { order: 4; margin: 0; padding: 0; gap: 2px; border: 0; background: transparent; display: flex; justify-content: center; }
+  #tab-cards .dir-seg-btn { flex: 0 1 auto; padding: 6px 8px; border-radius: 999px; font-size: 12px; }
+  #tab-cards .dir-seg-btn.is-active { background: var(--cobalt-soft); color: #1d4ed8; box-shadow: none; }
+  #tab-cards .stats-row { order: 5; margin: 0; justify-content: center; }
+  #tab-cards .stats-row .stats-pills { flex-wrap: nowrap; gap: 4px; justify-content: center; }
+  #tab-cards .stats-row .stat-pill { font-size: 11px; padding: 2px 7px; white-space: nowrap; }
+  #tab-cards #cards-synced-label { display: none; }
+  #tab-cards .stage-toolbar { flex: 0 0 auto; flex-wrap: nowrap; margin-bottom: 6px; }
+  #tab-cards .stage-toolbar-btns { flex-wrap: nowrap; gap: 4px; }
+  #tab-cards .stage-toolbar-btns a { display: none; }
+  #tab-cards .stage-toolbar .btn { padding: 5px 9px; white-space: nowrap; }
+  #tab-cards .card-canvas { flex: 1 1 0; min-height: 0 !important; overflow-y: auto; justify-content: safe center; padding: 12px 10px; }
+  #tab-cards .card-canvas > * { flex-shrink: 0; }
+  #tab-cards .review-controls { flex: 0 0 auto; margin-top: 8px; }
+}
+html[data-theme="dark"] #tab-cards .deck-mobile-top .quiz-src-chip.is-active { background: #1e293b; color: #93c5fd; }
+@media (max-width: 680px) { html[data-theme="dark"] #tab-cards .dir-seg { background: transparent; } html[data-theme="dark"] #tab-cards .dir-seg-btn.is-active { background: var(--cobalt-soft); color: #93c5fd; } }
+@media (max-width: 400px) {
+  #tab-cards .dir-seg-btn { padding: 6px 6px; font-size: 11px; letter-spacing: -0.3px; }
+  #tab-cards .deck-grid .select { font-size: 13px; padding-left: 8px; padding-right: 4px; }
+}
+/* 세로가 낮은 폰: 상단을 더 줄여 카드 뒷면의 뜻이 바로 보이게 */
+@media (max-width: 680px) and (max-height: 700px) {
+  body.cards-on .wrap { padding-top: 6px; }
+  #tab-cards .deck-bar { gap: 5px; margin-bottom: 5px; }
+  #tab-cards .stats-row { display: none; }
+  #tab-cards .deck-mobile-top .quiz-src-chip { padding: 5px 14px; font-size: 13px; }
+  #tab-cards #deck-lang-chips .lang-chip { padding: 3px 10px; font-size: 12px; }
+  #tab-cards .deck-grid .select { padding-top: 5px; padding-bottom: 5px; min-height: 0; }
+  #tab-cards .dir-seg-btn { padding-top: 3px; padding-bottom: 3px; }
+  #tab-cards .stage-toolbar { margin-bottom: 4px; }
+  #tab-cards .stage-toolbar .btn { padding-top: 3px; padding-bottom: 3px; }
+  #tab-cards .card-canvas { padding: 8px; justify-content: safe center; }
+  #tab-cards .card-canvas .card-divider { margin-top: 6px; margin-bottom: 6px; }
+  #tab-cards .card-canvas .ott-main-row { gap: 4px; }
+  #tab-cards .review-controls { margin-top: 6px; }
+  #tab-cards .flip-big-btn { padding-top: 10px; padding-bottom: 10px; }
+  #tab-cards .srs-btn { padding-top: 6px; padding-bottom: 6px; }
+}
+
+/* ── 모바일 통계: 7개 탭(두 줄) + 남는 높이 안에 카드 — study-lab.js STATS_CATS_MOBILE ── */
+@media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
+  body.stats-on { padding-bottom: 0; }
+  body.stats-on #stats-strip, body.stats-on #view-seg { display: none; }
+  body.stats-on .wrap { padding-top: 10px; }
+  #tab-stats:not(.is-hidden) { display: flex; flex-direction: column; gap: 8px; height: var(--pane-h, 75vh); border: 0; background: transparent; padding: 0; margin: 0; }
+  #tab-stats .stats-cat-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 0; padding: 0; overflow: visible; flex: 0 0 auto; }
+  #tab-stats .stats-cat-chip { padding: 7px 2px; font-size: 12px; justify-content: center; text-align: center; white-space: nowrap; border-radius: 11px; }
+  #tab-stats > .lab-card:not(.is-cat-hidden) { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: 0; padding: 11px 12px; }
+
+  /* 요약 카드를 보기별로 */
+  #tab-stats .stats-overview > .lab-section-title { display: none; }
+  #tab-stats[data-stats-view="summary"] .stats-overview .stats-cols,
+  #tab-stats[data-stats-view="wave"] .stats-overview .stats-hero,
+  #tab-stats[data-stats-view="wave"] .stats-overview .stats-kpi-grid,
+  #tab-stats[data-stats-view="wave"] .stats-overview .cols-b,
+  #tab-stats[data-stats-view="lang"] .stats-overview .stats-hero,
+  #tab-stats[data-stats-view="lang"] .stats-overview .stats-kpi-grid,
+  #tab-stats[data-stats-view="lang"] .stats-overview .cols-a { display: none; }
+  #tab-stats .stats-overview .stats-cols { margin: 0; gap: 14px; }
+  #tab-stats .stats-overview .stats-hero { padding: 12px; margin-bottom: 8px; gap: 12px; }
+  #tab-stats .stats-overview .stats-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+  #tab-stats .stats-overview .stats-kpi { padding: 9px 6px; }
+  #tab-stats .stats-overview .sec-week { order: -1; }
+  #tab-stats .stats-pie svg { max-height: 150px; }
+
+  /* 퀴즈 성과: 요약 4칸 한 줄, 모드 3열, 최근 기록만 안에서 스크롤 */
+  #tab-stats > .lab-card[data-stats-cat="quiz"]:not(.is-cat-hidden) { display: flex; flex-direction: column; flex: 1 1 0; }
+  #tab-stats > [data-stats-cat="quiz"] > * { flex-shrink: 0; }
+  #tab-stats > [data-stats-cat="quiz"] .stats-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 6px 0 0; }
+  #tab-stats > [data-stats-cat="quiz"] .stats-kpi { padding: 7px 2px; }
+  #tab-stats > [data-stats-cat="quiz"] .stats-kpi-val { font-size: 15px; }
+  #tab-stats > [data-stats-cat="quiz"] .stats-kpi-lbl { font-size: 10.5px; }
+  #tab-stats > [data-stats-cat="quiz"] .stats-sub-title { margin: 8px 0 4px; }
+  #tab-stats .quiz-mode-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 0; }
+  #tab-stats .quiz-mode-stat-card { padding: 6px 7px; min-width: 0; }
+  #tab-stats .quiz-mode-stat-name { font-size: 11.5px; }
+  #tab-stats .quiz-mode-stat-val { font-size: 10.5px; }
+  #tab-stats > [data-stats-cat="quiz"] .quiz-log-list { flex: 1 1 0; min-height: 80px; overflow-y: auto; overscroll-behavior: contain; }
+  #tab-stats .quiz-log-list > * { flex-shrink: 0; }
+}
+
+/* 상단 요약 줄(단어·오늘 복습·외움·표현)은 표시하지 않음 — 요소는 study.js가 쓰므로 남겨 둠 */
+#stats-strip { display: none !important; }
+/* 낮은 폰: 요약의 레벨 영역을 가로로, 타일은 아이콘 없이 */
+@media (max-width: 680px) and (max-height: 700px) {
+  #tab-stats .stats-overview .stats-hero { flex-direction: row; align-items: center; padding: 9px; gap: 10px; }
+  #tab-stats .stats-overview .stats-hero .ss-ring { flex: 0 0 auto; zoom: 0.8; }
+  #tab-stats .stats-overview .stats-hero-side { min-width: 0; flex: 1; }
+  #tab-stats .stats-overview .stats-kpi > :first-child:not(.stats-kpi-val) { display: none; }
+  #tab-stats .stats-overview .stats-kpi { padding: 6px 4px; }
+  #tab-stats .stats-pie svg { max-height: 110px; }
+  #tab-stats .stats-week { height: 90px; }
+}
+@media (max-width: 680px) and (max-height: 700px) {
+  #tab-stats > [data-stats-cat="badge"] .bdg-feat-tip, #tab-stats > [data-stats-cat="shows"] .lab-hint { display: none; }
+  #tab-stats > [data-stats-cat="shows"]:not(.is-cat-hidden) { padding-top: 8px; padding-bottom: 8px; }
+  #tab-stats .stats-overview .sec-lang .stats-sub-title, #tab-stats .stats-overview .sec-shows .stats-sub-title { margin: 4px 0; }
+  #tab-stats .stats-overview .cols-b { gap: 4px; }
+  #tab-stats .stats-pie svg { max-height: 92px; max-width: 92px; }
+}
+
+/* ── 카드 · 퀴즈 선택 화면의 상단(자료 버튼 · 언어 칩 · 선택 상자)은 같은 규칙을 씀 ── */
+@media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
+  body.quiz-setup .wrap, body.cards-on .wrap { padding-top: 10px; }
+  body.quiz-setup #tab-quiz.is-setup, body.cards-on #tab-cards .deck-bar { gap: 8px; }
+  body.quiz-setup #tab-quiz.is-setup .study-bar.quiz-toolrow, body.cards-on #tab-cards .deck-mobile-top { margin: 0; padding: 0; min-height: 40px; }
+  body.quiz-setup #tab-quiz .quiz-toolrow .quiz-src-compact, body.cards-on #tab-cards .deck-mobile-top .quiz-src-compact { padding: 3px; margin: 0; }
+  body.quiz-setup #tab-quiz .quiz-toolrow .quiz-src-compact .quiz-src-chip,
+  body.cards-on #tab-cards .deck-mobile-top .quiz-src-compact .quiz-src-chip { height: 34px; padding: 0 16px; font-size: 14px; }
+  body.quiz-setup #tab-quiz #list-controls { margin: 0; }
+  body.quiz-setup #tab-quiz #list-controls .chip-scroll, body.cards-on #tab-cards #deck-lang-chips { margin: 0 0 8px; padding: 0; }
+  body.cards-on #tab-cards #deck-lang-chips { margin-bottom: 0; }
+  body.quiz-setup #tab-quiz #list-controls .lang-chip, body.cards-on #tab-cards #deck-lang-chips .lang-chip { height: 30px; padding: 0 12px; font-size: 13px; }
+  body.quiz-setup #tab-quiz #list-controls .filter-grid, body.cards-on #tab-cards .deck-grid { margin: 0; gap: 8px; }
+  body.quiz-setup #tab-quiz #list-controls .filter-grid .select,
+  body.cards-on #tab-cards .deck-grid .select { height: 40px; min-height: 0; padding: 0 8px; font-size: 14px; border-radius: 10px; }
+  body.cards-on #tab-cards .dir-seg-btn { height: 32px; padding: 0 9px; font-size: 12.5px; white-space: nowrap; }
+}
+@media (max-width: 400px) {
+  body.cards-on #tab-cards .dir-seg-btn { padding: 0 6px; font-size: 11.5px; }
+}
+@media (max-width: 680px) and (max-height: 700px) {
+  body.quiz-setup .wrap, body.cards-on .wrap { padding-top: 6px; }
+  body.quiz-setup #tab-quiz.is-setup, body.cards-on #tab-cards .deck-bar { gap: 6px; }
+  body.quiz-setup #tab-quiz.is-setup .study-bar.quiz-toolrow, body.cards-on #tab-cards .deck-mobile-top { min-height: 34px; }
+  body.quiz-setup #tab-quiz .quiz-toolrow .quiz-src-compact .quiz-src-chip,
+  body.cards-on #tab-cards .deck-mobile-top .quiz-src-compact .quiz-src-chip { height: 28px; font-size: 13px; }
+  body.quiz-setup #tab-quiz #list-controls .chip-scroll { margin-bottom: 6px; }
+  body.quiz-setup #tab-quiz #list-controls .lang-chip, body.cards-on #tab-cards #deck-lang-chips .lang-chip { height: 26px; font-size: 12px; }
+  body.quiz-setup #tab-quiz #list-controls .filter-grid .select,
+  body.cards-on #tab-cards .deck-grid .select { height: 34px; font-size: 13px; }
+  body.cards-on #tab-cards .dir-seg-btn { height: 26px; }
+}
+
+/* 공부 탭 안의 퀴즈 | 카드 전환 */
+.study-sub-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 auto 10px; max-width: 640px; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); }
+.study-sub-btn { border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: 14px; font-weight: 800; padding: 8px 4px; border-radius: 10px; cursor: pointer; }
+.study-sub-btn.is-active { background: var(--cobalt); color: #fff; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25); }
+/* 버튼 탭과 링크 탭(설정)의 글자 위치가 같도록 버튼 기본 여백 · 줄 높이를 맞춤 (settings.html도 동일) */
+.bottom-nav .nav-tab { padding: 0; line-height: normal; text-decoration: none; }
+body.quiz-playing .study-sub-seg { display: none; }
+@media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
+  .study-sub-seg { margin-bottom: 8px; }
+}
+@media (max-width: 680px) and (max-height: 700px) {
+  .study-sub-seg { margin-bottom: 6px; padding: 3px; }
+  .study-sub-btn { padding: 5px 4px; font-size: 13px; }
+}

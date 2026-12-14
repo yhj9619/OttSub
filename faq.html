@@ -593,7 +593,7 @@
           <a class="drawer-link" href="./study.html#quiz" data-nav="quiz"><span><img class="ui-ico" src="./assets/icons/quiz.png" alt="" width="20" height="20">퀴즈</span><span class="drawer-sub">복습 퀴즈 · OX 퀴즈</span></a>
           <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span><img class="ui-ico" src="./assets/icons/stats.png" alt="" width="20" height="20">통계</span><span class="drawer-sub">학습 물결 · 레벨 · 배지</span></a>
           <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span><img class="ui-ico" src="./assets/icons/rank.png" alt="" width="20" height="20">랭킹</span><span class="drawer-sub">일간 · 주간 순위</span></a>
-          <a class="drawer-link" href="./settings.html" data-nav="settings"><span><img class="ui-ico" src="./assets/icons/settings.png" alt="" width="20" height="20">설정</span><span class="drawer-sub">카드 · 디자인 · 소리 · AI 키</span></a>
+          <a class="drawer-link" href="./settings.html" data-nav="settings"><span><img class="ui-ico" src="./assets/icons/settings.png" alt="" width="20" height="20">설정</span><span class="drawer-sub">소리 · AI API 키</span></a>
         </div>
         <div class="drawer-label">안내 및 정보</div>
         <div class="drawer-grid">
@@ -1030,13 +1030,13 @@
       <details class="faq-item" id="q-cards-daily-limit" data-cat="vocab" data-keywords="오늘의 복습 기준 학습량 신규 한도 복습 한도 20장 100장 더 공부하기">
         <summary>카드 복습의 '오늘의 복습 (SRS)'은 어떤 기준이며, 하루 학습량을 조절할 수 있나요?</summary>
         <div class="faq-ans">
-          <p class="short"><strong>복습할 때가 된 카드</strong>를 먼저 보여 주고, 남은 양만큼 새 카드를 섞습니다. 하루 양은 <a href="./settings.html">설정</a>에서 바꿀 수 있습니다.</p>
+          <p class="short"><strong>복습할 때가 된 카드</strong>를 먼저 보여 주고, 남은 양만큼 새 카드를 섞습니다. 하루 양은 <a href="./settings.html?from=cards#study">카드 설정</a>에서 바꿀 수 있습니다.</p>
           <details class="more">
             <summary>기본 한도와 더 공부하기</summary>
             <div class="more-body">
               <ul>
                 <li><code>✓ 외움</code> 표시를 하지 않은 카드만 나옵니다.</li>
-                <li>기본은 <strong>하루 새 카드 20장 · 복습 최대 100장</strong>이며, 설정에서 10~200장 또는 <strong>제한 없음</strong>으로 바꿀 수 있습니다.</li>
+                <li>기본은 <strong>하루 새 카드 20장 · 복습 최대 100장</strong>이며, 카드 설정에서 10~200장 또는 <strong>제한 없음</strong>으로 바꿀 수 있습니다.</li>
                 <li>오늘 목표를 다 끝낸 뒤에는 완료 화면의 <strong>+10장 더 공부하기</strong>로 10장씩 이어서 할 수 있습니다.</li>
               </ul>
             </div>
@@ -1060,7 +1060,7 @@
       <details class="faq-item" id="q-cards-themes" data-cat="vocab" data-keywords="테마 21종 한지 단청 다크모드 성조 강조 예문 상자 설정">
         <summary>카드 테마(21종)와 글꼴·예문 스타일은 어디서 바꿀 수 있나요?</summary>
         <div class="faq-ans">
-          <p class="short"><a href="./settings.html"><strong>설정 페이지</strong></a>의 카드 디자인 탭에서 바꿀 수 있습니다. 카드 화면의 <strong>⚙️ 설정</strong> 버튼이나 <code>☰</code> 메뉴로 이동하세요.</p>
+          <p class="short"><a href="./settings.html?from=cards#theme"><strong>카드 설정</strong></a>의 카드 디자인 탭에서 바꿀 수 있습니다. 카드 화면의 <strong>⚙️ 설정</strong> 버튼으로 이동하세요.</p>
           <details class="more">
             <summary>바꿀 수 있는 항목</summary>
             <div class="more-body">
@@ -1078,7 +1078,7 @@
             <summary>모드별 설명 · 외운 단어 다시 풀기</summary>
             <div class="more-body">
               <ul>
-                <li><strong>📝 4지선다</strong>: 아래 칩 줄에서 유형을 고릅니다. <code>🔀 섞어서</code>(기본)는 뜻 고르기에 <strong>🎬 대사 빈칸</strong>(저장할 때 들어온 원래 자막 문장에서 단어를 가린 문제)과 <strong>🎧 듣고 고르기</strong>가 섞여 나오고, <code>📝 뜻</code> · <code>🎬 대사 빈칸</code> · <code>🎧 듣기</code>를 누르면 그 유형만 나옵니다(고른 유형은 기억됨). 답을 고르면 넘어가기 전에 단어를 한 번 읽어 주며, 설정 › 소리에서 끌 수 있습니다. 소리를 낼 수 없을 땐 <code>🙈 소리 없이 글자로 보기</code>를 누르세요. 더 어려운 문제를 원하면 칩 줄 끝 <code>✨ AI 심화</code>를 누르면 Gemini가 문맥·뉘앙스 문제와 해설을 만듭니다(Gemini API 키 필요).</li>
+                <li><strong>📝 4지선다</strong>: 아래 칩 줄에서 유형을 고릅니다. <code>전체 유형</code>(기본)은 뜻 고르기에 <strong>🎬 대사 빈칸</strong>(저장할 때 들어온 원래 자막 문장에서 단어를 가린 문제)과 <strong>🎧 듣고 고르기</strong>가 함께 나오고, <code>📝 뜻</code> · <code>🎬 대사 빈칸</code> · <code>🎧 듣기</code>를 누르면 그 유형만 나옵니다(고른 유형은 기억됨). 답을 고르면 넘어가기 전에 단어를 한 번 읽어 주며, 설정 › 소리에서 끌 수 있습니다. 소리를 낼 수 없을 땐 <code>🙈 소리 없이 글자로 보기</code>를 누르세요. 더 어려운 문제를 원하면 칩 줄 끝 <code>✨ AI 심화</code>를 누르면 Gemini가 문맥·뉘앙스 문제와 해설을 만듭니다(Gemini API 키 필요).</li>
                 <li><strong>⚡ OX 퀴즈</strong>: 60초 동안 단어와 뜻이 맞으면 ⭕, 틀리면 ❌. 최고 기록이 남고, 끝나면 이번 판에 나온 단어를 맞힘/헷갈림으로 모아 보여 줍니다. PC에서는 <kbd>←</kbd>/<kbd>→</kbd> 키로도 됩니다.</li>
                 <li><strong>🌧️ 단어 비</strong>: 위에서 한국어 뜻이 빗방울처럼 떨어집니다. 바다에 닿기 전에 아래 단어 4개 중 맞는 것을 누르세요(PC는 <kbd>1</kbd>~<kbd>4</kbd> 키). 맞힐수록 빨라지고 콤보·빨리 맞힌 만큼 점수가 더 붙습니다. 틀리거나 놓치면 💧가 하나 줄고, 3개를 다 잃으면 끝나며 최고 점수가 남습니다. 자주 틀린 단어가 더 자주 떨어집니다.</li>
                 <li><strong>☀️ 오늘의 3단어</strong>: 단어장을 열면 맨 위에 헷갈렸던 단어 3개가 뜹니다. <code>▶ 시작</code> 한 번으로 1분 안에 끝납니다.</li>

@@ -334,3 +334,5 @@ html[data-theme="dark"] .bdg-feat-slot.bdg-tier-h { border-color: #a855f7; backg
 html[data-theme="dark"] .bdg-feat-btn { background: rgba(234, 179, 8, 0.16); border-color: #c9a227; color: #fde68a; }
 html[data-theme="dark"] .bdg-feat-btn.is-on { background: transparent; border-color: #475569; color: #cbd5e1; }
 html[data-theme="dark"] .bdg-feat-msg { color: #f87171; }
+/* 다크: 퀴즈 범위에서 선택된 단어장/표현 노트 글자 대비 */
+html[data-theme="dark"] #tab-quiz .quiz-toolrow .quiz-src-compact .quiz-src-chip.is-active { color: #93c5fd; background: #1e293b; }

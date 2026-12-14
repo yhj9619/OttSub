@@ -1062,10 +1062,35 @@
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
 
-    // Settings Tab Switcher (#study | #theme | #ai)
+    // Settings Tab Switcher (#study | #theme | #sound | #ai)
+    // 화면 두 가지: 카드 설정(카드 탭의 ⚙️, ?from=cards 또는 #study·#theme) = 카드 학습 · 카드 디자인
+    //             설정(하단 메뉴) = 소리 · AI API 키
+    var cardMode = /[?&]from=cards\b/.test(window.location.search) || /^#(study|theme)$/.test(window.location.hash);
+    var modeTabs = cardMode ? ['study', 'theme'] : ['sound', 'ai'];
+    (function applySettingsMode() {
+      function hide(sel) {
+        var el = document.querySelector(sel);
+        if (el) el.classList.add('is-hidden');
+      }
+      (cardMode ? ['sound', 'ai'] : ['study', 'theme']).forEach(function (k) { hide('#settings-tabs [data-stab="' + k + '"]'); });
+      if (!cardMode) {
+        hide('#back-to-cards-btn');
+        hide('.action-bar');
+        return;
+      }
+      var title = document.querySelector('.brand-title');
+      if (title) title.textContent = '카드 설정';
+      document.title = 'OttSub 카드 설정';
+      // 카드 설정은 공부 탭에서 들어오므로 하단 메뉴도 '공부'를 표시
+      Array.prototype.slice.call(document.querySelectorAll('.bottom-nav .nav-tab')).forEach(function (a) {
+        var on = /#study$/.test(a.getAttribute('href') || '');
+        a.classList.toggle('is-active', on);
+        a.removeAttribute('aria-current');
+      });
+    })();
     function normalizeSettingsTab(raw) {
       var k = String(raw || '').replace(/^#/, '').trim();
-      return (k === 'theme' || k === 'ai' || k === 'study' || k === 'sound') ? k : 'study';
+      return modeTabs.indexOf(k) >= 0 ? k : modeTabs[0];
     }
 
     function switchSettingsTab(tabKey, updateHash) {
@@ -1095,7 +1120,7 @@
     window.addEventListener('hashchange', function () {
       switchSettingsTab(window.location.hash, false);
     });
-    switchSettingsTab(window.location.hash || 'study', false);
+    switchSettingsTab(window.location.hash, false);
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});

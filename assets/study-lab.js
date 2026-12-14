@@ -812,6 +812,7 @@
     document.addEventListener('keydown', onStartKey);
 
     var boardWrap = document.createElement('div');
+    boardWrap.className = 'lab-match-board';
     boardWrap.style.position = 'relative';
     boardWrap.appendChild(grid);
     boardWrap.appendChild(startRow);
@@ -890,6 +891,22 @@
       if (typeof labState.scrambleResults[i] !== 'boolean') list.push(i);
     }
     return list;
+  }
+
+  // 문장 순서 문제 유형: mix(전체 — 3문제마다 듣기) · read(보고 맞추기) · listen(듣고 맞추기). 기기별 저장
+  var LS_SCRAMBLE_TYPE = 'ottsub_scramble_type_v1';
+
+  function getScrambleType() {
+    try {
+      var v = global.localStorage.getItem(LS_SCRAMBLE_TYPE);
+      return v === 'read' || v === 'listen' ? v : 'mix';
+    } catch (_) {
+      return 'mix';
+    }
+  }
+
+  function setScrambleType(t) {
+    try { global.localStorage.setItem(LS_SCRAMBLE_TYPE, t === 'read' || t === 'listen' ? t : 'mix'); } catch (_) {}
   }
 
   function renderScrambleView() {
@@ -977,7 +994,8 @@
     st.picked = labState.scramblePicked;
     st.checked = labState.scrambleChecked;
     st.correct = labState.scrambleCorrect;
-    var isListen = (idx % 3 === 2) && Boolean(global.speechSynthesis);
+    var sType = getScrambleType();
+    var isListen = Boolean(global.speechSynthesis) && (sType === 'listen' || (sType === 'mix' && idx % 3 === 2));
     var goTo = function (n) {
       loadScrambleItem(n);
       renderScrambleView();
@@ -1049,7 +1067,7 @@
     }
     card.appendChild(dots);
 
-    // 문제 상자: 뜻 보고 맞추기 / (3문제마다) 듣고 맞추기
+    // 문제 상자: 뜻 보고 맞추기 / 듣고 맞추기 (유형 칩에 따라)
     var promptBox = document.createElement('div');
     promptBox.className = 'lab-scramble-prompt' + (isListen ? ' is-listen' : '');
     if (isListen) {
@@ -1211,7 +1229,8 @@
         labState.scrambleResults[idx] = labState.scrambleCorrect;
         if (!(labState.scrambleCorrect && st.hinted)) recordWrongItem(item.kind, item.item, !labState.scrambleCorrect);
         sfx(labState.scrambleCorrect ? 'correct' : 'wrong');
-        if (labState.scrambleCorrect && soundPref('scrambleReadAnswer')) hostApi.speakText(item.text, item.lang);
+        // 틀렸을 때도 정답 문장을 들려줌
+        if (soundPref('scrambleReadAnswer')) hostApi.speakText(item.text, item.lang);
         renderScrambleView();
       });
     }
@@ -1657,16 +1676,16 @@
 
     // 가로 2단 배치용 구역: [학습 물결 | 7일 막대], [언어 분포(도넛) | 작품별 암기율]. 좁은 화면에서는 CSS가 세로로 쌓는다.
     var colsA = document.createElement('div');
-    colsA.className = 'stats-cols';
+    colsA.className = 'stats-cols cols-a';
     var secHm = document.createElement('div');
-    secHm.className = 'stats-sec';
+    secHm.className = 'stats-sec sec-hm';
     var secWeek = document.createElement('div');
-    secWeek.className = 'stats-sec';
+    secWeek.className = 'stats-sec sec-week';
     colsA.appendChild(secHm);
     colsA.appendChild(secWeek);
     card.appendChild(colsA);
     var colsB = document.createElement('div');
-    colsB.className = 'stats-cols';
+    colsB.className = 'stats-cols cols-b';
     var secLang = document.createElement('div');
     secLang.className = 'stats-sec';
     var secShows = document.createElement('div');
@@ -3432,6 +3451,30 @@
   ];
   var LS_STATS_CAT = 'ottsub_stats_cat_v1';
 
+  // 좁은 화면(휴대폰)은 한 화면에 들어오도록 더 잘게 나눔: 요약 카드를 요약·기록·언어·작품 세 보기로 (study.css 같은 조건)
+  var STATS_CATS_MOBILE = [
+    ['summary', '📊', '요약'],
+    ['wave', '🌊', '기록'],
+    ['lang', '🎬', '언어·작품'],
+    ['mission', '🎯', '미션'],
+    ['quiz', '✏️', '퀴즈'],
+    ['badge', '🏅', '배지'],
+    ['ai', '💡', 'AI']
+  ];
+  var STATS_MOBILE_QUERY = '(max-width: 680px), (pointer: coarse) and (max-height: 500px)';
+
+  function isStatsMobile() {
+    return Boolean(global.matchMedia && global.matchMedia(STATS_MOBILE_QUERY).matches);
+  }
+
+  // 휴대폰에서는 'wave'·'lang'이 요약 카드의 일부를 보여 주고, 'lang'에는 작품별 진행률 카드도 함께
+  function statsCardMatches(cardCat, cat) {
+    if (cat === 'all' || cardCat === cat) return true;
+    if (!isStatsMobile()) return false;
+    if (cardCat === 'summary') return cat === 'wave' || cat === 'lang';
+    return cardCat === 'shows' && cat === 'lang';
+  }
+
   function tagStatsCards(containerEl, from, cat) {
     for (var i = from; i < containerEl.children.length; i++) {
       var c = containerEl.children[i];
@@ -3442,10 +3485,11 @@
 
   function applyStatsCategory(containerEl, bar, cat) {
     containerEl.classList.toggle('is-cat-filtered', cat !== 'all');
+    containerEl.setAttribute('data-stats-view', cat);
     Array.prototype.slice.call(containerEl.children).forEach(function (c) {
       var cc = c.getAttribute('data-stats-cat');
       if (!cc) return;
-      c.classList.toggle('is-cat-hidden', cat !== 'all' && cc !== cat);
+      c.classList.toggle('is-cat-hidden', !statsCardMatches(cc, cat));
     });
     Array.prototype.slice.call(bar.querySelectorAll('.stats-cat-chip')).forEach(function (b) {
       var on = b.getAttribute('data-cat') === cat;
@@ -3462,7 +3506,9 @@
       if (cc) present[cc] = true;
     });
     clearEl(bar);
-    var cats = STATS_CATS.filter(function (c) { return c[0] === 'all' || present[c[0]]; });
+    var cats = isStatsMobile()
+      ? STATS_CATS_MOBILE.filter(function (c) { return present[c[0]] || c[0] === 'wave' || c[0] === 'lang'; })
+      : STATS_CATS.filter(function (c) { return c[0] === 'all' || present[c[0]]; });
     var saved = '';
     try { saved = localStorage.getItem(LS_STATS_CAT) || ''; } catch (e) { /* ignore */ }
     var cur = cats.some(function (c) { return c[0] === saved; }) ? saved : 'summary';
@@ -4150,6 +4196,8 @@
     renderMatchInto: renderMatchInto,
     renderRainInto: renderRainInto,
     renderScrambleInto: renderScrambleInto,
+    getScrambleType: getScrambleType,
+    setScrambleType: setScrambleType,
     renderSpeakQuizInto: renderSpeakQuizInto,
     renderStatsInto: renderStatsInto,
     buildScoreSummary: buildScoreSummary,

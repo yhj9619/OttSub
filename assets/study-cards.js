@@ -843,6 +843,12 @@
       : { thinkingBudget: 0 };
   }
 
+  // 모든 Gemini 질문 앞에 붙이는 한국어 표현 규칙 (확장 background.js · study.js KO_OUTPUT_RULE과 같은 문구 — 함께 고칠 것)
+  var KO_OUTPUT_RULE =
+    'Korean wording rule: never use Korean internet hate slang or derogatory memes (e.g. 이기야, 된장녀, 김치녀, 한남충, 틀딱, 짱깨). ' +
+    'Translate profanity or slang with ordinary Korean equivalents (mark a dictionary meaning with "(속어)" or "(욕설)"), ' +
+    'and translate calls or interjections with plain words such as "이봐" or "저기요".\n\n';
+
   var webCardsSupportsThinking = true;
 
   async function fetchGeminiCardExplain(item, isSent) {
@@ -867,7 +873,7 @@
       }
       if (useThinkingOff) genCfg.thinkingConfig = buildThinkingOffConfig(modelName);
       return JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
+        contents: [{ parts: [{ text: KO_OUTPUT_RULE + prompt }] }],
         generationConfig: genCfg
       });
     };
@@ -1206,6 +1212,29 @@
     });
     showSel.value = showMap[prevS] ? prevS : 'all';
     state.showFilter = showSel.value;
+
+    // 모바일 상단: 자료 선택 버튼 · 언어 칩을 select 값과 맞춤
+    Array.prototype.slice.call(document.querySelectorAll('#deck-src-seg .quiz-src-chip')).forEach(function (b) {
+      var on = b.getAttribute('data-src') === state.source;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var chips = document.getElementById('deck-lang-chips');
+    if (chips) {
+      clearChildren(chips);
+      ['all'].concat(Object.keys(langMap).sort()).forEach(function (k) {
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'lang-chip' + (state.langFilter === k ? ' is-active' : '');
+        chip.textContent = k === 'all' ? '전체 (' + list.length + ')' : (LANG_LABELS[k] || k) + ' (' + langMap[k] + ')';
+        chip.addEventListener('click', function () {
+          langSel.value = k;
+          langSel.dispatchEvent(new Event('change'));
+          renderDeckControls();
+        });
+        chips.appendChild(chip);
+      });
+    }
   }
 
   function syncNightToggleBtn() {
@@ -1278,7 +1307,7 @@
         });
         var setLink = document.createElement('a');
         setLink.className = 'btn';
-        setLink.href = './settings.html#study';
+        setLink.href = './settings.html?from=cards#study';
         setLink.textContent = '⚙️ 학습량 설정';
         extraRow.appendChild(moreBtn);
         extraRow.appendChild(setLink);
@@ -1764,6 +1793,14 @@
     renderDeckControls();
     rebuildQueue(false);
     renderCardStage();
+  });
+  Array.prototype.slice.call(document.querySelectorAll('#deck-src-seg .quiz-src-chip')).forEach(function (b) {
+    b.addEventListener('click', function () {
+      var sel = document.getElementById('deck-source');
+      if (sel.value === b.getAttribute('data-src')) return;
+      sel.value = b.getAttribute('data-src');
+      sel.dispatchEvent(new Event('change'));
+    });
   });
   document.getElementById('deck-lang').addEventListener('change', function () {
     state.langFilter = this.value;
