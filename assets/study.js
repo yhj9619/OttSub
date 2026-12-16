@@ -14,7 +14,7 @@
   var LS_ACCOUNT_UID = 'ottsub_cards_uid';
   // 계정이 바뀌면 지우는 이 기기 전용 학습 데이터
   var ACCOUNT_SCOPED_KEYS = ['ottsub_cards_prefs', 'ottsub_cards_srs', 'ottsub_cards_daily', 'ottsub_web_srs', 'ottsub_web_cache', 'ottsub_lab_ai_report_v1', 'ottsub_lab_match_best_v1', 'ottsub_daily3_v1', 'ottsub_speed_best_v1', 'ottsub_quiz_score_v1', 'ottsub_quiz_score_dirty_v1', 'ottsub_quiz_score_uid', 'ottsub_wrong_items_v1', 'ottsub_card_days_v1', 'ottsub_badges_v1', 'ottsub_rain_best_v1', 'ottsub_chat_threads_v1', 'ottsub_chat_deleted_v1', 'ottsub_learner_levels_v1'];
-  var VALID_TABS = ['vocab', 'sentences', 'cards', 'quiz', 'chat', 'stats', 'ranking', 'lab', 'study'];
+  var VALID_TABS = ['vocab', 'sentences', 'cards', 'quiz', 'chat', 'stats', 'ranking', 'lab', 'study', 'learn'];
   var LS_STUDY_SUB = 'ottsub_study_sub_v1'; // '공부' 탭에서 마지막에 본 쪽 (quiz · cards · chat)
   var LS_LEARNER_LEVELS = 'ottsub_learner_levels_v1'; // PC 확장 내 프로필의 언어 수준 (user_settings.learnerLevels 사본)
   var STUDY_SUBS = ['quiz', 'cards', 'chat'];
@@ -3465,6 +3465,8 @@
   function switchTab(tab, playQuiz) {
     if (tab === 'lab') tab = 'stats';
     if (tab === 'study') tab = lastStudySub();
+    // ☰ 메뉴의 공부(#learn)는 채팅이 따로 있어서 퀴즈 · 카드 중 마지막 쪽
+    if (tab === 'learn') tab = lastStudySub() === 'cards' ? 'cards' : 'quiz';
     if (STUDY_SUBS.indexOf(tab) !== -1) {
       try { localStorage.setItem(LS_STUDY_SUB, tab); } catch (_) {}
     }
@@ -3481,7 +3483,7 @@
     }
     Array.prototype.slice.call(document.querySelectorAll('#drawer-study-grid a[data-nav]')).forEach(function (a) {
       var nav = a.getAttribute('data-nav');
-      a.classList.toggle('active', nav === tab || (nav === 'vocab' && tab === 'sentences'));
+      a.classList.toggle('active', nav === tab || (nav === 'vocab' && tab === 'sentences') || (nav === 'learn' && (tab === 'quiz' || tab === 'cards')));
     });
     Array.prototype.slice.call(document.querySelectorAll('button.nav-tab[data-tab]')).forEach(function (b) {
       var bt = b.getAttribute('data-tab');
@@ -3763,7 +3765,7 @@
         closeMenuDrawer();
         if (!isInPage) return;
         // 같은 해시를 다시 누르면 hashchange가 발생하지 않으므로 직접 전환
-        if ((window.location.hash || '').replace(/^#/, '') === nav && state.session) {
+        if (state.session && ((window.location.hash || '').replace(/^#/, '') === nav || nav === 'learn')) {
           e.preventDefault();
           switchTab(nav);
         }
