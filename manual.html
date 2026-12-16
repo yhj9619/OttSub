@@ -400,6 +400,8 @@
       font-size: 13px;
     }
 
+    .shot-stack { display: grid; gap: 4px; }
+    figure.shot.shot-narrow img { max-width: 340px; margin: 0 auto; display: block; }
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -833,23 +835,24 @@
         <details class="more">
           <summary>설정은 어디서 바꾸나요?</summary>
           <div class="more-body">
-            <p>설정은 두 곳에서 바꿀 수 있습니다. <strong>브라우저 툴바의 OttSub 아이콘</strong>과 <strong>영상 오른쪽 위 OttSub 아이콘</strong>입니다.</p>
+            <p>설정은 두 곳에서 바꿀 수 있습니다. <strong>브라우저 툴바의 OttSub 아이콘</strong>에는 기본 설정만 있고, 자막 크기·보조 자막·병음·재생 속도 같은 자막 설정은 <strong>영상 오른쪽 위 OttSub 아이콘(⚙️)</strong>에서 바꿉니다.</p>
             <div class="grid-2">
               <div class="card">
                 <h4>브라우저 우측 상단 확장 팝업</h4>
                 <ul>
-                  <li><strong>선호 주 자막 언어</strong>: 자동 감지(오디오 기준) 또는 중국어(간체/번체)·영어·일본어·스페인어·프랑스어·독일어</li>
-                  <li><strong>보조 자막 표시 (H)</strong> / <strong>단어 호버 시 자동 일시정지</strong></li>
-                  <li><strong>재생 속도</strong>: <kbd>[</kbd> / <kbd>]</kbd> / <kbd>\</kbd> 또는 <code>0.5x~1.5x</code> 프리셋</li>
-                  <li><strong>언어별 옵션</strong>: 병음(P), 성조 색상 강조, 영·일 호버 발음(P)</li>
+                  <li><strong>단어장 · 표현 노트 열기</strong></li>
                   <li><strong>플랫폼별 사용</strong>: 끄면 해당 사이트에서 아이콘·자막 완전 숨김</li>
+                  <li><strong>선호 주 자막 언어</strong>: 자동 감지(오디오 기준) 또는 중국어(간체/번체)·영어·일본어·스페인어·프랑스어·독일어</li>
+                  <li><strong>🔔 아이콘 복습 알림 배지</strong></li>
+                  <li><strong>번역 · AI API</strong>: Gemini · DeepL 키 연결, 토큰 절약 모드</li>
                 </ul>
               </div>
               <div class="card">
                 <h4>영상 우측 상단 OttSub 패널</h4>
                 <ul>
                   <li><strong>주/보조 자막 트랙</strong> 선택 및 <strong>트랙 다시 감지</strong></li>
-                  <li><strong>자막 크기·높이</strong> 및 <strong>싱크 미세조정</strong>(<code>±0.2s</code> / <code>±0.5s</code>)</li>
+                  <li><strong>보조 자막 (H)</strong> · <strong>호버 일시정지</strong> · <strong>병음·성조 색상·발음기호 (P)</strong> · <strong>영어 사전 뜻</strong></li>
+                  <li><strong>자막 크기·높이</strong>, <strong>재생 속도</strong>(<code>0.5x~1.5x</code> 프리셋) 및 <strong>싱크 미세조정</strong>(<code>±0.2s</code> / <code>±0.5s</code>)</li>
                   <li><strong>화면 자막 숨김</strong> 토글</li>
                   <li><strong>우측 대본 사이드바</strong> 열기 · <strong>분리 자막 창(PiP)</strong> 열기</li>
                   <li><strong>로컬 자막 불러오기</strong>(<code>.srt</code>, <code>.vtt</code> 파일 지원)</li>
@@ -857,7 +860,7 @@
               </div>
             </div>
             <figure class="shot">
-              <img src="./assets/manual/02-video-panel.png" alt="영상 우측 상단 OttSub 설정 패널 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+              <img src="./assets/manual/02-video-panel.png?v=2" alt="영상 우측 상단 OttSub 설정 패널 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
               <div class="shot-placeholder">
                 <div class="slot-tag">스크린샷 대기 · assets/manual/02-video-panel.png</div>
                 <div class="slot-desc">영상 우측 상단 OttSub 설정 패널</div>
@@ -880,7 +883,7 @@
         </ul>
 
         <figure class="shot">
-          <img src="./assets/manual/01-hover-dict.png" alt="이중 자막 위에 단어 호버 사전 팝오버가 열린 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+          <img src="./assets/manual/01-hover-dict.png?v=2" alt="이중 자막 위에 단어 호버 사전 팝오버가 열린 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
           <div class="shot-placeholder">
             <div class="slot-tag">스크린샷 대기 · assets/manual/01-hover-dict.png</div>
             <div class="slot-desc">단어 호버 사전 팝오버</div>
@@ -963,7 +966,7 @@
               <li><strong>표현 노트 저장 &amp; 화면 자막 숨김</strong>: 각 대사 옆 <code>☆</code> 버튼으로 바로 표현 노트에 저장하고, 사이드바만 보면서 공부할 때는 <strong>화면 자막 숨김</strong>을 켜서 영상 위 자막을 끌 수 있습니다.</li>
             </ul>
             <figure class="shot">
-              <img src="./assets/manual/04-sidebar.png" alt="우측 대본 사이드바가 열린 시청 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+              <img src="./assets/manual/04-sidebar.png?v=2" alt="우측 대본 사이드바가 열린 시청 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
               <div class="shot-placeholder">
                 <div class="slot-tag">스크린샷 대기 · assets/manual/04-sidebar.png</div>
                 <div class="slot-desc">우측 대본 사이드바</div>
@@ -1006,7 +1009,7 @@
               <li><strong>상단 단축키 배지</strong>: PiP 창 상단에서 <code>병음 P</code>, <code>해석 H</code> 상태를 바로 켜고 끌 수 있습니다.</li>
             </ul>
             <figure class="shot">
-              <img src="./assets/manual/03-pip-mode.png" alt="분리 자막 창(Document PiP) 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+              <img src="./assets/manual/03-pip-mode.png?v=2" alt="분리 자막 창(Document PiP) 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
               <div class="shot-placeholder">
                 <div class="slot-tag">스크린샷 대기 · assets/manual/03-pip-mode.png</div>
                 <div class="slot-desc">분리 자막 창(PiP) 화면</div>
@@ -1046,12 +1049,12 @@
             </div>
             <p>DeepL을 쓰려면 <a href="https://www.deepl.com/ko/your-account/keys" target="_blank" rel="noopener noreferrer">DeepL 계정 키 페이지</a>에서 키를 발급해 같은 곳에 넣으면 됩니다.</p>
             <figure class="shot">
-              <img src="./assets/manual/05-gemini-api.png" alt="OttSub 팝업의 번역 엔진 설정 및 Gemini API 연결 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+              <img src="./assets/manual/05-gemini-api.png?v=2" alt="OttSub 팝업의 번역 · AI API 칸과 Gemini API 연결 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
               <div class="shot-placeholder">
                 <div class="slot-tag">스크린샷 대기 · assets/manual/05-gemini-api.png</div>
-                <div class="slot-desc">OttSub 팝업 → 번역 엔진 설정</div>
+                <div class="slot-desc">OttSub 팝업 → 번역 · AI API</div>
               </div>
-              <figcaption>팝업의 번역 엔진 설정에서 키를 저장하고 연결 테스트를 완료하면 AI 튜터 기능이 즉시 활성화됩니다.</figcaption>
+              <figcaption>팝업의 번역 · AI API 칸에 키를 넣고 연결을 누르면 확인 후 저장되고, AI 튜터 기능이 바로 켜집니다.</figcaption>
             </figure>
           </div>
         </details>
@@ -1064,9 +1067,61 @@
               <li><strong>🎯 유의어·예문</strong> (호버 사전/PiP): 단어의 비슷한 표현 뉘앙스 차이와 실제 회화 예문을 보여줍니다.</li>
               <li><strong>AI 뜻 보강</strong> (단어장): 저장해 둔 단어들의 한국어 뜻을 원래 대사 문맥에 맞게 다듬어 제안하고, 체크한 항목만 반영합니다.</li>
               <li><strong>AI 복습 퀴즈</strong> (단어장): 내 단어장 단어로 문맥 빈칸 퀴즈를 만들고 풀이 이력을 저장합니다.</li>
+              <li><strong>💬 Gemini 채팅</strong> (대본 사이드바 · 단어장 페이지): 자막 문장이나 내 단어를 붙여 자유롭게 묻고, 내 단어로 회화 · 작문 연습을 합니다. 아래 <a href="#ai-chat">AI 채팅 · 회화 연습</a>을 보세요.</li>
               <li><strong>토큰 절약 모드 (클릭 시에만 API 번역)</strong>: 켜두면 단어에 마우스를 올릴 때 Google 번역이 먼저 표시되고, <strong>✨ Gemini</strong>(또는 DeepL) 버튼을 직접 누를 때만 API를 사용합니다.</li>
               <li><strong>자막 자동번역에도 AI 사용 (여러 줄 묶음 번역)</strong>: 기본값은 <strong>꺼짐</strong>입니다. 꺼두면 한국어 자막이 없는 영상도 Google 무료 번역으로 채워 API 한도를 아끼고, 켜면 한 번에 25줄씩 문맥을 묶어 Gemini/DeepL로 자동 번역합니다.</li>
             </ul>
+          </div>
+        </details>
+
+        <details class="more" id="ai-chat">
+          <summary>💬 AI 채팅 · 회화 · 작문 연습</summary>
+          <div class="more-body">
+            <p>Gemini 키를 연결하면 자막과 내 단어장을 바탕으로 Gemini와 대화할 수 있습니다. 채팅은 세 곳에서 열립니다.</p>
+            <ul>
+              <li><strong>영상 보면서</strong>: 대본 사이드바 위쪽 <code>💬 Gemini</code> 탭. 대본 각 대사의 <code>💬</code> 버튼, 아래 <code>📋 지금 문장</code>, 호버 사전의 <code>💬 질문하기</code>로 문장과 단어를 붙여 물어볼 수 있습니다.</li>
+              <li><strong>단어장 페이지</strong>: 오른쪽 아래 <code>💬</code> 버튼. 표의 <code>💬</code> 버튼이나 <code>📒 내 단어</code>로 항목을 붙이고, <code>📒 참고</code>를 켜면 질문할 때마다 내 단어장(최대 1,000단어)을 함께 보냅니다.</li>
+              <li><strong>휴대폰</strong>: OttSub 모바일 복습의 <code>공부 › 💬 AI 회화</code> (<a href="#mobile-cards">9. 휴대폰으로 복습하기</a>).</li>
+            </ul>
+            <p>채팅 위쪽의 세 탭으로 하는 일을 고릅니다.</p>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>탭</th><th>하는 일</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>💬 질문</strong></td><td>붙인 문장 · 단어의 뜻, 문법, 뉘앙스, 문화 배경을 자유롭게 묻습니다. <code>예문 만들기</code> · <code>유의어</code> · <code>반의어</code> · <code>차이 비교</code> 같은 빠른 질문도 있습니다.</td></tr>
+                  <tr><td><strong>🗣 회화 연습</strong></td><td>고른 연습 단어로 상황극을 합니다. Gemini가 등장인물이 되어 말을 걸고 질문하면, 하고 싶은 말로 자유롭게 대답합니다. 대답마다 1~2줄로 짧게 고쳐 주고 대화를 이어 갑니다.</td></tr>
+                  <tr><td><strong>✍️ 작문</strong></td><td>연습 단어로 한 문제씩 과제(문장 만들기 · 한국어 문장 옮기기 · 질문에 답하기 · 자연스럽게 고치기)를 받고, 쓰거나 말한 답을 자세히 고쳐 받습니다.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul>
+              <li><strong>연습 시작</strong>: 회화 · 작문 탭의 시작 카드에서 단어 범위(전체 · 자주 틀린 · 최근 7일 · 외우는 중)와 개수(10 · 20 · 30개)를 고르고 시작합니다. <code>끝내기</code>를 누르면 쓴 단어 · 틀린 곳 · 다시 볼 단어를 정리해 줍니다.</li>
+              <li><strong>내 언어 수준</strong>: 단어장 <code>⚙️ 설정 › 👤 내 프로필</code>의 <strong>내 언어 수준</strong>(HSK · JLPT 등)에 맞춰 문장 길이와 난이도를 조절합니다.</li>
+              <li><strong>외국어 문장 보기</strong>: 외국어 문장은 한 줄에 온전히 쓰고, 그 아래 괄호에 읽기(병음 · 가나)와 한국어 번역을 붙여 보여 줍니다.</li>
+              <li><strong>입력</strong>: <kbd>Enter</kbd> 보내기 · <kbd>Shift</kbd>+<kbd>Enter</kbd> 줄바꿈. <code>🎤</code>로 말해서 대답할 수도 있습니다(마이크 권한 필요).</li>
+              <li><strong>지난 대화</strong>: 대화는 이 PC의 <code>🗂 지난 대화</code>와 단어장의 <strong>💬 질의 내역</strong> 탭에 저장됩니다. 질의 내역에서 검색 · 📌 고정 · 복사 · 삭제할 수 있고, <code>💬 이어서</code>로 다시 이어 갈 수 있습니다. 지운 대화는 열려 있던 채팅 창에서도 함께 지워집니다. 클라우드 동기화 · JSON 백업에는 들어가지 않습니다.</li>
+              <li><strong>답을 못 받았을 때</strong>: 무료 키의 분당 한도에 걸리면 남은 초를 센 뒤 <code>다시 보내기</code>가 켜지고, 하루 한도를 다 쓰면 다시 채워지는 시각을 알려 줍니다. Google 서버가 붐비거나 1분 넘게 답이 없으면 그 이유를 알려 주니 잠시 뒤 다시 시도하세요.</li>
+            </ul>
+            <div class="shot-stack">
+              <figure class="shot">
+                <img src="./assets/manual/08-ai-chat.png?v=2" alt="대본 사이드바의 Gemini 채팅 탭에서 자막 문장을 붙여 질문한 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+                <div class="shot-placeholder">
+                  <div class="slot-tag">스크린샷 대기 · assets/manual/08-ai-chat.png</div>
+                  <div class="slot-desc">대본 사이드바 💬 Gemini 탭</div>
+                </div>
+                <figcaption>영상을 보다가 대사를 붙여 바로 물어볼 수 있습니다.</figcaption>
+              </figure>
+              <figure class="shot shot-narrow">
+                <img src="./assets/manual/09-ai-practice.png?v=3" alt="단어장 페이지 채팅의 회화 연습 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+                <div class="shot-placeholder">
+                  <div class="slot-tag">스크린샷 대기 · assets/manual/09-ai-practice.png</div>
+                  <div class="slot-desc">🗣 회화 연습 화면</div>
+                </div>
+                <figcaption>고른 단어로 Gemini 등장인물과 상황극을 하며 말하기를 연습합니다.</figcaption>
+              </figure>
+            </div>
           </div>
         </details>
 
@@ -1107,7 +1162,7 @@
         </ul>
 
         <figure class="shot">
-          <img src="./assets/manual/06-vocab-study.png" alt="OttSub 단어장 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+          <img src="./assets/manual/06-vocab-study.png?v=2" alt="OttSub 단어장 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
           <div class="shot-placeholder">
             <div class="slot-tag">스크린샷 대기 · assets/manual/06-vocab-study.png</div>
             <div class="slot-desc">단어장 페이지</div>
@@ -1159,7 +1214,7 @@
               <li><strong>AI 문장 해설 보관 &amp; 복습</strong>: Gemini <strong>✨ 문장 해설</strong>을 본 문장은 해설을 다시 펼쳐 복습할 수 있고, 발음 듣기, <strong>원문 가리기 / 뜻 가리기</strong>, 카드, 퀴즈도 단어장과 똑같이 쓸 수 있습니다.</li>
             </ul>
             <figure class="shot">
-              <img src="./assets/manual/07-expression-notes.png" alt="OttSub 표현 노트 탭 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+              <img src="./assets/manual/07-expression-notes.png?v=2" alt="OttSub 표현 노트 탭 화면" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
               <div class="shot-placeholder">
                 <div class="slot-tag">스크린샷 대기 · assets/manual/07-expression-notes.png</div>
                 <div class="slot-desc">표현 노트 탭</div>
@@ -1219,9 +1274,10 @@
           <div class="more-body">
             <div class="grid-2">
               <div class="card">
-                <h4>모바일 복습 (단어장 · 표현 노트 · 퀴즈 · 통계)</h4>
+                <h4>모바일 복습 (단어장 · 표현 노트 · 퀴즈 · AI 회화 · 통계)</h4>
                 <ul>
                   <li>언어·작품·암기 상태 필터, 검색, <code>✏️</code> 편집 창(원문·뜻·예문·작품명·태그·메모), <code>원문 가리기 / 뜻 가리기</code>, 연속 듣기, <strong>☀️ 오늘의 3단어</strong>, <strong>복습 퀴즈</strong>(4지선다 · 대사 빈칸 · 듣고 고르기 · ⚡ OX 퀴즈 · 말하기 · 짝 맞추기 · 문장 순서 · ✨ AI 심화), <strong>🎬 작품별 진행률</strong>, 퀴즈 글씨 크기 조절, 완료 화면 1클릭 <code>외움</code> 처리를 지원합니다.</li>
+                  <li><strong>💬 AI 회화</strong> (공부 탭): 내 단어로 Gemini에게 질문하거나, 연습 단어를 골라 회화 · 작문 연습을 합니다. 답에 나온 단어를 누르면 뜻을 볼 수 있고, 🎤로 말해서 대답할 수 있습니다. 이 기기에 Gemini 키를 연결해야 하며, 지난 대화는 이 기기에만 저장됩니다.</li>
                   <li><strong>📊 학습 통계</strong>: 최근 28일 학습 물결과 퀴즈 성과가 PC와 자동으로 동기화되며, Gemini 키를 넣으면 <strong>✨ AI 학습 리포트</strong>도 볼 수 있습니다.</li>
                   <li><strong>다크 모드</strong>: 상단 <code>🌙</code> / <code>☀️</code> 버튼으로 바꿀 수 있습니다.</li>
                   <li>항목을 삭제하면 확인 후 바로 사라지며 클라우드에서도 함께 삭제됩니다.</li>
@@ -1298,7 +1354,7 @@
     </div>
   </footer>
 
-  <script src="./assets/ottsub-icons.js?v=4"></script>
+  <script src="./assets/ottsub-icons.js?v=7"></script>
   <script>
     (function () {
       var links = Array.prototype.slice.call(document.querySelectorAll('#toc-list a'));

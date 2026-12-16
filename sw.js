@@ -1,6 +1,6 @@
 'use strict';
 
-var CACHE_NAME = 'ottsub-pwa-v116';
+var CACHE_NAME = 'ottsub-pwa-v136';
 var APP_SHELL = [
   './study.html',
   './settings.html',
@@ -13,6 +13,11 @@ var APP_SHELL = [
   './assets/study.css',
   './assets/study.js',
   './assets/study-cards.js',
+  './assets/chat-core.js',
+  './assets/chat-practice-ui.js',
+  './assets/chat-voice.js',
+  './assets/gemini-connect.js',
+  './assets/study-chat.js',
   './assets/quiz-sfx.js',
   './assets/study-lab.js',
   './assets/ranking-ui.js',

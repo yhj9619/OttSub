@@ -246,7 +246,8 @@
     <ul>
       <li><strong>Supabase</strong>: 로그인 인증 및 클라우드 DB 동기화(PostgreSQL, Row Level Security 적용으로 본인 계정 데이터만 접근 가능). 랭킹 리더보드는 닉네임·캐릭터·점수만 반환하는 전용 조회 함수로만 제공되어 다른 사용자의 이메일·학습 데이터에는 접근할 수 없습니다.</li>
       <li><strong>Google 번역 / Free Dictionary API</strong>: 자막 단어 뜻·발음 조회 시 해당 단어 또는 자막 텍스트만 전송</li>
-      <li><strong>Gemini API / DeepL API (선택)</strong>: 사용자가 본인 API 키를 직접 입력한 경우에만 해당 서비스로 단어·문장 번역/해설 요청과 사용자가 직접 보낸 질문(💬 Gemini 채팅 — 붙인 자막 문장 포함)을 전송하며, 채팅 내용은 OttSub 서버에 저장하지 않음 (대화 기록인 💬 질의 내역은 사용자 브라우저 로컬에만 저장되며 클라우드 동기화 · 백업 대상이 아님)</li>
+      <li><strong>Gemini API / DeepL API (선택)</strong>: 사용자가 본인 API 키를 직접 입력한 경우에만 해당 서비스로 단어·문장 번역/해설 요청과 사용자가 직접 보낸 질문(💬 Gemini 채팅 — 사용자가 붙인 자막 문장과 단어장 · 표현 노트 항목 포함, 사용자가 📒 참고를 켠 경우 같은 언어의 저장 단어 · 문장(최대 1,000단어 · 40문장) 포함, 🗣 회화 연습 · ✍️ 작문을 시작한 경우 사용자가 고른 연습 단어(최대 30개)와 뜻 포함)을 전송하며, 채팅 내용은 OttSub 서버에 저장하지 않음 (대화 기록인 💬 질의 내역은 사용자 브라우저 로컬에만 저장되며 클라우드 동기화 · 백업 대상이 아님). 모바일 복습 페이지(study.html)의 공부 › 💬 AI 회화도 같은 범위의 내용을 그 기기에 저장한 키로 브라우저에서 Google Gemini API로 바로 보내며(OttSub 서버를 거치지 않음), 지난 대화는 그 기기 브라우저에만 최근 50개까지 저장됩니다. 또 로그인 계정에 저장된 언어 수준(PC 확장 › 내 프로필)은 대화 수준을 맞추는 데 함께 보냅니다.</li>
+      <li><strong>브라우저 음성 인식 · 읽기 (선택)</strong>: 말하기 퀴즈와 💬 Gemini 채팅(모바일 복습 페이지의 AI 회화 포함)의 🎤 버튼을 사용자가 직접 누른 동안에만 브라우저 내장 음성 인식(Web Speech API)이 마이크 소리를 글자로 바꿉니다. 이 처리는 사용하는 브라우저 제공자의 음성 인식 서비스(Chrome은 Google, Edge는 Microsoft)가 맡으며, OttSub는 녹음 파일을 저장하거나 OttSub 서버로 보내지 않습니다(알아들은 글만 입력칸에 들어가고, 보내기는 사용자가 직접 누름). 🔊 듣기는 기기 내장 음성 읽기(speechSynthesis)를 사용합니다.</li>
       <li><strong>네이버 애널리틱스</strong>: 안내 페이지(홈·사용 설명서·FAQ)의 방문 통계 목적으로 위 1항의 접속 정보를 네이버로 전송합니다. 수집된 정보의 처리는 <a href="https://policy.naver.com/policy/privacy.html" target="_blank" rel="noopener noreferrer">네이버 개인정보처리방침 ↗</a>을 따릅니다. 원하지 않으면 브라우저 설정에서 쿠키를 차단하거나 추적 방지 기능을 켜 거부할 수 있으며, 이 경우에도 OttSub의 모든 기능은 정상적으로 사용할 수 있습니다.</li>
     </ul>
 
@@ -271,7 +272,7 @@
       <span><a href="./index.html">홈</a> · <a href="./manual.html">사용 설명서</a> · <a href="./faq.html">FAQ</a> · <a href="./study.html">모바일 복습</a> · <a href="./study.html#cards">카드 복습</a> · <a href="./terms.html">서비스 약관</a> · <a href="mailto:ottsubapp@gmail.com">문의</a></span>
     </div>
   </footer>
-  <script src="./assets/ottsub-icons.js?v=4"></script>
+  <script src="./assets/ottsub-icons.js?v=7"></script>
   <script>
     (function () {
       var btn = document.getElementById('menu-toggle');

@@ -13,9 +13,11 @@
   var LS_PWA_DISMISSED = 'ottsub_pwa_dismissed';
   var LS_ACCOUNT_UID = 'ottsub_cards_uid';
   // 계정이 바뀌면 지우는 이 기기 전용 학습 데이터
-  var ACCOUNT_SCOPED_KEYS = ['ottsub_cards_prefs', 'ottsub_cards_srs', 'ottsub_cards_daily', 'ottsub_web_srs', 'ottsub_web_cache', 'ottsub_lab_ai_report_v1', 'ottsub_lab_match_best_v1', 'ottsub_daily3_v1', 'ottsub_speed_best_v1', 'ottsub_quiz_score_v1', 'ottsub_quiz_score_dirty_v1', 'ottsub_quiz_score_uid', 'ottsub_wrong_items_v1', 'ottsub_card_days_v1', 'ottsub_badges_v1', 'ottsub_rain_best_v1'];
-  var VALID_TABS = ['vocab', 'sentences', 'cards', 'quiz', 'stats', 'ranking', 'lab', 'study'];
-  var LS_STUDY_SUB = 'ottsub_study_sub_v1'; // '공부' 탭에서 마지막에 본 쪽 (quiz · cards)
+  var ACCOUNT_SCOPED_KEYS = ['ottsub_cards_prefs', 'ottsub_cards_srs', 'ottsub_cards_daily', 'ottsub_web_srs', 'ottsub_web_cache', 'ottsub_lab_ai_report_v1', 'ottsub_lab_match_best_v1', 'ottsub_daily3_v1', 'ottsub_speed_best_v1', 'ottsub_quiz_score_v1', 'ottsub_quiz_score_dirty_v1', 'ottsub_quiz_score_uid', 'ottsub_wrong_items_v1', 'ottsub_card_days_v1', 'ottsub_badges_v1', 'ottsub_rain_best_v1', 'ottsub_chat_threads_v1', 'ottsub_chat_deleted_v1', 'ottsub_learner_levels_v1'];
+  var VALID_TABS = ['vocab', 'sentences', 'cards', 'quiz', 'chat', 'stats', 'ranking', 'lab', 'study'];
+  var LS_STUDY_SUB = 'ottsub_study_sub_v1'; // '공부' 탭에서 마지막에 본 쪽 (quiz · cards · chat)
+  var LS_LEARNER_LEVELS = 'ottsub_learner_levels_v1'; // PC 확장 내 프로필의 언어 수준 (user_settings.learnerLevels 사본)
+  var STUDY_SUBS = ['quiz', 'cards', 'chat'];
 
   function clearChildren(el) {
     if (!el) return;
@@ -186,6 +188,7 @@
       });
       state.srs = {};
       if (Cards) Cards.resetAccount();
+      if (window.OttSubStudyChat) window.OttSubStudyChat.reset();
     }
     try { localStorage.setItem(LS_ACCOUNT_UID, uid); } catch (_) {}
     if (Cards) Cards.loadLocal();
@@ -333,9 +336,14 @@
 
   var webGeminiSupportsThinking = true;
 
-  async function callGeminiApi(prompt, jsonMode) {
+  // Gemini 한 번 부르기 → { ok, text, truncated, model, error, rateLimit } (던지지 않음)
+  // o: { prompt } 또는 { system, contents } · jsonMode · maxTokens · temperature · totalMs(전체 기다림 상한)
+  // 무료 키 문제(429 한도 · 503 붐빔 · 시간 초과)는 다음 모델로 넘기고, 끝내 실패하면 rateLimit/오류를 그대로 돌려줌
+  async function geminiRequest(o) {
     var cfg = getLocalGeminiConfig();
-    if (!cfg.key) throw new Error('로컬 Gemini API 키가 설정되지 않았습니다.');
+    if (o.key) cfg.key = String(o.key).trim(); // 연결 카드: 저장 전에 키 확인
+    if (!cfg.key) return { ok: false, error: 'Gemini API 키가 설정되지 않았습니다.' };
+    var jsonMode = Boolean(o.jsonMode);
     var queue = [];
     if (cfg.model && cfg.model !== 'auto') queue.push(cfg.model);
     if (cfg.working && cfg.working !== 'gemini-2.5-flash-lite' && queue.indexOf(cfg.working) === -1) queue.push(cfg.working);
@@ -343,51 +351,98 @@
       if (queue.indexOf(m) === -1) queue.push(m);
     });
     var buildReqBody = function (modelName, useThinkingOff) {
-      var genCfg = { maxOutputTokens: jsonMode ? 2000 : 420 };
+      var genCfg = { maxOutputTokens: o.maxTokens || (jsonMode ? 2000 : 420) };
       if (!/^gemini-3/i.test(String(modelName || ''))) {
-        genCfg.temperature = jsonMode ? 0.45 : 0.3;
+        genCfg.temperature = typeof o.temperature === 'number' ? o.temperature : (jsonMode ? 0.45 : 0.3);
       }
       if (jsonMode) genCfg.responseMimeType = 'application/json';
+      if (o.schema) { // 칸(JSON) 모양을 정해 받기 — 글로 돌려주고 읽기는 채팅(askChecked)이 함
+        genCfg.responseMimeType = 'application/json';
+        genCfg.responseSchema = o.schema;
+      }
       if (useThinkingOff) genCfg.thinkingConfig = buildThinkingOffConfig(modelName);
+      if (Array.isArray(o.contents) && o.contents.length) {
+        return JSON.stringify({
+          systemInstruction: { parts: [{ text: KO_OUTPUT_RULE + (o.system || '') }] },
+          contents: o.contents,
+          generationConfig: genCfg
+        });
+      }
       return JSON.stringify({
-        contents: [{ parts: [{ text: KO_OUTPUT_RULE + prompt }] }],
+        contents: [{ parts: [{ text: KO_OUTPUT_RULE + o.prompt }] }],
         generationConfig: genCfg
       });
     };
+    var startedAt = Date.now();
+    var totalMs = o.totalMs > 0 ? o.totalMs : 90000;
+    var leftMs = function () { return totalMs - (Date.now() - startedAt); };
+    var post = async function (url, body) {
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, Math.max(3000, Math.min(25000, leftMs()))) : null;
+      try {
+        return await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key },
+          body: body,
+          signal: ctrl ? ctrl.signal : undefined
+        });
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    };
+    var Core = window.OttSubChatCore;
     var discoveredTried = false;
     var lastDetail = 'Gemini 호출 실패';
+    var rateLimit = null;
+    // 끝까지 실패했을 때 알릴 이유: 한도 > 서버 붐빔 > 시간 초과 > 마지막 오류
+    // (붐빔으로 넘어간 뒤 예비 모델이 404·400으로 끝나도 '모델 없음'이 아니라 '붐빔'을 알림)
+    var busyDetail = '';
+    var timeoutDetail = '';
     for (var i = 0; i < queue.length; i++) {
+      if (leftMs() < 3000) {
+        if (!rateLimit) lastDetail = '응답 시간 초과';
+        break;
+      }
       var model = queue[i];
       var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
       var useThinkingOff = webGeminiSupportsThinking;
-      var res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key },
-        body: buildReqBody(model, useThinkingOff)
-      });
-      if (res.status === 400 && useThinkingOff) {
-        var peekErr = '';
-        try {
-          var ej0 = await res.clone().json();
-          if (ej0 && ej0.error && ej0.error.message) peekErr = ej0.error.message;
-        } catch (_) {}
-        if (!isGeminiModelUnavailable(400, peekErr)) {
-          useThinkingOff = false;
-          res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key },
-            body: buildReqBody(model, false)
-          });
-          if (res.ok) webGeminiSupportsThinking = false;
+      var res;
+      try {
+        res = await post(url, buildReqBody(model, useThinkingOff));
+        if (res.status === 400 && useThinkingOff) {
+          var peekErr = '';
+          try {
+            var ej0 = await res.clone().json();
+            if (ej0 && ej0.error && ej0.error.message) peekErr = ej0.error.message;
+          } catch (_) {}
+          if (!isGeminiModelUnavailable(400, peekErr)) {
+            useThinkingOff = false;
+            res = await post(url, buildReqBody(model, false));
+            if (res.ok) webGeminiSupportsThinking = false;
+          }
         }
+      } catch (err) {
+        if (err && (err.name === 'AbortError' || /abort/i.test(String(err.message || '')))) {
+          lastDetail = '응답 시간 초과 (' + model + ')';
+          timeoutDetail = lastDetail;
+          continue;
+        }
+        return { ok: false, error: (navigator.onLine === false ? '인터넷 연결 없음 (offline)' : ((err && err.message) || 'network error')) };
       }
       if (!res.ok) {
         var detail = 'HTTP ' + res.status;
+        var ej = null;
         try {
-          var ej = await res.json();
-          if (ej && ej.error && ej.error.message) detail = ej.error.message;
+          ej = await res.json();
+          if (ej && ej.error && ej.error.message) detail = 'HTTP ' + res.status + ': ' + ej.error.message;
         } catch (_) {}
         lastDetail = detail;
+        if (res.status === 503 || res.status === 500) busyDetail = detail;
+        if (res.status === 429) {
+          var rl = Core && Core.rateLimitFromError ? Core.rateLimitFromError(ej) : { scope: 'minute', resetAtMs: Date.now() + 30000 };
+          if (!rateLimit || rl.scope === 'daily') rateLimit = rl;
+          continue;
+        }
         if (isGeminiModelUnavailable(res.status, detail) || res.status === 503) {
           if (!discoveredTried && isGeminiModelUnavailable(res.status, detail)) {
             discoveredTried = true;
@@ -396,7 +451,7 @@
           }
           continue;
         }
-        throw new Error(detail);
+        return { ok: false, error: detail };
       }
       try {
         if (sessionStorage.getItem('ottsub_web_gemini_key')) sessionStorage.setItem('ottsub_web_gemini_working_model', model);
@@ -406,9 +461,20 @@
       var cand = data && data.candidates && data.candidates[0];
       var parts = cand && cand.content && cand.content.parts ? cand.content.parts : [];
       var nonThought = parts.filter(function (p) { return p && !p.thought && p.text; }).map(function (p) { return p.text; }).join('').trim();
-      return nonThought || parts.map(function (p) { return p && p.text ? p.text : ''; }).join('').trim();
+      var text = nonThought || parts.map(function (p) { return p && p.text ? p.text : ''; }).join('').trim();
+      if (!text) return { ok: false, error: '빈 응답을 받았습니다.' + (cand && cand.finishReason ? ' (' + cand.finishReason + ')' : '') };
+      return { ok: true, text: text, model: model, truncated: Boolean(cand && cand.finishReason === 'MAX_TOKENS') };
     }
-    throw new Error(lastDetail);
+    if (rateLimit) return { ok: false, error: 'HTTP 429 (한도 초과)', rateLimit: rateLimit };
+    return { ok: false, error: busyDetail || timeoutDetail || lastDetail };
+  }
+
+  // 예전 호출 방식(글 하나 → 답 글, 실패하면 던짐) — 오류 문구는 사용자 말로 (무료 키 한도 · 붐빔 · 시간 초과)
+  async function callGeminiApi(prompt, jsonMode) {
+    var r = await geminiRequest({ prompt: prompt, jsonMode: jsonMode });
+    if (r.ok) return r.text;
+    var Core = window.OttSubChatCore;
+    throw new Error(Core && Core.describeError ? Core.describeError(r).line : r.error);
   }
 
   async function ensureSession() {
@@ -667,6 +733,9 @@
         }
         // 카드 설정 · SRS · 일일 학습량 병합
         if (Cards) Cards.applyRemoteSettings(stRes.data[0].settings);
+        // 언어 수준 (PC 확장 › 내 프로필) → AI 회화 시작 카드 · 대화 규칙
+        var remoteLevels = stRes.data[0].settings.learnerLevels;
+        if (Array.isArray(remoteLevels)) saveJson(LS_LEARNER_LEVELS, remoteLevels.filter(function (x) { return x && typeof x.lang === 'string'; }).slice(0, 20));
       }
       state.lastSyncedAt = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
       saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
@@ -1617,6 +1686,19 @@
           }
         });
         metaRight.appendChild(aiExpBtn);
+      }
+      // 이 항목을 붙여 공부 › AI 회화의 질문 탭으로
+      if (window.OttSubStudyChat) {
+        var askBtn = document.createElement('button');
+        askBtn.type = 'button';
+        askBtn.className = 'ai-chip-btn';
+        askBtn.textContent = '💬 질문';
+        askBtn.title = '이 ' + (kind === 'sentences' ? '문장' : '단어') + '을 붙여 Gemini에게 질문 (공부 › AI 회화)';
+        askBtn.addEventListener('click', function () {
+          switchTab('chat');
+          window.OttSubStudyChat.askAbout([{ kind: kind, item: it }]);
+        });
+        metaRight.appendChild(askBtn);
       }
 
       meta.appendChild(metaRight);
@@ -3364,13 +3446,15 @@
   }
 
   function lastStudySub() {
-    try { return localStorage.getItem(LS_STUDY_SUB) === 'cards' ? 'cards' : 'quiz'; } catch (_) { return 'quiz'; }
+    var v = '';
+    try { v = localStorage.getItem(LS_STUDY_SUB) || ''; } catch (_) {}
+    return STUDY_SUBS.indexOf(v) !== -1 ? v : 'quiz';
   }
 
   function syncStudySubSeg(tab) {
     var seg = document.getElementById('study-sub-seg');
     if (!seg) return;
-    seg.classList.toggle('is-hidden', tab !== 'quiz' && tab !== 'cards');
+    seg.classList.toggle('is-hidden', STUDY_SUBS.indexOf(tab) === -1);
     Array.prototype.slice.call(seg.querySelectorAll('.study-sub-btn')).forEach(function (b) {
       var on = b.getAttribute('data-sub') === tab;
       b.classList.toggle('is-active', on);
@@ -3381,9 +3465,10 @@
   function switchTab(tab, playQuiz) {
     if (tab === 'lab') tab = 'stats';
     if (tab === 'study') tab = lastStudySub();
-    if (tab === 'quiz' || tab === 'cards') {
+    if (STUDY_SUBS.indexOf(tab) !== -1) {
       try { localStorage.setItem(LS_STUDY_SUB, tab); } catch (_) {}
     }
+    if (tab !== 'chat' && window.OttSubStudyChat) window.OttSubStudyChat.stopVoice();
     if (window.OttSubStt) window.OttSubStt.stopActive();
     if (window.OttSubLab && tab !== 'quiz') window.OttSubLab.stop();
     if (tab !== 'quiz') stopSpeed();
@@ -3400,7 +3485,7 @@
     });
     Array.prototype.slice.call(document.querySelectorAll('button.nav-tab[data-tab]')).forEach(function (b) {
       var bt = b.getAttribute('data-tab');
-      b.classList.toggle('is-active', bt === tab || (bt === 'vocab' && tab === 'sentences') || (bt === 'study' && (tab === 'quiz' || tab === 'cards')));
+      b.classList.toggle('is-active', bt === tab || (bt === 'vocab' && tab === 'sentences') || (bt === 'study' && STUDY_SUBS.indexOf(tab) !== -1));
     });
     syncStudySubSeg(tab);
     var segWrap = document.getElementById('view-seg');
@@ -3416,12 +3501,14 @@
       segSent.setAttribute('aria-selected', tab === 'sentences' ? 'true' : 'false');
     }
     var listControls = document.getElementById('list-controls');
-    if (listControls) listControls.classList.toggle('is-hidden', tab === 'stats' || tab === 'ranking' || tab === 'cards');
+    if (listControls) listControls.classList.toggle('is-hidden', tab === 'stats' || tab === 'ranking' || tab === 'cards' || tab === 'chat');
     // 카드 탭은 자체 덱 선택 · 오늘 학습량 막대를 쓰므로 상단 통계 줄을 숨김
     var statsStrip = document.getElementById('stats-strip');
-    if (statsStrip) statsStrip.classList.toggle('is-hidden', tab === 'cards');
+    if (statsStrip) statsStrip.classList.toggle('is-hidden', tab === 'cards' || tab === 'chat');
     var tabCardsEl = document.getElementById('tab-cards');
     if (tabCardsEl) tabCardsEl.classList.toggle('is-hidden', tab !== 'cards');
+    var tabChatEl = document.getElementById('tab-chat');
+    if (tabChatEl) tabChatEl.classList.toggle('is-hidden', tab !== 'chat');
     document.getElementById('tab-list').classList.toggle('is-hidden', tab !== 'vocab' && tab !== 'sentences');
     document.getElementById('tab-quiz').classList.toggle('is-hidden', tab !== 'quiz');
     var tabStatsEl = document.getElementById('tab-stats');
@@ -3437,6 +3524,8 @@
       buildQuiz();
     } else if (tab === 'cards') {
       renderCardsTab();
+    } else if (tab === 'chat') {
+      if (window.OttSubStudyChat) window.OttSubStudyChat.show();
     } else if (tab === 'stats') {
       renderStatsTab();
     } else if (tab === 'ranking') {
@@ -3462,6 +3551,8 @@
     } else if (state.activeTab === 'stats') {
       renderStatsTab();
     }
+    // AI 회화: 단어장 · 수준이 바뀌었을 수 있으니 시작 카드만 새로 (대화는 그대로)
+    if (window.OttSubStudyChat) window.OttSubStudyChat.refresh();
     // 카드 탭은 복습 진행 중인 큐를 유지해야 하므로 renderAll에서 다시 만들지 않음
   }
 
@@ -3828,6 +3919,35 @@
       } else {
         buildQuiz();
       }
+    });
+  }
+
+  // 공부 › 💬 AI 회화 (assets/study-chat.js) — Gemini는 이 기기 키로 직접 부름
+  if (window.OttSubStudyChat) {
+    window.OttSubStudyChat.init({
+      host: document.getElementById('tab-chat'),
+      getVocab: function () { return state.vocab; },
+      getSentences: function () { return state.sentences; },
+      getLevels: function () { var v = loadJson(LS_LEARNER_LEVELS, []); return Array.isArray(v) ? v : []; },
+      hasKey: function () { return Boolean(getLocalGeminiConfig().key); },
+      geminiRequest: geminiRequest,
+      testKey: async function (key) {
+        var r = await geminiRequest({ key: key, prompt: 'Reply with the single word OK.', maxTokens: 20, totalMs: 25000 });
+        if (r.ok) return { ok: true };
+        var C = window.OttSubChatCore;
+        return { ok: false, error: C && C.describeError ? C.describeError(r).title : r.error };
+      },
+      saveKey: function (key) {
+        localStorage.setItem('ottsub_web_gemini_key', key);
+        try { sessionStorage.removeItem('ottsub_web_gemini_key'); } catch (_) {}
+        renderAll();
+      },
+      maskSlur: function (t) { return String(t || '').replace(new RegExp(KO_SLUR_RE.source, 'g'), '○○'); },
+      renderText: renderFormattedAiText,
+      speak: function (text, lang) { speakText(text, lang); },
+      dictUrl: Cards && typeof Cards.dictUrl === 'function' ? function (w, lang) { return Cards.dictUrl(w, lang); } : null,
+      toast: showToast,
+      openAiSettings: function () { window.location.href = './settings.html#ai'; }
     });
   }
 

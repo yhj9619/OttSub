@@ -253,30 +253,16 @@
     });
   }
 
-  function renderProfileAndFiltersCard(parent, hostApi, onRefreshBoard) {
-    var card = document.createElement('div');
-    card.className = 'lab-card rank-side-card';
-
-    var title = document.createElement('div');
-    title.className = 'lab-section-title';
-    title.textContent = '👤 내 프로필';
-    var titleExtra = document.createElement('span');
-    titleExtra.className = 'rank-title-extra';
-    titleExtra.textContent = ' · 필터';
-    title.appendChild(titleExtra);
-    // 모바일에서는 프로필(설정 탭)과 필터(사용자 랭킹 탭)를 따로 보여 줌
-    var profileSec = document.createElement('div');
-    profileSec.className = 'rank-sec-profile';
-    var filterSec = document.createElement('div');
-    filterSec.className = 'rank-sec-filters';
-    profileSec.appendChild(title);
-
+  // 닉네임 · 캐릭터 · 랭킹 공개 편집 (랭킹 탭 · 확장 설정 › 내 프로필 공용)
+  function buildProfileEditor(hostApi, onSaved) {
+    var box = document.createElement('div');
+    box.className = 'rank-profile-editor';
     if (!hostApi.isSignedIn || !hostApi.isSignedIn()) {
       var authBox = document.createElement('div');
       authBox.className = 'empty-box';
       authBox.style.marginBottom = '12px';
       authBox.textContent = '클라우드 계정으로 로그인하면 내 닉네임과 캐릭터를 설정하고 실시간 랭킹에 참여할 수 있습니다.';
-      profileSec.appendChild(authBox);
+      box.appendChild(authBox);
     } else {
       var profRow = document.createElement('div');
       profRow.className = 'rank-profile-row';
@@ -302,7 +288,7 @@
       profRow.appendChild(avBtn);
       profRow.appendChild(nickInp);
       profRow.appendChild(saveBtn);
-      profileSec.appendChild(profRow);
+      box.appendChild(profRow);
 
       var pickerGrid = document.createElement('div');
       pickerGrid.className = 'rank-avatar-grid' + (rankState.pickerOpen ? '' : ' is-hidden');
@@ -327,7 +313,7 @@
         rankState.pickerOpen = !rankState.pickerOpen;
         pickerGrid.classList.toggle('is-hidden', !rankState.pickerOpen);
       });
-      profileSec.appendChild(pickerGrid);
+      box.appendChild(pickerGrid);
 
       var optRow = document.createElement('div');
       optRow.className = 'rank-opt-row';
@@ -353,7 +339,7 @@
       optRow.appendChild(visLabel);
       optRow.appendChild(visHelpBtn);
       optRow.appendChild(msgSpan);
-      profileSec.appendChild(optRow);
+      box.appendChild(optRow);
 
       var visHint = document.createElement('div');
       visHint.className = 'stats-hm-help is-hidden';
@@ -362,7 +348,7 @@
       visHintText.style.marginBottom = '0';
       visHintText.textContent = VIS_HELP;
       visHint.appendChild(visHintText);
-      profileSec.appendChild(visHint);
+      box.appendChild(visHint);
       visHelpBtn.addEventListener('click', function () {
         var open = visHint.classList.toggle('is-hidden') === false;
         visHelpBtn.classList.toggle('is-open', open);
@@ -388,7 +374,7 @@
           if (res && res.ok) {
             saveCachedProfile(rankState.profile);
             msgSpan.textContent = '저장됨 ✓';
-            onRefreshBoard(true);
+            if (typeof onSaved === 'function') onSaved();
           } else {
             msgSpan.textContent = (res && res.error) || '저장 실패';
           }
@@ -398,6 +384,102 @@
           saveBtn.disabled = false;
         }
       });
+    }
+
+    return box;
+  }
+
+  function buildProfileSummary(hostApi) {
+    var box = document.createElement('div');
+    box.className = 'rank-profile-summary';
+    if (!hostApi.isSignedIn || !hostApi.isSignedIn()) {
+      box.textContent = '클라우드 계정으로 로그인하면 닉네임 · 캐릭터를 정하고 실시간 랭킹에 참여할 수 있습니다.';
+      return box;
+    }
+    var av = document.createElement('span');
+    av.className = 'rank-avatar-btn rank-avatar-static';
+    putAvatar(av, rankState.profile.avatar || '🐳');
+    var info = document.createElement('div');
+    info.className = 'rank-profile-sum-info';
+    var nm = document.createElement('div');
+    nm.className = 'rank-profile-sum-name';
+    nm.textContent = String(rankState.profile.nickname || '').trim() || '닉네임 미설정';
+    var st = document.createElement('div');
+    st.className = 'rank-profile-sum-state';
+    st.textContent = rankState.profile.showInRanking === true && String(rankState.profile.nickname || '').trim()
+      ? '🌐 랭킹 공개 중'
+      : '🔒 비공개';
+    info.appendChild(nm);
+    info.appendChild(st);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm';
+    btn.textContent = '✏️ 프로필 설정';
+    btn.title = '설정 › 내 프로필에서 닉네임 · 캐릭터 · 랭킹 공개 · 언어 수준을 바꿉니다';
+    btn.addEventListener('click', function () { hostApi.openProfileSettings(); });
+    box.appendChild(av);
+    box.appendChild(info);
+    box.appendChild(btn);
+    return box;
+  }
+
+  // 설정 화면 등 랭킹 밖에서 프로필 편집기만 그림 (서버 프로필을 한 번 불러옴)
+  function renderProfileInto(el, hostApi) {
+    if (!el || !hostApi) return;
+    function draw() {
+      el.textContent = '';
+      el.appendChild(buildProfileEditor(hostApi, function () {
+        if (typeof hostApi.onProfileSaved === 'function') hostApi.onProfileSaved(rankState.profile);
+      }));
+    }
+    draw();
+    if (hostApi.isSignedIn && hostApi.isSignedIn() && !rankState.profileLoaded && typeof hostApi.getProfile === 'function') {
+      Promise.resolve(hostApi.getProfile()).then(function (pRes) {
+        rankState.profileLoaded = true;
+        applyServerProfile(pRes);
+        draw();
+      }).catch(function () {});
+    }
+  }
+
+  function applyServerProfile(pRes) {
+    if (pRes && pRes.ok && pRes.profile) {
+      rankState.profile = {
+        nickname: pRes.profile.nickname || '',
+        avatar: pRes.profile.avatar || '🐳',
+        showInRanking: pRes.profile.showInRanking === true
+      };
+      saveCachedProfile(rankState.profile);
+    } else if (pRes && pRes.ok && !pRes.profile) {
+      // 서버에 프로필이 없으면 예전 기본값(공개)으로 남은 로컬 캐시를 비공개로 되돌림
+      rankState.profile = { nickname: '', avatar: rankState.profile.avatar || '🐳', showInRanking: false };
+      saveCachedProfile(rankState.profile);
+    }
+  }
+
+  function renderProfileAndFiltersCard(parent, hostApi, onRefreshBoard) {
+    var card = document.createElement('div');
+    card.className = 'lab-card rank-side-card';
+
+    var title = document.createElement('div');
+    title.className = 'lab-section-title';
+    title.textContent = '👤 내 프로필';
+    var titleExtra = document.createElement('span');
+    titleExtra.className = 'rank-title-extra';
+    titleExtra.textContent = ' · 필터';
+    title.appendChild(titleExtra);
+    // 모바일에서는 프로필(설정 탭)과 필터(사용자 랭킹 탭)를 따로 보여 줌
+    var profileSec = document.createElement('div');
+    profileSec.className = 'rank-sec-profile';
+    var filterSec = document.createElement('div');
+    filterSec.className = 'rank-sec-filters';
+    profileSec.appendChild(title);
+
+    if (hostApi.profileInSettings && typeof hostApi.openProfileSettings === 'function') {
+      // 확장 단어장: 닉네임 · 캐릭터 · 공개는 설정 › 내 프로필에서 — 여기는 요약과 바로가기만
+      profileSec.appendChild(buildProfileSummary(hostApi));
+    } else {
+      profileSec.appendChild(buildProfileEditor(hostApi, function () { onRefreshBoard(true); }));
     }
 
     // Period filter
@@ -973,18 +1055,7 @@
         if (!rankState.profileLoaded && typeof hostApi.getProfile === 'function') {
           var pRes = await hostApi.getProfile();
           rankState.profileLoaded = true;
-          if (pRes && pRes.ok && pRes.profile) {
-            rankState.profile = {
-              nickname: pRes.profile.nickname || '',
-              avatar: pRes.profile.avatar || '🐳',
-              showInRanking: pRes.profile.showInRanking === true
-            };
-            saveCachedProfile(rankState.profile);
-          } else if (pRes && pRes.ok && !pRes.profile) {
-            // 서버에 프로필이 없으면 예전 기본값(공개)으로 남은 로컬 캐시를 비공개로 되돌림
-            rankState.profile = { nickname: '', avatar: rankState.profile.avatar || '🐳', showInRanking: false };
-            saveCachedProfile(rankState.profile);
-          }
+          applyServerProfile(pRes);
           var sideCard = containerEl.querySelector('.rank-side-card');
           if (sideCard && sideCard.parentNode) {
             sideCard.parentNode.replaceChild(mountSideCard(containerEl, hostApi, boardHost), sideCard);
@@ -1361,6 +1432,7 @@
     computeTodayStatsRows: computeTodayStatsRows,
     computeRecentStatsRows: computeRecentStatsRows,
     renderRankingInto: renderRankingInto,
+    renderProfileInto: renderProfileInto,
     shareStudyCard: shareStudyCard,
     getCachedProfile: loadCachedProfile,
     formatLocalDay: formatLocalDay
