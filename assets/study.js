@@ -733,7 +733,7 @@
         }
         // 카드 설정 · SRS · 일일 학습량 병합
         if (Cards) Cards.applyRemoteSettings(stRes.data[0].settings);
-        // 언어 수준 (PC 확장 › 내 프로필) → AI 회화 시작 카드 · 대화 규칙
+        // 언어 수준 (PC 확장 › 내 프로필) → AI 대화 시작 카드 · 대화 규칙
         var remoteLevels = stRes.data[0].settings.learnerLevels;
         if (Array.isArray(remoteLevels)) saveJson(LS_LEARNER_LEVELS, remoteLevels.filter(function (x) { return x && typeof x.lang === 'string'; }).slice(0, 20));
       }
@@ -1687,13 +1687,13 @@
         });
         metaRight.appendChild(aiExpBtn);
       }
-      // 이 항목을 붙여 공부 › AI 회화의 질문 탭으로
+      // 이 항목을 붙여 공부 › AI 대화의 질문 탭으로
       if (window.OttSubStudyChat) {
         var askBtn = document.createElement('button');
         askBtn.type = 'button';
         askBtn.className = 'ai-chip-btn';
         askBtn.textContent = '💬 질문';
-        askBtn.title = '이 ' + (kind === 'sentences' ? '문장' : '단어') + '을 붙여 Gemini에게 질문 (공부 › AI 회화)';
+        askBtn.title = '이 ' + (kind === 'sentences' ? '문장' : '단어') + '을 붙여 Gemini에게 질문 (공부 › AI 대화)';
         askBtn.addEventListener('click', function () {
           switchTab('chat');
           window.OttSubStudyChat.askAbout([{ kind: kind, item: it }]);
@@ -3470,7 +3470,10 @@
     if (STUDY_SUBS.indexOf(tab) !== -1) {
       try { localStorage.setItem(LS_STUDY_SUB, tab); } catch (_) {}
     }
-    if (tab !== 'chat' && window.OttSubStudyChat) window.OttSubStudyChat.stopVoice();
+    if (tab !== 'chat' && window.OttSubStudyChat) {
+      if (window.OttSubStudyChat.leave) window.OttSubStudyChat.leave();
+      else window.OttSubStudyChat.stopVoice();
+    }
     if (window.OttSubStt) window.OttSubStt.stopActive();
     if (window.OttSubLab && tab !== 'quiz') window.OttSubLab.stop();
     if (tab !== 'quiz') stopSpeed();
@@ -3553,7 +3556,7 @@
     } else if (state.activeTab === 'stats') {
       renderStatsTab();
     }
-    // AI 회화: 단어장 · 수준이 바뀌었을 수 있으니 시작 카드만 새로 (대화는 그대로)
+    // AI 대화: 단어장 · 수준이 바뀌었을 수 있으니 시작 카드만 새로 (대화는 그대로)
     if (window.OttSubStudyChat) window.OttSubStudyChat.refresh();
     // 카드 탭은 복습 진행 중인 큐를 유지해야 하므로 renderAll에서 다시 만들지 않음
   }
@@ -3924,7 +3927,7 @@
     });
   }
 
-  // 공부 › 💬 AI 회화 (assets/study-chat.js) — Gemini는 이 기기 키로 직접 부름
+  // 공부 › 💬 AI 대화 (assets/study-chat.js) — Gemini는 이 기기 키로 직접 부름
   if (window.OttSubStudyChat) {
     window.OttSubStudyChat.init({
       host: document.getElementById('tab-chat'),

@@ -1,4 +1,4 @@
-// OttSub Pages — 공부 › 💬 AI 회화 (확장 단어장 페이지 채팅 서랍 ui/vocab-chat.js를 웹으로 옮긴 것)
+// OttSub Pages — 공부 › 💬 AI 대화 (확장 단어장 페이지 채팅 서랍 ui/vocab-chat.js를 웹으로 옮긴 것)
 // - 탭: 💬 질문 · 🗣 회화 · ✍️ 작문 (탭마다 대화가 따로)
 // - 대화 규칙은 공용 assets/chat-core.js (확장 background와 같은 파일), 시작 카드 · 상태 줄 · 오류 말풍선은 chat-practice-ui.js,
 //   🎤 · 🔊는 chat-voice.js, 키 연결 카드는 gemini-connect.js — 네 파일 모두 확장 extension/src/lib/와 같은 파일
@@ -56,6 +56,11 @@
   var useVocab = false;
   var setupBuiltFor = { talk: false, write: false };
   var micCtl = null;
+  var fullBtn = null;
+  var vocabNoteEl = null;
+  var full = false; // 크게 보기: 머리글 · 하단 메뉴를 숨기고 채팅이 화면을 꽉 채움
+  var SS_FULL = 'ottsub_wchat_full';
+  var MOBILE_MQ = window.matchMedia ? window.matchMedia('(max-width: 680px), (pointer: coarse) and (max-height: 500px)') : null; // study.js quizMobileMq와 같게
   var meaningCache = {};
 
   function el(tag, cls, text) {
@@ -545,13 +550,13 @@
 
   function renderConnect() {
     if (!window.OttSubGeminiConnect) {
-      listEl.appendChild(el('div', 'wchat-empty', 'AI 회화를 쓰려면 Gemini API 키가 필요합니다. 설정 › AI API 키에서 키를 등록해 주세요.'));
+      listEl.appendChild(el('div', 'wchat-empty', 'AI 대화를 쓰려면 Gemini API 키가 필요합니다. 설정 › AI API 키에서 키를 등록해 주세요.'));
       return;
     }
     window.OttSubGeminiConnect.render(listEl, {
       theme: 'light',
       inline: true,
-      feature: 'AI 회화 기능',
+      feature: 'AI 대화 기능',
       keyNote: '키는 이 기기 브라우저에만 저장되고 클라우드 동기화에 들어가지 않아요.',
       testKey: function (key) { return api.testKey(key); },
       saveKey: function (key) { return api.saveKey(key); },
@@ -844,18 +849,76 @@
   }
 
   // ── 화면 ──
+  function viewH() {
+    var vv = window.visualViewport;
+    return Math.round(vv && vv.height ? vv.height : window.innerHeight);
+  }
+  // 휴대폰: 페이지가 스크롤되지 않게 채팅 높이를 하단 메뉴 위까지 딱 맞춤 (목록만 안에서 스크롤)
   function fitHeight() {
     if (!root || !host || host.classList.contains('is-hidden')) return;
-    var top = root.getBoundingClientRect().top;
+    if (full) { root.style.height = viewH() + 'px'; return; }
+    var mobile = Boolean(MOBILE_MQ && MOBILE_MQ.matches);
+    document.body.classList.toggle('chat-on', mobile);
+    var top = root.getBoundingClientRect().top + (window.scrollY || 0);
     var nav = document.querySelector('.bottom-nav');
     var navH = nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect().height : 0;
-    var h = Math.round(window.innerHeight - Math.max(0, top) - navH - 10);
-    root.style.height = Math.max(420, Math.min(h, 900)) + 'px';
+    var h = Math.round(viewH() - top - navH - (mobile ? 6 : 10));
+    h = mobile ? Math.max(240, h) : Math.max(420, Math.min(h, 900));
+    root.style.height = h + 'px';
+    if (!mobile) return;
+    // 그래도 남는 페이지 높이(여백 · 안내 띠)가 있으면 그만큼 줄임
+    var over = document.documentElement.scrollHeight - window.innerHeight;
+    if (over > 0) root.style.height = Math.max(240, h - over) + 'px';
+    if (window.scrollY) window.scrollTo(0, 0);
+  }
+
+  // 크게 보기를 켤 때 방문 기록을 하나 넣어, 휴대폰 뒤로 가기 · 브라우저 뒤로 가기가 페이지를 떠나지 않고 크게 보기만 끄게 함
+  var fullPushed = false;
+  function setFull(on) {
+    if (on) {
+      applyFull(true);
+      if (!fullPushed) {
+        if (history.state && history.state.wchatFull) fullPushed = true; // 새로고침: 이미 넣어 둔 기록
+        else try { history.pushState(Object.assign({}, history.state || {}, { wchatFull: true }), ''); fullPushed = true; } catch (_) {}
+      }
+      return;
+    }
+    applyFull(false);
+    if (fullPushed) {
+      fullPushed = false;
+      try { history.back(); } catch (_) {}
+    }
+  }
+  window.addEventListener('popstate', function (e) {
+    var st = e.state || history.state;
+    if (full && !(st && st.wchatFull)) {
+      fullPushed = false;
+      if (sheetOpen()) closeSheet();
+      applyFull(false);
+    }
+  });
+  function applyFull(on) {
+    full = Boolean(on);
+    document.body.classList.toggle('chat-full', full);
+    if (fullBtn) {
+      fullBtn.textContent = full ? '작게 보기' : '크게 보기';
+      fullBtn.title = full ? '원래 화면으로 (Esc)' : '머리글과 메뉴를 숨기고 채팅을 화면 가득 보기';
+      fullBtn.classList.toggle('is-on', full);
+      fullBtn.setAttribute('aria-pressed', String(full));
+    }
+    try { if (full) sessionStorage.setItem(SS_FULL, '1'); else sessionStorage.removeItem(SS_FULL); } catch (_) {}
+    if (!full) root.style.height = '';
+    fitHeight();
+    if (listEl) listEl.scrollTop = listEl.scrollHeight;
   }
 
   function build() {
     root = el('div', 'wchat');
     var head = el('div', 'wchat-head');
+    var backBtn = button('wchat-back', '←', '원래 화면으로 (Esc · 뒤로 가기)');
+    backBtn.setAttribute('aria-label', '크게 보기 끄기');
+    backBtn.addEventListener('click', function () { setFull(false); });
+    head.appendChild(backBtn);
     modesEl = el('div', 'wchat-modes');
     modesEl.setAttribute('role', 'tablist');
     PANES.forEach(function (p) {
@@ -873,6 +936,10 @@
     histBtn.addEventListener('click', function () { if (!busy) { histOpen = !histOpen; render(); } });
     tools.appendChild(newBtn);
     tools.appendChild(histBtn);
+    fullBtn = button('wchat-tool wchat-full-btn', '크게 보기', '머리글과 메뉴를 숨기고 채팅을 화면 가득 보기');
+    fullBtn.setAttribute('aria-pressed', 'false');
+    fullBtn.addEventListener('click', function () { setFull(!full); });
+    tools.appendChild(fullBtn);
     head.appendChild(tools);
     root.appendChild(head);
 
@@ -937,25 +1004,35 @@
     var pickBtn = button('wchat-mini', '📒 내 단어', '단어장 · 표현 노트에서 골라 질문에 붙이기');
     pickBtn.addEventListener('click', function () { togglePicker(); });
     askToolsEl.appendChild(pickBtn);
-    vocabBtn = button('wchat-mini wchat-vocab-toggle', '참고', '켜면 질문할 때마다 내 단어장 · 표현 노트(같은 언어, 최대 1,000단어)를 Gemini에 함께 보냅니다');
+    vocabBtn = button('wchat-mini wchat-vocab-toggle', '📒 단어장 알려 주기', '켜면 질문할 때마다 내 단어장 · 표현 노트(같은 언어, 최대 1,000단어 · 40문장 — 질문 · 작품과 가까운 것부터)를 Gemini에 함께 보냅니다. 내 단어장을 아는 답을 받는 대신 질문이 길어져 무료 사용량(분당 · 하루 한도)을 더 빨리 씁니다.');
     vocabBtn.addEventListener('click', function () {
       useVocab = !useVocab;
       lsSet(LS_USE_VOCAB, useVocab);
       syncVocabBtn();
     });
     askToolsEl.appendChild(vocabBtn);
+    vocabNoteEl = el('span', 'wchat-vocab-note', '질문마다 내 단어(최대 1,000개)를 함께 보내 Gemini가 내 단어장을 알고 답해요. 대신 질문이 길어져 무료 사용량을 더 빨리 써요.');
+    vocabNoteEl.hidden = true;
+    askToolsEl.appendChild(vocabNoteEl);
     askToolsEl.appendChild(el('span', 'wchat-note-inline', '답에 나온 단어를 누르면 뜻을 볼 수 있어요'));
     composeEl.appendChild(askToolsEl);
     root.appendChild(composeEl);
     host.appendChild(root);
     window.addEventListener('resize', fitHeight);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', fitHeight); // 휴대폰 키보드
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !full) return;
+      if (sheetOpen()) { closeSheet(); return; }
+      setFull(false);
+    });
   }
 
   function syncVocabBtn() {
     if (!vocabBtn) return;
     vocabBtn.classList.toggle('is-on', useVocab);
     vocabBtn.setAttribute('aria-pressed', String(useVocab));
-    vocabBtn.textContent = useVocab ? '📒 단어장 참고 켬' : '📒 단어장 참고';
+    vocabBtn.textContent = useVocab ? '📒 단어장 알려 주는 중' : '📒 단어장 알려 주기';
+    if (vocabNoteEl) vocabNoteEl.hidden = !useVocab;
   }
 
   // ── 바깥에서 부르는 것 ──
@@ -985,6 +1062,9 @@
   // 탭을 열 때마다: 연습 시작 카드는 지금 단어장 기준으로 다시 고름
   function show() {
     if (!root) return;
+    var keepFull = false;
+    try { keepFull = sessionStorage.getItem(SS_FULL) === '1'; } catch (_) {}
+    if (keepFull !== full) setFull(keepFull);
     if (pane !== 'ask' && !meta) setupBuiltFor[pane] = false;
     render();
     fitHeight();
@@ -1016,5 +1096,14 @@
     if (root && !busy) render();
   }
 
-  window.OttSubStudyChat = { init: init, show: show, refresh: refresh, askAbout: askAbout, reset: reset, stopVoice: function () { if (micCtl && micCtl.isOn()) micCtl.stop(); } };
+  // 다른 탭으로 떠날 때: 크게 보기 · 높이 맞춤을 풀어 다른 화면에 남지 않게 (크게 보기는 돌아오면 다시 켜짐)
+  function leave() {
+    if (micCtl && micCtl.isOn()) micCtl.stop();
+    document.body.classList.remove('chat-on', 'chat-full');
+    full = false;
+    fullPushed = false;
+    if (fullBtn) { fullBtn.textContent = '크게 보기'; fullBtn.classList.remove('is-on'); fullBtn.setAttribute('aria-pressed', 'false'); }
+  }
+
+  window.OttSubStudyChat = { init: init, show: show, refresh: refresh, askAbout: askAbout, reset: reset, leave: leave, stopVoice: function () { if (micCtl && micCtl.isOn()) micCtl.stop(); } };
 })();

@@ -337,7 +337,7 @@ html[data-theme="dark"] .bdg-feat-msg { color: #f87171; }
 /* 다크: 퀴즈 범위에서 선택된 단어장/표현 노트 글자 대비 */
 html[data-theme="dark"] #tab-quiz .quiz-toolrow .quiz-src-compact .quiz-src-chip.is-active { color: #93c5fd; background: #1e293b; }
 
-/* 공부 › AI 회화: 기다리면 풀리는 오류(한도 · 붐빔 · 시간 초과)는 노랑 */
+/* 공부 › AI 대화: 기다리면 풀리는 오류(한도 · 붐빔 · 시간 초과)는 노랑 */
 html[data-theme="dark"] .wchat-err.cp-err-minute,
 html[data-theme="dark"] .wchat-err.cp-err-busy,
 html[data-theme="dark"] .wchat-err.cp-err-timeout,

@@ -13,6 +13,9 @@
     ru: 'ru-RU', vi: 'vi-VN', th: 'th-TH', id: 'id-ID', in: 'id-ID', ms: 'ms-MY', ar: 'ar-SA', tr: 'tr-TR',
     nl: 'nl-NL', pl: 'pl-PL', hi: 'hi-IN', he: 'he-IL', iw: 'he-IL', el: 'el-GR', sv: 'sv-SE', uk: 'uk-UA'
   };
+  // 말이 끊기면 저절로 멈춤: 말한 뒤 4초 조용하면, 누르고 7초 동안 아무 말도 없으면
+  const SILENCE_MS = 4000;
+  const START_SILENCE_MS = 7000;
   const SHORT = { zh: '中', ja: '日', ko: '한', en: 'EN', es: 'ES', fr: 'FR', de: 'DE', pt: 'PT', it: 'IT', ru: 'RU', vi: 'VI', th: 'TH', ar: 'AR', ms: 'MS', id: 'ID' };
 
 
@@ -91,6 +94,18 @@
     let base = '';
     let finalText = '';
     let written = null; // 마지막으로 입력칸에 넣은 글 — 다르면 사용자가 보냈거나 고친 것
+    let silenceTimer = null;
+    let heard = false;
+
+    function armSilence(ms) {
+      clearTimeout(silenceTimer);
+      silenceTimer = setTimeout(() => {
+        silenceTimer = null;
+        if (!rec) return;
+        if (!heard && o.toast) o.toast('말소리가 없어 듣기를 멈췄어요. 다시 누르고 말해 보세요.');
+        stop();
+      }, ms);
+    }
 
     const targetLang = () => (o.getLang && o.getLang()) || '';
     const recLang = () => (micKo || !targetLang() ? 'ko' : targetLang());
@@ -132,6 +147,8 @@
     }
 
     function finish() {
+      clearTimeout(silenceTimer);
+      silenceTimer = null;
       rec = null;
       mic.classList.remove('is-on');
       mic.setAttribute('aria-pressed', 'false');
@@ -171,6 +188,8 @@
       finalText = '';
       written = null;
       rec.onresult = (e) => {
+        heard = true;
+        armSilence(SILENCE_MS);
         rebaseIfChanged();
         let interim = '';
         for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -184,7 +203,7 @@
         const err = e && e.error;
         const msg = err === 'not-allowed' || err === 'service-not-allowed'
           ? '마이크 권한이 필요합니다. 주소창 왼쪽 자물쇠(사이트 설정)에서 마이크를 허용해 주세요.'
-          : err === 'no-speech' ? '말소리를 듣지 못했어요. 다시 눌러 말해 보세요.'
+          : err === 'no-speech' ? (heard ? '' : '말소리를 듣지 못했어요. 다시 눌러 말해 보세요.')
             : err === 'audio-capture' ? '마이크를 찾지 못했습니다.'
               : err === 'network' ? '음성 인식 서버에 연결하지 못했습니다.'
                 : err === 'language-not-supported' ? '이 언어는 음성 인식을 지원하지 않습니다.'
@@ -206,7 +225,9 @@
       mic.classList.add('is-on');
       mic.setAttribute('aria-pressed', 'true');
       mic.textContent = '⏹';
-      mic.title = '듣는 중… 다 말했으면 눌러서 끝내기';
+      mic.title = `듣는 중… 말을 멈추고 ${SILENCE_MS / 1000}초가 지나면 저절로 끝나요 (눌러서 바로 끝내기)`;
+      heard = false;
+      armSilence(START_SILENCE_MS);
       if (o.onStart) o.onStart();
     });
 

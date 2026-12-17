@@ -1080,8 +1080,8 @@
             <p>Gemini 키를 연결하면 자막과 내 단어장을 바탕으로 Gemini와 대화할 수 있습니다. 채팅은 세 곳에서 열립니다.</p>
             <ul>
               <li><strong>영상 보면서</strong>: 대본 사이드바 위쪽 <code>💬 Gemini</code> 탭. 대본 각 대사의 <code>💬</code> 버튼, 아래 <code>📋 지금 문장</code>, 호버 사전의 <code>💬 질문하기</code>로 문장과 단어를 붙여 물어볼 수 있습니다.</li>
-              <li><strong>단어장 페이지</strong>: 오른쪽 아래 <code>💬</code> 버튼. 표의 <code>💬</code> 버튼이나 <code>📒 내 단어</code>로 항목을 붙이고, <code>📒 참고</code>를 켜면 질문할 때마다 내 단어장(최대 1,000단어)을 함께 보냅니다.</li>
-              <li><strong>휴대폰</strong>: OttSub 모바일 복습의 <code>공부 › 💬 AI 회화</code> (<a href="#mobile-cards">9. 휴대폰으로 복습하기</a>).</li>
+              <li><strong>단어장 페이지</strong>: 오른쪽 아래 <code>💬</code> 버튼. 표의 <code>💬</code> 버튼이나 <code>📒 내 단어</code>로 항목을 붙이고, <code>📒 단어장 알려 주기</code>를 켜면 질문할 때마다 내 단어장(최대 1,000단어)을 함께 보내 Gemini가 내 단어를 알고 답합니다. 대신 질문이 길어져 무료 사용량을 더 빨리 씁니다(기본 꺼짐).</li>
+              <li><strong>휴대폰</strong>: OttSub 모바일 복습의 <code>공부 › 💬 AI 대화</code> (<a href="#mobile-cards">9. 휴대폰으로 복습하기</a>).</li>
             </ul>
             <p>채팅 위쪽의 세 탭으로 하는 일을 고릅니다.</p>
             <div class="table-scroll">
@@ -1100,7 +1100,7 @@
               <li><strong>연습 시작</strong>: 회화 · 작문 탭의 시작 카드에서 단어 범위(전체 · 자주 틀린 · 최근 7일 · 외우는 중)와 개수(10 · 20 · 30개)를 고르고 시작합니다. <code>끝내기</code>를 누르면 쓴 단어 · 틀린 곳 · 다시 볼 단어를 정리해 줍니다.</li>
               <li><strong>내 언어 수준</strong>: 단어장 <code>⚙️ 설정 › 👤 내 프로필</code>의 <strong>내 언어 수준</strong>(HSK · JLPT 등)에 맞춰 문장 길이와 난이도를 조절합니다.</li>
               <li><strong>외국어 문장 보기</strong>: 외국어 문장은 한 줄에 온전히 쓰고, 그 아래 괄호에 읽기(병음 · 가나)와 한국어 번역을 붙여 보여 줍니다.</li>
-              <li><strong>입력</strong>: <kbd>Enter</kbd> 보내기 · <kbd>Shift</kbd>+<kbd>Enter</kbd> 줄바꿈. <code>🎤</code>로 말해서 대답할 수도 있습니다(마이크 권한 필요).</li>
+              <li><strong>입력</strong>: <kbd>Enter</kbd> 보내기 · <kbd>Shift</kbd>+<kbd>Enter</kbd> 줄바꿈. <code>🎤</code>로 말해서 대답할 수도 있습니다(마이크 권한 필요). 말을 멈추고 4초가 지나면 듣기가 저절로 끝납니다.</li>
               <li><strong>지난 대화</strong>: 대화는 이 PC의 <code>🗂 지난 대화</code>와 단어장의 <strong>💬 질의 내역</strong> 탭에 저장됩니다. 질의 내역에서 검색 · 📌 고정 · 복사 · 삭제할 수 있고, <code>💬 이어서</code>로 다시 이어 갈 수 있습니다. 지운 대화는 열려 있던 채팅 창에서도 함께 지워집니다. 클라우드 동기화 · JSON 백업에는 들어가지 않습니다.</li>
               <li><strong>답을 못 받았을 때</strong>: 무료 키의 분당 한도에 걸리면 남은 초를 센 뒤 <code>다시 보내기</code>가 켜지고, 하루 한도를 다 쓰면 다시 채워지는 시각을 알려 줍니다. Google 서버가 붐비거나 1분 넘게 답이 없으면 그 이유를 알려 주니 잠시 뒤 다시 시도하세요.</li>
             </ul>
@@ -1274,10 +1274,10 @@
           <div class="more-body">
             <div class="grid-2">
               <div class="card">
-                <h4>모바일 복습 (단어장 · 표현 노트 · 퀴즈 · AI 회화 · 통계)</h4>
+                <h4>모바일 복습 (단어장 · 표현 노트 · 퀴즈 · AI 대화 · 통계)</h4>
                 <ul>
                   <li>언어·작품·암기 상태 필터, 검색, <code>✏️</code> 편집 창(원문·뜻·예문·작품명·태그·메모), <code>원문 가리기 / 뜻 가리기</code>, 연속 듣기, <strong>☀️ 오늘의 3단어</strong>, <strong>복습 퀴즈</strong>(4지선다 · 대사 빈칸 · 듣고 고르기 · ⚡ OX 퀴즈 · 말하기 · 짝 맞추기 · 문장 순서 · ✨ AI 심화), <strong>🎬 작품별 진행률</strong>, 퀴즈 글씨 크기 조절, 완료 화면 1클릭 <code>외움</code> 처리를 지원합니다.</li>
-                  <li><strong>💬 AI 회화</strong> (공부 탭): 내 단어로 Gemini에게 질문하거나, 연습 단어를 골라 회화 · 작문 연습을 합니다. 답에 나온 단어를 누르면 뜻을 볼 수 있고, 🎤로 말해서 대답할 수 있습니다. 이 기기에 Gemini 키를 연결해야 하며, 지난 대화는 이 기기에만 저장됩니다.</li>
+                  <li><strong>💬 AI 대화</strong> (공부 탭): 내 단어로 Gemini에게 질문하거나, 연습 단어를 골라 회화 · 작문 연습을 합니다. 답에 나온 단어를 누르면 뜻을 볼 수 있고, 🎤로 말해서 대답할 수 있습니다. <code>크게 보기</code>를 누르면 머리글과 메뉴를 숨기고 채팅만 화면 가득 봅니다(왼쪽 위 ← 나 뒤로 가기로 돌아옴). 이 기기에 Gemini 키를 연결해야 하며, 지난 대화는 이 기기에만 저장됩니다.</li>
                   <li><strong>📊 학습 통계</strong>: 최근 28일 학습 물결과 퀴즈 성과가 PC와 자동으로 동기화되며, Gemini 키를 넣으면 <strong>✨ AI 학습 리포트</strong>도 볼 수 있습니다.</li>
                   <li><strong>다크 모드</strong>: 상단 <code>🌙</code> / <code>☀️</code> 버튼으로 바꿀 수 있습니다.</li>
                   <li>항목을 삭제하면 확인 후 바로 사라지며 클라우드에서도 함께 삭제됩니다.</li>
