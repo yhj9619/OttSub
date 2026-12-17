@@ -13,9 +13,10 @@
   var LS_PWA_DISMISSED = 'ottsub_pwa_dismissed';
   var LS_ACCOUNT_UID = 'ottsub_cards_uid';
   // 계정이 바뀌면 지우는 이 기기 전용 학습 데이터
-  var ACCOUNT_SCOPED_KEYS = ['ottsub_cards_prefs', 'ottsub_cards_srs', 'ottsub_cards_daily', 'ottsub_web_srs', 'ottsub_web_cache', 'ottsub_lab_ai_report_v1', 'ottsub_lab_match_best_v1', 'ottsub_daily3_v1', 'ottsub_speed_best_v1', 'ottsub_quiz_score_v1', 'ottsub_quiz_score_dirty_v1', 'ottsub_quiz_score_uid', 'ottsub_wrong_items_v1', 'ottsub_card_days_v1', 'ottsub_badges_v1', 'ottsub_rain_best_v1', 'ottsub_chat_threads_v1', 'ottsub_chat_deleted_v1', 'ottsub_learner_levels_v1'];
+  var ACCOUNT_SCOPED_KEYS = ['ottsub_cards_prefs', 'ottsub_cards_srs', 'ottsub_cards_daily', 'ottsub_web_srs', 'ottsub_web_cache', 'ottsub_lab_ai_report_v1', 'ottsub_lab_match_best_v1', 'ottsub_daily3_v1', 'ottsub_speed_best_v1', 'ottsub_quiz_score_v1', 'ottsub_quiz_score_dirty_v1', 'ottsub_quiz_score_uid', 'ottsub_wrong_items_v1', 'ottsub_card_days_v1', 'ottsub_badges_v1', 'ottsub_rain_best_v1', 'ottsub_chat_threads_v1', 'ottsub_chat_deleted_v1', 'ottsub_learner_levels_v1', 'ottsub_learner_levels_at_v1'];
   var VALID_TABS = ['vocab', 'sentences', 'cards', 'quiz', 'chat', 'stats', 'ranking', 'lab', 'study', 'learn'];
   var LS_STUDY_SUB = 'ottsub_study_sub_v1'; // '공부' 탭에서 마지막에 본 쪽 (quiz · cards · chat)
+  var LS_LEARNER_LEVELS_AT = 'ottsub_learner_levels_at_v1'; // 언어 수준을 바꾼 시각 (Pages 설정 › 프로필 · PC와 더 최근 쪽이 이김)
   var LS_LEARNER_LEVELS = 'ottsub_learner_levels_v1'; // PC 확장 내 프로필의 언어 수준 (user_settings.learnerLevels 사본)
   var STUDY_SUBS = ['quiz', 'cards', 'chat'];
 
@@ -734,8 +735,13 @@
         // 카드 설정 · SRS · 일일 학습량 병합
         if (Cards) Cards.applyRemoteSettings(stRes.data[0].settings);
         // 언어 수준 (PC 확장 › 내 프로필) → AI 대화 시작 카드 · 대화 규칙
+        // 이 기기(설정 › 프로필)에서 더 최근에 바꿨으면 덮어쓰지 않음 — 올리기는 settings.js가 함
         var remoteLevels = stRes.data[0].settings.learnerLevels;
-        if (Array.isArray(remoteLevels)) saveJson(LS_LEARNER_LEVELS, remoteLevels.filter(function (x) { return x && typeof x.lang === 'string'; }).slice(0, 20));
+        var remoteLvAt = Number(stRes.data[0].settings.learnerLevelsAt) || 0;
+        if (Array.isArray(remoteLevels) && remoteLvAt >= (Number(loadJson(LS_LEARNER_LEVELS_AT, 0)) || 0)) {
+          saveJson(LS_LEARNER_LEVELS, remoteLevels.filter(function (x) { return x && typeof x.lang === 'string'; }).slice(0, 20));
+          saveJson(LS_LEARNER_LEVELS_AT, remoteLvAt);
+        }
       }
       state.lastSyncedAt = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
       saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });

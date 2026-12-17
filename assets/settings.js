@@ -707,6 +707,68 @@
       } catch (_) { return null; }
     }
 
+    // ── 👤 프로필 › 언어 수준 ── (study.js와 같은 키, 바꾼 시각이 더 최근인 쪽이 이김 — PC supabase.js mergeSettingsObjects와 같은 규칙)
+    var LS_LEVELS = 'ottsub_learner_levels_v1';
+    var LS_LEVELS_AT = 'ottsub_learner_levels_at_v1';
+    function localLevels() { var v = loadJson(LS_LEVELS, []); return Array.isArray(v) ? v : []; }
+    function localLevelsAt() { return Number(loadJson(LS_LEVELS_AT, 0)) || 0; }
+    function renderProfilePanel() {
+      var host = document.getElementById('profile-levels');
+      if (!host || !window.OttSubLearnerProfile) return;
+      window.OttSubLearnerProfile.render(host, {
+        get: localLevels,
+        save: function (list) {
+          saveJson(LS_LEVELS, list);
+          saveJson(LS_LEVELS_AT, Date.now());
+          return pushLevelsToCloud().then(function (r) {
+            if (r === 'nologin') showToast('이 기기에 저장했어요. 로그인하면 PC 확장과 함께 씁니다.');
+            else if (!r) showToast('클라우드에 올리지 못했어요. 다음에 다시 올립니다.');
+          });
+        }
+      });
+    }
+    // 클라우드 값이 더 최근이면 받기, 이 기기 값이 더 최근이면 올리기
+    function adoptRemoteLevels(remote) {
+      if (!remote || typeof remote !== 'object') return;
+      var rAt = Number(remote.learnerLevelsAt) || 0;
+      var lAt = localLevelsAt();
+      if (Array.isArray(remote.learnerLevels) && (rAt > lAt || (!lAt && !localLevels().length))) {
+        saveJson(LS_LEVELS, remote.learnerLevels.filter(function (x) { return x && typeof x.lang === 'string'; }).slice(0, 20));
+        saveJson(LS_LEVELS_AT, rAt);
+        renderProfilePanel();
+      } else if (lAt > rAt) {
+        pushLevelsToCloud();
+      }
+    }
+    function pushLevelsToCloud() {
+      var A = window.OttSubAuth;
+      return (A && A.withSettingsLock) ? A.withSettingsLock(pushLevelsNow) : pushLevelsNow();
+    }
+    async function pushLevelsNow() {
+      var s = await ensureSession();
+      if (!s || !s.user || !s.user.id) return 'nologin';
+      try {
+        var auth = { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + s.access_token };
+        var gRes = await fetch(SUPABASE_URL + '/rest/v1/user_settings?user_id=eq.' + encodeURIComponent(s.user.id) + '&limit=1', { headers: auth });
+        if (!gRes.ok) return false;
+        var arr = await gRes.json();
+        var remote = (Array.isArray(arr) && arr[0] && arr[0].settings && typeof arr[0].settings === 'object') ? arr[0].settings : {};
+        var lAt = localLevelsAt();
+        if ((Number(remote.learnerLevelsAt) || 0) > lAt) { adoptRemoteLevels(remote); return true; } // 그사이 다른 기기에서 바꿈
+        var base = Object.assign({}, remote);
+        delete base.geminiApiKey;
+        delete base.deeplApiKey;
+        base.learnerLevels = localLevels();
+        base.learnerLevelsAt = lAt;
+        var pRes = await fetch(SUPABASE_URL + '/rest/v1/user_settings?on_conflict=user_id', {
+          method: 'POST',
+          headers: Object.assign({ 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }, auth),
+          body: JSON.stringify([{ user_id: s.user.id, settings: base, updated_at: new Date().toISOString() }])
+        });
+        return pRes.ok;
+      } catch (_) { return false; }
+    }
+
     async function pushPrefsToCloud() {
       var s = await ensureSession();
       if (!s || !s.user || !s.user.id) return;
@@ -1069,13 +1131,16 @@
     // 화면 두 가지: 카드 설정(카드 탭의 ⚙️, ?from=cards 또는 #study·#theme) = 카드 학습 · 카드 디자인
     //             설정(하단 메뉴) = 소리 · AI API 키
     var cardMode = /[?&]from=cards\b/.test(window.location.search) || /^#(study|theme)$/.test(window.location.hash);
-    var modeTabs = cardMode ? ['study', 'theme'] : ['sound', 'ai'];
+    var modeTabs = cardMode ? ['study', 'theme'] : ['profile', 'sound', 'ai'];
     (function applySettingsMode() {
       function hide(sel) {
         var el = document.querySelector(sel);
         if (el) el.classList.add('is-hidden');
       }
-      (cardMode ? ['sound', 'ai'] : ['study', 'theme']).forEach(function (k) { hide('#settings-tabs [data-stab="' + k + '"]'); });
+      (cardMode ? ['profile', 'sound', 'ai'] : ['study', 'theme']).forEach(function (k) { hide('#settings-tabs [data-stab="' + k + '"]'); });
+      // 보이는 탭 수만큼 한 줄로 (카드 설정 2개 · 메뉴 설정 3개)
+      var tabsEl = document.getElementById('settings-tabs');
+      if (tabsEl) tabsEl.style.gridTemplateColumns = 'repeat(' + modeTabs.length + ', minmax(0, 1fr))';
       if (!cardMode) {
         hide('#back-to-cards-btn');
         hide('.action-bar');
@@ -1108,7 +1173,7 @@
       });
       var resetBtn = document.getElementById('reset-all-btn');
       // 초기화는 카드 학습·디자인 설정 대상이므로 소리 · AI 키 탭에서는 숨김
-      if (resetBtn) resetBtn.classList.toggle('is-hidden', key === 'ai' || key === 'sound');
+      if (resetBtn) resetBtn.classList.toggle('is-hidden', key === 'ai' || key === 'sound' || key === 'profile');
       if (key === 'theme') renderPreview();
       if (updateHash) {
         try { history.replaceState(null, '', '#' + key); } catch (_) {}
@@ -1140,13 +1205,14 @@
       buildThemeGrids();
       syncUiControls();
       renderPreview();
+      renderProfilePanel();
 
       var s = await ensureSession();
       if (s && s.user && s.user.id) {
         var prevUid = '';
         try { prevUid = localStorage.getItem(LS_UID) || ''; } catch (_) {}
         if (prevUid && prevUid !== s.user.id) {
-          ['ottsub_cards_prefs', 'ottsub_cards_srs', 'ottsub_cards_daily', 'ottsub_web_srs', 'ottsub_web_cache'].forEach(function (k) {
+          ['ottsub_cards_prefs', 'ottsub_cards_srs', 'ottsub_cards_daily', 'ottsub_web_srs', 'ottsub_web_cache', LS_LEVELS, LS_LEVELS_AT].forEach(function (k) {
             try { localStorage.removeItem(k); } catch (_) {}
           });
           state.prefs = Object.assign({}, DEFAULT_PREFS);
@@ -1164,6 +1230,7 @@
             var arr = await res.json();
             if (Array.isArray(arr) && arr[0] && arr[0].settings && typeof arr[0].settings === 'object') {
               state.remoteSettingsBase = arr[0].settings;
+              adoptRemoteLevels(arr[0].settings);
               var rp = arr[0].settings.webCardsPrefs;
               if (rp && (!state.prefs.updatedAt || (Number(rp.updatedAt) || 0) > (Number(state.prefs.updatedAt) || 0))) {
                 state.prefs = Object.assign({}, DEFAULT_PREFS, rp);

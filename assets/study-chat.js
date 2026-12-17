@@ -540,10 +540,8 @@
       getWeakIds: weakIds,
       defaults: { show: shows, lang: '' },
       hasKey: hasKey(),
-      levelTip: '언어 수준은 PC 확장의 설정 › 내 프로필에서 고르면 여기에도 반영돼요',
-      onChangeLevel: function () {
-        toast('언어 수준은 PC 확장 › 설정 › 내 프로필에서 고를 수 있어요. 로그인해 두면 여기에도 반영됩니다.');
-      },
+      levelTip: '설정 › 👤 프로필에서 언어 수준 고르기 (PC 확장과 함께 씀) — 수준에 맞춰 말을 걸어 줍니다',
+      onChangeLevel: function () { window.location.href = './settings.html#profile'; },
       onStart: function (cfg) { startPractice(cfg); }
     });
     setupBuiltFor[pane] = true;

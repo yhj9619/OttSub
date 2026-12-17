@@ -518,6 +518,22 @@
     .bottom-nav .nav-tab.is-active { color: var(--cobalt, #2563eb); font-weight: 800; }
     .bottom-nav .nav-tab.is-active .nav-ico img { opacity: 1; transform: scale(1.08); }
     .toast { bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important; }
+    /* 👤 프로필 › 언어 수준 (assets/learner-profile.js — PC 확장 ui/learner-profile.js와 같은 파일) */
+    .lp-empty { color: var(--muted); font-size: 13px; padding: 6px 0 10px; }
+    .lp-row { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; background: var(--surface); }
+    .lp-row-head { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+    .lp-lang { font-weight: 800; font-size: 14px; color: var(--text); min-width: 52px; }
+    .lp-exam { flex: 1 1 auto; min-width: 0; }
+    .lp-cefr { white-space: nowrap; }
+    .lp-exam, .lp-add { padding: 6px 9px; border: 1px solid #cbd5e1; border-radius: 9px; background: var(--surface); color: var(--text); font-family: inherit; font-size: 15px; max-width: 200px; }
+    .lp-add { max-width: 220px; }
+    .lp-cefr { font-size: 12px; font-weight: 700; color: var(--cobalt); background: var(--cobalt-soft); border: 1px solid #bfdbfe; border-radius: 999px; padding: 2px 8px; }
+    .lp-del { margin-left: 0; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 4px 8px; }
+    .lp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .lp-chip { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 999px; padding: 6px 12px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .lp-chip.is-active { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+    .lp-add-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+    .lp-msg { font-size: 12.5px; color: #15803d; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -546,7 +562,7 @@
           <a class="drawer-link" href="./study.html#chat" data-nav="chat"><span><img class="ui-ico" src="./assets/icons/talk.png" alt="" width="20" height="20">채팅</span><span class="drawer-sub">AI 질문 · 회화 · 작문</span></a>
           <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span><img class="ui-ico" src="./assets/icons/stats.png" alt="" width="20" height="20">통계</span><span class="drawer-sub">학습 물결 · 레벨 · 배지</span></a>
           <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span><img class="ui-ico" src="./assets/icons/rank.png" alt="" width="20" height="20">랭킹</span><span class="drawer-sub">일간 · 주간 순위</span></a>
-          <a class="drawer-link active" href="./settings.html" data-nav="settings"><span><img class="ui-ico" src="./assets/icons/settings.png" alt="" width="20" height="20">설정</span><span class="drawer-sub">소리 · AI API 키</span></a>
+          <a class="drawer-link active" href="./settings.html" data-nav="settings"><span><img class="ui-ico" src="./assets/icons/settings.png" alt="" width="20" height="20">설정</span><span class="drawer-sub">프로필 · 소리 · AI 키</span></a>
         </div>
         <div class="drawer-group-label">안내 및 정보</div>
         <div class="drawer-grid">
@@ -564,6 +580,7 @@
     <div class="settings-tabs" id="settings-tabs" role="tablist" aria-label="설정 카테고리">
       <button type="button" class="settings-tab-btn is-active" data-stab="study" role="tab" aria-selected="true">🗂️ 카드 학습</button>
       <button type="button" class="settings-tab-btn" data-stab="theme" role="tab" aria-selected="false">🎨 카드 디자인</button>
+      <button type="button" class="settings-tab-btn" data-stab="profile" role="tab" aria-selected="false">👤 프로필</button>
       <button type="button" class="settings-tab-btn" data-stab="sound" role="tab" aria-selected="false">🔊 소리</button>
       <button type="button" class="settings-tab-btn" data-stab="ai" role="tab" aria-selected="false">🔑 AI API 키</button>
     </div>
@@ -703,6 +720,17 @@
       </div>
     </section>
 
+    <!-- 👤 프로필: 언어 수준 (PC 확장 › 설정 › 내 프로필과 같은 값 — user_settings.learnerLevels) -->
+    <section class="panel is-hidden" id="panel-profile" data-spanel="profile" aria-label="내 프로필">
+      <div class="panel-head">
+        <h2>👤 내 프로필 · 언어 수준</h2>
+      </div>
+      <p class="scope-note" id="profile-scope">☁️ 로그인 계정에 저장되어 PC 확장(설정 › 내 프로필)과 함께 씁니다.</p>
+      <p class="hint-note" style="margin-top:0;">공부하는 언어를 모두 고르고, 자격증 급수(없으면 CEFR이나 일반 난이도)로 수준을 정하세요. AI 대화의 질문 · 회화 · 작문이 이 수준에 맞춰 단어 · 문장 길이 · 한국어 설명 양을 조절합니다.</p>
+      <div id="profile-levels"></div>
+      <p class="hint-note">닉네임 · 캐릭터 · 랭킹 공개는 <a href="./study.html#ranking">랭킹</a>의 내 설정에서 바꿀 수 있어요.</p>
+    </section>
+
     <!-- Tab 3: 소리 (발음 · 효과음 · 발음 테스트) -->
     <section class="panel is-hidden" id="panel-sound" data-spanel="sound" aria-label="소리 설정">
       <div class="panel-head">
@@ -800,6 +828,7 @@
   <script src="./assets/quiz-sfx.js?v=47"></script>
   <script src="./assets/auth-core.js?v=49"></script>
   <script src="./assets/ottsub-icons.js?v=7"></script>
-  <script src="./assets/settings.js?v=6"></script>
+  <script src="./assets/learner-profile.js?v=1"></script>
+  <script src="./assets/settings.js?v=7"></script>
 </body>
 </html>

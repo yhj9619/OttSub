@@ -1045,34 +1045,14 @@
     boardHost.appendChild(list);
   }
 
-  async function loadBoardData(containerEl, hostApi, boardHost, forceSync) {
-    rankState.loading = true;
-    rankState.error = '';
-    renderBoardCard(containerEl, hostApi, boardHost);
+  // 랭킹 목록: 본 적 있는 조건(기간 · 언어 · 종목)은 받아 둔 목록을 바로 그리고 뒤에서 새로 받음.
+  // 프로필 · 내 학습량 올리기는 목록을 기다리게 하지 않고 함께 보냄 — 올리기가 끝나면 목록을 조용히 한 번 더 받아 내 점수를 맞춤
+  // (예전엔 프로필 → 올리기 → 목록을 차례로 기다려서 탭을 열 때마다 느렸음)
+  var boardCache = {};
+  var boardSeq = 0;
 
+  async function fetchBoardRows(hostApi) {
     try {
-      if (hostApi.isSignedIn && hostApi.isSignedIn()) {
-        if (!rankState.profileLoaded && typeof hostApi.getProfile === 'function') {
-          var pRes = await hostApi.getProfile();
-          rankState.profileLoaded = true;
-          applyServerProfile(pRes);
-          var sideCard = containerEl.querySelector('.rank-side-card');
-          if (sideCard && sideCard.parentNode) {
-            sideCard.parentNode.replaceChild(mountSideCard(containerEl, hostApi, boardHost), sideCard);
-          }
-        }
-        if (typeof hostApi.getStatsData === 'function' && typeof hostApi.syncTodayStats === 'function') {
-          var statsRows = computeRecentStatsRows(hostApi.getStatsData(), 7);
-          var sig = JSON.stringify(statsRows);
-          if (forceSync || sig !== rankState.lastSyncedSig) {
-            rankState.lastSyncedSig = sig;
-            if (statsRows.length > 0) {
-              await hostApi.syncTodayStats(statsRows);
-            }
-          }
-        }
-      }
-
       var bRes = await hostApi.fetchLeaderboard({
         period: rankState.period,
         lang: rankState.lang,
@@ -1080,21 +1060,70 @@
         today: formatLocalDay(new Date()),
         limit: 20
       });
-      if (bRes && bRes.ok) {
-        rankState.rows = Array.isArray(bRes.rows) ? bRes.rows : [];
-      } else {
-        var msg = (bRes && bRes.error) || '랭킹을 불러오지 못했습니다.';
-        if (/get_leaderboard|function|404|not found/i.test(msg)) {
-          msg = '랭킹 기능 활성화를 위해 Supabase SQL Editor에서 schema.sql을 실행해 주세요.';
-        }
-        rankState.error = msg;
+      if (bRes && bRes.ok) return { ok: true, rows: Array.isArray(bRes.rows) ? bRes.rows : [] };
+      var msg = (bRes && bRes.error) || '랭킹을 불러오지 못했습니다.';
+      if (/get_leaderboard|function|404|not found/i.test(msg)) {
+        msg = '랭킹 기능 활성화를 위해 Supabase SQL Editor에서 schema.sql을 실행해 주세요.';
       }
+      return { ok: false, error: msg };
     } catch (err) {
-      rankState.error = (err && err.message) || '랭킹 조회 중 오류가 발생했습니다.';
-    } finally {
-      rankState.loading = false;
-      renderBoardCard(containerEl, hostApi, boardHost);
+      return { ok: false, error: (err && err.message) || '랭킹 조회 중 오류가 발생했습니다.' };
     }
+  }
+
+  async function loadBoardData(containerEl, hostApi, boardHost, forceSync) {
+    var mySeq = ++boardSeq;
+    var key = rankState.period + '|' + rankState.lang + '|' + rankState.category + '|' + formatLocalDay(new Date());
+    var cached = boardCache[key];
+    rankState.error = '';
+    rankState.loading = !cached;
+    if (cached) rankState.rows = cached;
+    renderBoardCard(containerEl, hostApi, boardHost);
+    var current = function () { return mySeq === boardSeq; };
+    var signedIn = Boolean(hostApi.isSignedIn && hostApi.isSignedIn());
+
+    if (signedIn && !rankState.profileLoaded && typeof hostApi.getProfile === 'function') {
+      Promise.resolve(hostApi.getProfile()).then(function (pRes) {
+        rankState.profileLoaded = true;
+        applyServerProfile(pRes);
+        var sideCard = containerEl.querySelector('.rank-side-card');
+        if (sideCard && sideCard.parentNode) {
+          sideCard.parentNode.replaceChild(mountSideCard(containerEl, hostApi, boardHost), sideCard);
+        }
+        if (current() && !rankState.loading) renderBoardCard(containerEl, hostApi, boardHost); // 공개 · 비공개 안내 줄
+      }).catch(function () {});
+    }
+
+    var syncP = null;
+    if (signedIn && typeof hostApi.getStatsData === 'function' && typeof hostApi.syncTodayStats === 'function') {
+      var statsRows = computeRecentStatsRows(hostApi.getStatsData(), 7);
+      var sig = JSON.stringify(statsRows);
+      if ((forceSync || sig !== rankState.lastSyncedSig) && statsRows.length > 0) {
+        rankState.lastSyncedSig = sig;
+        syncP = Promise.resolve(hostApi.syncTodayStats(statsRows)).catch(function () { return false; });
+      }
+    }
+
+    var res = await fetchBoardRows(hostApi);
+    if (!current()) return;
+    if (res.ok) {
+      boardCache[key] = res.rows;
+      rankState.rows = res.rows;
+    } else if (!cached) {
+      rankState.error = res.error;
+    }
+    rankState.loading = false;
+    renderBoardCard(containerEl, hostApi, boardHost);
+
+    if (!syncP) return;
+    var synced = await syncP;
+    if (synced === false || !current()) return;
+    var again = await fetchBoardRows(hostApi);
+    if (!again.ok || !current()) return;
+    boardCache[key] = again.rows;
+    if (JSON.stringify(again.rows) === JSON.stringify(rankState.rows)) return;
+    rankState.rows = again.rows;
+    renderBoardCard(containerEl, hostApi, boardHost);
   }
 
   // ===== 🔥 지금 많이 보는 작품 (popular_shows RPC — 3명 이상이 저장한 작품만, 개인 정보 없음) =====
