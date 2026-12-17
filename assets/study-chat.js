@@ -14,6 +14,9 @@
   // 지운 대화 id (최근 300개) — 다른 탭에 열려 있던 대화가 나중에 다시 저장되어 살아나지 않게 (확장 aiChatDeletedIds와 같은 역할)
   var LS_DELETED = 'ottsub_chat_deleted_v1';
   var LS_USE_VOCAB = 'ottsub_chat_use_vocab_v1';
+  var LS_ASK_LANG = 'ottsub_chat_ask_lang_v1'; // 질문 탭 언어 ('' = 자동: 붙인 단어 · 단어장에 가장 많은 언어)
+  // 언어 고르기에 늘 보이는 언어 (단어장에 없어도 고를 수 있게)
+  var COMMON_LANGS = ['en', 'zh', 'ja', 'es', 'fr', 'de', 'vi', 'th', 'ru', 'it', 'pt', 'ar', 'ms'];
   var SS_PANES = 'ottsub_wchat_panes';
   var SS_SHOW = 'ottsub_wchat_show';
   var MAX_THREADS = 50;
@@ -58,10 +61,14 @@
   var micCtl = null;
   var fullBtn = null;
   var vocabNoteEl = null;
+  var langSel = null;
+  var askLang = '';
   var full = false; // 크게 보기: 머리글 · 하단 메뉴를 숨기고 채팅이 화면을 꽉 채움
   var SS_FULL = 'ottsub_wchat_full';
   var MOBILE_MQ = window.matchMedia ? window.matchMedia('(max-width: 680px), (pointer: coarse) and (max-height: 500px)') : null; // study.js quizMobileMq와 같게
   var meaningCache = {};
+  var gtCache = {}; // Google 번역 뜻 (메모리, 단어 시트용)
+  var sheetSeq = 0;
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -89,15 +96,25 @@
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; }
   }
 
-  // 음성 언어: 연습 언어 → 대화 언어 → 붙인 항목 → 단어장에 가장 많은 언어
+  // 음성 언어: 연습 언어 → 대화 언어 → 질문 탭에서 고른 언어 → 붙인 항목 → 단어장에 가장 많은 언어
   function voiceLang() {
     if (meta && (meta.poolLang || meta.lang)) return meta.poolLang || meta.lang;
+    if (pane === 'ask' && askLang) return askLang;
     var a = attached.map(function (x) { return x.item && x.item.lang; }).filter(Boolean)[0];
     if (a) return a;
-    var count = {};
-    vocab().forEach(function (v) { if (v && v.lang) count[v.lang] = (count[v.lang] || 0) + 1; });
-    return Object.keys(count).sort(function (x, y) { return count[y] - count[x]; })[0] || '';
+    return (savedLangs()[0] || [])[0] || '';
   }
+  function baseLang(v) { return String(v || '').toLowerCase().split(/[-_]/)[0]; }
+  // 단어장 · 표현 노트에 있는 언어 [코드, 개수] (많은 순)
+  function savedLangs() {
+    var count = {};
+    vocab().concat(sentences()).forEach(function (v) {
+      var l = v && baseLang(v.lang);
+      if (l) count[l] = (count[l] || 0) + 1;
+    });
+    return Object.keys(count).sort(function (x, y) { return count[y] - count[x]; }).map(function (k) { return [k, count[k]]; });
+  }
+  function langLabel(code) { return (CP() && CP().langName ? CP().langName(code) : '') || code; }
 
   function oneLine(v) { return String(v == null ? '' : v).replace(/\s*\n\s*/g, ' ').trim(); }
   function listText(v) { return Array.isArray(v) ? v.map(oneLine).filter(Boolean).join(', ') : oneLine(v); }
@@ -355,7 +372,7 @@
       return;
     }
     var now = Date.now();
-    if (!meta || !meta.id) meta = { id: newId(), createdAt: now, show: '', lang: '' };
+    if (!meta || !meta.id) meta = { id: newId(), createdAt: now, show: '', lang: pane === 'ask' ? askLang : '' };
     // 다른 탭에서 지운 대화면 다시 저장하지 않고 비움
     if (readDeleted().indexOf(String(meta.id)) !== -1) {
       if (dropDeleted([meta.id], true)) toast('다른 창에서 지운 대화라 저장하지 않고 비웠어요.');
@@ -578,6 +595,7 @@
     composeEl.classList.toggle('is-hidden', showSetup || histOpen || noKey);
     askToolsEl.classList.toggle('is-hidden', !isAsk);
     if (!isAsk) togglePicker(false);
+    if (isAsk) syncLangSel();
     renderTray();
     inputEl.placeholder = PLACEHOLDER[pane] + (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches ? ' (Enter 보내기 · Shift+Enter 줄바꿈)' : '');
     renderStatus();
@@ -602,6 +620,7 @@
       var empty = el('div', 'wchat-empty');
       empty.appendChild(el('div', 'wchat-empty-title', '내 단어 · 문장으로 Gemini에게 물어보세요'));
       empty.appendChild(el('div', '', '아래 [내 단어]로 단어장 항목을 붙이거나 단어 카드의 [질문]을 누르면 뜻 · 예문 · 작품이 함께 전달됩니다. 답에 나온 단어를 누르면 뜻을 볼 수 있어요. 내 단어로 연습하려면 위의 회화 · 작문 탭을 고르세요.'));
+      empty.appendChild(el('div', 'wchat-empty-lang', '공부하는 언어가 여럿이면 아래 [언어]에서 고르세요. 말하기 · 듣기도 그 언어로 해요.'));
       listEl.appendChild(empty);
     }
     messages.forEach(function (m) {
@@ -667,8 +686,9 @@
     togglePicker(false);
     messages = messages.filter(function (m) { return m.role !== 'error'; });
     messages.push({ role: 'user', text: text, at: Date.now() });
-    if (isAsk && guess && (guess.show || guess.lang) && !(meta && meta.id)) {
-      meta = { id: newId(), createdAt: Date.now(), show: guess.show, lang: guess.lang };
+    var askL = isAsk ? (askLang || (guess && guess.lang) || '') : '';
+    if (isAsk && guess && (guess.show || askL) && !(meta && meta.id)) {
+      meta = { id: newId(), createdAt: Date.now(), show: guess.show, lang: askL };
     }
     await requestReply();
   }
@@ -793,7 +813,42 @@
     head.appendChild(x);
     sheetEl.appendChild(head);
     var saved = savedMeaning(word);
-    sheetEl.appendChild(el('div', 'wchat-sheet-mean' + (saved ? '' : ' is-unset'), saved ? '내 단어장: ' + saved : '내 단어장에 없는 단어예요'));
+    var seq = ++sheetSeq;
+    if (saved) {
+      sheetEl.appendChild(el('div', 'wchat-sheet-mean', '내 단어장: ' + saved));
+    } else {
+      // 내 단어장에 없으면 내장 사전 → (없거나 추정이면) Google 번역 뜻을 바로 (Gemini 사용량을 쓰지 않음)
+      var gt = el('div', 'wchat-sheet-mean is-unset', '뜻을 찾는 중…');
+      sheetEl.appendChild(gt);
+      var D = window.OttSubDict;
+      (D ? D.lookup(word, lang) : Promise.resolve(null)).catch(function () { return null; }).then(function (hit) {
+        if (seq !== sheetSeq) return;
+        if (hit && hit.meanings.length) {
+          gt.textContent = '';
+          gt.classList.remove('is-unset');
+          gt.appendChild(document.createTextNode(hit.meanings.slice(0, 6).join(', ')));
+          gt.appendChild(el('span', 'wchat-sheet-src', hit.guessed ? '내장 사전 · 추정' : '내장 사전'));
+          var sub = [hit.reading, hit.note].filter(Boolean).join(' · ');
+          if (sub) gt.appendChild(el('div', 'wchat-sheet-sub', sub));
+          if (!hit.guessed) return;
+        }
+        var line = hit ? el('div', 'wchat-sheet-mean is-unset', '번역 찾는 중…') : gt;
+        if (hit) gt.parentNode.insertBefore(line, gt.nextSibling);
+        googleMeaning(word, hit ? hit.lang : lang).then(function (t) {
+          if (seq !== sheetSeq) return;
+          line.textContent = '';
+          if (t) {
+            line.classList.remove('is-unset');
+            line.appendChild(document.createTextNode(t));
+            line.appendChild(el('span', 'wchat-sheet-src', 'Google 번역'));
+          } else if (hit) {
+            line.remove();
+          } else {
+            line.textContent = '뜻을 불러오지 못했어요. [뜻 보기]로 Gemini에게 물어보세요.';
+          }
+        });
+      });
+    }
     var ai = el('div', 'wchat-sheet-ai is-hidden');
     sheetEl.appendChild(ai);
     var row = el('div', 'wchat-sheet-actions');
@@ -846,6 +901,44 @@
     });
     row.appendChild(ask);
     sheetEl.appendChild(row);
+  }
+
+  // Google 번역(gtx) 짧은 뜻: 번역 + 사전 뜻(있으면 품사별 앞쪽 몇 개). 실패하면 ''
+  function gtLang(lang) {
+    var l = String(lang || '').toLowerCase();
+    if (!l) return 'auto';
+    if (l === 'zh' || l === 'zh-hans' || l === 'zh-cn') return 'zh-CN';
+    if (/^zh-(hant|tw|hk)/.test(l)) return 'zh-TW';
+    if (l === 'he' || l === 'iw') return 'iw';
+    return baseLang(l);
+  }
+  function googleMeaning(word, lang) {
+    var sl = gtLang(lang);
+    var key = sl + '|' + word;
+    if (gtCache[key] != null) return Promise.resolve(gtCache[key]);
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+    var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + encodeURIComponent(sl) + '&tl=ko&dt=t&dt=bd&q=' + encodeURIComponent(word);
+    return fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      clearTimeout(timer);
+      if (!Array.isArray(d)) return '';
+      var main = (Array.isArray(d[0]) ? d[0] : []).map(function (x) { return x && x[0] ? String(x[0]) : ''; }).join('').trim();
+      var seen = {};
+      var list = [];
+      if (main) { seen[main] = true; list.push(main); }
+      (Array.isArray(d[1]) ? d[1] : []).forEach(function (g) {
+        (g && Array.isArray(g[1]) ? g[1] : []).slice(0, 3).forEach(function (t) {
+          t = String(t || '').trim();
+          if (t && !seen[t] && list.length < 5) { seen[t] = true; list.push(t); }
+        });
+      });
+      var out = list.join(', ');
+      if (api.maskSlur) out = api.maskSlur(out);
+      // 번역해도 그대로면(고유명사 · 못 찾음) 뜻이 없는 것으로
+      if (out === word) out = '';
+      gtCache[key] = out;
+      return out;
+    }).catch(function () { clearTimeout(timer); return ''; });
   }
 
   // ── 화면 ──
@@ -1001,6 +1094,11 @@
     composeEl.appendChild(row);
 
     askToolsEl = el('div', 'wchat-subrow');
+    langSel = el('select', 'wchat-lang');
+    langSel.title = '질문할 언어 — 🎤 말하기 · 🔊 듣기 · 단어장 알려 주기도 이 언어로 해요. 자동이면 붙인 단어나 단어장에 가장 많은 언어로';
+    langSel.setAttribute('aria-label', '질문 언어');
+    langSel.addEventListener('change', function () { setAskLang(langSel.value); });
+    askToolsEl.appendChild(langSel);
     var pickBtn = button('wchat-mini', '📒 내 단어', '단어장 · 표현 노트에서 골라 질문에 붙이기');
     pickBtn.addEventListener('click', function () { togglePicker(); });
     askToolsEl.appendChild(pickBtn);
@@ -1027,6 +1125,47 @@
     });
   }
 
+  // ── 질문 언어 ──
+  // 고른 값은 다음 새 대화의 기본값으로 남고, 지금 대화가 있으면 그 대화 언어도 바꿈
+  function setAskLang(v) {
+    askLang = baseLang(v);
+    lsSet(LS_ASK_LANG, askLang);
+    if (pane === 'ask' && meta) {
+      meta.lang = askLang;
+      persist();
+    }
+    syncLangSel();
+    if (micCtl) micCtl.sync();
+  }
+  function syncLangSel() {
+    if (!langSel) return;
+    var cur = baseLang((pane === 'ask' && meta && meta.lang) || askLang);
+    var saved = savedLangs();
+    var have = {};
+    langSel.textContent = '';
+    var auto = el('option', '', '언어: 자동' + (saved.length ? ' (' + langLabel(saved[0][0]) + ')' : ''));
+    auto.value = '';
+    langSel.appendChild(auto);
+    var addGroup = function (label, list) {
+      if (!list.length) return;
+      var g = el('optgroup');
+      g.label = label;
+      list.forEach(function (x) {
+        var o = el('option', '', '언어: ' + langLabel(x[0]) + (x[1] ? ' · ' + x[1] + '개' : ''));
+        o.value = x[0];
+        have[x[0]] = true;
+        g.appendChild(o);
+      });
+      langSel.appendChild(g);
+    };
+    addGroup('내 단어장', saved);
+    var others = COMMON_LANGS.filter(function (l) { return !saved.some(function (x) { return x[0] === l; }); }).map(function (l) { return [l, 0]; });
+    if (cur && !have[cur] && others.every(function (x) { return x[0] !== cur; })) others.unshift([cur, 0]);
+    addGroup('다른 언어', others);
+    langSel.value = cur;
+    langSel.classList.toggle('is-on', Boolean(cur));
+  }
+
   function syncVocabBtn() {
     if (!vocabBtn) return;
     vocabBtn.classList.toggle('is-on', useVocab);
@@ -1042,6 +1181,7 @@
     host = api.host || document.getElementById('tab-chat');
     if (!host) return;
     useVocab = lsGet(LS_USE_VOCAB, false) === true;
+    askLang = baseLang(lsGet(LS_ASK_LANG, ''));
     loadSession();
     build();
     syncVocabBtn();
