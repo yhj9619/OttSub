@@ -88,6 +88,25 @@
     return '요청 실패 (HTTP ' + (status || 'ERR') + ')';
   }
 
+  // Supabase가 멈췄을 때(무료 플랜 일시 정지 · 점검 · 장애) 보일 말 — 단어 · 기록은 기기에 먼저 저장되므로 사라지지 않음
+  var SERVER_DOWN_MSG = '로그인 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요. 단어 · 기록은 이 기기에 그대로 남아 있어요.';
+  function serverDownMsg() {
+    return typeof navigator !== 'undefined' && navigator.onLine === false ? '인터넷에 연결되어 있지 않아요. 연결을 확인한 뒤 다시 시도해 주세요.' : SERVER_DOWN_MSG;
+  }
+  // 로그인 서버가 응답하는지 짧게 확인 (/auth/v1/health). Google 로그인처럼 사이트를 떠나기 전에 씀
+  async function checkServer(ms) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 5000);
+    try {
+      var res = await fetch(SUPABASE_URL + '/auth/v1/health', { headers: { apikey: SUPABASE_ANON_KEY }, signal: ctl ? ctl.signal : undefined });
+      return res.ok;
+    } catch (_) {
+      return false;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function authFetch(path, opts) {
     var res;
     try {
@@ -100,11 +119,11 @@
         body: opts && opts.body ? JSON.stringify(opts.body) : undefined
       });
     } catch (err) {
-      return { ok: false, status: 0, error: '네트워크 오류: ' + ((err && err.message) || '연결 실패') };
+      return { ok: false, status: 0, error: serverDownMsg() };
     }
     var data = null;
     try { data = await res.json(); } catch (_) {}
-    if (!res.ok) return { ok: false, status: res.status, error: extractAuthError(data, res.status) };
+    if (!res.ok) return { ok: false, status: res.status, error: res.status >= 500 ? serverDownMsg() : extractAuthError(data, res.status) };
     return { ok: true, data: data };
   }
 
@@ -126,8 +145,8 @@
           body: { refresh_token: s.refresh_token }
         });
         if (!res.ok) {
-          // 네트워크 오류(0)는 세션을 지우지 않고 다음에 다시 시도
-          if (res.status !== 0) saveSession(null);
+          // 네트워크 오류(0) · 서버 오류(5xx — 일시 정지 · 점검)는 세션을 지우지 않고 다음에 다시 시도 (확장 supabase.js처럼 400 · 401만 로그아웃)
+          if (res.status === 400 || res.status === 401 || res.status === 403) saveSession(null);
           return null;
         }
         var next = buildSession(res.data);
@@ -186,7 +205,9 @@
   }
 
   // Google 로그인: 현재 페이지 주소로 돌아옴 (Supabase Redirect URLs에 study.html 등록 필요)
+  // 로그인 서버가 응답하지 않으면 사이트를 떠나지 않고 { ok:false, error }를 돌려줌
   async function startGoogleLogin(remember) {
+    if (!(await checkServer(5000))) return { ok: false, error: serverDownMsg() };
     setRememberMe(remember !== false);
     var redirectTo = window.location.origin + window.location.pathname;
     var authUrl = SUPABASE_URL + '/auth/v1/authorize?provider=google&redirect_to=' +
@@ -199,6 +220,7 @@
       }
     } catch (_) {}
     window.location.href = authUrl;
+    return { ok: true };
   }
 
   // OAuth 복귀 처리 (?code= PKCE 또는 #access_token= 암시적 흐름).

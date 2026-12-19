@@ -3697,8 +3697,17 @@
   }
 
   document.getElementById('google-login-btn').addEventListener('click', function () {
-    setAuthStatus('Google 로그인 페이지로 이동합니다...', false);
-    Auth.startGoogleLogin(isRememberChecked());
+    var gBtn = this;
+    gBtn.disabled = true;
+    setAuthStatus('로그인 서버를 확인하는 중...', false);
+    Promise.resolve(Auth.startGoogleLogin(isRememberChecked())).then(function (r) {
+      if (r && r.ok === false) {
+        gBtn.disabled = false;
+        setAuthStatus(r.error, true);
+      } else {
+        setAuthStatus('Google 로그인 페이지로 이동합니다...', false);
+      }
+    });
   });
 
   document.getElementById('email-auth-form').addEventListener('submit', async function (e) {
@@ -4046,7 +4055,7 @@
         if (stored && stored.refresh_token && stored.user && stored.user.id) {
           state.session = stored;
           enterApp(stored, true);
-          showToast('인터넷 연결이 불안정해 저장된 내용으로 표시합니다');
+          showToast(navigator.onLine === false ? '인터넷 연결이 불안정해 저장된 내용으로 표시합니다' : '로그인 서버에 연결하지 못해 저장된 내용으로 표시합니다. 잠시 뒤 다시 연결해요');
           var retryOnline = async function () {
             var s2 = await ensureSession();
             if (s2) {
