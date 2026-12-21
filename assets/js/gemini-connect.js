@@ -7,15 +7,19 @@
 // 순수 DOM (innerHTML 없음). 스타일 gc-* — overlay.css(어두운) · popup.css(밝은).
 (function () {
   'use strict';
+  // 화면 글 번역 (lib/i18n.js — 없으면 한국어 원문, {이름} 자리는 채움). N_ = 표에만 올릴 값(쓸 때 T)
+  var T = function (s, v) { var I = globalThis.OttSubI18n; return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s); };
+  var errT = function (s) { var I = globalThis.OttSubI18n; return I && I.err ? I.err(s) : s; }; // background 등에서 온 한국어 원문 오류 글 번역
+  var N_ = function (s) { return s; };
   if (window.OttSubGeminiConnect) return;
 
   const KEY_URL = 'https://aistudio.google.com/apikey';
   const FEATURES = [
-    ['💬', 'Gemini 채팅', '자막 문장 · 내 단어로 무엇이든 질문'],
-    ['🗣', '회화 · 작문 연습', '내 단어로 상황극 대화 · 문장 첨삭 (말로 해도 됨)'],
-    ['✨', '문장 해설 · 유의어 · 예문', '단어 팝업 · 분리 자막 창 · 표현 노트에서'],
-    ['🎯', 'AI 심화 퀴즈 · AI로 점검', '내 단어장으로 문맥 문제 만들기 · 뜻 다듬기'],
-    ['🌐', '더 자연스러운 번역 (선택)', '단어 뜻 · 자막 번역을 Gemini로']
+    ['💬', N_('Gemini 채팅'), N_('자막 문장 · 내 단어로 무엇이든 질문')],
+    ['🗣', N_('회화 · 작문 연습'), N_('내 단어로 상황극 대화 · 문장 첨삭 (말로 해도 됨)')],
+    ['✨', N_('문장 해설 · 유의어 · 예문'), N_('단어 팝업 · 분리 자막 창 · 표현 노트에서')],
+    ['🎯', N_('AI 심화 퀴즈 · AI로 점검'), N_('내 단어장으로 문맥 문제 만들기 · 뜻 다듬기')],
+    ['🌐', N_('더 자연스러운 번역 (선택)'), N_('단어 뜻 · 자막 번역을 Gemini로')]
   ];
 
   function mk(doc, tag, cls, text) {
@@ -56,16 +60,16 @@
     const o = opts || {};
     const doc = host.ownerDocument || document;
     const card = mk(doc, 'div', `gc-card ${o.theme === 'dark' ? 'gc-dark' : 'gc-light'}${o.compact ? ' gc-compact' : ''}`);
-    card.appendChild(mk(doc, 'div', 'gc-title', o.feature ? `✨ ${o.feature}은(는) Gemini를 연결하면 쓸 수 있어요` : '✨ Gemini를 연결하면 쓸 수 있어요'));
-    card.appendChild(mk(doc, 'div', 'gc-desc', 'Google Gemini API 키(무료 사용량 있음)를 한 번 넣으면 아래 기능이 모두 켜집니다.'));
+    card.appendChild(mk(doc, 'div', 'gc-title', o.feature ? T('✨ {feature}은(는) Gemini를 연결하면 쓸 수 있어요', { feature: o.feature }) : T('✨ Gemini를 연결하면 쓸 수 있어요')));
+    card.appendChild(mk(doc, 'div', 'gc-desc', T('Google Gemini API 키(무료 사용량 있음)를 한 번 넣으면 아래 기능이 모두 켜집니다.')));
     if (!o.compact) {
       const ul = mk(doc, 'ul', 'gc-list');
       FEATURES.forEach(([ico, name, desc]) => {
         const li = mk(doc, 'li', 'gc-item');
         li.appendChild(mk(doc, 'span', 'gc-ico', ico));
         const t = mk(doc, 'span', 'gc-txt');
-        t.appendChild(mk(doc, 'b', '', name));
-        t.appendChild(doc.createTextNode(` — ${desc}`));
+        t.appendChild(mk(doc, 'b', '', T(name)));
+        t.appendChild(doc.createTextNode(' — ' + T(desc)));
         li.appendChild(t);
         ul.appendChild(li);
       });
@@ -75,12 +79,12 @@
     const steps = mk(doc, 'div', 'gc-steps');
     const s1 = mk(doc, 'div', 'gc-step');
     s1.appendChild(mk(doc, 'span', 'gc-num', '1'));
-    const a = mk(doc, 'a', 'gc-link', 'Google AI Studio에서 키 발급 받기 ↗');
+    const a = mk(doc, 'a', 'gc-link', T('Google AI Studio에서 키 발급 받기 ↗'));
     a.href = KEY_URL;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     s1.appendChild(a);
-    s1.appendChild(mk(doc, 'span', 'gc-hint', ' (Google 계정 로그인 → Create API key → 복사)'));
+    s1.appendChild(mk(doc, 'span', 'gc-hint', T(' (Google 계정 로그인 → Create API key → 복사)')));
     steps.appendChild(s1);
 
     const s2 = mk(doc, 'div', 'gc-step');
@@ -90,20 +94,20 @@
       const row = mk(doc, 'div', 'gc-row');
       const input = mk(doc, 'input', 'gc-input');
       input.type = 'password';
-      input.placeholder = '복사한 키(AIza…)를 붙여 넣기';
+      input.placeholder = T('복사한 키(AIza…)를 붙여 넣기');
       input.autocomplete = 'off';
       input.spellcheck = false;
-      const go = mk(doc, 'button', 'gc-btn', '연결');
+      const go = mk(doc, 'button', 'gc-btn', T('연결'));
       go.type = 'button';
       const run = async () => {
         const key = input.value.trim();
         if (!key) {
-          status.textContent = '키를 먼저 붙여 넣어 주세요.';
+          status.textContent = T('키를 먼저 붙여 넣어 주세요.');
           status.className = 'gc-status is-err';
           return;
         }
         go.disabled = true;
-        status.textContent = '연결 확인 중…';
+        status.textContent = T('연결 확인 중…');
         status.className = 'gc-status';
         let res = null;
         if (o.testKey) {
@@ -118,17 +122,17 @@
             else await saveKey(key);
           } catch (_) {
             go.disabled = false;
-            status.textContent = '저장하지 못했습니다. 다시 시도해 주세요.';
+            status.textContent = T('저장하지 못했습니다. 다시 시도해 주세요.');
             status.className = 'gc-status is-err';
             return;
           }
           input.value = '';
-          status.textContent = '✅ 연결됐어요! 이제 Gemini 기능을 쓸 수 있습니다.';
+          status.textContent = T('✅ 연결됐어요! 이제 Gemini 기능을 쓸 수 있습니다.');
           status.className = 'gc-status is-ok';
           if (o.onConnected) setTimeout(() => o.onConnected(), 600);
         } else {
           go.disabled = false;
-          status.textContent = `❌ 연결 실패: ${(res && res.error) || '키를 다시 확인해 주세요'}`;
+          status.textContent = T('❌ 연결 실패: {v}', { v: (res && errT(res.error)) || T('키를 다시 확인해 주세요') });
           status.className = 'gc-status is-err';
         }
       };
@@ -144,9 +148,9 @@
       row.appendChild(go);
       s2.appendChild(row);
     } else {
-      const go = mk(doc, 'button', 'gc-btn', '🔑 Gemini 연결하러 가기');
+      const go = mk(doc, 'button', 'gc-btn', T('🔑 Gemini 연결하러 가기'));
       go.type = 'button';
-      go.title = '단어장 페이지 › 설정 › 🔑 AI API 키에서 키를 붙여 넣고 연결합니다';
+      go.title = T('단어장 페이지 › 설정 › 🔑 AI API 키에서 키를 붙여 넣고 연결합니다');
       go.addEventListener('click', () => { if (o.onOpenSettings) o.onOpenSettings(); });
       s2.appendChild(go);
     }
@@ -155,9 +159,9 @@
     card.appendChild(status);
 
     const foot = mk(doc, 'div', 'gc-foot');
-    foot.appendChild(mk(doc, 'span', '', o.keyNote || '키는 이 PC에만 저장되고 백업 · 클라우드 동기화에 들어가지 않아요.'));
+    foot.appendChild(mk(doc, 'span', '', o.keyNote || T('키는 이 PC에만 저장되고 백업 · 클라우드 동기화에 들어가지 않아요.')));
     if (o.inline && o.onOpenSettings) {
-      const more = mk(doc, 'button', 'gc-more', '설정에서 자세히 ›');
+      const more = mk(doc, 'button', 'gc-more', T('설정에서 자세히 ›'));
       more.type = 'button';
       more.addEventListener('click', () => o.onOpenSettings());
       foot.appendChild(more);

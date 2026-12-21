@@ -2,11 +2,15 @@
  * OttSub Gemini 채팅 공용 규칙 (PC 확장 ↔ Pages 공용 — 두 저장소에 같은 파일로 유지)
  * globalThis.OttSubChatCore — 저장소 접근 · 네트워크 없는 순수 함수만.
  *  - 확장: background.js가 importScripts로 불러 chrome.storage의 단어장으로 호출
- *  - Pages: assets/study-chat.js가 페이지 데이터(state.vocab 등)로 호출하고 Gemini는 직접 부름
+ *  - Pages: assets/js/study-chat.js가 페이지 데이터(state.vocab 등)로 호출하고 Gemini는 직접 부름
  * 대화 규칙(연습 · 수준 · 단어장 맥락)을 고칠 때는 이 파일만 고치면 두 곳이 같이 바뀐다.
  */
 (function (root) {
   'use strict';
+  // 화면 글 번역 (lib/i18n.js — 없으면 한국어 원문, {이름} 자리는 채움). N_ = 표에만 올릴 값(쓸 때 T)
+  var T = function (s, v) { var I = globalThis.OttSubI18n; return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s); };
+  var errT = function (s) { var I = globalThis.OttSubI18n; return I && I.err ? I.err(s) : s; }; // background 등에서 온 한국어 원문 오류 글 번역
+  var N_ = function (s) { return s; };
 
   var POOL_MAX = 40;
   var MAX_TURNS = 16;
@@ -497,7 +501,7 @@
       if (!f) {
         if (left() > 15000) return asText();
         if (!/^\s*[{`]/.test(String(r.text || ''))) return done(r, r.text);
-        return { ok: false, error: r.truncated ? '응답이 길어 중간에 잘렸습니다.' : '응답 JSON 파싱 실패' };
+        return { ok: false, error: r.truncated ? '응답이 길어 중간에 잘렸습니다.' : '응답 JSON 파싱 실패' }; // 원문 그대로 — explainError가 이 글로 종류를 가림
       }
       if (!f.broken.length || left() <= 15000) return done(r, f.text);
       return Promise.resolve(call({ system: req.json.system + practiceRepairNote(f.broken), schema: req.json.schema, totalMs: left() })).then(function (again) {
@@ -567,7 +571,7 @@
   function buildRequest(msg, data) {
     var d = data || {};
     var contents = toContents(msg && msg.messages);
-    if (!contents.length || contents[contents.length - 1].role !== 'user') return { ok: false, error: '질문을 입력해 주세요.' };
+    if (!contents.length || contents[contents.length - 1].role !== 'user') return { ok: false, error: T('질문을 입력해 주세요.') };
     var ctx = msg && msg.context && typeof msg.context === 'object' ? msg.context : {};
     var show = String(ctx.show || '').slice(0, 120);
     var lang = String(ctx.lang || '').slice(0, 20);
@@ -663,8 +667,10 @@
       var sameDay = new Date(reset).toDateString() === new Date(now).toDateString();
       out = {
         kind: 'daily',
-        title: '오늘 쓸 수 있는 Gemini 무료 사용량을 다 썼어요',
-        hint: '무료 키는 하루에 쓸 수 있는 양이 정해져 있어요. ' + (sameDay ? '오늘 ' : '내일 ') + hhmm(reset) + '쯤 다시 채워집니다. 그동안 단어 뜻 보기 · 퀴즈 · 카드는 그대로 쓸 수 있어요.',
+        title: T('오늘 쓸 수 있는 Gemini 무료 사용량을 다 썼어요'),
+        hint: sameDay
+          ? T('무료 키는 하루에 쓸 수 있는 양이 정해져 있어요. 오늘 {time}쯤 다시 채워집니다. 그동안 단어 뜻 보기 · 퀴즈 · 카드는 그대로 쓸 수 있어요.', { time: hhmm(reset) })
+          : T('무료 키는 하루에 쓸 수 있는 양이 정해져 있어요. 내일 {time}쯤 다시 채워집니다. 그동안 단어 뜻 보기 · 퀴즈 · 카드는 그대로 쓸 수 있어요.', { time: hhmm(reset) }),
         canRetry: false,
         retryAt: reset
       };
@@ -677,29 +683,29 @@
       sec = Math.max(5, Math.min(300, sec));
       out = {
         kind: 'minute',
-        title: '잠깐 너무 자주 물어봤어요',
-        hint: '무료 키는 1분에 보낼 수 있는 횟수가 정해져 있어요. 약 ' + (sec >= 60 ? Math.floor(sec / 60) + '분 ' + (sec % 60 ? (sec % 60) + '초' : '') : sec + '초') + ' 뒤에 다시 시도해 주세요.',
+        title: T('잠깐 너무 자주 물어봤어요'),
+        hint: T('무료 키는 1분에 보낼 수 있는 횟수가 정해져 있어요. 약 {wait} 뒤에 다시 시도해 주세요.', { wait: sec >= 60 ? (sec % 60 ? T('{m}분 {s}초', { m: Math.floor(sec / 60), s: sec % 60 }) : T('{m}분', { m: Math.floor(sec / 60) })) : T('{s}초', { s: sec }) }),
         canRetry: true,
         retryAt: now + sec * 1000
       };
     } else if (/시간 ?초과|timed? ?out|abort/i.test(err)) {
-      out = { kind: 'timeout', title: '답이 너무 늦어서 기다리기를 멈췄어요', hint: 'Google 서버가 붐비면 무료 키는 답이 느려질 수 있어요. 잠시 뒤 다시 시도해 주세요.', canRetry: true };
+      out = { kind: 'timeout', title: T('답이 너무 늦어서 기다리기를 멈췄어요'), hint: T('Google 서버가 붐비면 무료 키는 답이 느려질 수 있어요. 잠시 뒤 다시 시도해 주세요.'), canRetry: true };
     } else if (/\b50[03]\b|overloaded|unavailable|high demand|try again later/i.test(err)) {
-      out = { kind: 'busy', title: 'Gemini 서버가 지금 붐벼요', hint: '내 키 문제가 아니라 Google 쪽이 바쁜 거예요. 보통 1~2분 뒤면 풀리니 다시 시도해 주세요.', canRetry: true };
+      out = { kind: 'busy', title: T('Gemini 서버가 지금 붐벼요'), hint: T('내 키 문제가 아니라 Google 쪽이 바쁜 거예요. 보통 1~2분 뒤면 풀리니 다시 시도해 주세요.'), canRetry: true };
     } else if (/키가 설정되지|키를 먼저|Missing Gemini API key/i.test(err)) {
-      out = { kind: 'nokey', title: 'Gemini 키가 아직 연결되지 않았어요', hint: '설정의 AI API 키에서 키를 붙여 넣고 연결해 주세요.', canRetry: false, keyProblem: true };
+      out = { kind: 'nokey', title: T('Gemini 키가 아직 연결되지 않았어요'), hint: T('설정의 AI API 키에서 키를 붙여 넣고 연결해 주세요.'), canRetry: false, keyProblem: true };
     } else if (/API.?key|API_KEY|PERMISSION_DENIED|\b40[13]\b|expired/i.test(err)) {
-      out = { kind: 'key', title: 'Gemini 키를 쓸 수 없어요', hint: '키가 잘못 붙여졌거나 만료 · 삭제됐을 수 있어요. 설정의 AI API 키에서 다시 연결해 주세요.', canRetry: false, keyProblem: true };
+      out = { kind: 'key', title: T('Gemini 키를 쓸 수 없어요'), hint: T('키가 잘못 붙여졌거나 만료 · 삭제됐을 수 있어요. 설정의 AI API 키에서 다시 연결해 주세요.'), canRetry: false, keyProblem: true };
     } else if (/failed to fetch|networkerror|network|네트워크|offline|인터넷/i.test(err)) {
-      out = { kind: 'network', title: '인터넷에 연결할 수 없어요', hint: '연결 상태를 확인한 뒤 다시 시도해 주세요.', canRetry: true };
+      out = { kind: 'network', title: T('인터넷에 연결할 수 없어요'), hint: T('연결 상태를 확인한 뒤 다시 시도해 주세요.'), canRetry: true };
     } else if (/빈 응답|SAFETY|blocked|RECITATION/i.test(err)) {
-      out = { kind: 'empty', title: 'Gemini가 빈 답을 보냈어요', hint: '안전 필터 등으로 답이 비었어요. 조금 뒤 다시 시도하거나 내용을 바꿔 보세요.', canRetry: true };
+      out = { kind: 'empty', title: T('Gemini가 빈 답을 보냈어요'), hint: T('안전 필터 등으로 답이 비었어요. 조금 뒤 다시 시도하거나 내용을 바꿔 보세요.'), canRetry: true };
     } else if (/파싱 실패/.test(err)) {
-      out = { kind: 'parse', title: 'Gemini 답을 읽지 못했어요', hint: '답의 형식이 잘못 왔어요. 다시 시도해 주세요.', canRetry: true };
+      out = { kind: 'parse', title: T('Gemini 답을 읽지 못했어요'), hint: T('답의 형식이 잘못 왔어요. 다시 시도해 주세요.'), canRetry: true };
     } else if (/잘렸/.test(err)) {
-      out = { kind: 'cut', title: '답이 길어 중간에 끊겼어요', hint: '다시 시도하거나 내용을 나눠 보세요.', canRetry: true };
+      out = { kind: 'cut', title: T('답이 길어 중간에 끊겼어요'), hint: T('다시 시도하거나 내용을 나눠 보세요.'), canRetry: true };
     } else {
-      out = { kind: 'other', title: '답을 받지 못했어요', hint: (err ? '(' + err.slice(0, 120) + ') ' : '') + '잠시 뒤 다시 시도해 주세요.', canRetry: true };
+      out = { kind: 'other', title: T('답을 받지 못했어요'), hint: (err ? '(' + errT(err).slice(0, 120) + ') ' : '') + T('잠시 뒤 다시 시도해 주세요.'), canRetry: true };
     }
     out.line = out.title + ' — ' + out.hint;
     return out;
@@ -707,9 +713,9 @@
 
   // 기다리는 동안 보여 줄 말 (경과 초)
   function waitText(sec) {
-    if (sec < 8) return 'Gemini가 생각하는 중…';
-    if (sec < 20) return 'Gemini가 생각하는 중… ' + sec + '초';
-    return '답이 늦어지고 있어요 (' + sec + '초) — 무료 키는 서버가 붐빌 때 느려질 수 있어요. 1분이 넘으면 멈추고 알려 드릴게요.';
+    if (sec < 8) return T('Gemini가 생각하는 중…');
+    if (sec < 20) return T('Gemini가 생각하는 중… {s}초', { s: sec });
+    return T('답이 늦어지고 있어요 ({s}초) — 무료 키는 서버가 붐빌 때 느려질 수 있어요. 1분이 넘으면 멈추고 알려 드릴게요.', { s: sec });
   }
 
   root.OttSubChatCore = {

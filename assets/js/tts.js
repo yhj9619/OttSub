@@ -9,6 +9,9 @@
  */
 (function (global) {
   'use strict';
+  // 화면 다국어 (i18n.js — 없으면 원문 그대로, {이름} 자리만 채움)
+  var T = function (s, v) { var I = globalThis.OttSubI18n; return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s); };
+  var N_ = function (s) { return s; };
 
   var synth = global.speechSynthesis || null;
   var voices = [];
@@ -17,9 +20,9 @@
   var current = null; // GC 방지용 현재 utterance 참조
 
   var LANG_NAMES = {
-    zh: '중국어', ja: '일본어', en: '영어', es: '스페인어', fr: '프랑스어',
-    de: '독일어', it: '이탈리아어', pt: '포르투갈어', ru: '러시아어', ko: '한국어',
-    vi: '베트남어', th: '태국어', id: '인도네시아어'
+    zh: T('중국어'), ja: T('일본어'), en: T('영어'), es: T('스페인어'), fr: T('프랑스어'),
+    de: T('독일어'), it: T('이탈리아어'), pt: T('포르투갈어'), ru: T('러시아어'), ko: T('한국어'),
+    vi: T('베트남어'), th: T('태국어'), id: T('인도네시아어')
   };
 
   function isSupported() {
@@ -96,7 +99,7 @@
     };
     if (!text) { finish(); return; }
     if (!isSupported()) {
-      notifyOnce('unsupported', '🔇 이 브라우저는 발음 재생을 지원하지 않습니다. Chrome에서 열어 주세요.');
+      notifyOnce('unsupported', T('🔇 이 브라우저는 발음 재생을 지원하지 않습니다. Chrome에서 열어 주세요.'));
       finish();
       return;
     }
@@ -113,7 +116,7 @@
         try { u.voice = voice; } catch (_) {}
       } else if (refreshVoices().length > 0) {
         notifyOnce('novoice:' + normLocale(u.lang).split('-')[0],
-          '🔇 이 기기에 ' + langName(u.lang) + ' 음성이 없어 재생되지 않을 수 있어요. 설정 → 🔊 소리 → 발음 테스트에서 확인해 주세요.');
+          T('🔇 이 기기에 {lang} 음성이 없어 재생되지 않을 수 있어요. 설정 → 🔊 소리 → 발음 테스트에서 확인해 주세요.', { lang: langName(u.lang) }));
       }
 
       var started = false;
@@ -124,7 +127,7 @@
         var code = ev && ev.error ? String(ev.error) : '';
         if (code && code !== 'interrupted' && code !== 'canceled') {
           notifyOnce('err:' + code,
-            '🔇 발음 재생 실패 (' + code + '). 설정 → 🔊 소리 → 발음 테스트에서 기기 음성을 확인해 주세요.');
+            T('🔇 발음 재생 실패 ({code}). 설정 → 🔊 소리 → 발음 테스트에서 기기 음성을 확인해 주세요.', { code: code }));
         }
         finish();
       };

@@ -1,12 +1,15 @@
 /*
  * OttSub Pages 카드 복습 모듈 (window.OttSubCards)
  * - study.html의 🗂️ 카드 탭(#cards) 전용. 예전 카드 복습 페이지의 21종 테마 · SM-2 간격 반복 엔진을 옮김
- * - 로그인·세션·REST는 assets/auth-core.js(window.OttSubAuth), 단어·표현 데이터는 study.js가 setData()로 전달
+ * - 로그인·세션·REST는 assets/js/auth-core.js(window.OttSubAuth), 단어·표현 데이터는 study.js가 setData()로 전달
  * - 카드 설정(webCardsPrefs) · SRS(webCardsSrs) · 일일 학습량(webCardsDaily)은 user_settings와 병합 동기화
  * - innerHTML 미사용 (순수 DOM API)
  */
 (function () {
   'use strict';
+  // 화면 다국어 (i18n.js — 없으면 원문 그대로, {이름} 자리만 채움)
+  var T = function (s, v) { var I = globalThis.OttSubI18n; return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s); };
+  var N_ = function (s) { return s; };
 
   var LS_SRS = 'ottsub_cards_srs';
   var LS_LEGACY_SRS = 'ottsub_web_srs';
@@ -47,10 +50,10 @@
 
   // ===== Language & Dictionary Helpers =====
   var LANG_LABELS = {
-    all: '전체', zh: '중국어', 'zh-Hans': '중국어(간체)', 'zh-Hant': '중국어(번체)',
-    en: '영어', ja: '일본어', ko: '한국어', es: '스페인어', fr: '프랑스어',
-    de: '독일어', pt: '포르투갈어', it: '이탈리아어', ru: '러시아어',
-    vi: '베트남어', th: '태국어', id: '인도네시아어', ar: '아랍어', other: '기타'
+    all: T('전체'), zh: T('중국어'), 'zh-Hans': T('중국어(간체)'), 'zh-Hant': T('중국어(번체)'),
+    en: T('영어'), ja: T('일본어'), ko: T('한국어'), es: T('스페인어'), fr: T('프랑스어'),
+    de: T('독일어'), pt: T('포르투갈어'), it: T('이탈리아어'), ru: T('러시아어'),
+    vi: T('베트남어'), th: T('태국어'), id: T('인도네시아어'), ar: T('아랍어'), other: T('기타')
   };
 
   var TTS_LOCALE = {
@@ -163,27 +166,27 @@
   ];
 
   var THEMES = [
-    { id: 'default', name: '기본', group: 'basic', icon: '🤍', font: 'gothic', colors: ['#202124', '#1a73e8', '#5f6368'], deco: {} },
-    { id: 'flashcard', name: '링 단어장', group: 'basic', icon: '🏷️', font: 'gothic', colors: ['#0f172a', '#2563eb', '#64748b'], deco: { bgType: 'pattern', bgColor: '#f8f7f2', bgColor2: '#e2e8f0', bgPattern: 'lines', box: 'shadow', boxColor: '#ffffff', border: 'thin', borderColor: '#e2e8f0', divider: 'solid', dividerColor: '#cbd5e1', textColor: '#0f172a', mutedColor: '#64748b' } },
-    { id: 'sticky', name: '스티키 메모', group: 'basic', icon: '🟨', font: 'gothic', colors: ['#292524', '#b45309', '#78716c'], deco: { bgType: 'solid', bgColor: '#f4f4f5', box: 'shadow', boxColor: '#fef9c3', border: 'none', borderColor: '#fde047', divider: 'dashed', dividerColor: '#ca8a04', textColor: '#292524', mutedColor: '#78716c' } },
-    { id: 'forest', name: '포레스트', group: 'basic', icon: '🌿', font: 'gothic', colors: ['#1b382b', '#2d6a4f', '#52796f'], deco: { bgType: 'solid', bgColor: '#edf3ee', box: 'round', boxColor: '#ffffff', border: 'thin', borderColor: '#b7d5bf', divider: 'solid', dividerColor: '#a3c9ad', textColor: '#1b382b', mutedColor: '#52796f' } },
-    { id: 'paper', name: '종이 노트', group: 'basic', icon: '📒', font: 'gothic', colors: ['#3a3631', '#2f6496', '#6f6658'], deco: { bgType: 'pattern', bgColor: '#fcf7ea', bgColor2: '#d3e0ec', bgPattern: 'lines', border: 'left', borderColor: '#eba9a3', divider: 'dashed', dividerColor: '#c8bba2', textColor: '#3a3631', mutedColor: '#6f6658' } },
-    { id: 'pastel', name: '파스텔', group: 'basic', icon: '🌸', font: 'gothic', colors: ['#4a4358', '#b83d70', '#6b6480'], deco: { bgType: 'gradient', bgColor: '#fde4ec', bgColor2: '#dcebfd', bgDir: 'diagonal', box: 'shadow', boxColor: '#ffffff', divider: 'dashed', dividerColor: '#f1bfd0', textColor: '#4a4358', mutedColor: '#6b6480' } },
-    { id: 'dark', name: '고급 다크', group: 'basic', icon: '🖤', font: 'serif', colors: ['#f2ead8', '#e2bf68', '#a9aec0'], deco: { bgType: 'gradient', bgColor: '#161c2f', bgColor2: '#0b0f1b', bgDir: 'down', box: 'shadow', boxColor: '#1c2339', border: 'thin', borderColor: '#9c8240', divider: 'double', dividerColor: '#b8954a', textColor: '#f2ead8', mutedColor: '#a9aec0' } },
-    { id: 'chalk', name: '칠판', group: 'basic', icon: '🟩', font: 'gothic', colors: ['#f3f1e7', '#f6d76b', '#b9c8bc'], deco: { bgType: 'pattern', bgColor: '#2c4a3e', bgColor2: '#e8f0e8', bgPattern: 'fiber', border: 'thick', borderColor: '#8a5a36', divider: 'dashed', dividerColor: '#d9d6c4', textColor: '#f3f1e7', mutedColor: '#b9c8bc' } },
-    { id: 'ocean', name: '바다', group: 'basic', icon: '🌊', font: 'gothic', colors: ['#12324a', '#0b7a8a', '#587386'], deco: { bgType: 'gradient', bgColor: '#b5e3ec', bgColor2: '#4f8fc0', bgDir: 'down', box: 'shadow', boxColor: '#ffffff', divider: 'solid', dividerColor: '#a7d3e2', textColor: '#12324a', mutedColor: '#587386' } },
-    { id: 'sheet', name: '스프레드시트', group: 'basic', icon: '📊', font: 'gothic', colors: ['#1f1f1f', '#217346', '#595959'], deco: { bgType: 'solid', bgColor: '#ffffff', box: 'sheet', boxColor: '#ffffff', border: 'none', borderColor: '#217346', divider: 'solid', dividerColor: '#d4d4d4', textColor: '#1f1f1f', mutedColor: '#595959' } },
-    { id: 'hanji', name: '한지', group: 'trad', icon: '📜', font: 'serif', colors: ['#1f1a16', '#9e2a2b', '#6b5d4f'], deco: { bgType: 'pattern', bgColor: '#faf6ec', bgColor2: '#a08560', bgPattern: 'fiber', border: 'thin', borderColor: '#ddd0b6', divider: 'double', dividerColor: '#9e2a2b', textColor: '#1f1a16', mutedColor: '#6b5d4f' } },
-    { id: 'obang', name: '오방색', group: 'trad', icon: '🌈', font: 'gothic', colors: ['#1f4e9c', '#c8102e', '#6b6252'], deco: { bgType: 'solid', bgColor: '#fbf8f1', border: 'obang', borderColor: '#1f4e9c', divider: 'obang', dividerColor: '#c8102e', textColor: '#1a1a1a', mutedColor: '#6b6252' } },
-    { id: 'bangwi', name: '방위 오방색', group: 'trad', icon: '🧭', font: 'gothic', colors: ['#1f4e9c', '#c8102e', '#6b6252'], deco: { bgType: 'solid', bgColor: '#e8e2d2', box: 'round', boxColor: '#fdf6d6', border: 'bangwi', borderColor: '#1f4e9c', divider: 'solid', dividerColor: '#e0c35a', textColor: '#1a1a1a', mutedColor: '#6b6252' } },
-    { id: 'irworobong', name: '일월오봉도', group: 'trad', icon: '🌄', font: 'serif', colors: ['#2b2118', '#b8321f', '#6b5d4f'], deco: { bgType: 'solid', bgColor: '#23406e', box: 'shadow', boxColor: '#f8f3e6', border: 'thin', borderColor: '#c9a24a', ornament: 'irworobong', divider: 'double', dividerColor: '#c9a24a', textColor: '#2b2118', mutedColor: '#6b5d4f' } },
-    { id: 'dancheong', name: '단청', group: 'trad', icon: '🖌️', font: 'serif', colors: ['#2b2118', '#b8321f', '#6b5d4f'], deco: { bgType: 'solid', bgColor: '#2b5547', box: 'round', boxColor: '#f6efe0', border: 'dancheong', borderColor: '#b8321f', divider: 'dancheong', dividerColor: '#b8321f', textColor: '#2b2118', mutedColor: '#6b5d4f' } },
-    { id: 'taegeuk', name: '태극', group: 'trad', icon: '☯️', font: 'gothic', colors: ['#cd2e3a', '#0047a0', '#5f6368'], deco: { bgType: 'solid', bgColor: '#ffffff', border: 'thin', borderColor: '#d5d9e0', ornament: 'taegeuk', divider: 'solid', dividerColor: '#9fb3d1', textColor: '#1a1a1a', mutedColor: '#5f6368' } },
-    { id: 'jogakbo', name: '조각보', group: 'trad', icon: '🧵', font: 'gothic', colors: ['#3b3330', '#b5446e', '#7a6d66'], deco: { bgType: 'pattern', bgColor: '#f7f2e8', bgColor2: '#ffffff', bgPattern: 'jogakbo', box: 'shadow', boxColor: '#fffdf8', divider: 'dashed', dividerColor: '#e7a9b4', textColor: '#3b3330', mutedColor: '#7a6d66' } },
-    { id: 'celadon', name: '청자', group: 'trad', icon: '🏺', font: 'serif', colors: ['#1f3a31', '#2e6b5a', '#5d7a6e'], deco: { bgType: 'gradient', bgColor: '#d7e8de', bgColor2: '#a8c9b6', bgDir: 'down', box: 'shadow', boxColor: '#f3f8f3', border: 'thin', borderColor: '#86ad99', divider: 'double', dividerColor: '#86ad99', textColor: '#1f3a31', mutedColor: '#5d7a6e' } },
-    { id: 'najeon', name: '자개', group: 'trad', icon: '🐚', font: 'serif', colors: ['#f1ece4', '#f0b7c9', '#a9a4b0'], deco: { bgType: 'solid', bgColor: '#141216', box: 'shadow', boxColor: '#1c1a1f', border: 'najeon', borderColor: '#c4d7f2', divider: 'najeon', dividerColor: '#c4d7f2', textColor: '#f1ece4', mutedColor: '#a9a4b0' } },
-    { id: 'munsal', name: '문살', group: 'trad', icon: '🪟', font: 'serif', colors: ['#2b2118', '#8a3b1f', '#6b5d4f'], deco: { bgType: 'pattern', bgColor: '#efe3c8', bgColor2: '#8a5a36', bgPattern: 'munsal', box: 'round', boxColor: '#f8f2e4', border: 'thick', borderColor: '#7a5230', divider: 'solid', dividerColor: '#b08a5f', textColor: '#2b2118', mutedColor: '#6b5d4f' } },
-    { id: 'minhwa', name: '민화', group: 'trad', icon: '🌺', font: 'gothic', colors: ['#3d2b2b', '#c43d6b', '#7a6a62'], deco: { bgType: 'gradient', bgColor: '#fbe1e7', bgColor2: '#e9f3d6', bgDir: 'diagonal', box: 'shadow', boxColor: '#fffaf5', divider: 'dashed', dividerColor: '#e79bb1', textColor: '#3d2b2b', mutedColor: '#7a6a62' } }
+    { id: 'default', name: T('기본'), group: 'basic', icon: '🤍', font: 'gothic', colors: ['#202124', '#1a73e8', '#5f6368'], deco: {} },
+    { id: 'flashcard', name: T('링 단어장'), group: 'basic', icon: '🏷️', font: 'gothic', colors: ['#0f172a', '#2563eb', '#64748b'], deco: { bgType: 'pattern', bgColor: '#f8f7f2', bgColor2: '#e2e8f0', bgPattern: 'lines', box: 'shadow', boxColor: '#ffffff', border: 'thin', borderColor: '#e2e8f0', divider: 'solid', dividerColor: '#cbd5e1', textColor: '#0f172a', mutedColor: '#64748b' } },
+    { id: 'sticky', name: T('스티키 메모'), group: 'basic', icon: '🟨', font: 'gothic', colors: ['#292524', '#b45309', '#78716c'], deco: { bgType: 'solid', bgColor: '#f4f4f5', box: 'shadow', boxColor: '#fef9c3', border: 'none', borderColor: '#fde047', divider: 'dashed', dividerColor: '#ca8a04', textColor: '#292524', mutedColor: '#78716c' } },
+    { id: 'forest', name: T('포레스트'), group: 'basic', icon: '🌿', font: 'gothic', colors: ['#1b382b', '#2d6a4f', '#52796f'], deco: { bgType: 'solid', bgColor: '#edf3ee', box: 'round', boxColor: '#ffffff', border: 'thin', borderColor: '#b7d5bf', divider: 'solid', dividerColor: '#a3c9ad', textColor: '#1b382b', mutedColor: '#52796f' } },
+    { id: 'paper', name: T('종이 노트'), group: 'basic', icon: '📒', font: 'gothic', colors: ['#3a3631', '#2f6496', '#6f6658'], deco: { bgType: 'pattern', bgColor: '#fcf7ea', bgColor2: '#d3e0ec', bgPattern: 'lines', border: 'left', borderColor: '#eba9a3', divider: 'dashed', dividerColor: '#c8bba2', textColor: '#3a3631', mutedColor: '#6f6658' } },
+    { id: 'pastel', name: T('파스텔'), group: 'basic', icon: '🌸', font: 'gothic', colors: ['#4a4358', '#b83d70', '#6b6480'], deco: { bgType: 'gradient', bgColor: '#fde4ec', bgColor2: '#dcebfd', bgDir: 'diagonal', box: 'shadow', boxColor: '#ffffff', divider: 'dashed', dividerColor: '#f1bfd0', textColor: '#4a4358', mutedColor: '#6b6480' } },
+    { id: 'dark', name: T('고급 다크'), group: 'basic', icon: '🖤', font: 'serif', colors: ['#f2ead8', '#e2bf68', '#a9aec0'], deco: { bgType: 'gradient', bgColor: '#161c2f', bgColor2: '#0b0f1b', bgDir: 'down', box: 'shadow', boxColor: '#1c2339', border: 'thin', borderColor: '#9c8240', divider: 'double', dividerColor: '#b8954a', textColor: '#f2ead8', mutedColor: '#a9aec0' } },
+    { id: 'chalk', name: T('칠판'), group: 'basic', icon: '🟩', font: 'gothic', colors: ['#f3f1e7', '#f6d76b', '#b9c8bc'], deco: { bgType: 'pattern', bgColor: '#2c4a3e', bgColor2: '#e8f0e8', bgPattern: 'fiber', border: 'thick', borderColor: '#8a5a36', divider: 'dashed', dividerColor: '#d9d6c4', textColor: '#f3f1e7', mutedColor: '#b9c8bc' } },
+    { id: 'ocean', name: T('바다'), group: 'basic', icon: '🌊', font: 'gothic', colors: ['#12324a', '#0b7a8a', '#587386'], deco: { bgType: 'gradient', bgColor: '#b5e3ec', bgColor2: '#4f8fc0', bgDir: 'down', box: 'shadow', boxColor: '#ffffff', divider: 'solid', dividerColor: '#a7d3e2', textColor: '#12324a', mutedColor: '#587386' } },
+    { id: 'sheet', name: T('스프레드시트'), group: 'basic', icon: '📊', font: 'gothic', colors: ['#1f1f1f', '#217346', '#595959'], deco: { bgType: 'solid', bgColor: '#ffffff', box: 'sheet', boxColor: '#ffffff', border: 'none', borderColor: '#217346', divider: 'solid', dividerColor: '#d4d4d4', textColor: '#1f1f1f', mutedColor: '#595959' } },
+    { id: 'hanji', name: T('한지'), group: 'trad', icon: '📜', font: 'serif', colors: ['#1f1a16', '#9e2a2b', '#6b5d4f'], deco: { bgType: 'pattern', bgColor: '#faf6ec', bgColor2: '#a08560', bgPattern: 'fiber', border: 'thin', borderColor: '#ddd0b6', divider: 'double', dividerColor: '#9e2a2b', textColor: '#1f1a16', mutedColor: '#6b5d4f' } },
+    { id: 'obang', name: T('오방색'), group: 'trad', icon: '🌈', font: 'gothic', colors: ['#1f4e9c', '#c8102e', '#6b6252'], deco: { bgType: 'solid', bgColor: '#fbf8f1', border: 'obang', borderColor: '#1f4e9c', divider: 'obang', dividerColor: '#c8102e', textColor: '#1a1a1a', mutedColor: '#6b6252' } },
+    { id: 'bangwi', name: T('방위 오방색'), group: 'trad', icon: '🧭', font: 'gothic', colors: ['#1f4e9c', '#c8102e', '#6b6252'], deco: { bgType: 'solid', bgColor: '#e8e2d2', box: 'round', boxColor: '#fdf6d6', border: 'bangwi', borderColor: '#1f4e9c', divider: 'solid', dividerColor: '#e0c35a', textColor: '#1a1a1a', mutedColor: '#6b6252' } },
+    { id: 'irworobong', name: T('일월오봉도'), group: 'trad', icon: '🌄', font: 'serif', colors: ['#2b2118', '#b8321f', '#6b5d4f'], deco: { bgType: 'solid', bgColor: '#23406e', box: 'shadow', boxColor: '#f8f3e6', border: 'thin', borderColor: '#c9a24a', ornament: 'irworobong', divider: 'double', dividerColor: '#c9a24a', textColor: '#2b2118', mutedColor: '#6b5d4f' } },
+    { id: 'dancheong', name: T('단청'), group: 'trad', icon: '🖌️', font: 'serif', colors: ['#2b2118', '#b8321f', '#6b5d4f'], deco: { bgType: 'solid', bgColor: '#2b5547', box: 'round', boxColor: '#f6efe0', border: 'dancheong', borderColor: '#b8321f', divider: 'dancheong', dividerColor: '#b8321f', textColor: '#2b2118', mutedColor: '#6b5d4f' } },
+    { id: 'taegeuk', name: T('태극'), group: 'trad', icon: '☯️', font: 'gothic', colors: ['#cd2e3a', '#0047a0', '#5f6368'], deco: { bgType: 'solid', bgColor: '#ffffff', border: 'thin', borderColor: '#d5d9e0', ornament: 'taegeuk', divider: 'solid', dividerColor: '#9fb3d1', textColor: '#1a1a1a', mutedColor: '#5f6368' } },
+    { id: 'jogakbo', name: T('조각보'), group: 'trad', icon: '🧵', font: 'gothic', colors: ['#3b3330', '#b5446e', '#7a6d66'], deco: { bgType: 'pattern', bgColor: '#f7f2e8', bgColor2: '#ffffff', bgPattern: 'jogakbo', box: 'shadow', boxColor: '#fffdf8', divider: 'dashed', dividerColor: '#e7a9b4', textColor: '#3b3330', mutedColor: '#7a6d66' } },
+    { id: 'celadon', name: T('청자'), group: 'trad', icon: '🏺', font: 'serif', colors: ['#1f3a31', '#2e6b5a', '#5d7a6e'], deco: { bgType: 'gradient', bgColor: '#d7e8de', bgColor2: '#a8c9b6', bgDir: 'down', box: 'shadow', boxColor: '#f3f8f3', border: 'thin', borderColor: '#86ad99', divider: 'double', dividerColor: '#86ad99', textColor: '#1f3a31', mutedColor: '#5d7a6e' } },
+    { id: 'najeon', name: T('자개'), group: 'trad', icon: '🐚', font: 'serif', colors: ['#f1ece4', '#f0b7c9', '#a9a4b0'], deco: { bgType: 'solid', bgColor: '#141216', box: 'shadow', boxColor: '#1c1a1f', border: 'najeon', borderColor: '#c4d7f2', divider: 'najeon', dividerColor: '#c4d7f2', textColor: '#f1ece4', mutedColor: '#a9a4b0' } },
+    { id: 'munsal', name: T('문살'), group: 'trad', icon: '🪟', font: 'serif', colors: ['#2b2118', '#8a3b1f', '#6b5d4f'], deco: { bgType: 'pattern', bgColor: '#efe3c8', bgColor2: '#8a5a36', bgPattern: 'munsal', box: 'round', boxColor: '#f8f2e4', border: 'thick', borderColor: '#7a5230', divider: 'solid', dividerColor: '#b08a5f', textColor: '#2b2118', mutedColor: '#6b5d4f' } },
+    { id: 'minhwa', name: T('민화'), group: 'trad', icon: '🌺', font: 'gothic', colors: ['#3d2b2b', '#c43d6b', '#7a6a62'], deco: { bgType: 'gradient', bgColor: '#fbe1e7', bgColor2: '#e9f3d6', bgDir: 'diagonal', box: 'shadow', boxColor: '#fffaf5', divider: 'dashed', dividerColor: '#e79bb1', textColor: '#3d2b2b', mutedColor: '#7a6a62' } }
   ];
 
   function normalizeHex(val) {
@@ -854,7 +857,7 @@
 
   async function fetchGeminiCardExplain(item, isSent) {
     var cfg = getLocalGeminiConfig();
-    if (!cfg.key) throw new Error('로컬 API 키가 없습니다.');
+    if (!cfg.key) throw new Error(T('로컬 API 키가 없습니다.'));
     var targetTxt = isSent ? item.sentence : item.word;
     var meanTxt = isSent ? item.translation : item.korean;
     var ctxTxt = !isSent && item.sentenceZh ? ('\n예문: ' + item.sentenceZh + (item.sentenceKo ? ' (' + item.sentenceKo + ')' : '')) : '';
@@ -879,7 +882,7 @@
       });
     };
     var discoveredTried = false;
-    var lastDetail = 'Gemini 호출 실패';
+    var lastDetail = T('Gemini 호출 실패');
     for (var i = 0; i < queue.length; i++) {
       var model = queue[i];
       var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
@@ -930,7 +933,7 @@
       var cand = data && data.candidates && data.candidates[0];
       var parts = cand && cand.content && cand.content.parts ? cand.content.parts : [];
       var nonThought = parts.filter(function (p) { return p && !p.thought && p.text; }).map(function (p) { return p.text; }).join('').trim();
-      return nonThought || parts.map(function (p) { return p && p.text ? p.text : ''; }).join('').trim() || '응답이 비어 있습니다.';
+      return nonThought || parts.map(function (p) { return p && p.text ? p.text : ''; }).join('').trim() || T('응답이 비어 있습니다.');
     }
     throw new Error(lastDetail);
   }
@@ -1070,16 +1073,16 @@
       iv = 0;
       ease = Math.max(1.3, ease - 0.2);
       dueAt = now + 60000;
-      label = '1분';
+      label = T('1분');
     } else if (rating === 'hard') {
       if (reps === 0) {
         dueAt = now + 12 * 3600000;
         iv = 0.5;
-        label = '12시간';
+        label = T('12시간');
       } else {
         iv = Math.max(1, Math.round(iv * 1.2));
         dueAt = now + iv * 86400000;
-        label = iv + '일';
+        label = T('{n}일', { n: iv });
       }
       ease = Math.max(1.3, ease - 0.15);
       reps += 1;
@@ -1087,13 +1090,13 @@
       reps += 1;
       iv = reps === 1 ? 1 : (reps === 2 ? 3 : Math.max(2, Math.round(iv * ease)));
       dueAt = now + iv * 86400000;
-      label = iv + '일';
+      label = T('{n}일', { n: iv });
     } else {
       reps += 1;
       ease = Math.min(3.0, ease + 0.15);
       iv = reps === 1 ? 4 : Math.max(4, Math.round(iv * ease * 1.3));
       dueAt = now + iv * 86400000;
-      label = iv + '일';
+      label = T('{n}일', { n: iv });
     }
     return { record: { r: reps, iv: iv, e: Number(ease.toFixed(2)), d: dueAt, u: now }, label: label };
   }
@@ -1111,7 +1114,7 @@
     var list = state.source === 'sentences' ? state.sentences : state.vocab;
     var base = list.filter(function (it) {
       if (state.langFilter !== 'all' && it.lang !== state.langFilter) return false;
-      if (state.showFilter !== 'all' && (it.showTitle || '(작품 미지정)') !== state.showFilter) return false;
+      if (state.showFilter !== 'all' && (it.showTitle || T('(작품 미지정)')) !== state.showFilter) return false;
       return true;
     });
     state.cappedOverflow = 0;
@@ -1157,7 +1160,7 @@
     var showMap = {};
     list.forEach(function (it) {
       langMap[it.lang] = (langMap[it.lang] || 0) + 1;
-      showMap[it.showTitle || '(작품 미지정)'] = true;
+      showMap[it.showTitle || T('(작품 미지정)')] = true;
       if (it.mastered) return;
       var rec = state.srs[getSrsKey(it.id)];
       if (!rec) newCnt++;
@@ -1174,23 +1177,23 @@
     var pills = document.getElementById('cards-stats-pills');
     clearChildren(pills);
     [
-      ['오늘 신규 ' + todayNew, 'is-new'],
-      ['오늘 복습 ' + todayRev, 'is-due'],
-      ['오늘 완료 ' + todayTotal, 'is-done'],
-      ['목표 ' + nLimLbl + '/' + rLimLbl, '']
+      [T('오늘 신규 {n}', { n: todayNew }), 'is-new'],
+      [T('오늘 복습 {n}', { n: todayRev }), 'is-due'],
+      [T('오늘 완료 {n}', { n: todayTotal }), 'is-done'],
+      [T('목표 {v}/{v2}', { v: nLimLbl, v2: rLimLbl }), '']
     ].forEach(function (p) {
       var sp = document.createElement('span');
       sp.className = 'stat-pill' + (p[1] ? ' ' + p[1] : '');
       sp.textContent = p[0];
       pills.appendChild(sp);
     });
-    document.getElementById('cards-synced-label').textContent = state.lastSyncedAt ? ('동기화 ' + state.lastSyncedAt) : '';
+    document.getElementById('cards-synced-label').textContent = state.lastSyncedAt ? T('동기화 {v}', { v: state.lastSyncedAt }) : '';
 
     var langSel = document.getElementById('deck-lang');
     var prevL = state.langFilter;
     clearChildren(langSel);
     var oAll = document.createElement('option');
-    oAll.value = 'all'; oAll.textContent = '전체 언어 (' + list.length + ')';
+    oAll.value = 'all'; oAll.textContent = T('전체 언어 ({n})', { n: list.length });
     langSel.appendChild(oAll);
     Object.keys(langMap).sort().forEach(function (k) {
       var o = document.createElement('option');
@@ -1204,7 +1207,7 @@
     var prevS = state.showFilter;
     clearChildren(showSel);
     var sAll = document.createElement('option');
-    sAll.value = 'all'; sAll.textContent = '전체 작품';
+    sAll.value = 'all'; sAll.textContent = T('전체 작품');
     showSel.appendChild(sAll);
     Object.keys(showMap).sort().forEach(function (st) {
       var o = document.createElement('option');
@@ -1227,7 +1230,7 @@
         var chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'lang-chip' + (state.langFilter === k ? ' is-active' : '');
-        chip.textContent = k === 'all' ? '전체 (' + list.length + ')' : (LANG_LABELS[k] || k) + ' (' + langMap[k] + ')';
+        chip.textContent = k === 'all' ? T('전체 ({n})', { n: list.length }) : (LANG_LABELS[k] || k) + ' (' + langMap[k] + ')';
         chip.addEventListener('click', function () {
           langSel.value = k;
           langSel.dispatchEvent(new Event('change'));
@@ -1278,13 +1281,13 @@
       var msgEl = document.createElement('div');
       var doneTotal = state.daily.newDone + state.daily.reviewDone;
       if (!hasItems) {
-        msgEl.textContent = '아직 저장된 항목이 없습니다. PC 확장프로그램에서 로그인 후 단어나 표현을 저장해 보세요.';
+        msgEl.textContent = T('아직 저장된 항목이 없습니다. PC 확장프로그램에서 로그인 후 단어나 표현을 저장해 보세요.');
       } else if (state.scopeMode === 'due' && state.cappedOverflow > 0) {
-        msgEl.textContent = '🎉 오늘의 학습 목표를 달성했습니다! (오늘 완료 ' + doneTotal + '장 · 남은 대기 카드 ' + state.cappedOverflow + '장)';
+        msgEl.textContent = T('🎉 오늘의 학습 목표를 달성했습니다! (오늘 완료 {done}장 · 남은 대기 카드 {left}장)', { done: doneTotal, left: state.cappedOverflow });
       } else if (state.scopeMode === 'due') {
-        msgEl.textContent = '🎉 오늘의 복습 큐를 모두 마쳤습니다! "전체 카드"로 전환하면 다시 볼 수 있어요.';
+        msgEl.textContent = T('🎉 오늘의 복습 큐를 모두 마쳤습니다! "전체 카드"로 전환하면 다시 볼 수 있어요.');
       } else {
-        msgEl.textContent = '조건에 맞는 카드가 없습니다.';
+        msgEl.textContent = T('조건에 맞는 카드가 없습니다.');
       }
       doneBox.appendChild(msgEl);
 
@@ -1294,7 +1297,7 @@
         var moreBtn = document.createElement('button');
         moreBtn.type = 'button';
         moreBtn.className = 'btn btn-primary';
-        moreBtn.textContent = '+10장 더 공부하기';
+        moreBtn.textContent = T('+10장 더 공부하기');
         moreBtn.addEventListener('click', function () {
           state.daily = normalizeDaily(state.daily);
           state.daily.bonusNew += 10;
@@ -1304,12 +1307,12 @@
           scheduleSettingsPush();
           rebuildQueue(false);
           renderAll();
-          showToast('오늘 학습 한도를 10장 추가했습니다');
+          showToast(T('오늘 학습 한도를 10장 추가했습니다'));
         });
         var setLink = document.createElement('a');
         setLink.className = 'btn';
         setLink.href = './settings.html?from=cards#study';
-        setLink.textContent = '⚙️ 학습량 설정';
+        setLink.textContent = T('⚙️ 학습량 설정');
         extraRow.appendChild(moreBtn);
         extraRow.appendChild(setLink);
         doneBox.appendChild(extraRow);
@@ -1323,7 +1326,7 @@
     var item = state.queue[state.qIndex];
     masterBtn.disabled = false;
     masterBtn.classList.toggle('is-active', Boolean(item.mastered));
-    masterBtn.textContent = item.mastered ? '✓ 외움됨' : '✓ 외움';
+    masterBtn.textContent = item.mastered ? T('✓ 외움됨') : T('✓ 외움');
 
     var box = document.createElement('div');
     var look = applyCanvasAndBoxTheme(canvas, box, theme, Boolean(state.prefs.night), state.prefs.cardFont);
@@ -1353,7 +1356,7 @@
     var sideTag = document.createElement('span');
     sideTag.className = 'card-side-tag';
     sideTag.style.color = look.muted;
-    sideTag.textContent = state.flipped ? '뒷면 · 정답' : '앞면 · 문제';
+    sideTag.textContent = state.flipped ? T('뒷면 · 정답') : T('앞면 · 문제');
     topRow.appendChild(sideTag);
     box.appendChild(topRow);
 
@@ -1392,7 +1395,7 @@
       spk.type = 'button';
       spk.className = 'ott-mini-btn';
       spk.appendChild(createSpeakerSvg());
-      spk.appendChild(document.createTextNode(' 발음'));
+      spk.appendChild(document.createTextNode(T(' 발음')));
       spk.addEventListener('click', function (e) { e.stopPropagation(); speakText(origText, item.lang); });
       row.appendChild(spk);
 
@@ -1402,7 +1405,7 @@
         a.href = naverDictUrl(cleanDictQuery(origText), item.lang);
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
-        a.textContent = '🌐 네이버 사전';
+        a.textContent = T('🌐 네이버 사전');
         a.addEventListener('click', function (e) { e.stopPropagation(); });
         row.appendChild(a);
       }
@@ -1437,7 +1440,7 @@
       var qKo = document.createElement('div');
       qKo.className = 'ott-ko-line';
       qKo.style.fontSize = Math.round(23 * scale) + 'px';
-      qKo.textContent = koText || '(한국어 뜻 없음)';
+      qKo.textContent = koText || T('(한국어 뜻 없음)');
       mainWrap.appendChild(qKo);
 
       if (!state.flipped && exKo && state.prefs.frontSentence !== 'hide') {
@@ -1452,7 +1455,7 @@
           var hSentBtn = document.createElement('button');
           hSentBtn.type = 'button';
           hSentBtn.className = 'hint-btn';
-          hSentBtn.textContent = '💡 자막 해석 힌트 보기';
+          hSentBtn.textContent = T('💡 자막 해석 힌트 보기');
           hSentBtn.addEventListener('click', function (e) {
             e.stopPropagation();
             state.hintSentOpen = true;
@@ -1472,7 +1475,7 @@
           var hrBtn = document.createElement('button');
           hrBtn.type = 'button';
           hrBtn.className = 'hint-btn';
-          hrBtn.textContent = '💡 발음·병음 보기';
+          hrBtn.textContent = T('💡 발음·병음 보기');
           hrBtn.addEventListener('click', function (e) {
             e.stopPropagation();
             state.hintReadingOpen = true;
@@ -1491,7 +1494,7 @@
             var fsBtn = document.createElement('button');
             fsBtn.type = 'button';
             fsBtn.className = 'hint-btn';
-            fsBtn.textContent = '💡 자막 예문 힌트 보기';
+            fsBtn.textContent = T('💡 자막 예문 힌트 보기');
             fsBtn.addEventListener('click', function (e) {
               e.stopPropagation();
               state.hintSentOpen = true;
@@ -1519,7 +1522,7 @@
         ansKo.className = 'ott-ko-line';
         ansKo.style.fontSize = Math.round(21 * scale) + 'px';
         ansKo.style.color = look.accent;
-        ansKo.textContent = koText || '(뜻 미입력)';
+        ansKo.textContent = koText || T('(뜻 미입력)');
         mainWrap.appendChild(ansKo);
       }
 
@@ -1532,7 +1535,7 @@
             var expBtn = document.createElement('button');
             expBtn.type = 'button';
             expBtn.className = 'hint-btn';
-            expBtn.textContent = '📖 사전 뜻 자세히 보기 (' + dictItems.length + '개)';
+            expBtn.textContent = T('📖 사전 뜻 자세히 보기 ({n}개)', { n: dictItems.length });
             expBtn.addEventListener('click', function (e) {
               e.stopPropagation();
               state.dictExpanded = true;
@@ -1587,34 +1590,34 @@
         var aiCardBtn = document.createElement('button');
         aiCardBtn.type = 'button';
         aiCardBtn.className = 'ott-mini-btn';
-        aiCardBtn.textContent = '✨ AI 해설';
+        aiCardBtn.textContent = T('✨ AI 해설');
         if (state.aiCache[item.id]) {
           renderFormattedAiText(aiBoxEl, state.aiCache[item.id]);
           aiBoxEl.classList.remove('is-hidden');
-          aiCardBtn.textContent = '✨ AI 해설 접기';
+          aiCardBtn.textContent = T('✨ AI 해설 접기');
         }
         aiCardBtn.addEventListener('click', async function (e) {
           e.stopPropagation();
           if (!aiBoxEl.classList.contains('is-hidden') && state.aiCache[item.id]) {
             aiBoxEl.classList.add('is-hidden');
-            aiCardBtn.textContent = '✨ AI 해설';
+            aiCardBtn.textContent = T('✨ AI 해설');
             return;
           }
           aiBoxEl.classList.remove('is-hidden');
           if (state.aiCache[item.id]) {
             renderFormattedAiText(aiBoxEl, state.aiCache[item.id]);
-            aiCardBtn.textContent = '✨ AI 해설 접기';
+            aiCardBtn.textContent = T('✨ AI 해설 접기');
             return;
           }
           aiCardBtn.disabled = true;
-          aiBoxEl.textContent = '✨ Gemini 해설 생성 중...';
+          aiBoxEl.textContent = T('✨ Gemini 해설 생성 중...');
           try {
             var txt = await fetchGeminiCardExplain(item, isSent);
             state.aiCache[item.id] = txt;
             renderFormattedAiText(aiBoxEl, txt);
-            aiCardBtn.textContent = '✨ AI 해설 접기';
+            aiCardBtn.textContent = T('✨ AI 해설 접기');
           } catch (err) {
-            aiBoxEl.textContent = '해설 실패: ' + ((err && err.message) || '오류');
+            aiBoxEl.textContent = T('해설 실패: {v}', { v: (err && err.message) || T('오류') });
           } finally {
             aiCardBtn.disabled = false;
           }
@@ -1636,17 +1639,17 @@
       var flipBtn = document.createElement('button');
       flipBtn.type = 'button';
       flipBtn.className = 'btn btn-primary flip-big-btn';
-      flipBtn.textContent = '정답 보기 (터치 / Space)';
+      flipBtn.textContent = T('정답 보기 (터치 / Space)');
       flipBtn.addEventListener('click', flipCard);
       controls.appendChild(flipBtn);
     } else {
       var grid = document.createElement('div');
       grid.className = 'srs-grid';
       [
-        ['again', '다시'],
-        ['hard', '어려움'],
-        ['good', '보통'],
-        ['easy', '쉬움']
+        ['again', T('다시')],
+        ['hard', T('어려움')],
+        ['good', T('보통')],
+        ['easy', T('쉬움')]
       ].forEach(function (pair) {
         var preview = computeNextSrs(getSrsKey(item.id), pair[0]);
         var b = document.createElement('button');
@@ -1736,7 +1739,7 @@
     scheduleSettingsPush();
     renderDeckControls();
     renderCardStage();
-    showToast('이전 평가를 되돌렸습니다');
+    showToast(T('이전 평가를 되돌렸습니다'));
   }
 
   async function toggleCurrentMastered() {
@@ -1769,11 +1772,11 @@
       host.saveCache();
       renderDeckControls();
       renderCardStage();
-      showToast('외움 상태 저장 실패: ' + (res.error || '대상 항목을 찾을 수 없습니다'));
+      showToast(T('외움 상태 저장 실패: {v}', { v: res.error || T('대상 항목을 찾을 수 없습니다') }));
       return;
     }
     if (res.data[0] && res.data[0].id) item.rowId = String(res.data[0].id);
-    showToast(nextVal ? '외움 상태로 변경됨 ✓' : '복습 중으로 변경됨');
+    showToast(nextVal ? T('외움 상태로 변경됨 ✓') : T('복습 중으로 변경됨'));
   }
 
   function renderAll() {
@@ -1820,9 +1823,9 @@
   });
 
   var DIR_LABELS = {
-    word_to_ko: '외국어 → 한국어 모드',
-    context_to_ko: '자막 문맥 → 한국어 모드',
-    ko_to_word: '한국어 → 외국어 모드 (역방향 SRS)'
+    word_to_ko: T('외국어 → 한국어 모드'),
+    context_to_ko: T('자막 문맥 → 한국어 모드'),
+    ko_to_word: T('한국어 → 외국어 모드 (역방향 SRS)')
   };
   Array.prototype.slice.call(document.querySelectorAll('#dir-seg .dir-seg-btn')).forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -1835,14 +1838,14 @@
       scheduleSettingsPush();
       rebuildQueue(false);
       renderAll();
-      showToast(DIR_LABELS[mode] || '학습 방향 변경됨');
+      showToast(DIR_LABELS[mode] || T('학습 방향 변경됨'));
     });
   });
 
   document.getElementById('shuffle-btn').addEventListener('click', function () {
     rebuildQueue(true);
     renderCardStage();
-    showToast('카드를 섞었습니다');
+    showToast(T('카드를 섞었습니다'));
   });
   document.getElementById('undo-btn').addEventListener('click', undoLastRating);
   document.getElementById('master-btn').addEventListener('click', toggleCurrentMastered);

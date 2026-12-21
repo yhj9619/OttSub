@@ -7,6 +7,9 @@
 // window.OttSubDict.lookup(word, lang) → Promise<{ lang, meanings[], reading, note, guessed } | null>
 (function () {
   'use strict';
+  // 화면 다국어 (i18n.js — 없으면 원문 그대로, {이름} 자리만 채움)
+  var T = function (s, v) { var I = globalThis.OttSubI18n; return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s); };
+  var N_ = function (s) { return s; };
   if (window.OttSubDict) return;
 
   var DICT_VER = '1'; // 사전 파일을 바꾸면 올림 (sw.js DICT_CACHE에 남은 예전 파일 대신 새로 받게)
@@ -17,7 +20,8 @@
 
   function base() {
     var s = document.currentScript && document.currentScript.src;
-    return s ? s.replace(/[^/]*$/, '') + 'dict/' : './assets/dict/';
+    // 이 파일은 assets/js/, 사전은 assets/dict/ — 스크립트 폴더의 한 단계 위
+    return s ? s.replace(/[^/]*$/, '') + '../dict/' : './assets/dict/';
   }
   var BASE = base();
 
@@ -70,21 +74,21 @@
     if (lang === 'es') {
       var lib = window.StudySub && window.StudySub.EsDeinflect;
       if (lib && typeof lib.deinflect === 'function') {
-        lib.deinflect(key).forEach(function (c) { out.push({ base: c.base, note: c.reason ? c.reason + ' 추정' : '추정', guessed: true }); });
+        lib.deinflect(key).forEach(function (c) { out.push({ base: c.base, note: c.reason ? T('{v} 추정', { v: c.reason }) : T('추정'), guessed: true }); });
       }
     }
     if (lang === 'ar') {
       if (/^[اأإآ]/.test(key)) {
-        ['ا', 'أ', 'إ', 'آ'].forEach(function (a) { if (a !== key[0]) out.push({ base: a + key.slice(1), note: '철자 변형', guessed: true }); });
+        ['ا', 'أ', 'إ', 'آ'].forEach(function (a) { if (a !== key[0]) out.push({ base: a + key.slice(1), note: T('철자 변형'), guessed: true }); });
       }
       AR_PREFIXES.forEach(function (p) {
-        if (key.indexOf(p) === 0 && key.length - p.length >= 2) out.push({ base: key.slice(p.length), note: p + '+ 추정', guessed: true });
+        if (key.indexOf(p) === 0 && key.length - p.length >= 2) out.push({ base: key.slice(p.length), note: T('{v}+ 추정', { v: p }), guessed: true });
       });
     }
     if (lang === 'ms') {
-      if ((m = /^([a-z]{2,})-\1$/.exec(key))) out.push({ base: m[1], note: '중복형(복수·반복)', guessed: true });
-      [['nya', '+nya 그의·그것'], ['lah', '+lah 강조'], ['kah', '+kah 의문'], ['pun', '+pun ~도'], ['ku', '+ku 나의'], ['mu', '+mu 너의']].forEach(function (x) {
-        if (key.slice(-x[0].length) === x[0] && key.length - x[0].length >= 3) out.push({ base: key.slice(0, -x[0].length), note: x[1] + ' 추정', guessed: true });
+      if ((m = /^([a-z]{2,})-\1$/.exec(key))) out.push({ base: m[1], note: T('중복형(복수·반복)'), guessed: true });
+      [['nya', T('+nya 그의·그것')], ['lah', T('+lah 강조')], ['kah', T('+kah 의문')], ['pun', T('+pun ~도')], ['ku', T('+ku 나의')], ['mu', T('+mu 너의')]].forEach(function (x) {
+        if (key.slice(-x[0].length) === x[0] && key.length - x[0].length >= 3) out.push({ base: key.slice(0, -x[0].length), note: T('{v} 추정', { v: x[1] }), guessed: true });
       });
     }
     return out;
@@ -139,7 +143,7 @@
         var cands = JD && typeof JD.deinflect === 'function' ? JD.deinflect(w) : [];
         for (var i = 0; i < cands.length; i++) {
           p = parseJakoRaw(d[cands[i].base]);
-          if (p) return { lang: L, meanings: p.meanings, reading: p.reading, note: '원형 ' + cands[i].base + (cands[i].reason ? ' (' + cands[i].reason + ')' : ''), guessed: false };
+          if (p) return { lang: L, meanings: p.meanings, reading: p.reading, note: T('원형 {v}', { v: cands[i].base + (cands[i].reason ? ' (' + cands[i].reason + ')' : '') }), guessed: false };
         }
         return null;
       }
@@ -152,13 +156,13 @@
           var b = parseLangDictRaw(d[p.lemma]);
           if (b && !b.lemma) b.meanings.forEach(function (x) { if (meanings.indexOf(x) < 0) meanings.push(x); });
         }
-        return { lang: L, meanings: meanings, reading: '', note: p.lemma ? '원형 ' + p.lemma + (p.form ? ' (' + p.form + ')' : '') : '', guessed: false };
+        return { lang: L, meanings: meanings, reading: '', note: p.lemma ? T('원형 {v}', { v: p.lemma + (p.form ? ' (' + p.form + ')' : '') }) : '', guessed: false };
       }
       var fb = langDictFallbacks(L, key);
       for (var j = 0; j < fb.length; j++) {
         p = parseLangDictRaw(d[fb[j].base]);
         if (!p) continue;
-        return { lang: L, meanings: p.meanings, reading: '', note: '원형 ' + (p.lemma || fb[j].base) + ' (' + fb[j].note + ')', guessed: fb[j].guessed };
+        return { lang: L, meanings: p.meanings, reading: '', note: T('원형 {v}', { v: (p.lemma || fb[j].base) + ' (' + fb[j].note + ')' }), guessed: fb[j].guessed };
       }
       return null;
     });

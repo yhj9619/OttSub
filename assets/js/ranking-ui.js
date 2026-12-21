@@ -1,5 +1,9 @@
 (function (global) {
   'use strict';
+  // 화면 글 번역 (lib/i18n.js — 없으면 한국어 원문, {이름} 자리는 채움). N_ = 표에만 올릴 값(쓸 때 T)
+  var T = function (s, v) { var I = globalThis.OttSubI18n; return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s); };
+  var errT = function (s) { var I = globalThis.OttSubI18n; return I && I.err ? I.err(s) : s; }; // background 등에서 온 한국어 원문 오류 글 번역
+  var N_ = function (s) { return s; };
 
   // 캐릭터 그림(ottsub-icons.js의 3D 점토 그림) — 모듈이 없으면 이모지 글자 그대로
   function putAvatar(el, emo) {
@@ -40,25 +44,25 @@
   ];
 
   var LANG_FILTERS = [
-    { key: 'all', label: '🌐 전체' },
-    { key: 'zh', label: '🇨🇳 중국어' },
-    { key: 'en', label: '🇺🇸 영어' },
-    { key: 'ja', label: '🇯🇵 일본어' },
-    { key: 'es', label: '🇪🇸 스페인어' },
-    { key: 'fr', label: '🇫🇷 프랑스어' },
-    { key: 'other', label: '🌍 기타' }
+    { key: 'all', label: T('🌐 전체') },
+    { key: 'zh', label: T('🇨🇳 중국어') },
+    { key: 'en', label: T('🇺🇸 영어') },
+    { key: 'ja', label: T('🇯🇵 일본어') },
+    { key: 'es', label: T('🇪🇸 스페인어') },
+    { key: 'fr', label: T('🇫🇷 프랑스어') },
+    { key: 'other', label: T('🌍 기타') }
   ];
 
   var CATEGORY_FILTERS = [
-    { key: 'total', label: '🏆 토탈', unit: '점' },
-    { key: 'words_saved', label: '📖 단어 저장', unit: '개' },
-    { key: 'mc', label: '📝 4지선다', unit: '문제' },
-    { key: 'speed', label: '⚡ OX 퀴즈', unit: '문제' },
-    { key: 'speak', label: '🎙️ 말하기', unit: '문제' },
-    { key: 'match', label: '🃏 짝 맞추기', unit: '쌍' },
-    { key: 'scramble', label: '🧩 문장 순서', unit: '문제' },
-    { key: 'rain', label: '🌧️ 단어 비', unit: '문제' },
-    { key: 'cards', label: '🗂️ 카드 복습', unit: '장' }
+    { key: 'total', label: T('🏆 토탈'), unit: N_('{n}점') },
+    { key: 'words_saved', label: T('📖 단어 저장'), unit: N_('{n}개') },
+    { key: 'mc', label: T('📝 4지선다'), unit: N_('{n}문제') },
+    { key: 'speed', label: T('⚡ OX 퀴즈'), unit: N_('{n}문제') },
+    { key: 'speak', label: T('🎙️ 말하기'), unit: N_('{n}문제') },
+    { key: 'match', label: T('🃏 짝 맞추기'), unit: N_('{n}쌍') },
+    { key: 'scramble', label: T('🧩 문장 순서'), unit: N_('{n}문제') },
+    { key: 'rain', label: T('🌧️ 단어 비'), unit: N_('{n}문제') },
+    { key: 'cards', label: T('🗂️ 카드 복습'), unit: N_('{n}장') }
   ];
 
   var LS_RANK_PROFILE = 'ottsub_rank_profile_v1';
@@ -133,7 +137,11 @@
     for (var i = 0; i < CATEGORY_FILTERS.length; i++) {
       if (CATEGORY_FILTERS[i].key === catKey) return CATEGORY_FILTERS[i].unit;
     }
-    return '점';
+    return N_('{n}점');
+  }
+  // 점수 + 단위 ('{n}점' 꼴 — 영어 등은 띄어쓰기 · 복수가 달라 템플릿으로)
+  function fmtScore(catKey, n) {
+    return T(getCategoryUnit(catKey), { n: Number(n || 0).toLocaleString() });
   }
 
   function computeTodayStatsRows(data) {
@@ -261,7 +269,7 @@
       var authBox = document.createElement('div');
       authBox.className = 'empty-box';
       authBox.style.marginBottom = '12px';
-      authBox.textContent = '클라우드 계정으로 로그인하면 내 닉네임과 캐릭터를 설정하고 실시간 랭킹에 참여할 수 있습니다.';
+      authBox.textContent = T('클라우드 계정으로 로그인하면 내 닉네임과 캐릭터를 설정하고 실시간 랭킹에 참여할 수 있습니다.');
       box.appendChild(authBox);
     } else {
       var profRow = document.createElement('div');
@@ -271,19 +279,19 @@
       avBtn.type = 'button';
       avBtn.className = 'rank-avatar-btn';
       putAvatar(avBtn, rankState.profile.avatar || '🐳');
-      avBtn.title = '클릭해서 프로필 캐릭터 변경';
+      avBtn.title = T('클릭해서 프로필 캐릭터 변경');
 
       var nickInp = document.createElement('input');
       nickInp.type = 'text';
       nickInp.className = 'rank-nick-input';
       nickInp.maxLength = 16;
-      nickInp.placeholder = '닉네임 (최대 16자)';
+      nickInp.placeholder = T('닉네임 (최대 16자)');
       nickInp.value = rankState.profile.nickname || '';
 
       var saveBtn = document.createElement('button');
       saveBtn.type = 'button';
       saveBtn.className = 'btn btn-primary btn-sm';
-      saveBtn.textContent = '저장';
+      saveBtn.textContent = T('저장');
 
       profRow.appendChild(avBtn);
       profRow.appendChild(nickInp);
@@ -297,7 +305,7 @@
         eb.type = 'button';
         eb.className = 'rank-avatar-opt' + (rankState.profile.avatar === emo ? ' is-active' : '');
         putAvatar(eb, emo);
-        eb.setAttribute('aria-label', '캐릭터 ' + emo);
+        eb.setAttribute('aria-label', T('캐릭터 {emo}', { emo: emo }));
         eb.addEventListener('click', function () {
           rankState.profile.avatar = emo;
           putAvatar(avBtn, emo);
@@ -323,18 +331,18 @@
       visChk.type = 'checkbox';
       visChk.checked = rankState.profile.showInRanking === true;
       visLabel.appendChild(visChk);
-      visLabel.appendChild(document.createTextNode(' 랭킹에 내 기록 공개'));
+      visLabel.appendChild(document.createTextNode(T(' 랭킹에 내 기록 공개')));
 
       var msgSpan = document.createElement('span');
       msgSpan.className = 'rank-save-msg';
       // 공개 설명은 ? 버튼으로 (PC는 마우스를 올리면 툴팁, 휴대폰은 눌러서 펼침)
-      var VIS_HELP = '기본은 비공개입니다. 닉네임을 입력하고 공개를 체크한 뒤 저장하면 그때부터 다른 사용자의 랭킹에 표시됩니다.';
+      var VIS_HELP = T('기본은 비공개입니다. 닉네임을 입력하고 공개를 체크한 뒤 저장하면 그때부터 다른 사용자의 랭킹에 표시됩니다.');
       var visHelpBtn = document.createElement('button');
       visHelpBtn.type = 'button';
       visHelpBtn.className = 'stats-help-btn';
       visHelpBtn.textContent = '?';
       visHelpBtn.title = VIS_HELP;
-      visHelpBtn.setAttribute('aria-label', '랭킹 공개 설명 보기');
+      visHelpBtn.setAttribute('aria-label', T('랭킹 공개 설명 보기'));
       visHelpBtn.setAttribute('aria-expanded', 'false');
       optRow.appendChild(visLabel);
       optRow.appendChild(visHelpBtn);
@@ -358,11 +366,11 @@
       saveBtn.addEventListener('click', async function () {
         var nextNick = String(nickInp.value || '').trim().slice(0, 16);
         if (!nextNick) {
-          msgSpan.textContent = '닉네임을 입력해 주세요.';
+          msgSpan.textContent = T('닉네임을 입력해 주세요.');
           return;
         }
         saveBtn.disabled = true;
-        msgSpan.textContent = '저장 중...';
+        msgSpan.textContent = T('저장 중...');
         rankState.profile.nickname = nextNick;
         rankState.profile.showInRanking = visChk.checked;
         try {
@@ -373,13 +381,13 @@
           });
           if (res && res.ok) {
             saveCachedProfile(rankState.profile);
-            msgSpan.textContent = '저장됨 ✓';
+            msgSpan.textContent = T('저장됨 ✓');
             if (typeof onSaved === 'function') onSaved();
           } else {
-            msgSpan.textContent = (res && res.error) || '저장 실패';
+            msgSpan.textContent = (res && errT(res.error)) || T('저장 실패');
           }
         } catch (err) {
-          msgSpan.textContent = (err && err.message) || '저장 실패';
+          msgSpan.textContent = (err && err.message) || T('저장 실패');
         } finally {
           saveBtn.disabled = false;
         }
@@ -393,7 +401,7 @@
     var box = document.createElement('div');
     box.className = 'rank-profile-summary';
     if (!hostApi.isSignedIn || !hostApi.isSignedIn()) {
-      box.textContent = '클라우드 계정으로 로그인하면 닉네임 · 캐릭터를 정하고 실시간 랭킹에 참여할 수 있습니다.';
+      box.textContent = T('클라우드 계정으로 로그인하면 닉네임 · 캐릭터를 정하고 실시간 랭킹에 참여할 수 있습니다.');
       return box;
     }
     var av = document.createElement('span');
@@ -403,19 +411,19 @@
     info.className = 'rank-profile-sum-info';
     var nm = document.createElement('div');
     nm.className = 'rank-profile-sum-name';
-    nm.textContent = String(rankState.profile.nickname || '').trim() || '닉네임 미설정';
+    nm.textContent = String(rankState.profile.nickname || '').trim() || T('닉네임 미설정');
     var st = document.createElement('div');
     st.className = 'rank-profile-sum-state';
     st.textContent = rankState.profile.showInRanking === true && String(rankState.profile.nickname || '').trim()
-      ? '🌐 랭킹 공개 중'
-      : '🔒 비공개';
+      ? T('🌐 랭킹 공개 중')
+      : T('🔒 비공개');
     info.appendChild(nm);
     info.appendChild(st);
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn btn-sm';
-    btn.textContent = '✏️ 프로필 설정';
-    btn.title = '설정 › 내 프로필에서 닉네임 · 캐릭터 · 랭킹 공개 · 언어 수준을 바꿉니다';
+    btn.textContent = T('✏️ 프로필 설정');
+    btn.title = T('설정 › 내 프로필에서 닉네임 · 캐릭터 · 랭킹 공개 · 언어 수준을 바꿉니다');
     btn.addEventListener('click', function () { hostApi.openProfileSettings(); });
     box.appendChild(av);
     box.appendChild(info);
@@ -463,10 +471,10 @@
 
     var title = document.createElement('div');
     title.className = 'lab-section-title';
-    title.textContent = '👤 내 프로필';
+    title.textContent = T('👤 내 프로필');
     var titleExtra = document.createElement('span');
     titleExtra.className = 'rank-title-extra';
-    titleExtra.textContent = ' · 필터';
+    titleExtra.textContent = T(' · 필터');
     title.appendChild(titleExtra);
     // 모바일에서는 프로필(설정 탭)과 필터(사용자 랭킹 탭)를 따로 보여 줌
     var profileSec = document.createElement('div');
@@ -485,14 +493,14 @@
     // Period filter
     var pLbl = document.createElement('div');
     pLbl.className = 'stats-sub-title';
-    pLbl.textContent = '기간';
+    pLbl.textContent = T('기간');
     filterSec.appendChild(pLbl);
 
     var pSeg = document.createElement('div');
     pSeg.className = 'rank-period-seg';
     [
-      { key: 'daily', label: '☀️ 오늘 (일간)' },
-      { key: 'weekly', label: '📅 이번 주 (7일)' }
+      { key: 'daily', label: T('☀️ 오늘 (일간)') },
+      { key: 'weekly', label: T('📅 이번 주 (7일)') }
     ].forEach(function (p) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -512,8 +520,8 @@
     pickRow.className = 'rank-pick-row';
     filterSec.appendChild(pickRow);
     [
-      { title: '학습 언어', list: LANG_FILTERS, stateKey: 'lang' },
-      { title: '랭킹 종목', list: CATEGORY_FILTERS, stateKey: 'category' }
+      { title: T('학습 언어'), list: LANG_FILTERS, stateKey: 'lang' },
+      { title: T('랭킹 종목'), list: CATEGORY_FILTERS, stateKey: 'category' }
     ].forEach(function (grp) {
       var cur = grp.list.filter(function (x) { return x.key === rankState[grp.stateKey]; })[0] || grp.list[0];
       var wrap = document.createElement('div');
@@ -632,9 +640,9 @@
     ctx.textAlign = 'left';
     if (waveImg) {
       ctx.drawImage(waveImg, 100, 98 - 22, 44, 44);
-      ctx.fillText('OttSub 오공완 · 오늘 공부 완료', 154, 98);
+      ctx.fillText(T('OttSub 오공완 · 오늘 공부 완료'), 154, 98);
     } else {
-      ctx.fillText('🌊 OttSub 오공완 · 오늘 공부 완료', 106, 98);
+      ctx.fillText(T('🌊 OttSub 오공완 · 오늘 공부 완료'), 106, 98);
     }
     ctx.textAlign = 'right';
     ctx.fillStyle = '#bae6fd';
@@ -671,7 +679,7 @@
     // Nickname & optional level pill
     ctx.fillStyle = '#ffffff';
     ctx.font = '800 50px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
-    ctx.fillText(String(o.nickname || 'OttSub 학습자'), 540, 444);
+    ctx.fillText(String(o.nickname || T('OttSub 학습자')), 540, 444);
 
     if (o.levelLabel) {
       ctx.fillStyle = '#7dd3fc';
@@ -695,9 +703,9 @@
 
     // 3 Stat Tiles
     var tiles = [
-      { lbl: '오늘 저장', val: String(Number(o.todaySaves) || 0) + '개' },
-      { lbl: '오늘 퀴즈', val: String(Number(o.todayQuizQ) || 0) + '문제' },
-      { lbl: '연속 물결', val: (waveImg ? '' : '🌊 ') + String(Number(o.streakDays) || 0) + '일', wave: true }
+      { lbl: T('오늘 저장'), val: T('{n}개', { n: Number(o.todaySaves) || 0 }) },
+      { lbl: T('오늘 퀴즈'), val: T('{n}문제', { n: Number(o.todayQuizQ) || 0 }) },
+      { lbl: T('연속 물결'), val: (waveImg ? '' : '🌊 ') + T('{n}일', { n: Number(o.streakDays) || 0 }), wave: true }
     ];
     var tileW = 286;
     var gap = 28;
@@ -792,7 +800,7 @@
         }
         ctx.fillStyle = tint;
         ctx.font = '700 20px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
-        ctx.fillText(String(bb.tierName || '') + ' 배지', tx2, pillY + 54);
+        ctx.fillText(T('{tier} 배지', { tier: String(bb.tierName || '') }), tx2, pillY + 54);
       }
     }
 
@@ -800,20 +808,20 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(224, 242, 254, 0.9)';
     ctx.font = '700 26px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
-    ctx.fillText('OttSub · OTT 이중자막 어학 학습', 540, 960);
+    ctx.fillText(T('OttSub · OTT 이중자막 어학 학습'), 540, 960);
     ctx.fillStyle = 'rgba(186, 230, 253, 0.72)';
     ctx.font = '600 22px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
     ctx.fillText('yhj9619.github.io/OttSub', 540, 1004);
 
     return new Promise(function (resolve) {
       canvas.toBlob(async function (blob) {
-        if (!blob) { resolve({ ok: false, error: '이미지 생성 실패' }); return; }
+        if (!blob) { resolve({ ok: false, error: T('이미지 생성 실패') }); return; }
         var fileName = 'ottsub-study-' + formatLocalDay(new Date()) + '.png';
         try {
           if (typeof File === 'function' && navigator.share && navigator.canShare) {
             var file = new File([blob], fileName, { type: 'image/png' });
             if (navigator.canShare({ files: [file] })) {
-              await navigator.share({ files: [file], title: 'OttSub 오공완 인증' });
+              await navigator.share({ files: [file], title: T('OttSub 오공완 인증') });
               resolve({ ok: true, mode: 'share' });
               return;
             }
@@ -893,7 +901,7 @@
     title.className = 'lab-section-title';
     title.style.marginBottom = '0';
     var catObj = CATEGORY_FILTERS.filter(function (c) { return c.key === rankState.category; })[0] || CATEGORY_FILTERS[0];
-    var periodTxt = rankState.period === 'weekly' ? '이번 주' : '오늘';
+    var periodTxt = rankState.period === 'weekly' ? T('이번 주') : T('오늘');
     var catName = catObj.label.replace(/^\S+\s+/, '');
     title.textContent = '🏆 ' + periodTxt + ' ' + catName + ' TOP 20';
 
@@ -903,26 +911,25 @@
     var shareBtn = document.createElement('button');
     shareBtn.type = 'button';
     shareBtn.className = 'btn btn-ai btn-sm';
-    shareBtn.textContent = '📸 인증 카드';
-    shareBtn.title = '내 순위와 오늘 학습 기록을 이미지로 공유·저장';
+    shareBtn.textContent = T('📸 인증 카드');
+    shareBtn.title = T('내 순위와 오늘 학습 기록을 이미지로 공유·저장');
     shareBtn.addEventListener('click', async function () {
       shareBtn.disabled = true;
-      var origTxt = '📸 인증 카드';
-      shareBtn.textContent = '생성 중...';
+      var origTxt = T('📸 인증 카드');
+      shareBtn.textContent = T('생성 중...');
       try {
         var sum = computeShareSummaryFromHost(hostApi);
         var myRow = (Array.isArray(rankState.rows) ? rankState.rows : []).filter(function (r) { return r && r.is_me; })[0];
-        var unit = getCategoryUnit(rankState.category);
         var rankLabel = myRow
           ? ((myRow.rank === 1 ? '🥇 ' : myRow.rank === 2 ? '🥈 ' : myRow.rank === 3 ? '🥉 ' : '') +
-             periodTxt + ' ' + catName + ' ' + myRow.rank + '위 (' + Number(myRow.score || 0).toLocaleString() + unit + ')')
+             T('{period} {cat} {rank}위 ({score})', { period: periodTxt, cat: catName, rank: myRow.rank, score: fmtScore(rankState.category, myRow.score) }))
           : '';
         var lvLabel = (global.OttSubLab && typeof global.OttSubLab.computeWaveLevel === 'function' && hostApi && typeof hostApi.getStatsData === 'function')
           ? global.OttSubLab.computeWaveLevel(hostApi.getStatsData()).label
           : '';
         var res = await shareStudyCard({
           avatar: (myRow && myRow.avatar) || rankState.profile.avatar || '🐳',
-          nickname: (myRow && myRow.nickname) || rankState.profile.nickname || 'OttSub 학습자',
+          nickname: (myRow && myRow.nickname) || rankState.profile.nickname || T('OttSub 학습자'),
           levelLabel: lvLabel,
           rankLabel: rankLabel,
           todaySaves: sum.todaySaves,
@@ -930,7 +937,7 @@
           streakDays: sum.streakDays
         });
         if (res && res.ok) {
-          shareBtn.textContent = res.mode === 'share' ? '공유 완료 ✓' : '복사·저장됨 ✓';
+          shareBtn.textContent = res.mode === 'share' ? T('공유 완료 ✓') : T('복사·저장됨 ✓');
           setTimeout(function () { shareBtn.textContent = origTxt; }, 2200);
         } else {
           shareBtn.textContent = origTxt;
@@ -945,7 +952,7 @@
     var refBtn = document.createElement('button');
     refBtn.type = 'button';
     refBtn.className = 'btn btn-sm';
-    refBtn.textContent = '↻ 새로고침';
+    refBtn.textContent = T('↻ 새로고침');
     refBtn.addEventListener('click', function () {
       loadBoardData(containerEl, hostApi, boardHost, true);
     });
@@ -956,8 +963,8 @@
       var myBtn = document.createElement('button');
       myBtn.type = 'button';
       myBtn.className = 'btn btn-sm rank-my-btn';
-      myBtn.textContent = '⚙️ 내 설정';
-      myBtn.title = '닉네임 · 캐릭터 · 랭킹 공개';
+      myBtn.textContent = T('⚙️ 내 설정');
+      myBtn.title = T('닉네임 · 캐릭터 · 랭킹 공개');
       myBtn.addEventListener('click', function () {
         var modal = containerEl.querySelector('.rank-profile-modal');
         if (modal) modal.classList.remove('is-hidden');
@@ -973,14 +980,14 @@
     var isPublic = !!(rankState.profile && rankState.profile.showInRanking === true &&
       String(rankState.profile.nickname || '').trim());
     subHint.textContent = isPublic
-      ? '단어 저장·퀴즈·카드 복습을 할 때마다 오늘 기록이 자동 반영됩니다. (이메일·단어 내용은 비공개)'
-      : '🔒 비공개 중 — 닉네임 저장 후 공개를 체크하면 참여돼요.';
+      ? T('단어 저장·퀴즈·카드 복습을 할 때마다 오늘 기록이 자동 반영됩니다. (이메일·단어 내용은 비공개)')
+      : T('🔒 비공개 중 — 닉네임 저장 후 공개를 체크하면 참여돼요.');
     boardHost.appendChild(subHint);
 
     if (rankState.loading) {
       var loadBox = document.createElement('div');
       loadBox.className = 'empty-box';
-      loadBox.textContent = '랭킹을 불러오는 중...';
+      loadBox.textContent = T('랭킹을 불러오는 중...');
       boardHost.appendChild(loadBox);
       return;
     }
@@ -988,7 +995,7 @@
     if (rankState.error) {
       var errBox = document.createElement('div');
       errBox.className = 'empty-box';
-      errBox.textContent = rankState.error;
+      errBox.textContent = errT(rankState.error);
       boardHost.appendChild(errBox);
       return;
     }
@@ -997,12 +1004,11 @@
     if (rows.length === 0) {
       var emptyBox = document.createElement('div');
       emptyBox.className = 'empty-box';
-      emptyBox.textContent = '아직 이 조건의 학습 기록이 없습니다. 단어나 퀴즈를 1개만 완료해도 첫 1위가 됩니다!';
+      emptyBox.textContent = T('아직 이 조건의 학습 기록이 없습니다. 단어나 퀴즈를 1개만 완료해도 첫 1위가 됩니다!');
       boardHost.appendChild(emptyBox);
       return;
     }
 
-    var unit = getCategoryUnit(rankState.category);
     var list = document.createElement('div');
     list.className = 'rank-list';
 
@@ -1022,18 +1028,18 @@
       nameWrap.className = 'rank-name-wrap';
       var nameEl = document.createElement('span');
       nameEl.className = 'rank-name';
-      nameEl.textContent = r.nickname || '익명 학습자';
+      nameEl.textContent = r.nickname || T('익명 학습자');
       nameWrap.appendChild(nameEl);
       if (r.is_me) {
         var meBadge = document.createElement('span');
         meBadge.className = 'rank-me-badge';
-        meBadge.textContent = '나';
+        meBadge.textContent = T('나');
         nameWrap.appendChild(meBadge);
       }
 
       var scoreEl = document.createElement('span');
       scoreEl.className = 'rank-score';
-      scoreEl.textContent = Number(r.score || 0).toLocaleString() + unit;
+      scoreEl.textContent = fmtScore(rankState.category, r.score);
 
       row.appendChild(medal);
       row.appendChild(av);
@@ -1061,13 +1067,13 @@
         limit: 20
       });
       if (bRes && bRes.ok) return { ok: true, rows: Array.isArray(bRes.rows) ? bRes.rows : [] };
-      var msg = (bRes && bRes.error) || '랭킹을 불러오지 못했습니다.';
+      var msg = (bRes && bRes.error) || T('랭킹을 불러오지 못했습니다.');
       if (/get_leaderboard|function|404|not found/i.test(msg)) {
-        msg = '랭킹 기능 활성화를 위해 Supabase SQL Editor에서 schema.sql을 실행해 주세요.';
+        msg = T('랭킹 기능 활성화를 위해 Supabase SQL Editor에서 schema.sql을 실행해 주세요.');
       }
       return { ok: false, error: msg };
     } catch (err) {
-      return { ok: false, error: (err && err.message) || '랭킹 조회 중 오류가 발생했습니다.' };
+      return { ok: false, error: (err && err.message) || T('랭킹 조회 중 오류가 발생했습니다.') };
     }
   }
 
@@ -1128,15 +1134,15 @@
 
   // ===== 🔥 지금 많이 보는 작품 (popular_shows RPC — 3명 이상이 저장한 작품만, 개인 정보 없음) =====
   var PLATFORM_FILTERS = [
-    { key: 'all', label: '전체' },
-    { key: 'netflix', label: '넷플릭스' },
-    { key: 'disneyplus', label: '디즈니+' },
-    { key: 'coupangplay', label: '쿠팡플레이' }
+    { key: 'all', label: T('전체') },
+    { key: 'netflix', label: T('넷플릭스') },
+    { key: 'disneyplus', label: T('디즈니+') },
+    { key: 'coupangplay', label: T('쿠팡플레이') }
   ];
   var POPULAR_PERIODS = [
-    { key: 7, label: '최근 7일' },
-    { key: 30, label: '최근 30일' },
-    { key: 90, label: '최근 90일' }
+    { key: 7, label: T('최근 7일') },
+    { key: 30, label: T('최근 30일') },
+    { key: 90, label: T('최근 90일') }
   ];
   var popState = { platform: 'all', lang: 'all', days: 30, rows: [], loading: false, error: '', seq: 0 };
 
@@ -1198,11 +1204,11 @@
     var title = document.createElement('div');
     title.className = 'lab-section-title';
     title.style.marginBottom = '0';
-    title.textContent = '🔥 지금 많이 보는 작품';
+    title.textContent = T('🔥 지금 많이 보는 작품');
     var refBtn = document.createElement('button');
     refBtn.type = 'button';
     refBtn.className = 'btn btn-sm';
-    refBtn.textContent = '↻ 새로고침';
+    refBtn.textContent = T('↻ 새로고침');
     refBtn.addEventListener('click', function () { loadPopularShows(card, hostApi); });
     head.appendChild(title);
     head.appendChild(refBtn);
@@ -1211,8 +1217,8 @@
     var hint = document.createElement('div');
     hint.className = 'lab-hint';
     hint.textContent = hostApi.splitLayout === true
-      ? '3명 이상이 저장한 작품만 보여요 (누가 저장했는지는 비공개)'
-      : 'OttSub 사용자들이 단어·표현을 많이 저장한 작품이에요. 3명 이상이 저장한 작품만 보이고, 누가 저장했는지는 보이지 않아요.';
+      ? T('3명 이상이 저장한 작품만 보여요 (누가 저장했는지는 비공개)')
+      : T('OttSub 사용자들이 단어·표현을 많이 저장한 작품이에요. 3명 이상이 저장한 작품만 보이고, 누가 저장했는지는 보이지 않아요.');
     card.appendChild(hint);
 
     var pRow = document.createElement('div');
@@ -1234,11 +1240,11 @@
     var pickRow = document.createElement('div');
     pickRow.className = 'rank-pick-row';
     card.appendChild(pickRow);
-    var langPick = buildPick(card, '학습 언어', LANG_FILTERS, popState.lang, function (k) {
+    var langPick = buildPick(card, T('학습 언어'), LANG_FILTERS, popState.lang, function (k) {
       popState.lang = k;
       loadPopularShows(card, hostApi);
     });
-    var dayPick = buildPick(card, '기간', POPULAR_PERIODS, popState.days, function (k) {
+    var dayPick = buildPick(card, T('기간'), POPULAR_PERIODS, popState.days, function (k) {
       popState.days = k;
       loadPopularShows(card, hostApi);
     });
@@ -1250,20 +1256,20 @@
     var box = document.createElement('div');
     if (popState.loading) {
       box.className = 'empty-box';
-      box.textContent = '인기 작품을 불러오는 중...';
+      box.textContent = T('인기 작품을 불러오는 중...');
       card.appendChild(box);
       return;
     }
     if (popState.error) {
       box.className = 'empty-box';
-      box.textContent = popState.error;
+      box.textContent = errT(popState.error);
       card.appendChild(box);
       return;
     }
     var rows = Array.isArray(popState.rows) ? popState.rows : [];
     if (rows.length === 0) {
       box.className = 'empty-box';
-      box.textContent = '아직 이 조건에서 3명 이상이 저장한 작품이 없어요. 기간이나 플랫폼을 넓혀 보세요.';
+      box.textContent = T('아직 이 조건에서 3명 이상이 저장한 작품이 없어요. 기간이나 플랫폼을 넓혀 보세요.');
       card.appendChild(box);
       return;
     }
@@ -1297,9 +1303,9 @@
       nameWrap.appendChild(bar);
       var scoreEl = document.createElement('span');
       scoreEl.className = 'rank-score rank-popular-score';
-      scoreEl.textContent = Number(r.users || 0).toLocaleString() + '명';
+      scoreEl.textContent = T('{n}명', { n: Number(r.users || 0).toLocaleString() });
       var sub = document.createElement('small');
-      sub.textContent = '저장 ' + Number(r.saves || 0).toLocaleString();
+      sub.textContent = T('저장 {n}', { n: Number(r.saves || 0).toLocaleString() });
       scoreEl.appendChild(sub);
       row.appendChild(medal);
       row.appendChild(nameWrap);
@@ -1323,22 +1329,22 @@
         popState.rows = (Array.isArray(res.rows) ? res.rows : []).filter(function (r) { return r && r.platform !== 'youtube'; }).slice(0, 10)
           .map(function (r, i) { return Object.assign({}, r, { rank: i + 1 }); });
       } else {
-        var msg = (res && res.error) || '인기 작품을 불러오지 못했습니다.';
+        var msg = (res && res.error) || T('인기 작품을 불러오지 못했습니다.');
         if (/popular_shows|function|404|not found|platform/i.test(msg)) {
-          msg = '인기 작품 기능을 켜려면 Supabase SQL Editor에서 schema.sql을 다시 실행해 주세요.';
+          msg = T('인기 작품 기능을 켜려면 Supabase SQL Editor에서 schema.sql을 다시 실행해 주세요.');
         }
         popState.error = msg;
       }
     } catch (err) {
       if (mySeq !== popState.seq) return;
-      popState.error = (err && err.message) || '인기 작품 조회 중 오류가 발생했습니다.';
+      popState.error = (err && err.message) || T('인기 작품 조회 중 오류가 발생했습니다.');
     }
     popState.loading = false;
     renderPopularShowsCard(card, hostApi);
   }
 
   // 모바일(CSS)에서만 보이는 탭: 사용자 랭킹 · 인기 작품 · 설정. 넓은 화면은 세 묶음을 모두 표시
-  var RANK_VIEWS = [['board', '🏆 사용자 랭킹'], ['shows', '🔥 인기 작품'], ['settings', '⚙️ 내 설정']];
+  var RANK_VIEWS = [['board', T('🏆 사용자 랭킹')], ['shows', T('🔥 인기 작품')], ['settings', T('⚙️ 내 설정')]];
 
   function buildRankTabs(containerEl) {
     var bar = document.createElement('div');
@@ -1405,11 +1411,11 @@
     dialog.className = 'rank-profile-dialog';
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-label', '내 랭킹 설정');
+    dialog.setAttribute('aria-label', T('내 랭킹 설정'));
     var close = document.createElement('button');
     close.type = 'button';
     close.className = 'btn btn-sm rank-profile-close';
-    close.textContent = '닫기 ✕';
+    close.textContent = T('닫기 ✕');
     var hide = function () { modal.classList.add('is-hidden'); };
     close.addEventListener('click', hide);
     modal.addEventListener('click', function (e) { if (e.target === modal) hide(); });

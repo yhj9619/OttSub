@@ -1,6 +1,6 @@
 // OttSub Pages — 공부 › 💬 AI 대화 (확장 단어장 페이지 채팅 서랍 ui/vocab-chat.js를 웹으로 옮긴 것)
 // - 탭: 💬 질문 · 🗣 회화 · ✍️ 작문 (탭마다 대화가 따로)
-// - 대화 규칙은 공용 assets/chat-core.js (확장 background와 같은 파일), 시작 카드 · 상태 줄 · 오류 말풍선은 chat-practice-ui.js,
+// - 대화 규칙은 공용 assets/js/chat-core.js (확장 background와 같은 파일), 시작 카드 · 상태 줄 · 오류 말풍선은 chat-practice-ui.js,
 //   🎤 · 🔊는 chat-voice.js, 키 연결 카드는 gemini-connect.js — 네 파일 모두 확장 extension/src/lib/와 같은 파일
 // - Gemini는 이 기기 키(ottsub_web_gemini_key)로 study.js geminiRequest가 직접 부름 (x-goog-api-key 헤더)
 // - 지난 대화는 이 기기 localStorage(ottsub_chat_threads_v1, 계정별)에만 — 클라우드 동기화 없음
@@ -8,6 +8,10 @@
 // - innerHTML을 쓰지 않는다.
 (function () {
   'use strict';
+  // 화면 다국어 (i18n.js — 없으면 원문 그대로, {이름} 자리만 채움)
+  var T = function (s, v) { var I = globalThis.OttSubI18n; return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s); };
+  var N_ = function (s) { return s; };
+  var errT = function (s) { var I = globalThis.OttSubI18n; return I && I.err ? I.err(s) : s; }; // 한국어 원문으로 온 오류 글 번역
   if (window.OttSubStudyChat) return;
 
   var LS_THREADS = 'ottsub_chat_threads_v1';
@@ -25,21 +29,21 @@
   var BLOCK_VOCAB = '[내 단어장]';
   var BLOCK_SENT = '[내 표현 노트]';
   var QUICK_WITH_ITEMS = [
-    ['예문 만들기', '붙인 단어(문장)마다 드라마에 나올 법한 자연스러운 예문을 2개씩 만들어 줘. 한국어 뜻도 같이.'],
-    ['차이 비교', '붙인 단어(문장)들의 뜻 · 뉘앙스 차이를 비교해서 알려 줘.'],
-    ['유의어', '붙인 단어마다 비슷한 뜻의 단어(유의어) 2~3개를 알려 줘. 뜻 · 뉘앙스 차이와 짧은 예문, 한국어 뜻도 같이.'],
-    ['반의어', '붙인 단어마다 반대 뜻의 단어(반의어)를 짧은 예문과 한국어 뜻과 함께 알려 줘. 딱 맞는 반의어가 없으면 그렇다고 말해 줘.'],
-    ['외우는 요령', '붙인 단어를 쉽게 외울 수 있는 요령(어원 · 연상 · 짝꿍 표현)을 알려 줘.']
+    [N_('예문 만들기'), '붙인 단어(문장)마다 드라마에 나올 법한 자연스러운 예문을 2개씩 만들어 줘. 한국어 뜻도 같이.'],
+    [N_('차이 비교'), '붙인 단어(문장)들의 뜻 · 뉘앙스 차이를 비교해서 알려 줘.'],
+    [N_('유의어'), '붙인 단어마다 비슷한 뜻의 단어(유의어) 2~3개를 알려 줘. 뜻 · 뉘앙스 차이와 짧은 예문, 한국어 뜻도 같이.'],
+    [N_('반의어'), '붙인 단어마다 반대 뜻의 단어(반의어)를 짧은 예문과 한국어 뜻과 함께 알려 줘. 딱 맞는 반의어가 없으면 그렇다고 말해 줘.'],
+    [N_('외우는 요령'), '붙인 단어를 쉽게 외울 수 있는 요령(어원 · 연상 · 짝꿍 표현)을 알려 줘.']
   ];
   var PANES = [
-    ['ask', '💬 질문', '단어 · 문장을 붙여 무엇이든 질문'],
-    ['talk', '🗣 회화', '고른 단어로 상황극 회화 연습'],
-    ['write', '✍️ 작문', '고른 단어로 한 문장씩 쓰거나 말해 보고 고쳐 받기']
+    ['ask', T('💬 질문'), T('단어 · 문장을 붙여 무엇이든 질문')],
+    ['talk', T('🗣 회화'), T('고른 단어로 상황극 회화 연습')],
+    ['write', T('✍️ 작문'), T('고른 단어로 한 문장씩 쓰거나 말해 보고 고쳐 받기')]
   ];
   var PLACEHOLDER = {
-    ask: '질문을 입력하세요',
-    talk: '대답을 입력하세요 — 모르면 한국어로 써도 됩니다',
-    write: '문장을 쓰거나 🎤로 말해 보세요 — 모르면 한국어로 물어봐도 됩니다'
+    ask: T('질문을 입력하세요'),
+    talk: T('대답을 입력하세요 — 모르면 한국어로 써도 됩니다'),
+    write: T('문장을 쓰거나 🎤로 말해 보세요 — 모르면 한국어로 물어봐도 됩니다')
   };
   var MODE_TAG = { talk: '🗣', write: '✍️', quiz: '🎯' };
 
@@ -131,7 +135,7 @@
 
   function send(msg) {
     var C = Core();
-    if (!C) return Promise.resolve({ ok: false, error: '대화 모듈을 불러오지 못했습니다. 새로고침해 주세요.' });
+    if (!C) return Promise.resolve({ ok: false, error: T('대화 모듈을 불러오지 못했습니다. 새로고침해 주세요.') });
     if (msg && msg.type === 'CHAT_PRACTICE_POOL') return Promise.resolve(C.practicePool(vocab(), sentences(), msg));
     if (msg && msg.type === 'AI_CHAT') return askGemini(msg);
     return Promise.resolve(null);
@@ -145,9 +149,9 @@
     var r = await C.askChecked(req, function (o) {
       return api.geminiRequest({ system: o.system, schema: o.schema || null, contents: req.contents, maxTokens: 1600, temperature: req.temperature, totalMs: o.totalMs });
     });
-    if (!r || !r.ok) return r || { ok: false, error: '빈 응답을 받았습니다.' };
+    if (!r || !r.ok) return r || { ok: false, error: N_('빈 응답을 받았습니다.') }; // chat-core explainError가 가리는 글 — 번역 안 함
     var text = api.maskSlur ? api.maskSlur(r.text) : r.text;
-    if (!String(text || '').trim()) return { ok: false, error: '빈 응답을 받았습니다.' };
+    if (!String(text || '').trim()) return { ok: false, error: N_('빈 응답을 받았습니다.') };
     return { ok: true, text: text, truncated: r.truncated, vocabUsed: req.vocabUsed };
   }
 
@@ -217,13 +221,13 @@
       var chip = el('span', 'wchat-att wchat-att-' + (a.kind === 'vocab' ? 'w' : 's'));
       var label = a.kind === 'vocab' ? oneLine(a.item.word) : '「' + oneLine(a.item.sentence) + '」';
       chip.appendChild(el('span', '', label.length > 24 ? label.slice(0, 23) + '…' : label));
-      var x = button('wchat-att-x', '✕', '빼기');
+      var x = button('wchat-att-x', '✕', T('빼기'));
       x.addEventListener('click', function () { removeAttach(a.key); });
       chip.appendChild(x);
       trayEl.appendChild(chip);
     });
     if (attached.length > 1) {
-      var clear = button('wchat-att-clear', '모두 빼기');
+      var clear = button('wchat-att-clear', T('모두 빼기'));
       clear.addEventListener('click', function () { attached = []; renderTray(); });
       trayEl.appendChild(clear);
     }
@@ -237,7 +241,7 @@
     quickEl.classList.toggle('is-hidden', !show);
     if (!show) return;
     QUICK_WITH_ITEMS.forEach(function (q) {
-      var b = button('wchat-chip', q[0], q[1]);
+      var b = button('wchat-chip', T(q[0]), q[1]);
       b.addEventListener('click', function () {
         var cur = inputEl.value.trim();
         inputEl.value = cur ? cur + '\n' + q[1] : q[1];
@@ -245,7 +249,7 @@
       });
       quickEl.appendChild(b);
     });
-    var w = button('wchat-chip wchat-chip-practice', '✍️ 이 단어로 작문', '붙인 항목을 연습 단어로 작문 탭에서 새로 시작');
+    var w = button('wchat-chip wchat-chip-practice', T('✍️ 이 단어로 작문'), T('붙인 항목을 연습 단어로 작문 탭에서 새로 시작'));
     w.addEventListener('click', function () {
       var pool = attached.map(function (a) {
         var it = a.item;
@@ -295,14 +299,14 @@
     var hits = (q ? all.filter(function (x) { return hay(x).indexOf(q) !== -1; }) : all.slice().sort(function (a, b) { return savedMs(b.item) - savedMs(a.item); })).slice(0, 40);
     pickerList.textContent = '';
     if (!hits.length) {
-      pickerList.appendChild(el('div', 'wchat-pick-empty', all.length ? '찾는 항목이 없습니다.' : '단어장 · 표현 노트가 비어 있습니다.'));
+      pickerList.appendChild(el('div', 'wchat-pick-empty', all.length ? T('찾는 항목이 없습니다.') : T('단어장 · 표현 노트가 비어 있습니다.')));
       return;
     }
     hits.forEach(function (x) {
       var key = itemKey(x.kind, x.item);
       var on = attached.some(function (a) { return a.key === key; });
       var row = button('wchat-pick-row' + (on ? ' is-on' : ''));
-      row.appendChild(el('span', 'wchat-pick-tag', x.kind === 'vocab' ? '단어' : '문장'));
+      row.appendChild(el('span', 'wchat-pick-tag', x.kind === 'vocab' ? T('단어') : T('문장')));
       row.appendChild(el('span', 'wchat-pick-main', x.kind === 'vocab' ? oneLine(x.item.word) : oneLine(x.item.sentence)));
       row.appendChild(el('span', 'wchat-pick-sub', x.kind === 'vocab' ? listText(x.item.korean) : oneLine(x.item.translation)));
       row.addEventListener('click', function () {
@@ -375,7 +379,7 @@
     if (!meta || !meta.id) meta = { id: newId(), createdAt: now, show: '', lang: pane === 'ask' ? askLang : '' };
     // 다른 탭에서 지운 대화면 다시 저장하지 않고 비움
     if (readDeleted().indexOf(String(meta.id)) !== -1) {
-      if (dropDeleted([meta.id], true)) toast('다른 창에서 지운 대화라 저장하지 않고 비웠어요.');
+      if (dropDeleted([meta.id], true)) toast(T('다른 창에서 지운 대화라 저장하지 않고 비웠어요.'));
       return;
     }
     saveSession();
@@ -472,7 +476,7 @@
           box = el('div', 'wchat-quote');
           target.appendChild(box);
         }
-        box.appendChild(el('div', 'wchat-quote-head', l === BLOCK_VOCAB ? '내 단어장' : '내 표현 노트'));
+        box.appendChild(el('div', 'wchat-quote-head', l === BLOCK_VOCAB ? T('내 단어장') : T('내 표현 노트')));
       } else if (box && /^- /.test(l) && !rest.length) {
         box.appendChild(el('div', 'wchat-quote-line', l.slice(2)));
       } else {
@@ -487,29 +491,29 @@
     if (!ms || isNaN(d.getTime())) return '';
     var p = function (n) { return String(n).padStart(2, '0'); };
     var hm = p(d.getHours()) + ':' + p(d.getMinutes());
-    if (d.toDateString() === new Date().toDateString()) return '오늘 ' + hm;
+    if (d.toDateString() === new Date().toDateString()) return T('오늘 {hm}', { hm: hm });
     return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
   }
 
   function renderHistory() {
     var list = readThreads();
     listEl.textContent = '';
-    listEl.appendChild(el('div', 'wchat-hist-head', '지난 대화 ' + list.length + '건 — 이 기기에만 저장돼요 (최근 ' + MAX_THREADS + '개)'));
+    listEl.appendChild(el('div', 'wchat-hist-head', T('지난 대화 {n}건 — 이 기기에만 저장돼요 (최근 {max}개)', { n: list.length, max: MAX_THREADS })));
     if (!list.length) {
-      listEl.appendChild(el('div', 'wchat-empty', '아직 저장된 대화가 없습니다.'));
+      listEl.appendChild(el('div', 'wchat-empty', T('아직 저장된 대화가 없습니다.')));
       return;
     }
     var curId = meta && meta.id;
     list.forEach(function (t) {
       var row = el('div', 'wchat-hist-row' + (t.id === curId ? ' is-on' : ''));
       var open = button('wchat-hist-open');
-      open.appendChild(el('div', 'wchat-hist-title', (MODE_TAG[t.mode] ? MODE_TAG[t.mode] + ' ' : '') + (t.title || '(제목 없음)')));
+      open.appendChild(el('div', 'wchat-hist-title', (MODE_TAG[t.mode] ? MODE_TAG[t.mode] + ' ' : '') + (t.title || T('(제목 없음)'))));
       var n = t.messages.filter(function (m) { return m.role === 'user'; }).length;
-      open.appendChild(el('div', 'wchat-hist-sub', [t.show || '', fmtDate(t.updatedAt), '말 ' + n + '개'].filter(Boolean).join(' · ')));
+      open.appendChild(el('div', 'wchat-hist-sub', [t.show || '', fmtDate(t.updatedAt), T('말 {n}개', { n: n })].filter(Boolean).join(' · ')));
       open.addEventListener('click', function () { openThread(t); });
-      var del = button('wchat-hist-del', '✕', '이 대화 지우기');
+      var del = button('wchat-hist-del', '✕', T('이 대화 지우기'));
       del.addEventListener('click', function () {
-        if (window.confirm('이 대화를 지울까요?')) deleteThread(t.id);
+        if (window.confirm(T('이 대화를 지울까요?'))) deleteThread(t.id);
       });
       row.appendChild(open);
       row.appendChild(del);
@@ -540,7 +544,7 @@
       getWeakIds: weakIds,
       defaults: { show: shows, lang: '' },
       hasKey: hasKey(),
-      levelTip: '설정 › 👤 프로필에서 언어 수준 고르기 (PC 확장과 함께 씀) — 수준에 맞춰 말을 걸어 줍니다',
+      levelTip: T('설정 › 👤 프로필에서 언어 수준 고르기 (PC 확장과 함께 씀) — 수준에 맞춰 말을 걸어 줍니다'),
       onChangeLevel: function () { window.location.href = './settings.html#profile'; },
       onStart: function (cfg) { startPractice(cfg); }
     });
@@ -565,14 +569,14 @@
 
   function renderConnect() {
     if (!window.OttSubGeminiConnect) {
-      listEl.appendChild(el('div', 'wchat-empty', 'AI 대화를 쓰려면 Gemini API 키가 필요합니다. 설정 › AI API 키에서 키를 등록해 주세요.'));
+      listEl.appendChild(el('div', 'wchat-empty', T('AI 대화를 쓰려면 Gemini API 키가 필요합니다. 설정 › AI API 키에서 키를 등록해 주세요.')));
       return;
     }
     window.OttSubGeminiConnect.render(listEl, {
       theme: 'light',
       inline: true,
-      feature: 'AI 대화 기능',
-      keyNote: '키는 이 기기 브라우저에만 저장되고 클라우드 동기화에 들어가지 않아요.',
+      feature: T('AI 대화 기능'),
+      keyNote: T('키는 이 기기 브라우저에만 저장되고 클라우드 동기화에 들어가지 않아요.'),
       testKey: function (key) { return api.testKey(key); },
       saveKey: function (key) { return api.saveKey(key); },
       onConnected: function () { setupBuiltFor = { talk: false, write: false }; render(); },
@@ -595,7 +599,7 @@
     if (!isAsk) togglePicker(false);
     if (isAsk) syncLangSel();
     renderTray();
-    inputEl.placeholder = PLACEHOLDER[pane] + (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches ? ' (Enter 보내기 · Shift+Enter 줄바꿈)' : '');
+    inputEl.placeholder = PLACEHOLDER[pane] + (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches ? T(' (Enter 보내기 · Shift+Enter 줄바꿈)') : '');
     renderStatus();
     closeSheet();
     if (showSetup) {
@@ -616,9 +620,9 @@
     }
     if (!messages.length && isAsk) {
       var empty = el('div', 'wchat-empty');
-      empty.appendChild(el('div', 'wchat-empty-title', '내 단어 · 문장으로 Gemini에게 물어보세요'));
-      empty.appendChild(el('div', '', '아래 [내 단어]로 단어장 항목을 붙이거나 단어 카드의 [질문]을 누르면 뜻 · 예문 · 작품이 함께 전달됩니다. 답에 나온 단어를 누르면 뜻을 볼 수 있어요. 내 단어로 연습하려면 위의 회화 · 작문 탭을 고르세요.'));
-      empty.appendChild(el('div', 'wchat-empty-lang', '공부하는 언어가 여럿이면 아래 [언어]에서 고르세요. 말하기 · 듣기도 그 언어로 해요.'));
+      empty.appendChild(el('div', 'wchat-empty-title', T('내 단어 · 문장으로 Gemini에게 물어보세요')));
+      empty.appendChild(el('div', '', T('아래 [내 단어]로 단어장 항목을 붙이거나 단어 카드의 [질문]을 누르면 뜻 · 예문 · 작품이 함께 전달됩니다. 답에 나온 단어를 누르면 뜻을 볼 수 있어요. 내 단어로 연습하려면 위의 회화 · 작문 탭을 고르세요.')));
+      empty.appendChild(el('div', 'wchat-empty-lang', T('공부하는 언어가 여럿이면 아래 [언어]에서 고르세요. 말하기 · 듣기도 그 언어로 해요.')));
       listEl.appendChild(empty);
     }
     messages.forEach(function (m) {
@@ -636,15 +640,15 @@
         b.textContent = m.text;
       }
       if (m.role === 'model' && isAsk && m.used && (m.used.words || m.used.sentences)) {
-        b.appendChild(el('div', 'wchat-used', '내 단어 ' + m.used.words + '개' + (m.used.sentences ? ' · 문장 ' + m.used.sentences + '개' : '') + ' 참고'));
+        b.appendChild(el('div', 'wchat-used', m.used.sentences ? T('내 단어 {words}개 · 문장 {sentences}개 참고', { words: m.used.words, sentences: m.used.sentences }) : T('내 단어 {words}개 참고', { words: m.used.words })));
       }
       if (m.role === 'model') {
         var tools = el('div', 'wchat-msg-tools');
         if (window.OttSubChatVoice) tools.appendChild(window.OttSubChatVoice.speakButton(document, 'wchat-speak', m.text, voiceLang, toast));
-        var copy = button('wchat-copy', '복사');
+        var copy = button('wchat-copy', T('복사'));
         copy.addEventListener('click', async function () {
-          try { await navigator.clipboard.writeText(m.text); copy.textContent = '복사됨'; } catch (_) { copy.textContent = '실패'; }
-          setTimeout(function () { copy.textContent = '복사'; }, 1200);
+          try { await navigator.clipboard.writeText(m.text); copy.textContent = T('복사됨'); } catch (_) { copy.textContent = T('실패'); }
+          setTimeout(function () { copy.textContent = T('복사'); }, 1200);
         });
         tools.appendChild(copy);
         b.appendChild(tools);
@@ -652,7 +656,7 @@
       listEl.appendChild(b);
     });
     if (busy) {
-      var w = el('div', 'wchat-msg wchat-ai wchat-wait', 'Gemini가 생각하는 중…');
+      var w = el('div', 'wchat-msg wchat-ai wchat-wait', T('Gemini가 생각하는 중…'));
       if (CP() && CP().mountWait) CP().mountWait(w, busySince);
       listEl.appendChild(w);
     }
@@ -729,9 +733,9 @@
     }
     busy = false;
     if (res && res.ok && res.text) {
-      messages.push({ role: 'model', text: res.truncated ? res.text + '\n(답이 길어 중간에 잘렸어요. "이어서"라고 보내면 계속합니다.)' : res.text, at: Date.now(), used: res.vocabUsed || null });
+      messages.push({ role: 'model', text: res.truncated ? res.text + '\n' + T('(답이 길어 중간에 잘렸어요. "이어서"라고 보내면 계속합니다.)') : res.text, at: Date.now(), used: res.vocabUsed || null });
     } else {
-      messages.push(CP() && CP().errorMessage ? CP().errorMessage(res) : { role: 'error', text: '답을 받지 못했습니다: ' + ((res && res.error) || '알 수 없는 오류') });
+      messages.push(CP() && CP().errorMessage ? CP().errorMessage(res) : { role: 'error', text: T('답을 받지 못했습니다: {v}', { v: (res && errT(res.error)) || T('알 수 없는 오류') }) });
     }
     persist();
     render();
@@ -793,7 +797,7 @@
   }
   function savedMeaning(w) {
     var it = vocab().filter(function (v) { return v && (v.word === w || v.simplified === w || v.traditional === w); })[0];
-    return it ? listText(String(it.korean || '').split('\n')[0]).slice(0, 80) || '저장됨' : '';
+    return it ? listText(String(it.korean || '').split('\n')[0]).slice(0, 80) || T('저장됨') : '';
   }
   function closeSheet() {
     sheetHit = null;
@@ -806,17 +810,17 @@
     sheetEl.classList.remove('is-hidden');
     var head = el('div', 'wchat-sheet-head');
     head.appendChild(el('strong', 'wchat-sheet-word', word));
-    var x = button('wchat-sheet-x', '✕', '닫기');
+    var x = button('wchat-sheet-x', '✕', T('닫기'));
     x.addEventListener('click', closeSheet);
     head.appendChild(x);
     sheetEl.appendChild(head);
     var saved = savedMeaning(word);
     var seq = ++sheetSeq;
     if (saved) {
-      sheetEl.appendChild(el('div', 'wchat-sheet-mean', '내 단어장: ' + saved));
+      sheetEl.appendChild(el('div', 'wchat-sheet-mean', T('내 단어장: {v}', { v: saved })));
     } else {
       // 내 단어장에 없으면 내장 사전 → (없거나 추정이면) Google 번역 뜻을 바로 (Gemini 사용량을 쓰지 않음)
-      var gt = el('div', 'wchat-sheet-mean is-unset', '뜻을 찾는 중…');
+      var gt = el('div', 'wchat-sheet-mean is-unset', T('뜻을 찾는 중…'));
       sheetEl.appendChild(gt);
       var D = window.OttSubDict;
       (D ? D.lookup(word, lang) : Promise.resolve(null)).catch(function () { return null; }).then(function (hit) {
@@ -825,12 +829,12 @@
           gt.textContent = '';
           gt.classList.remove('is-unset');
           gt.appendChild(document.createTextNode(hit.meanings.slice(0, 6).join(', ')));
-          gt.appendChild(el('span', 'wchat-sheet-src', hit.guessed ? '내장 사전 · 추정' : '내장 사전'));
+          gt.appendChild(el('span', 'wchat-sheet-src', hit.guessed ? T('내장 사전 · 추정') : T('내장 사전')));
           var sub = [hit.reading, hit.note].filter(Boolean).join(' · ');
           if (sub) gt.appendChild(el('div', 'wchat-sheet-sub', sub));
           if (!hit.guessed) return;
         }
-        var line = hit ? el('div', 'wchat-sheet-mean is-unset', '번역 찾는 중…') : gt;
+        var line = hit ? el('div', 'wchat-sheet-mean is-unset', T('번역 찾는 중…')) : gt;
         if (hit) gt.parentNode.insertBefore(line, gt.nextSibling);
         googleMeaning(word, hit ? hit.lang : lang).then(function (t) {
           if (seq !== sheetSeq) return;
@@ -838,11 +842,11 @@
           if (t) {
             line.classList.remove('is-unset');
             line.appendChild(document.createTextNode(t));
-            line.appendChild(el('span', 'wchat-sheet-src', 'Google 번역'));
+            line.appendChild(el('span', 'wchat-sheet-src', T('Google 번역')));
           } else if (hit) {
             line.remove();
           } else {
-            line.textContent = '뜻을 불러오지 못했어요. [뜻 보기]로 Gemini에게 물어보세요.';
+            line.textContent = T('뜻을 불러오지 못했어요. [뜻 보기]로 Gemini에게 물어보세요.');
           }
         });
       });
@@ -850,17 +854,17 @@
     var ai = el('div', 'wchat-sheet-ai is-hidden');
     sheetEl.appendChild(ai);
     var row = el('div', 'wchat-sheet-actions');
-    var say = button('wchat-sheet-btn', '🔊 듣기');
+    var say = button('wchat-sheet-btn', T('🔊 듣기'));
     say.addEventListener('click', function () { if (api.speak) api.speak(word, lang); });
     row.appendChild(say);
     if (api.dictUrl) {
-      var a = el('a', 'wchat-sheet-btn', '네이버 사전 ↗');
+      var a = el('a', 'wchat-sheet-btn', T('네이버 사전 ↗'));
       a.href = api.dictUrl(word, lang);
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
       row.appendChild(a);
     }
-    var mean = button('wchat-sheet-btn', '✨ 뜻 보기', 'Gemini로 이 대화 속 뜻을 짧게');
+    var mean = button('wchat-sheet-btn', T('✨ 뜻 보기'), T('Gemini로 이 대화 속 뜻을 짧게'));
     var key = (lang || '') + '|' + word;
     var showMeaning = function (t) {
       ai.classList.remove('is-hidden');
@@ -872,7 +876,7 @@
       if (meaningCache[key]) { showMeaning(meaningCache[key]); return; }
       mean.disabled = true;
       ai.classList.remove('is-hidden');
-      ai.textContent = '뜻을 찾는 중…';
+      ai.textContent = T('뜻을 찾는 중…');
       var ctx = '';
       var lastAi = messages.filter(function (m) { return m.role === 'model' && m.text.indexOf(word) !== -1; }).slice(-1)[0];
       if (lastAi) {
@@ -887,11 +891,11 @@
         meaningCache[key] = r.text;
         showMeaning(r.text);
       } else {
-        ai.textContent = Core() ? Core().describeError(r).line : (r.error || '실패');
+        ai.textContent = Core() ? Core().describeError(r).line : (errT(r.error) || T('실패'));
       }
     });
     row.appendChild(mean);
-    var ask = button('wchat-sheet-btn', '💬 이 단어로 질문');
+    var ask = button('wchat-sheet-btn', T('💬 이 단어로 질문'));
     ask.addEventListener('click', function () {
       closeSheet();
       inputEl.value = '「' + word + '」는 무슨 뜻이고 어떻게 써? 예문도 알려 줘.';
@@ -992,8 +996,8 @@
     full = Boolean(on);
     document.body.classList.toggle('chat-full', full);
     if (fullBtn) {
-      fullBtn.textContent = full ? '작게 보기' : '크게 보기';
-      fullBtn.title = full ? '원래 화면으로 (Esc)' : '머리글과 메뉴를 숨기고 채팅을 화면 가득 보기';
+      fullBtn.textContent = full ? T('작게 보기') : T('크게 보기');
+      fullBtn.title = full ? T('원래 화면으로 (Esc)') : T('머리글과 메뉴를 숨기고 채팅을 화면 가득 보기');
       fullBtn.classList.toggle('is-on', full);
       fullBtn.setAttribute('aria-pressed', String(full));
     }
@@ -1006,8 +1010,8 @@
   function build() {
     root = el('div', 'wchat');
     var head = el('div', 'wchat-head');
-    var backBtn = button('wchat-back', '←', '원래 화면으로 (Esc · 뒤로 가기)');
-    backBtn.setAttribute('aria-label', '크게 보기 끄기');
+    var backBtn = button('wchat-back', '←', T('원래 화면으로 (Esc · 뒤로 가기)'));
+    backBtn.setAttribute('aria-label', T('크게 보기 끄기'));
     backBtn.addEventListener('click', function () { setFull(false); });
     head.appendChild(backBtn);
     modesEl = el('div', 'wchat-modes');
@@ -1021,13 +1025,13 @@
     });
     head.appendChild(modesEl);
     var tools = el('div', 'wchat-tools');
-    var newBtn = button('wchat-tool', '＋ 새 대화', '지금 탭의 대화는 지난 대화에 남겨 두고 새로 시작');
+    var newBtn = button('wchat-tool', T('＋ 새 대화'), T('지금 탭의 대화는 지난 대화에 남겨 두고 새로 시작'));
     newBtn.addEventListener('click', newChat);
-    histBtn = button('wchat-tool', '🗂 지난 대화', '이 기기에 저장된 지난 대화');
+    histBtn = button('wchat-tool', T('🗂 지난 대화'), T('이 기기에 저장된 지난 대화'));
     histBtn.addEventListener('click', function () { if (!busy) { histOpen = !histOpen; render(); } });
     tools.appendChild(newBtn);
     tools.appendChild(histBtn);
-    fullBtn = button('wchat-tool wchat-full-btn', '크게 보기', '머리글과 메뉴를 숨기고 채팅을 화면 가득 보기');
+    fullBtn = button('wchat-tool wchat-full-btn', T('크게 보기'), T('머리글과 메뉴를 숨기고 채팅을 화면 가득 보기'));
     fullBtn.setAttribute('aria-pressed', 'false');
     fullBtn.addEventListener('click', function () { setFull(!full); });
     tools.appendChild(fullBtn);
@@ -1054,14 +1058,14 @@
     });
     sheetEl = el('div', 'wchat-sheet is-hidden');
     sheetEl.setAttribute('role', 'dialog');
-    sheetEl.setAttribute('aria-label', '단어 뜻');
+    sheetEl.setAttribute('aria-label', T('단어 뜻'));
     root.appendChild(sheetEl);
 
     composeEl = el('div', 'wchat-compose');
     pickerEl = el('div', 'wchat-picker is-hidden');
     pickerInput = el('input', 'wchat-pick-search');
     pickerInput.type = 'search';
-    pickerInput.placeholder = '단어 · 문장 · 뜻 · 작품명 검색 (누르면 붙이기)';
+    pickerInput.placeholder = T('단어 · 문장 · 뜻 · 작품명 검색 (누르면 붙이기)');
     pickerInput.addEventListener('input', renderPicker);
     pickerList = el('div', 'wchat-pick-list');
     pickerEl.appendChild(pickerInput);
@@ -1082,7 +1086,7 @@
         sendMessage();
       }
     });
-    sendBtn = button('wchat-send', '보내기');
+    sendBtn = button('wchat-send', T('보내기'));
     sendBtn.addEventListener('click', sendMessage);
     row.appendChild(inputEl);
     if (window.OttSubChatVoice) {
@@ -1093,24 +1097,24 @@
 
     askToolsEl = el('div', 'wchat-subrow');
     langSel = el('select', 'wchat-lang');
-    langSel.title = '질문할 언어 — 🎤 말하기 · 🔊 듣기 · 단어장 알려 주기도 이 언어로 해요. 자동이면 붙인 단어나 단어장에 가장 많은 언어로';
-    langSel.setAttribute('aria-label', '질문 언어');
+    langSel.title = T('질문할 언어 — 🎤 말하기 · 🔊 듣기 · 단어장 알려 주기도 이 언어로 해요. 자동이면 붙인 단어나 단어장에 가장 많은 언어로');
+    langSel.setAttribute('aria-label', T('질문 언어'));
     langSel.addEventListener('change', function () { setAskLang(langSel.value); });
     askToolsEl.appendChild(langSel);
-    var pickBtn = button('wchat-mini', '📒 내 단어', '단어장 · 표현 노트에서 골라 질문에 붙이기');
+    var pickBtn = button('wchat-mini', T('📒 내 단어'), T('단어장 · 표현 노트에서 골라 질문에 붙이기'));
     pickBtn.addEventListener('click', function () { togglePicker(); });
     askToolsEl.appendChild(pickBtn);
-    vocabBtn = button('wchat-mini wchat-vocab-toggle', '📒 단어장 알려 주기', '켜면 질문할 때마다 내 단어장 · 표현 노트(같은 언어, 최대 1,000단어 · 40문장 — 질문 · 작품과 가까운 것부터)를 Gemini에 함께 보냅니다. 내 단어장을 아는 답을 받는 대신 질문이 길어져 무료 사용량(분당 · 하루 한도)을 더 빨리 씁니다.');
+    vocabBtn = button('wchat-mini wchat-vocab-toggle', T('📒 단어장 알려 주기'), T('켜면 질문할 때마다 내 단어장 · 표현 노트(같은 언어, 최대 1,000단어 · 40문장 — 질문 · 작품과 가까운 것부터)를 Gemini에 함께 보냅니다. 내 단어장을 아는 답을 받는 대신 질문이 길어져 무료 사용량(분당 · 하루 한도)을 더 빨리 씁니다.'));
     vocabBtn.addEventListener('click', function () {
       useVocab = !useVocab;
       lsSet(LS_USE_VOCAB, useVocab);
       syncVocabBtn();
     });
     askToolsEl.appendChild(vocabBtn);
-    vocabNoteEl = el('span', 'wchat-vocab-note', '질문마다 내 단어(최대 1,000개)를 함께 보내 Gemini가 내 단어장을 알고 답해요. 대신 질문이 길어져 무료 사용량을 더 빨리 써요.');
+    vocabNoteEl = el('span', 'wchat-vocab-note', T('질문마다 내 단어(최대 1,000개)를 함께 보내 Gemini가 내 단어장을 알고 답해요. 대신 질문이 길어져 무료 사용량을 더 빨리 써요.'));
     vocabNoteEl.hidden = true;
     askToolsEl.appendChild(vocabNoteEl);
-    askToolsEl.appendChild(el('span', 'wchat-note-inline', '답에 나온 단어를 누르면 뜻을 볼 수 있어요'));
+    askToolsEl.appendChild(el('span', 'wchat-note-inline', T('답에 나온 단어를 누르면 뜻을 볼 수 있어요')));
     composeEl.appendChild(askToolsEl);
     root.appendChild(composeEl);
     host.appendChild(root);
@@ -1141,7 +1145,7 @@
     var saved = savedLangs();
     var have = {};
     langSel.textContent = '';
-    var auto = el('option', '', '언어: 자동' + (saved.length ? ' (' + langLabel(saved[0][0]) + ')' : ''));
+    var auto = el('option', '', (saved.length ? T('언어: 자동 ({lang})', { lang: langLabel(saved[0][0]) }) : T('언어: 자동')));
     auto.value = '';
     langSel.appendChild(auto);
     var addGroup = function (label, list) {
@@ -1149,17 +1153,17 @@
       var g = el('optgroup');
       g.label = label;
       list.forEach(function (x) {
-        var o = el('option', '', '언어: ' + langLabel(x[0]) + (x[1] ? ' · ' + x[1] + '개' : ''));
+        var o = el('option', '', (x[1] ? T('언어: {lang} · {n}개', { lang: langLabel(x[0]), n: x[1] }) : T('언어: {lang}', { lang: langLabel(x[0]) })));
         o.value = x[0];
         have[x[0]] = true;
         g.appendChild(o);
       });
       langSel.appendChild(g);
     };
-    addGroup('내 단어장', saved);
+    addGroup(T('내 단어장'), saved);
     var others = COMMON_LANGS.filter(function (l) { return !saved.some(function (x) { return x[0] === l; }); }).map(function (l) { return [l, 0]; });
     if (cur && !have[cur] && others.every(function (x) { return x[0] !== cur; })) others.unshift([cur, 0]);
-    addGroup('다른 언어', others);
+    addGroup(T('다른 언어'), others);
     langSel.value = cur;
     langSel.classList.toggle('is-on', Boolean(cur));
   }
@@ -1168,7 +1172,7 @@
     if (!vocabBtn) return;
     vocabBtn.classList.toggle('is-on', useVocab);
     vocabBtn.setAttribute('aria-pressed', String(useVocab));
-    vocabBtn.textContent = useVocab ? '📒 단어장 알려 주는 중' : '📒 단어장 알려 주기';
+    vocabBtn.textContent = useVocab ? T('📒 단어장 알려 주는 중') : T('📒 단어장 알려 주기');
     if (vocabNoteEl) vocabNoteEl.hidden = !useVocab;
   }
 
@@ -1240,7 +1244,7 @@
     document.body.classList.remove('chat-on', 'chat-full');
     full = false;
     fullPushed = false;
-    if (fullBtn) { fullBtn.textContent = '크게 보기'; fullBtn.classList.remove('is-on'); fullBtn.setAttribute('aria-pressed', 'false'); }
+    if (fullBtn) { fullBtn.textContent = T('크게 보기'); fullBtn.classList.remove('is-on'); fullBtn.setAttribute('aria-pressed', 'false'); }
   }
 
   window.OttSubStudyChat = { init: init, show: show, refresh: refresh, askAbout: askAbout, reset: reset, leave: leave, stopVoice: function () { if (micCtl && micCtl.isOn()) micCtl.stop(); } };

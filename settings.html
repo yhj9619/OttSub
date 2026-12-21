@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-icon-base="./assets/icons/" data-i18n-base="./assets/i18n/">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>OttSub 설정 — 카드 학습 · 디자인 · 소리 · AI 키</title>
+  <title data-i18n>OttSub 설정 — 카드 학습 · 디자인 · 소리 · AI 키</title>
   <meta name="description" content="OttSub 효과음·자동 발음과 AI API 키를 설정합니다. 카드 화면에서 들어오면 하루 학습량, 복습 방식, 카드 디자인을 설정합니다." />
   <meta name="theme-color" content="#2563eb" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="OttSub 설정" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://bgbdzikbteiheghagdst.supabase.co https://generativelanguage.googleapis.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://bgbdzikbteiheghagdst.supabase.co https://generativelanguage.googleapis.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="referrer" content="no-referrer" />
   <link rel="icon" type="image/png" href="./assets/icon.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./assets/dark-mode.css?v=50" />
-  <script src="./assets/dark-mode.js?v=34"></script>
+  <link rel="stylesheet" href="./assets/css/dark-mode.css?v=50" />
+  <script src="./assets/js/dark-mode.js?v=35"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -518,7 +518,7 @@
     .bottom-nav .nav-tab.is-active { color: var(--cobalt, #2563eb); font-weight: 800; }
     .bottom-nav .nav-tab.is-active .nav-ico img { opacity: 1; transform: scale(1.08); }
     .toast { bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important; }
-    /* 👤 프로필 › 언어 수준 (assets/learner-profile.js — PC 확장 ui/learner-profile.js와 같은 파일) */
+    /* 👤 프로필 › 언어 수준 (assets/js/learner-profile.js — PC 확장 ui/learner-profile.js와 같은 파일) */
     .lp-empty { color: var(--muted); font-size: 13px; padding: 6px 0 10px; }
     .lp-row { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; background: var(--surface); }
     .lp-row-head { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
@@ -534,6 +534,22 @@
     .lp-chip.is-active { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
     .lp-add-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
     .lp-msg { font-size: 12.5px; color: #15803d; font-weight: 600; }
+    /* 🔊 소리 › 마이크 권한 (assets/js/mic-permission.js — PC 확장 lib/mic-permission.js와 같은 파일) */
+    .mp-box { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface); }
+    .mp-row { display: flex; align-items: flex-start; gap: 8px; }
+    .mp-badge { flex: 0 0 auto; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 9px; white-space: nowrap; border: 1px solid var(--line); color: var(--muted); background: var(--surface); }
+    .mp-badge.is-granted { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; }
+    .mp-badge.is-denied, .mp-badge.is-nodevice, .mp-badge.is-unsupported { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+    .mp-badge.is-prompt { color: var(--cobalt); background: var(--cobalt-soft); border-color: #bfdbfe; }
+    .mp-badge.is-dismissed { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+    html[data-theme="dark"] .mp-badge.is-dismissed { color: #fde68a; background: rgba(234, 179, 8, 0.14); border-color: rgba(234, 179, 8, 0.45); }
+    .mp-desc { font-size: 13px; color: var(--text); line-height: 1.5; }
+    .mp-actions { margin-top: 8px; }
+    .mp-steps { margin: 10px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.6; color: var(--text); }
+    .mp-steps li + li { margin-top: 4px; }
+    .mp-note { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+    html[data-theme="dark"] .mp-badge.is-granted { color: #86efac; background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.4); }
+    html[data-theme="dark"] .mp-badge.is-denied, html[data-theme="dark"] .mp-badge.is-nodevice, html[data-theme="dark"] .mp-badge.is-unsupported { color: #fca5a5; background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); }
 </style>
 </head>
 <body>
@@ -542,293 +558,305 @@
       <a class="brand" href="./index.html?home">
         <img src="./assets/icon.png" alt="OttSub" />
         <div>
-          <div class="brand-title">OttSub 설정</div>
-          <div class="brand-sub" id="sync-status-sub">변경 시 자동 저장됩니다</div>
+          <div class="brand-title" data-i18n>OttSub 설정</div>
+          <div class="brand-sub" id="sync-status-sub" data-i18n>변경 시 자동 저장됩니다</div>
         </div>
       </a>
       <div class="header-actions">
-        <button type="button" class="btn btn-sm" data-theme-toggle title="다크 모드 전환">🌙</button>
-        <a class="btn btn-sm btn-nav-pill" id="back-to-cards-btn" href="./study.html#cards">← 카드 복습</a>
-        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
+        <button type="button" class="btn btn-sm" data-theme-toggle title="다크 모드 전환" data-i18n-attr="title">🌙</button>
+        <a class="btn btn-sm btn-nav-pill" id="back-to-cards-btn" href="./study.html#cards" data-i18n>← 카드 복습</a>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-drawer" data-i18n-attr="aria-label">☰</button>
       </div>
     </div>
 
-    <nav class="mobile-drawer is-hidden" id="mobile-drawer" aria-label="사이트 메뉴">
+    <nav class="mobile-drawer is-hidden" id="mobile-drawer" aria-label="사이트 메뉴" data-i18n-attr="aria-label">
       <div class="drawer-inner">
-        <div class="drawer-group-label">📚 학습</div>
+        <div class="drawer-group-label" data-i18n>📚 학습</div>
         <div class="drawer-grid" id="drawer-study-grid">
-          <a class="drawer-link" href="./study.html#vocab" data-nav="vocab"><span><img class="ui-ico" src="./assets/icons/vocab.png" alt="" width="20" height="20">단어·표현</span><span class="drawer-sub">단어장 · 표현 노트</span></a>
-          <a class="drawer-link" href="./study.html#learn" data-nav="learn"><span><img class="ui-ico" src="./assets/icons/quiz.png" alt="" width="20" height="20">공부</span><span class="drawer-sub">퀴즈 · 카드 복습</span></a>
-          <a class="drawer-link" href="./study.html#chat" data-nav="chat"><span><img class="ui-ico" src="./assets/icons/talk.png" alt="" width="20" height="20">채팅</span><span class="drawer-sub">AI 질문 · 회화 · 작문</span></a>
-          <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span><img class="ui-ico" src="./assets/icons/stats.png" alt="" width="20" height="20">통계</span><span class="drawer-sub">학습 물결 · 레벨 · 배지</span></a>
-          <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span><img class="ui-ico" src="./assets/icons/rank.png" alt="" width="20" height="20">랭킹</span><span class="drawer-sub">일간 · 주간 순위</span></a>
-          <a class="drawer-link active" href="./settings.html" data-nav="settings"><span><img class="ui-ico" src="./assets/icons/settings.png" alt="" width="20" height="20">설정</span><span class="drawer-sub">프로필 · 소리 · AI 키</span></a>
+          <a class="drawer-link" href="./study.html#vocab" data-nav="vocab"><span><img class="ui-ico" src="./assets/icons/vocab.png" alt="" width="20" height="20"><span data-i18n>단어·표현</span></span><span class="drawer-sub" data-i18n>단어장 · 표현 노트</span></a>
+          <a class="drawer-link" href="./study.html#learn" data-nav="learn"><span><img class="ui-ico" src="./assets/icons/quiz.png" alt="" width="20" height="20"><span data-i18n>공부</span></span><span class="drawer-sub" data-i18n>퀴즈 · 카드 복습</span></a>
+          <a class="drawer-link" href="./study.html#chat" data-nav="chat"><span><img class="ui-ico" src="./assets/icons/talk.png" alt="" width="20" height="20"><span data-i18n>채팅</span></span><span class="drawer-sub" data-i18n>AI 질문 · 회화 · 작문</span></a>
+          <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span><img class="ui-ico" src="./assets/icons/stats.png" alt="" width="20" height="20"><span data-i18n>통계</span></span><span class="drawer-sub" data-i18n>학습 물결 · 레벨 · 배지</span></a>
+          <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span><img class="ui-ico" src="./assets/icons/rank.png" alt="" width="20" height="20"><span data-i18n>랭킹</span></span><span class="drawer-sub" data-i18n>일간 · 주간 순위</span></a>
+          <a class="drawer-link active" href="./settings.html" data-nav="settings"><span><img class="ui-ico" src="./assets/icons/settings.png" alt="" width="20" height="20"><span data-i18n>설정</span></span><span class="drawer-sub" data-i18n>프로필 · 소리 · AI 키</span></a>
         </div>
-        <div class="drawer-group-label">안내 및 정보</div>
+        <div class="drawer-group-label" data-i18n>안내 및 정보</div>
         <div class="drawer-grid">
-          <a class="drawer-link" href="./index.html?home"><span>🏠 홈</span></a>
-          <a class="drawer-link" href="./manual.html"><span>📘 사용 설명서</span></a>
+          <a class="drawer-link" href="./index.html?home"><span data-i18n>🏠 홈</span></a>
+          <a class="drawer-link" href="./manual.html"><span data-i18n>📘 사용 설명서</span></a>
           <a class="drawer-link" href="./faq.html"><span>❓ FAQ</span></a>
-          <a class="drawer-link" href="./privacy.html"><span>🔒 개인정보처리방침</span></a>
-          <a class="drawer-link" href="./terms.html"><span>📄 서비스 약관</span></a>
+          <a class="drawer-link" href="./privacy.html"><span data-i18n>🔒 개인정보처리방침</span></a>
+          <a class="drawer-link" href="./terms.html"><span data-i18n>📄 서비스 약관</span></a>
         </div>
       </div>
     </nav>
   </header>
 
   <main class="wrap">
-    <div class="settings-tabs" id="settings-tabs" role="tablist" aria-label="설정 카테고리">
-      <button type="button" class="settings-tab-btn is-active" data-stab="study" role="tab" aria-selected="true">🗂️ 카드 학습</button>
-      <button type="button" class="settings-tab-btn" data-stab="theme" role="tab" aria-selected="false">🎨 카드 디자인</button>
-      <button type="button" class="settings-tab-btn" data-stab="profile" role="tab" aria-selected="false">👤 프로필</button>
-      <button type="button" class="settings-tab-btn" data-stab="sound" role="tab" aria-selected="false">🔊 소리</button>
-      <button type="button" class="settings-tab-btn" data-stab="ai" role="tab" aria-selected="false">🔑 AI API 키</button>
+    <div class="settings-tabs" id="settings-tabs" role="tablist" aria-label="설정 카테고리" data-i18n-attr="aria-label">
+      <button type="button" class="settings-tab-btn is-active" data-stab="study" role="tab" aria-selected="true" data-i18n>🗂️ 카드 학습</button>
+      <button type="button" class="settings-tab-btn" data-stab="theme" role="tab" aria-selected="false" data-i18n>🎨 카드 디자인</button>
+      <button type="button" class="settings-tab-btn" data-stab="profile" role="tab" aria-selected="false" data-i18n>👤 프로필</button>
+      <button type="button" class="settings-tab-btn" data-stab="sound" role="tab" aria-selected="false" data-i18n>🔊 소리</button>
+      <button type="button" class="settings-tab-btn" data-stab="ai" role="tab" aria-selected="false" data-i18n>🔑 AI API 키</button>
     </div>
 
     <!-- Tab 1: 카드 학습 (일일 학습량 · 복습 방식) -->
-    <section class="panel" id="panel-study" data-spanel="study" aria-label="카드 학습 설정">
+    <section class="panel" id="panel-study" data-spanel="study" aria-label="카드 학습 설정" data-i18n-attr="aria-label">
       <div class="panel-head">
-        <h2>🗂️ 카드 학습 · 하루 학습량과 복습 방식</h2>
+        <h2 data-i18n>🗂️ 카드 학습 · 하루 학습량과 복습 방식</h2>
       </div>
-      <p class="scope-note">☁️ 로그인하면 PC 확장 · 다른 기기와 자동 동기화됩니다.</p>
+      <p class="scope-note" data-i18n>☁️ 로그인하면 PC 확장 · 다른 기기와 자동 동기화됩니다.</p>
       <div class="opt-grid">
         <div class="opt-field">
-          <label for="opt-daily-new">하루 신규 카드 한도</label>
+          <label for="opt-daily-new" data-i18n>하루 신규 카드 한도</label>
           <select class="select" id="opt-daily-new">
-            <option value="10">10장 (가볍게)</option>
-            <option value="20">20장 (표준 · 추천)</option>
-            <option value="30">30장 (집중)</option>
-            <option value="50">50장 (많이)</option>
-            <option value="0">제한 없음 (전체)</option>
+            <option value="10" data-i18n>10장 (가볍게)</option>
+            <option value="20" data-i18n>20장 (표준 · 추천)</option>
+            <option value="30" data-i18n>30장 (집중)</option>
+            <option value="50" data-i18n>50장 (많이)</option>
+            <option value="0" data-i18n>제한 없음 (전체)</option>
           </select>
         </div>
         <div class="opt-field">
-          <label for="opt-daily-review">하루 최대 복습량</label>
+          <label for="opt-daily-review" data-i18n>하루 최대 복습량</label>
           <select class="select" id="opt-daily-review">
-            <option value="30">30장</option>
-            <option value="50">50장</option>
-            <option value="100">100장 (추천)</option>
-            <option value="200">200장</option>
-            <option value="0">제한 없음 (전체)</option>
+            <option value="30" data-i18n>30장</option>
+            <option value="50" data-i18n>50장</option>
+            <option value="100" data-i18n>100장 (추천)</option>
+            <option value="200" data-i18n>200장</option>
+            <option value="0" data-i18n>제한 없음 (전체)</option>
           </select>
         </div>
         <div class="opt-field">
-          <label for="opt-study-mode">학습 방향 (앞면 → 뒷면)</label>
+          <label for="opt-study-mode" data-i18n>학습 방향 (앞면 → 뒷면)</label>
           <select class="select" id="opt-study-mode">
-            <option value="word_to_ko">원어 보고 뜻 맞히기</option>
-            <option value="context_to_ko">자막 문맥 보고 뜻 맞히기</option>
-            <option value="ko_to_word">한국어 보고 원어 떠올리기</option>
+            <option value="word_to_ko" data-i18n>원어 보고 뜻 맞히기</option>
+            <option value="context_to_ko" data-i18n>자막 문맥 보고 뜻 맞히기</option>
+            <option value="ko_to_word" data-i18n>한국어 보고 원어 떠올리기</option>
           </select>
         </div>
         <div class="opt-field">
-          <label for="opt-front-reading">앞면 병음 · 발음기호</label>
+          <label for="opt-front-reading" data-i18n>앞면 병음 · 발음기호</label>
           <select class="select" id="opt-front-reading">
-            <option value="hide">숨기기 (뒷면에서만)</option>
-            <option value="hint">눌러서 힌트로 보기</option>
-            <option value="show">바로 보여주기</option>
+            <option value="hide" data-i18n>숨기기 (뒷면에서만)</option>
+            <option value="hint" data-i18n>눌러서 힌트로 보기</option>
+            <option value="show" data-i18n>바로 보여주기</option>
           </select>
         </div>
         <div class="opt-field">
-          <label for="opt-front-sentence">앞면 자막 예문</label>
+          <label for="opt-front-sentence" data-i18n>앞면 자막 예문</label>
           <select class="select" id="opt-front-sentence">
-            <option value="hide">숨기기 (뒷면에서만)</option>
-            <option value="hint">눌러서 힌트로 보기</option>
-            <option value="show">바로 보여주기</option>
+            <option value="hide" data-i18n>숨기기 (뒷면에서만)</option>
+            <option value="hint" data-i18n>눌러서 힌트로 보기</option>
+            <option value="show" data-i18n>바로 보여주기</option>
           </select>
         </div>
       </div>
 
       <div class="check-row">
-        <label class="check-pill"><input type="checkbox" id="opt-auto-tts" /> 🔊 카드 열 때 자동 발음 읽어주기</label>
+        <label class="check-pill"><input type="checkbox" id="opt-auto-tts" /> <span data-i18n>🔊 카드 열 때 자동 발음 읽어주기</span></label>
       </div>
-      <p class="hint-note">
+      <p class="hint-note" data-i18n="간격 반복(SRS) 안내: 오늘의 복습 (SRS)에서는 기한이 된 복습 카드를 먼저 출제하고, 남은 한도만큼 신규 카드를 섞어 보여줍니다. 목표를 다 마치면 카드 화면에서 +10장 더 공부하기로 이어서 복습할 수 있습니다.">
         <strong>간격 반복(SRS) 안내:</strong> <code>오늘의 복습 (SRS)</code>에서는 기한이 된 복습 카드를 먼저 출제하고, 남은 한도만큼 신규 카드를 섞어 보여줍니다. 목표를 다 마치면 카드 화면에서 <strong>+10장 더 공부하기</strong>로 이어서 복습할 수 있습니다.
       </p>
     </section>
 
     <!-- Tab 2: 카드 디자인 (21종 테마 · 실시간 미리보기) -->
-    <section class="panel is-hidden" id="panel-theme" data-spanel="theme" aria-label="카드 디자인 설정">
+    <section class="panel is-hidden" id="panel-theme" data-spanel="theme" aria-label="카드 디자인 설정" data-i18n-attr="aria-label">
       <div class="panel-head">
-        <h2>🎨 카드 디자인 · 21종 테마 미리보기</h2>
+        <h2 data-i18n>🎨 카드 디자인 · 21종 테마 미리보기</h2>
         <div style="display:flex; gap:6px;">
-          <button type="button" class="btn btn-sm" id="preview-flip-btn">🔄 뒷면 보기</button>
-          <button type="button" class="btn btn-sm" id="preview-night-btn">🌙 다크</button>
+          <button type="button" class="btn btn-sm" id="preview-flip-btn" data-i18n>🔄 뒷면 보기</button>
+          <button type="button" class="btn btn-sm" id="preview-night-btn" data-i18n>🌙 다크</button>
         </div>
       </div>
-      <p class="scope-note">☁️ 로그인하면 PC 확장 · 다른 기기와 자동 동기화됩니다.</p>
+      <p class="scope-note" data-i18n>☁️ 로그인하면 PC 확장 · 다른 기기와 자동 동기화됩니다.</p>
 
       <div class="card-canvas" id="preview-canvas"></div>
 
-      <div class="sec-label">기본 테마 (10종)</div>
+      <div class="sec-label" data-i18n>기본 테마 (10종)</div>
       <div class="theme-grid" id="theme-grid-basic"></div>
 
-      <div class="sec-label">한국 전통 테마 (11종)</div>
+      <div class="sec-label" data-i18n>한국 전통 테마 (11종)</div>
       <div class="theme-grid" id="theme-grid-trad"></div>
 
-      <div class="sec-label">글꼴 · 예문 · 표시 상세</div>
+      <div class="sec-label" data-i18n>글꼴 · 예문 · 표시 상세</div>
       <div class="opt-grid">
         <div class="opt-field">
-          <label for="opt-card-font">카드 글꼴</label>
+          <label for="opt-card-font" data-i18n>카드 글꼴</label>
           <select class="select" id="opt-card-font">
-            <option value="gothic">기본 고딕 (추천)</option>
-            <option value="serif">명조 (바탕체)</option>
-            <option value="mono">타자기체 (고정폭)</option>
+            <option value="gothic" data-i18n>기본 고딕 (추천)</option>
+            <option value="serif" data-i18n>명조 (바탕체)</option>
+            <option value="mono" data-i18n>타자기체 (고정폭)</option>
           </select>
         </div>
         <div class="opt-field">
-          <label for="opt-font-scale">글자 크기 배율</label>
+          <label for="opt-font-scale" data-i18n>글자 크기 배율</label>
           <select class="select" id="opt-font-scale">
-            <option value="0.88">작게 (88%)</option>
-            <option value="1">보통 (100%)</option>
-            <option value="1.15">크게 (115%)</option>
-            <option value="1.3">아주 크게 (130%)</option>
+            <option value="0.88" data-i18n>작게 (88%)</option>
+            <option value="1" data-i18n>보통 (100%)</option>
+            <option value="1.15" data-i18n>크게 (115%)</option>
+            <option value="1.3" data-i18n>아주 크게 (130%)</option>
           </select>
         </div>
         <div class="opt-field">
-          <label for="opt-example-box">예문 상자 모양</label>
+          <label for="opt-example-box" data-i18n>예문 상자 모양</label>
           <select class="select" id="opt-example-box">
-            <option value="card">둥근 예문 박스 (추천)</option>
-            <option value="quote">왼쪽 세로선 인용형</option>
-            <option value="plain">깔끔한 여백 (박스 없음)</option>
+            <option value="card" data-i18n>둥근 예문 박스 (추천)</option>
+            <option value="quote" data-i18n>왼쪽 세로선 인용형</option>
+            <option value="plain" data-i18n>깔끔한 여백 (박스 없음)</option>
           </select>
         </div>
         <div class="opt-field">
-          <label for="opt-highlight-style">예문 속 단어 강조</label>
+          <label for="opt-highlight-style" data-i18n>예문 속 단어 강조</label>
           <select class="select" id="opt-highlight-style">
-            <option value="tint">은은한 형광펜</option>
-            <option value="underline">밑줄 + 굵게</option>
-            <option value="bold">강조색 + 굵게</option>
-            <option value="off">강조 안 함</option>
+            <option value="tint" data-i18n>은은한 형광펜</option>
+            <option value="underline" data-i18n>밑줄 + 굵게</option>
+            <option value="bold" data-i18n>강조색 + 굵게</option>
+            <option value="off" data-i18n>강조 안 함</option>
           </select>
         </div>
         <div class="opt-field">
-          <label for="opt-tone-mode">중국어 성조 색상</label>
+          <label for="opt-tone-mode" data-i18n>중국어 성조 색상</label>
           <select class="select" id="opt-tone-mode">
-            <option value="both">병음 + 한자 모두</option>
-            <option value="reading">병음에만</option>
-            <option value="off">사용 안 함</option>
+            <option value="both" data-i18n>병음 + 한자 모두</option>
+            <option value="reading" data-i18n>병음에만</option>
+            <option value="off" data-i18n>사용 안 함</option>
           </select>
         </div>
       </div>
 
       <div class="check-row">
-        <label class="check-pill"><input type="checkbox" id="opt-center-align" checked /> 가운데 정렬</label>
-        <label class="check-pill"><input type="checkbox" id="opt-show-badge" checked /> 🎬 작품명 배지</label>
-        <label class="check-pill"><input type="checkbox" id="opt-dict-link" checked /> 🌐 네이버 사전 링크</label>
-        <label class="check-pill"><input type="checkbox" id="opt-collapse-dict" checked /> 긴 사전 뜻 접기</label>
-        <label class="check-pill"><input type="checkbox" id="opt-hide-dict" /> 🙈 사전 뜻 숨기기</label>
+        <label class="check-pill"><input type="checkbox" id="opt-center-align" checked /> <span data-i18n>가운데 정렬</span></label>
+        <label class="check-pill"><input type="checkbox" id="opt-show-badge" checked /> <span data-i18n>🎬 작품명 배지</span></label>
+        <label class="check-pill"><input type="checkbox" id="opt-dict-link" checked /> <span data-i18n>🌐 네이버 사전 링크</span></label>
+        <label class="check-pill"><input type="checkbox" id="opt-collapse-dict" checked /> <span data-i18n>긴 사전 뜻 접기</span></label>
+        <label class="check-pill"><input type="checkbox" id="opt-hide-dict" /> <span data-i18n>🙈 사전 뜻 숨기기</span></label>
       </div>
     </section>
 
     <!-- 👤 프로필: 언어 수준 (PC 확장 › 설정 › 내 프로필과 같은 값 — user_settings.learnerLevels) -->
-    <section class="panel is-hidden" id="panel-profile" data-spanel="profile" aria-label="내 프로필">
+    <section class="panel is-hidden" id="panel-profile" data-spanel="profile" aria-label="내 프로필" data-i18n-attr="aria-label">
       <div class="panel-head">
-        <h2>👤 내 프로필 · 언어 수준</h2>
+        <h2 data-i18n>👤 내 프로필 · 언어 수준</h2>
       </div>
-      <p class="scope-note" id="profile-scope">☁️ 로그인 계정에 저장되어 PC 확장(설정 › 내 프로필)과 함께 씁니다.</p>
-      <p class="hint-note" style="margin-top:0;">공부하는 언어를 모두 고르고, 자격증 급수(없으면 CEFR이나 일반 난이도)로 수준을 정하세요. AI 대화의 질문 · 회화 · 작문이 이 수준에 맞춰 단어 · 문장 길이 · 한국어 설명 양을 조절합니다.</p>
+      <p class="scope-note" id="profile-scope" data-i18n>☁️ 로그인 계정에 저장되어 PC 확장(설정 › 내 프로필)과 함께 씁니다.</p>
+      <p class="hint-note" style="margin-top:0;" data-i18n>공부하는 언어를 모두 고르고, 자격증 급수(없으면 CEFR이나 일반 난이도)로 수준을 정하세요. AI 대화의 질문 · 회화 · 작문이 이 수준에 맞춰 단어 · 문장 길이 · 한국어 설명 양을 조절합니다.</p>
       <div id="profile-levels"></div>
-      <p class="hint-note">닉네임 · 캐릭터 · 랭킹 공개는 <a href="./study.html#ranking">랭킹</a>의 내 설정에서 바꿀 수 있어요.</p>
+      <p class="hint-note"><span data-i18n>닉네임 · 캐릭터 · 랭킹 공개는 랭킹의 내 설정에서 바꿀 수 있어요.</span> <a href="./study.html#ranking" data-i18n>랭킹 열기 ↗</a></p>
+      <!-- 내 언어 (다국어 준비 중 — ?i18n=1 일 때만 보임, assets/js/i18n.js) -->
+      <div id="app-lang-box" class="is-hidden">
+        <div class="sec-label" data-i18n>내 언어 (개발 중)</div>
+        <p class="hint-note" style="margin-top:0;" data-i18n>화면 언어이자 학습 방향입니다. 한국어 = 지금처럼 외국어 공부, 그 밖의 언어 = 한국어 공부. 번역은 아직 일부만 되어 있어요.</p>
+        <select id="app-lang-select" class="lp-add" aria-label="내 언어" data-i18n-attr="aria-label"></select>
+      </div>
     </section>
 
     <!-- Tab 3: 소리 (발음 · 효과음 · 발음 테스트) -->
-    <section class="panel is-hidden" id="panel-sound" data-spanel="sound" aria-label="소리 설정">
+    <section class="panel is-hidden" id="panel-sound" data-spanel="sound" aria-label="소리 설정" data-i18n-attr="aria-label">
       <div class="panel-head">
-        <h2>🔊 소리 · 퀴즈 효과음과 자동 발음</h2>
+        <h2 data-i18n>🔊 소리 · 퀴즈 효과음과 자동 발음</h2>
       </div>
 
-      <p class="scope-note">📱 이 기기에만 저장됩니다. (PC 확장은 PC 설정에서 따로 켜고 끌 수 있어요)</p>
+      <p class="scope-note" data-i18n>📱 이 기기에만 저장됩니다. (PC 확장은 PC 설정에서 따로 켜고 끌 수 있어요)</p>
 
-      <div class="sec-label">퀴즈 효과음</div>
+      <div class="sec-label" data-i18n>퀴즈 효과음</div>
       <div class="check-row">
-        <label class="check-pill"><input type="checkbox" id="opt-quiz-sfx" /> 🔔 정답 · 오답 · 완료 효과음</label>
+        <label class="check-pill"><input type="checkbox" id="opt-quiz-sfx" /> <span data-i18n>🔔 정답 · 오답 · 완료 효과음</span></label>
       </div>
 
-      <div class="sec-label">퀴즈 자동 발음</div>
+      <div class="sec-label" data-i18n>퀴즈 자동 발음</div>
       <div class="check-row">
-        <label class="check-pill"><input type="checkbox" id="opt-dictation-autoplay" /> 🎧 듣기 문제 나올 때 자동 재생</label>
-        <label class="check-pill"><input type="checkbox" id="opt-mc-read" /> 📝 4지선다 답 고르면 단어 읽어주기</label>
-        <label class="check-pill"><input type="checkbox" id="opt-speak-autoplay" /> 🎙️ 말하기 문제 나올 때 자동 재생</label>
-        <label class="check-pill"><input type="checkbox" id="opt-scramble-read" /> 🧩 문장 순서 정답 확인 시 문장 읽어주기</label>
+        <label class="check-pill"><input type="checkbox" id="opt-dictation-autoplay" /> <span data-i18n>🎧 듣기 문제 나올 때 자동 재생</span></label>
+        <label class="check-pill"><input type="checkbox" id="opt-mc-read" /> <span data-i18n>📝 4지선다 답 고르면 단어 읽어주기</span></label>
+        <label class="check-pill"><input type="checkbox" id="opt-speak-autoplay" /> <span data-i18n>🎙️ 말하기 문제 나올 때 자동 재생</span></label>
+        <label class="check-pill"><input type="checkbox" id="opt-scramble-read" /> <span data-i18n>🧩 문장 순서 정답 확인 시 문장 읽어주기</span></label>
       </div>
-      <p class="hint-note" style="margin-top:0;">꺼도 각 문제의 🔊 듣기 버튼으로 언제든 직접 들을 수 있습니다.</p>
+      <p class="hint-note" style="margin-top:0;" data-i18n>꺼도 각 문제의 🔊 듣기 버튼으로 언제든 직접 들을 수 있습니다.</p>
 
-      <div class="sec-label">발음 테스트</div>
-      <p class="hint-note" style="margin-top:0;">발음 듣기가 안 나올 때 눌러 보세요. 이 기기에서 언어별 음성이 있는지 확인하고 바로 들어볼 수 있습니다.</p>
+      <div class="sec-label" data-i18n>발음 테스트</div>
+      <p class="hint-note" style="margin-top:0;" data-i18n>발음 듣기가 안 나올 때 눌러 보세요. 이 기기에서 언어별 음성이 있는지 확인하고 바로 들어볼 수 있습니다.</p>
       <div class="check-row">
-        <button type="button" class="btn btn-primary btn-sm" id="tts-diag-btn">🔊 발음 테스트 시작</button>
+        <button type="button" class="btn btn-primary btn-sm" id="tts-diag-btn" data-i18n>🔊 발음 테스트 시작</button>
       </div>
       <div id="tts-diag-result" class="is-hidden" style="margin-top:10px;"></div>
+
+      <div class="sec-label" data-i18n>마이크 권한</div>
+      <p class="hint-note" style="margin-top:0;" data-i18n>말하기 퀴즈 · AI 대화의 마이크가 안 될 때 확인해 보세요. 처음에 차단을 눌렀다면 여기서 되돌리는 방법을 알려 드려요.</p>
+      <div id="mic-perm"></div>
     </section>
 
     <!-- Tab 4: AI API 키 -->
-    <section class="panel is-hidden" id="panel-ai" data-spanel="ai" aria-label="AI API 키 설정">
+    <section class="panel is-hidden" id="panel-ai" data-spanel="ai" aria-label="AI API 키 설정" data-i18n-attr="aria-label">
       <div class="panel-head">
-        <h2>🔑 AI API 키 · Gemini 연결</h2>
-        <a class="btn btn-sm" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">키 발급 ↗</a>
+        <h2 data-i18n>🔑 AI API 키 · Gemini 연결</h2>
+        <a class="btn btn-sm" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" data-i18n>키 발급 ↗</a>
       </div>
-      <p class="scope-note">🔒 이 기기 브라우저에만 저장되며 클라우드에는 절대 올라가지 않습니다.</p>
-      <p class="hint-note" style="margin-top:0; margin-bottom:12px;">키를 등록하면 <strong>모바일 복습</strong>·<strong>카드 복습</strong>에서 AI 해설과 AI 퀴즈 버튼이 열립니다. 키가 없어도 복습·퀴즈는 모두 동작합니다.</p>
+      <p class="scope-note" data-i18n>🔒 이 기기 브라우저에만 저장되며 클라우드에는 절대 올라가지 않습니다.</p>
+      <p class="hint-note" style="margin-top:0; margin-bottom:12px;" data-i18n="키를 등록하면 모바일 복습·카드 복습에서 AI 해설과 AI 퀴즈 버튼이 열립니다. 키가 없어도 복습·퀴즈는 모두 동작합니다.">키를 등록하면 <strong>모바일 복습</strong>·<strong>카드 복습</strong>에서 AI 해설과 AI 퀴즈 버튼이 열립니다. 키가 없어도 복습·퀴즈는 모두 동작합니다.</p>
 
       <div class="opt-grid">
         <div class="opt-field" style="grid-column: 1 / -1;">
-          <label for="ai-gemini-key">Gemini API 키 (Google AI Studio)</label>
+          <label for="ai-gemini-key" data-i18n>Gemini API 키 (Google AI Studio)</label>
           <div class="ai-input-row">
-            <input type="password" class="ai-key-input" id="ai-gemini-key" autocomplete="off" spellcheck="false" placeholder="AIza... (입력 시 이 기기에만 저장)" />
-            <button type="button" class="btn btn-sm" id="ai-key-toggle-btn" style="flex-shrink:0;">👁 보기</button>
+            <input type="password" class="ai-key-input" id="ai-gemini-key" autocomplete="off" spellcheck="false" placeholder="AIza... (입력 시 이 기기에만 저장)" data-i18n-attr="placeholder" />
+            <button type="button" class="btn btn-sm" id="ai-key-toggle-btn" style="flex-shrink:0;" data-i18n>👁 보기</button>
           </div>
         </div>
         <div class="opt-field">
-          <label for="ai-gemini-model">사용 모델</label>
+          <label for="ai-gemini-model" data-i18n>사용 모델</label>
           <select class="select" id="ai-gemini-model">
-            <option value="auto">자동 추천 (최신 Flash-Lite 우선 · 자동 대체)</option>
-            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (빠름 · 무료 한도 넉넉)</option>
-            <option value="gemini-flash-lite-latest">Gemini Flash-Lite Latest (최신 경량 자동)</option>
-            <option value="gemini-flash-latest">Gemini Flash Latest (최신 정밀 해설)</option>
-            <option value="gemini-2.5-flash">Gemini 2.5 Flash (기존 계정 호환)</option>
+            <option value="auto" data-i18n>자동 추천 (최신 Flash-Lite 우선 · 자동 대체)</option>
+            <option value="gemini-3.5-flash-lite" data-i18n>Gemini 3.5 Flash-Lite (빠름 · 무료 한도 넉넉)</option>
+            <option value="gemini-flash-lite-latest" data-i18n>Gemini Flash-Lite Latest (최신 경량 자동)</option>
+            <option value="gemini-flash-latest" data-i18n>Gemini Flash Latest (최신 정밀 해설)</option>
+            <option value="gemini-2.5-flash" data-i18n>Gemini 2.5 Flash (기존 계정 호환)</option>
           </select>
         </div>
         <div class="opt-field">
-          <label for="ai-key-storage">보관 범위</label>
+          <label for="ai-key-storage" data-i18n>보관 범위</label>
           <select class="select" id="ai-key-storage">
-            <option value="local">이 브라우저에 유지 (localStorage)</option>
-            <option value="session">이번 탭 세션만 유지 (닫으면 삭제)</option>
+            <option value="local" data-i18n>이 브라우저에 유지 (localStorage)</option>
+            <option value="session" data-i18n>이번 탭 세션만 유지 (닫으면 삭제)</option>
           </select>
         </div>
       </div>
 
       <div class="ai-btn-row">
-        <button type="button" class="btn btn-primary btn-sm" id="ai-key-save-btn">키 저장</button>
-        <button type="button" class="btn btn-sm" id="ai-key-test-btn">연결 테스트</button>
-        <button type="button" class="btn btn-sm" id="ai-key-clear-btn" style="color: var(--red);">로컬 키 삭제</button>
+        <button type="button" class="btn btn-primary btn-sm" id="ai-key-save-btn" data-i18n>키 저장</button>
+        <button type="button" class="btn btn-sm" id="ai-key-test-btn" data-i18n>연결 테스트</button>
+        <button type="button" class="btn btn-sm" id="ai-key-clear-btn" style="color: var(--red);" data-i18n>로컬 키 삭제</button>
       </div>
-      <div class="ai-status" id="ai-key-status">등록된 로컬 API 키가 없습니다. (없어도 복습·퀴즈는 모두 동작합니다)</div>
+      <div class="ai-status" id="ai-key-status" data-i18n>등록된 로컬 API 키가 없습니다. (없어도 복습·퀴즈는 모두 동작합니다)</div>
     </section>
 
     <div class="action-bar">
-      <button type="button" class="btn" id="reset-all-btn">기본값으로 초기화</button>
-      <a class="btn btn-primary" href="./study.html#cards">✓ 설정 완료 · 카드 복습하러 가기</a>
+      <button type="button" class="btn" id="reset-all-btn" data-i18n>기본값으로 초기화</button>
+      <a class="btn btn-primary" href="./study.html#cards" data-i18n>✓ 설정 완료 · 카드 복습하러 가기</a>
     </div>
   </main>
 
   <!-- 복습 페이지와 같은 하단 메뉴 -->
-  <nav class="bottom-nav" aria-label="하단 메뉴">
+  <nav class="bottom-nav" aria-label="하단 메뉴" data-i18n-attr="aria-label">
     <div class="bottom-nav-inner">
-      <a class="nav-tab" href="./study.html#vocab"><span class="nav-ico"><img src="./assets/icons/vocab.png" alt="" width="26" height="26"></span><span>단어·표현</span></a>
-      <a class="nav-tab" href="./study.html#study"><span class="nav-ico"><img src="./assets/icons/quiz.png" alt="" width="26" height="26"></span><span>공부</span></a>
-      <a class="nav-tab" href="./study.html#stats"><span class="nav-ico"><img src="./assets/icons/stats.png" alt="" width="26" height="26"></span><span>통계</span></a>
-      <a class="nav-tab" href="./study.html#ranking"><span class="nav-ico"><img src="./assets/icons/rank.png" alt="" width="26" height="26"></span><span>랭킹</span></a>
-      <a class="nav-tab is-active" href="./settings.html" aria-current="page"><span class="nav-ico"><img src="./assets/icons/settings.png" alt="" width="26" height="26"></span><span>설정</span></a>
+      <a class="nav-tab" href="./study.html#vocab"><span class="nav-ico"><img src="./assets/icons/vocab.png" alt="" width="26" height="26"></span><span data-i18n>단어·표현</span></a>
+      <a class="nav-tab" href="./study.html#study"><span class="nav-ico"><img src="./assets/icons/quiz.png" alt="" width="26" height="26"></span><span data-i18n>공부</span></a>
+      <a class="nav-tab" href="./study.html#stats"><span class="nav-ico"><img src="./assets/icons/stats.png" alt="" width="26" height="26"></span><span data-i18n>통계</span></a>
+      <a class="nav-tab" href="./study.html#ranking"><span class="nav-ico"><img src="./assets/icons/rank.png" alt="" width="26" height="26"></span><span data-i18n>랭킹</span></a>
+      <a class="nav-tab is-active" href="./settings.html" aria-current="page"><span class="nav-ico"><img src="./assets/icons/settings.png" alt="" width="26" height="26"></span><span data-i18n>설정</span></a>
     </div>
   </nav>
 
   <div class="toast is-hidden" id="toast" role="status"></div>
 
-  <script src="./assets/tts.js?v=46"></script>
-  <script src="./assets/quiz-sfx.js?v=47"></script>
-  <script src="./assets/auth-core.js?v=59"></script>
-  <script src="./assets/ottsub-icons.js?v=7"></script>
-  <script src="./assets/learner-profile.js?v=1"></script>
-  <script src="./assets/settings.js?v=7"></script>
+  <script src="./assets/js/tts.js?v=47"></script>
+  <script src="./assets/js/quiz-sfx.js?v=47"></script>
+  <script src="./assets/js/auth-core.js?v=60"></script>
+  <script src="./assets/js/i18n.js?v=6"></script>
+  <script src="./assets/js/ottsub-icons.js?v=7"></script>
+  <script src="./assets/js/learner-profile.js?v=2"></script>
+  <script src="./assets/js/mic-permission.js?v=2"></script>
+  <script src="./assets/js/settings.js?v=10"></script>
 </body>
 </html>

@@ -1,10 +1,15 @@
-/* OttSub Pages — study.html 앱 (단어·표현 · 카드 · 퀴즈 · 통계 · 랭킹). 로그인은 assets/auth-core.js, 카드 엔진은 assets/study-cards.js */
+/* OttSub Pages — study.html 앱 (단어·표현 · 카드 · 퀴즈 · 통계 · 랭킹). 로그인은 assets/js/auth-core.js, 카드 엔진은 assets/js/study-cards.js */
 (function () {
   'use strict';
+  // 화면 다국어 (i18n.js — 없으면 원문 그대로, {이름} 자리만 채움)
+  var T = function (s, v) { var I = globalThis.OttSubI18n; return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s); };
+  var N_ = function (s) { return s; };
+  // 저장된 언어의 번역 표 받기 — 보관본과 다르면(첫 사용 · 표 갱신) 한 번 새로고침해 맨 위 상수의 T()까지 맞춤
+  if (globalThis.OttSubI18n) globalThis.OttSubI18n.init({ reloadOnMismatch: true });
 
-  // 로그인 · 세션 · REST 호출은 공통 모듈(assets/auth-core.js)에 위임
+  // 로그인 · 세션 · REST 호출은 공통 모듈(assets/js/auth-core.js)에 위임
   var Auth = window.OttSubAuth;
-  // 카드 복습 엔진 (assets/study-cards.js) — 🗂️ 카드 탭
+  // 카드 복습 엔진 (assets/js/study-cards.js) — 🗂️ 카드 탭
   var Cards = window.OttSubCards || null;
 
   var LS_CACHE = 'ottsub_web_cache';
@@ -60,16 +65,16 @@
   }
 
   var LANG_LABELS = {
-    all: '전체',
-    'zh-Hans': '중국어(간체)',
-    'zh-Hant': '중국어(번체)',
-    zh: '중국어',
-    ja: '일본어',
-    en: '영어',
-    es: '스페인어',
-    fr: '프랑스어',
-    de: '독일어',
-    other: '기타'
+    all: T('전체'),
+    'zh-Hans': T('중국어(간체)'),
+    'zh-Hant': T('중국어(번체)'),
+    zh: T('중국어'),
+    ja: T('일본어'),
+    en: T('영어'),
+    es: T('스페인어'),
+    fr: T('프랑스어'),
+    de: T('독일어'),
+    other: T('기타')
   };
 
   var TTS_LOCALE = {
@@ -343,7 +348,7 @@
   async function geminiRequest(o) {
     var cfg = getLocalGeminiConfig();
     if (o.key) cfg.key = String(o.key).trim(); // 연결 카드: 저장 전에 키 확인
-    if (!cfg.key) return { ok: false, error: 'Gemini API 키가 설정되지 않았습니다.' };
+    if (!cfg.key) return { ok: false, error: N_('Gemini API 키가 설정되지 않았습니다.') }; // 아래 오류 글은 chat-core explainError가 정규식으로 가리므로 번역하지 않음
     var jsonMode = Boolean(o.jsonMode);
     var queue = [];
     if (cfg.model && cfg.model !== 'auto') queue.push(cfg.model);
@@ -393,7 +398,7 @@
     };
     var Core = window.OttSubChatCore;
     var discoveredTried = false;
-    var lastDetail = 'Gemini 호출 실패';
+    var lastDetail = N_('Gemini 호출 실패');
     var rateLimit = null;
     // 끝까지 실패했을 때 알릴 이유: 한도 > 서버 붐빔 > 시간 초과 > 마지막 오류
     // (붐빔으로 넘어간 뒤 예비 모델이 404·400으로 끝나도 '모델 없음'이 아니라 '붐빔'을 알림)
@@ -401,7 +406,7 @@
     var timeoutDetail = '';
     for (var i = 0; i < queue.length; i++) {
       if (leftMs() < 3000) {
-        if (!rateLimit) lastDetail = '응답 시간 초과';
+        if (!rateLimit) lastDetail = N_('응답 시간 초과');
         break;
       }
       var model = queue[i];
@@ -424,11 +429,11 @@
         }
       } catch (err) {
         if (err && (err.name === 'AbortError' || /abort/i.test(String(err.message || '')))) {
-          lastDetail = '응답 시간 초과 (' + model + ')';
+          lastDetail = N_('응답 시간 초과') + ' (' + model + ')';
           timeoutDetail = lastDetail;
           continue;
         }
-        return { ok: false, error: (navigator.onLine === false ? '인터넷 연결 없음 (offline)' : ((err && err.message) || 'network error')) };
+        return { ok: false, error: (navigator.onLine === false ? N_('인터넷 연결 없음 (offline)') : ((err && err.message) || 'network error')) };
       }
       if (!res.ok) {
         var detail = 'HTTP ' + res.status;
@@ -463,10 +468,10 @@
       var parts = cand && cand.content && cand.content.parts ? cand.content.parts : [];
       var nonThought = parts.filter(function (p) { return p && !p.thought && p.text; }).map(function (p) { return p.text; }).join('').trim();
       var text = nonThought || parts.map(function (p) { return p && p.text ? p.text : ''; }).join('').trim();
-      if (!text) return { ok: false, error: '빈 응답을 받았습니다.' + (cand && cand.finishReason ? ' (' + cand.finishReason + ')' : '') };
+      if (!text) return { ok: false, error: N_('빈 응답을 받았습니다.') + (cand && cand.finishReason ? ' (' + cand.finishReason + ')' : '') };
       return { ok: true, text: text, model: model, truncated: Boolean(cand && cand.finishReason === 'MAX_TOKENS') };
     }
-    if (rateLimit) return { ok: false, error: 'HTTP 429 (한도 초과)', rateLimit: rateLimit };
+    if (rateLimit) return { ok: false, error: N_('HTTP 429 (한도 초과)'), rateLimit: rateLimit };
     return { ok: false, error: busyDetail || timeoutDetail || lastDetail };
   }
 
@@ -700,7 +705,7 @@
 
   async function syncFromCloud(quiet) {
     syncBtn.disabled = true;
-    syncBtn.textContent = '동기화 중...';
+    syncBtn.textContent = T('동기화 중...');
     try {
       var s = await ensureSession();
       var reqs = [
@@ -715,7 +720,7 @@
       var sRes = results[1];
       var stRes = results[2];
       if (!vRes.ok || !sRes.ok) {
-        if (!quiet) showToast((vRes.error || sRes.error || '동기화 실패'));
+        if (!quiet) showToast((vRes.error || sRes.error || T('동기화 실패')));
         return false;
       }
       state.vocab = (Array.isArray(vRes.data) ? vRes.data : []).map(mapVocabRow);
@@ -751,13 +756,13 @@
       }
       // 퀴즈 점수: 이 기기 기록 올리고 다른 기기 기록 받기 (실패해도 단어 동기화는 성공으로)
       await syncQuizScores(true);
-      if (!quiet) showToast('클라우드 동기화 완료');
+      if (!quiet) showToast(T('클라우드 동기화 완료'));
       renderAll();
       if (typeof syncTodayRankingStats === 'function') syncTodayRankingStats();
       return true;
     } finally {
       syncBtn.disabled = false;
-      syncBtn.textContent = '동기화';
+      syncBtn.textContent = T('동기화');
     }
   }
 
@@ -808,7 +813,7 @@
     var q = state.search.trim().toLowerCase();
     return items.filter(function (it) {
       if (state.langFilter !== 'all' && it.lang !== state.langFilter) return false;
-      if (state.showFilter !== 'all' && (it.showTitle || '(작품 미지정)') !== state.showFilter) return false;
+      if (state.showFilter !== 'all' && (it.showTitle || T('(작품 미지정)')) !== state.showFilter) return false;
       if (state.masteryFilter === 'mastered' && !it.mastered) return false;
       if (state.masteryFilter === 'learning' && it.mastered) return false;
       if (state.masteryFilter === 'due' && !isSrsDue(it.id, it.mastered)) return false;
@@ -839,10 +844,10 @@
     var sCount = state.sentences.length;
 
     [
-      ['단어 ' + state.vocab.length, ''],
-      ['오늘 복습 ' + vDue, 'due'],
-      ['외움 ' + vDone, 'done'],
-      ['표현 ' + sCount, '']
+      [T('단어 {n}', { n: state.vocab.length }), ''],
+      [T('오늘 복습 {n}', { n: vDue }), 'due'],
+      [T('외움 {n}', { n: vDone }), 'done'],
+      [T('표현 {n}', { n: sCount }), '']
     ].forEach(function (pair) {
       var sp = document.createElement('span');
       sp.className = 'stat-pill' + (pair[1] ? ' ' + pair[1] : '');
@@ -850,12 +855,12 @@
       statsPills.appendChild(sp);
     });
 
-    document.getElementById('last-synced-label').textContent = state.lastSyncedAt ? ('동기화 ' + state.lastSyncedAt) : '';
+    document.getElementById('last-synced-label').textContent = state.lastSyncedAt ? T('동기화 {v}', { v: state.lastSyncedAt }) : '';
 
     var segVocab = document.getElementById('seg-vocab-btn');
     var segSent = document.getElementById('seg-sent-btn');
-    setSegLabel(segVocab, '📖 단어장 (' + state.vocab.length + ')', '단어장 (' + state.vocab.length + ')');
-    setSegLabel(segSent, '💬 표현 노트 (' + sCount + ')', '표현 노트 (' + sCount + ')');
+    setSegLabel(segVocab, T('📖 단어장 ({n})', { n: state.vocab.length }), T('단어장 ({n})', { n: state.vocab.length }));
+    setSegLabel(segSent, T('💬 표현 노트 ({n})', { n: sCount }), T('표현 노트 ({n})', { n: sCount }));
 
     // Language chips from current list
     var list = getActiveList();
@@ -863,7 +868,7 @@
     var showSet = {};
     list.forEach(function (it) {
       langCounts[it.lang] = (langCounts[it.lang] || 0) + 1;
-      var st = it.showTitle || '(작품 미지정)';
+      var st = it.showTitle || T('(작품 미지정)');
       showSet[st] = true;
     });
 
@@ -888,7 +893,7 @@
     clearChildren(showSel);
     var allOpt = document.createElement('option');
     allOpt.value = 'all';
-    allOpt.textContent = '전체 작품';
+    allOpt.textContent = T('전체 작품');
     showSel.appendChild(allOpt);
     Object.keys(showSet).sort().forEach(function (st) {
       var o = document.createElement('option');
@@ -931,34 +936,34 @@
       item.mastered = !nextVal;
       saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
       renderAll(true);
-      showToast('외움 상태 저장 실패: ' + (res.error || '대상 항목을 찾을 수 없습니다'));
+      showToast(T('외움 상태 저장 실패: {v}', { v: res.error || T('대상 항목을 찾을 수 없습니다') }));
       return;
     }
     if (res.data[0] && res.data[0].id) item.rowId = String(res.data[0].id);
-    showToast(nextVal ? '외움 상태로 변경됨 ✓' : '복습 중으로 변경됨');
+    showToast(nextVal ? T('외움 상태로 변경됨 ✓') : T('복습 중으로 변경됨'));
   }
 
   // ===== ✏️ 항목 편집 (모달에서 여러 칸을 한 번에 저장) =====
   var EDIT_FIELDS = {
     vocab: [
-      { key: 'word', col: 'word', label: '단어 (원문)', required: true, max: 200 },
-      { key: 'pinyin', col: 'pinyin', label: '발음 · 병음', max: 300 },
-      { key: 'korean', col: 'korean', label: '한국어 뜻', max: 2000, multiline: true },
-      { key: 'english', col: 'english', label: '사전 뜻 (한 줄에 하나)', max: 4000, multiline: true, list: true, placeholder: '비워 두면 사전 뜻을 지웁니다' },
-      { key: 'sentenceZh', col: 'sentence_zh', label: '예문 (원문)', max: 2000, multiline: true },
-      { key: 'sentenceKo', col: 'sentence_ko', label: '예문 (번역)', max: 2000, multiline: true },
-      { key: 'showTitle', col: 'show_title', label: '작품명', max: 200 },
-      { key: 'tags', col: 'tags', label: '태그', max: 400, placeholder: '#회화 #명대사' },
-      { key: 'note', col: 'note', label: '메모', max: 2000, multiline: true }
+      { key: 'word', col: 'word', label: T('단어 (원문)'), required: true, max: 200 },
+      { key: 'pinyin', col: 'pinyin', label: T('발음 · 병음'), max: 300 },
+      { key: 'korean', col: 'korean', label: T('한국어 뜻'), max: 2000, multiline: true },
+      { key: 'english', col: 'english', label: T('사전 뜻 (한 줄에 하나)'), max: 4000, multiline: true, list: true, placeholder: T('비워 두면 사전 뜻을 지웁니다') },
+      { key: 'sentenceZh', col: 'sentence_zh', label: T('예문 (원문)'), max: 2000, multiline: true },
+      { key: 'sentenceKo', col: 'sentence_ko', label: T('예문 (번역)'), max: 2000, multiline: true },
+      { key: 'showTitle', col: 'show_title', label: T('작품명'), max: 200 },
+      { key: 'tags', col: 'tags', label: T('태그'), max: 400, placeholder: T('#회화 #명대사') },
+      { key: 'note', col: 'note', label: T('메모'), max: 2000, multiline: true }
     ],
     sentences: [
-      { key: 'sentence', col: 'sentence', label: '문장 (원문)', required: true, max: 1000, multiline: true },
-      { key: 'pinyin', col: 'pinyin', label: '발음 · 병음', max: 1000, multiline: true },
-      { key: 'translation', col: 'translation', label: '번역', max: 2000, multiline: true },
-      { key: 'showTitle', col: 'show_title', label: '작품명', max: 200 },
-      { key: 'episodeInfo', col: 'episode_info', label: '회차', max: 100, placeholder: '예: S1 E3' },
-      { key: 'tags', col: 'tags', label: '태그', max: 400, placeholder: '#회화 #명대사' },
-      { key: 'note', col: 'note', label: '메모', max: 2000, multiline: true }
+      { key: 'sentence', col: 'sentence', label: T('문장 (원문)'), required: true, max: 1000, multiline: true },
+      { key: 'pinyin', col: 'pinyin', label: T('발음 · 병음'), max: 1000, multiline: true },
+      { key: 'translation', col: 'translation', label: T('번역'), max: 2000, multiline: true },
+      { key: 'showTitle', col: 'show_title', label: T('작품명'), max: 200 },
+      { key: 'episodeInfo', col: 'episode_info', label: T('회차'), max: 100, placeholder: T('예: S1 E3') },
+      { key: 'tags', col: 'tags', label: T('태그'), max: 400, placeholder: T('#회화 #명대사') },
+      { key: 'note', col: 'note', label: T('메모'), max: 2000, multiline: true }
     ]
   };
 
@@ -974,7 +979,7 @@
   // rowId로 먼저, 못 찾으면 client_id로 다시 PATCH
   async function patchItemRow(kind, item, body) {
     var s = await ensureSession();
-    if (!s) return { ok: false, error: '로그인이 필요합니다.' };
+    if (!s) return { ok: false, error: T('로그인이 필요합니다.') };
     var table = kind === 'sentences' ? 'sentence_items' : 'vocab_items';
     var patchHeaders = { Prefer: 'return=representation' };
     var uidPart = '&user_id=eq.' + encodeURIComponent(s.user.id);
@@ -988,7 +993,7 @@
         { method: 'PATCH', headers: patchHeaders, body: body });
     }
     if (res.ok && (!Array.isArray(res.data) || res.data.length === 0)) {
-      return { ok: false, error: '대상 항목을 찾을 수 없습니다' };
+      return { ok: false, error: T('대상 항목을 찾을 수 없습니다') };
     }
     if (res.ok && res.data[0] && res.data[0].id) item.rowId = String(res.data[0].id);
     return res;
@@ -1049,18 +1054,18 @@
         item.tags = prev.tags;
         saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
         renderAll(true);
-        showToast(onlyNT ? '태그·메모는 아직 저장할 수 없습니다 (DB 업데이트 필요)' : '저장됨 · 태그·메모는 DB 업데이트 후 저장할 수 있습니다');
+        showToast(onlyNT ? T('태그·메모는 아직 저장할 수 없습니다 (DB 업데이트 필요)') : T('저장됨 · 태그·메모는 DB 업데이트 후 저장할 수 있습니다'));
         return;
       }
     }
     if (res.ok) {
-      showToast('수정 내용이 클라우드에 저장됨');
+      showToast(T('수정 내용이 클라우드에 저장됨'));
       return;
     }
     fields.forEach(function (f) { item[f.key] = prev[f.key]; });
     saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
     renderAll(true);
-    showToast('수정 저장 실패: ' + (res.error || '알 수 없는 오류'));
+    showToast(T('수정 저장 실패: {v}', { v: res.error || T('알 수 없는 오류') }));
   }
 
   // ===== 편집 창 도구: 📖 사전 · ✨ AI 점검(제안만 — 적용은 사용자가 칸별로) =====
@@ -1133,15 +1138,15 @@
     dict.className = 'btn btn-sm';
     dict.target = '_blank';
     dict.rel = 'noopener noreferrer';
-    dict.textContent = '📖 사전 ↗';
-    dict.title = kind === 'sentences' ? '원문 일부를 길게 눌러 선택하면 그 부분만 찾습니다' : '입력 중인 원문으로 네이버 사전 열기';
+    dict.textContent = T('📖 사전 ↗');
+    dict.title = kind === 'sentences' ? T('원문 일부를 길게 눌러 선택하면 그 부분만 찾습니다') : T('입력 중인 원문으로 네이버 사전 열기');
     dict.href = '#';
     dict.addEventListener('click', function (e) {
       var el = inputs[mainKey];
       var v = String(el.value || '');
       var s = typeof el.selectionStart === 'number' ? v.slice(el.selectionStart, el.selectionEnd).trim() : '';
       var q = s || v.trim();
-      if (!q) { e.preventDefault(); showToast('원문을 먼저 입력하세요'); return; }
+      if (!q) { e.preventDefault(); showToast(T('원문을 먼저 입력하세요')); return; }
       dict.href = Cards && typeof Cards.dictUrl === 'function'
         ? Cards.dictUrl(q, item.lang)
         : 'https://dict.naver.com/search.dict?query=' + encodeURIComponent(q);
@@ -1150,8 +1155,8 @@
     var aiBtn = document.createElement('button');
     aiBtn.type = 'button';
     aiBtn.className = 'btn btn-sm';
-    aiBtn.textContent = '✨ AI로 점검';
-    aiBtn.title = 'Gemini가 고칠 점을 제안합니다. 적용은 칸마다 직접 고릅니다.';
+    aiBtn.textContent = T('✨ AI로 점검');
+    aiBtn.title = T('Gemini가 고칠 점을 제안합니다. 적용은 칸마다 직접 고릅니다.');
 
     row.appendChild(dict);
     row.appendChild(aiBtn);
@@ -1184,14 +1189,14 @@
       var head = document.createElement('div');
       head.className = 'ai-review-head';
       var title = document.createElement('strong');
-      title.textContent = list.length ? '✨ AI 제안 ' + list.length + '개' : '✨ 고칠 점을 찾지 못했습니다';
+      title.textContent = list.length ? T('✨ AI 제안 {n}개', { n: list.length }) : T('✨ 고칠 점을 찾지 못했습니다');
       head.appendChild(title);
       var applyAll = null;
       if (list.length > 1) {
         applyAll = document.createElement('button');
         applyAll.type = 'button';
         applyAll.className = 'btn btn-sm';
-        applyAll.textContent = '모두 적용';
+        applyAll.textContent = T('모두 적용');
         head.appendChild(applyAll);
       }
       box.appendChild(head);
@@ -1213,7 +1218,7 @@
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'btn btn-sm btn-primary';
-        btn.textContent = '적용';
+        btn.textContent = T('적용');
         top.appendChild(name);
         top.appendChild(btn);
         card.appendChild(top);
@@ -1236,12 +1241,12 @@
         }
         var input = inputs[sg.field];
         var before = input.value;
-        oldEl.textContent = before.trim() || '(비어 있음)';
+        oldEl.textContent = before.trim() || T('(비어 있음)');
         var applied = false;
         function setApplied(on) {
           applied = on;
           input.value = on ? sg.value : before;
-          btn.textContent = on ? '되돌리기' : '적용';
+          btn.textContent = on ? T('되돌리기') : T('적용');
           btn.classList.toggle('btn-primary', !on);
           card.classList.toggle('is-applied', on);
           input.classList.remove('is-ai-filled');
@@ -1262,15 +1267,15 @@
       }
       var foot = document.createElement('p');
       foot.className = 'ai-review-foot';
-      foot.textContent = list.length ? 'AI 제안은 틀릴 수 있습니다. 적용한 뒤 저장을 눌러야 반영됩니다.' : '';
+      foot.textContent = list.length ? T('AI 제안은 틀릴 수 있습니다. 적용한 뒤 저장을 눌러야 반영됩니다.') : '';
       if (list.length) box.appendChild(foot);
     }
 
     aiBtn.addEventListener('click', async function () {
       var main = String(inputs[mainKey].value || '').trim();
-      if (!main) { boxMessage('원문을 먼저 입력하세요.'); return; }
+      if (!main) { boxMessage(T('원문을 먼저 입력하세요.')); return; }
       if (!getLocalGeminiConfig().key) {
-        boxMessage('Gemini API 키가 연결되어 있지 않습니다.', './settings.html#ai', '설정 → AI API 키 ↗');
+        boxMessage(T('Gemini API 키가 연결되어 있지 않습니다.'), './settings.html#ai', T('설정 → AI API 키 ↗'));
         return;
       }
       var current = {};
@@ -1279,20 +1284,20 @@
       (kind === 'sentences' ? ['sentence', 'pinyin', 'translation'] : ['word', 'pinyin', 'korean', 'sentenceZh', 'sentenceKo'])
         .forEach(function (k) { promptFields[k] = String(current[k] || '').slice(0, 600); });
       aiBtn.disabled = true;
-      aiBtn.textContent = '점검 중…';
-      boxMessage('Gemini가 살펴보는 중입니다…');
+      aiBtn.textContent = T('점검 중…');
+      boxMessage(T('Gemini가 살펴보는 중입니다…'));
       try {
         var text = await callGeminiApi(buildAiReviewPrompt(kind, item.lang, promptFields), true);
         if (!isAlive()) return;
         var data = parseAiJson(text);
-        if (!data) throw new Error('AI 응답을 읽지 못했습니다');
+        if (!data) throw new Error(T('AI 응답을 읽지 못했습니다'));
         renderSuggestions(String(data.summary || '').trim().slice(0, 300), cleanAiSuggestions(kind, data.suggestions, current));
       } catch (err) {
         if (!isAlive()) return;
-        boxMessage('AI 점검 실패: ' + ((err && err.message) || '알 수 없는 오류'));
+        boxMessage(T('AI 점검 실패: {v}', { v: (err && err.message) || T('알 수 없는 오류') }));
       } finally {
         aiBtn.disabled = false;
-        aiBtn.textContent = '✨ AI로 점검';
+        aiBtn.textContent = T('✨ AI로 점검');
       }
     });
     return wrap;
@@ -1306,11 +1311,11 @@
     var cancelBtn = document.getElementById('edit-cancel-btn');
     if (!modal || !form || !saveBtn || !cancelBtn) return;
     var fields = EDIT_FIELDS[kind];
-    document.getElementById('edit-title').textContent = kind === 'sentences' ? '표현 편집' : '단어 편집';
+    document.getElementById('edit-title').textContent = kind === 'sentences' ? T('표현 편집') : T('단어 편집');
     clearChildren(form);
     warn.textContent = '';
     warn.classList.add('is-hidden');
-    saveBtn.textContent = '저장';
+    saveBtn.textContent = T('저장');
     var inputs = {};
     fields.forEach(function (f) {
       var wrap = document.createElement('label');
@@ -1357,14 +1362,14 @@
       });
       var mainKey = fields[0].key;
       if (!next[mainKey]) {
-        showWarn(fields[0].label + '은(는) 비워 둘 수 없습니다.');
+        showWarn(T('{label}은(는) 비워 둘 수 없습니다.', { label: fields[0].label }));
         inputs[mainKey].focus();
         return;
       }
       if (!dupWarned && next[mainKey].toLowerCase() !== String(item[mainKey] || '').trim().toLowerCase() && findDuplicate(kind, item, next[mainKey])) {
         dupWarned = true;
-        showWarn('같은 언어에 "' + next[mainKey] + '"이(가) 이미 있습니다. 그래도 저장하면 두 항목이 따로 남습니다.');
-        saveBtn.textContent = '그래도 저장';
+        showWarn(T('같은 언어에 "{v}"이(가) 이미 있습니다. 그래도 저장하면 두 항목이 따로 남습니다.', { v: next[mainKey] }));
+        saveBtn.textContent = T('그래도 저장');
         return;
       }
       close();
@@ -1391,9 +1396,9 @@
       var okBtn = document.getElementById('confirm-ok-btn');
       if (!modal || !cancelBtn || !okBtn) { resolve(false); return; }
 
-      titleEl.textContent = title || '확인';
+      titleEl.textContent = title || T('확인');
       descEl.textContent = desc || '';
-      okBtn.textContent = okLabel || '확인';
+      okBtn.textContent = okLabel || T('확인');
       modal.classList.remove('is-hidden');
 
       var settled = false;
@@ -1426,9 +1431,9 @@
     var label = kind === 'sentences' ? (item.sentence || '') : (item.word || '');
     if (label.length > 60) label = label.slice(0, 60) + '…';
     var ok = await openConfirmModal(
-      '항목을 삭제할까요?',
-      (label ? '"' + label + '" — ' : '') + 'PC 클라우드에서도 함께 삭제됩니다.',
-      '삭제'
+      T('항목을 삭제할까요?'),
+      label ? T('"{label}" — PC 클라우드에서도 함께 삭제됩니다.', { label: label }) : T('PC 클라우드에서도 함께 삭제됩니다.'),
+      T('삭제')
     );
     if (!ok) {
       item._deleting = false;
@@ -1452,7 +1457,7 @@
     }
     saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
     renderAll(true);
-    showToast('삭제됨');
+    showToast(T('삭제됨'));
 
     var s = await ensureSession();
     if (!s) return;
@@ -1470,7 +1475,7 @@
       else state.vocab = prevList;
       saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
       renderAll(true);
-      showToast('삭제 실패: ' + res.error);
+      showToast(T('삭제 실패: {v}', { v: res.error }));
     } else if (window.OttSubLab && typeof window.OttSubLab.forgetItemScore === 'function') {
       window.OttSubLab.forgetItemScore(kind, item);
     }
@@ -1489,7 +1494,7 @@
     var kind = state.activeTab === 'sentences' ? 'sentences' : 'vocab';
     renderDaily3Card();
     var filtered = getFilteredItems(kind);
-    document.getElementById('filtered-count-label').textContent = filtered.length + '개';
+    document.getElementById('filtered-count-label').textContent = T('{n}개', { n: filtered.length });
 
     var container = document.getElementById('card-list');
     clearChildren(container);
@@ -1498,8 +1503,8 @@
       var empty = document.createElement('div');
       empty.className = 'empty-box';
       empty.textContent = getActiveList(kind).length === 0
-        ? '아직 동기화된 항목이 없습니다. PC 확장프로그램에서 로그인 후 단어나 문장을 저장해 보세요.'
-        : '필터 조건에 맞는 항목이 없습니다.';
+        ? T('아직 동기화된 항목이 없습니다. PC 확장프로그램에서 로그인 후 단어나 문장을 저장해 보세요.')
+        : T('필터 조건에 맞는 항목이 없습니다.');
       container.appendChild(empty);
       return;
     }
@@ -1525,8 +1530,8 @@
       if (!it.mastered && quizScore(kind, it) <= -2) {
         var weakEl = document.createElement('span');
         weakEl.className = 'weak-pill';
-        weakEl.textContent = '🔥 자주 틀림';
-        weakEl.title = '퀴즈에서 자주 틀린 항목이라 퀴즈에 더 자주 나옵니다';
+        weakEl.textContent = T('🔥 자주 틀림');
+        weakEl.title = T('퀴즈에서 자주 틀린 항목이라 퀴즈에 더 자주 나옵니다');
         head.appendChild(weakEl);
       }
 
@@ -1544,16 +1549,16 @@
       var spkBtn = document.createElement('button');
       spkBtn.type = 'button';
       spkBtn.className = 'icon-btn';
-      spkBtn.title = '발음 듣기';
+      spkBtn.title = T('발음 듣기');
       setSpeakerButtonContent(spkBtn, '');
       spkBtn.addEventListener('click', function () { speakText(mainText, it.lang); });
 
       var doneBtn = document.createElement('button');
       doneBtn.type = 'button';
       doneBtn.className = 'status-toggle-btn' + (it.mastered ? ' is-done' : '');
-      doneBtn.title = it.mastered ? '클릭하여 복습 중으로 변경' : '클릭하여 외움으로 변경';
+      doneBtn.title = it.mastered ? T('클릭하여 복습 중으로 변경') : T('클릭하여 외움으로 변경');
       doneBtn.setAttribute('aria-pressed', it.mastered ? 'true' : 'false');
-      doneBtn.textContent = it.mastered ? '외움 ✓' : '외움';
+      doneBtn.textContent = it.mastered ? T('외움 ✓') : T('외움');
       doneBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         toggleMastered(kind, it);
@@ -1562,7 +1567,7 @@
       var delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'icon-btn';
-      delBtn.title = '삭제';
+      delBtn.title = T('삭제');
       delBtn.textContent = '✕';
       delBtn.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -1572,8 +1577,8 @@
       var editBtn = document.createElement('button');
       editBtn.type = 'button';
       editBtn.className = 'icon-btn';
-      editBtn.title = '편집';
-      editBtn.setAttribute('aria-label', '편집');
+      editBtn.title = T('편집');
+      editBtn.setAttribute('aria-label', T('편집'));
       editBtn.textContent = '✏️';
       editBtn.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -1640,7 +1645,7 @@
       meta.className = 'card-meta';
       var tag = document.createElement('span');
       tag.className = 'show-tag';
-      var metaTxt = it.showTitle || '작품 미지정';
+      var metaTxt = it.showTitle || T('작품 미지정');
       if (kind === 'sentences' && it.episodeInfo) metaTxt += ' · ' + it.episodeInfo;
       if (kind === 'sentences' && it.timestamp) metaTxt += ' · ' + it.timestamp;
       tag.textContent = metaTxt;
@@ -1659,7 +1664,7 @@
         var aiExpBtn = document.createElement('button');
         aiExpBtn.type = 'button';
         aiExpBtn.className = 'ai-chip-btn';
-        aiExpBtn.textContent = '✨ AI 해설';
+        aiExpBtn.textContent = T('✨ AI 해설');
         aiExpBtn.addEventListener('click', async function () {
           if (!aiBox) return;
           if (!aiBox.classList.contains('is-hidden') && aiBox.dataset.loaded === '1') {
@@ -1673,7 +1678,7 @@
             return;
           }
           aiExpBtn.disabled = true;
-          aiBox.textContent = '✨ Gemini 해설 생성 중...';
+          aiBox.textContent = T('✨ Gemini 해설 생성 중...');
           try {
             var targetTxt = kind === 'sentences' ? it.sentence : it.word;
             var meanTxt = kind === 'sentences' ? it.translation : it.korean;
@@ -1682,11 +1687,11 @@
               '대상: ' + targetTxt + (it.pinyin ? ' [' + it.pinyin + ']' : '') + '\n뜻: ' + (meanTxt || '미입력') + ctxTxt +
               '\n\n형식:\n1. 핵심 의미·어감: (1문장)\n2. 문법/표현 포인트: (1문장)\n3. 짧은 활용 예문: 원문 — 한국어 해석';
             var reply = await callGeminiApi(prompt, false);
-            state.aiExplainCache[it.id] = reply || '응답이 비어 있습니다.';
+            state.aiExplainCache[it.id] = reply || T('응답이 비어 있습니다.');
             renderFormattedAiText(aiBox, state.aiExplainCache[it.id]);
             aiBox.dataset.loaded = '1';
           } catch (err) {
-            aiBox.textContent = '해설 생성 실패: ' + ((err && err.message) || '오류');
+            aiBox.textContent = T('해설 생성 실패: {v}', { v: (err && err.message) || T('오류') });
           } finally {
             aiExpBtn.disabled = false;
           }
@@ -1698,8 +1703,8 @@
         var askBtn = document.createElement('button');
         askBtn.type = 'button';
         askBtn.className = 'ai-chip-btn';
-        askBtn.textContent = '💬 질문';
-        askBtn.title = '이 ' + (kind === 'sentences' ? '문장' : '단어') + '을 붙여 Gemini에게 질문 (공부 › AI 대화)';
+        askBtn.textContent = T('💬 질문');
+        askBtn.title = (kind === 'sentences' ? T('이 문장을 붙여 Gemini에게 질문 (공부 › AI 대화)') : T('이 단어를 붙여 Gemini에게 질문 (공부 › AI 대화)'));
         askBtn.addEventListener('click', function () {
           switchTab('chat');
           window.OttSubStudyChat.askAbout([{ kind: kind, item: it }]);
@@ -1833,7 +1838,7 @@
     return !sfx || typeof sfx.getPref !== 'function' || sfx.getPref('mcReadAnswer') !== false;
   }
 
-  var QUIZ_TYPE_LABEL = { meaning: '📝 뜻 고르기', cloze: '🎬 대사 빈칸', listen: '🎧 듣고 고르기' };
+  var QUIZ_TYPE_LABEL = { meaning: T('📝 뜻 고르기'), cloze: T('🎬 대사 빈칸'), listen: T('🎧 듣고 고르기') };
   // AI 심화 문제는 별도 탭 없이 4지선다 안의 버튼으로 들어감 (탭 표시는 4지선다)
   var QUIZ_MODE_BUTTONS = [
     ['mc', 'quiz-mode-mc'], ['speed', 'quiz-mode-speed'], ['speak', 'quiz-mode-speak'],
@@ -1846,11 +1851,11 @@
     var chip = document.createElement('div');
     chip.className = 'quiz-show-chip';
     var t = document.createElement('span');
-    t.textContent = '🎬 ' + state.showFilter + ' 에서만 출제 중';
+    t.textContent = T('🎬 {show} 에서만 출제 중', { show: state.showFilter });
     var x = document.createElement('button');
     x.type = 'button';
     x.className = 'btn btn-sm';
-    x.textContent = '전체 작품으로';
+    x.textContent = T('전체 작품으로');
     x.addEventListener('click', function () {
       state.showFilter = 'all';
       renderStatsAndFilters();
@@ -1946,11 +1951,11 @@
         var mBtn = document.createElement('button');
         mBtn.type = 'button';
         mBtn.className = 'status-toggle-btn' + (r.item.mastered ? ' is-done' : '');
-        mBtn.textContent = r.item.mastered ? '외움 ✓' : '외움';
+        mBtn.textContent = r.item.mastered ? T('외움 ✓') : T('외움');
         mBtn.addEventListener('click', function () {
           toggleMastered(r.kind || src, r.item);
           mBtn.className = 'status-toggle-btn' + (r.item.mastered ? ' is-done' : '');
-          mBtn.textContent = r.item.mastered ? '외움 ✓' : '외움';
+          mBtn.textContent = r.item.mastered ? T('외움 ✓') : T('외움');
         });
         row.appendChild(mBtn);
       }
@@ -2082,20 +2087,20 @@
     var title = document.createElement('div');
     title.className = 'daily3-title';
     title.textContent = doneToday
-      ? '☀️ 오늘의 3' + (cur.kind === 'sentences' ? '표현' : '단어') + ' 끝 ✓ · ' + cur.d.seen.length + '개 복습했어요'
-      : '☀️ 오늘의 3' + (cur.kind === 'sentences' ? '표현' : '단어');
+      ? (cur.kind === 'sentences' ? T('☀️ 오늘의 3표현 끝 ✓ · {seenCount}개 복습했어요', { seenCount: cur.d.seen.length }) : T('☀️ 오늘의 3단어 끝 ✓ · {seenCount}개 복습했어요', { seenCount: cur.d.seen.length }))
+      : (cur.kind === 'sentences' ? T('☀️ 오늘의 3표현') : T('☀️ 오늘의 3단어'));
     var close = document.createElement('button');
     close.type = 'button';
     close.className = 'daily3-close';
-    close.setAttribute('aria-label', '오늘은 숨기기');
-    close.title = '오늘은 숨기기';
+    close.setAttribute('aria-label', T('오늘은 숨기기'));
+    close.title = T('오늘은 숨기기');
     close.textContent = '✕';
     close.addEventListener('click', function () {
       var d = loadDaily3();
       d.hidden = true;
       saveDaily3(d);
       clearChildren(host);
-      showToast('오늘은 숨겼어요. 내일 다시 보여 드릴게요');
+      showToast(T('오늘은 숨겼어요. 내일 다시 보여 드릴게요'));
     });
     head.appendChild(title);
     head.appendChild(close);
@@ -2104,7 +2109,7 @@
     if (!doneToday) {
       var sub = document.createElement('div');
       sub.className = 'daily3-sub';
-      sub.textContent = '헷갈렸던 ' + (cur.kind === 'sentences' ? '표현' : '단어') + '부터 골랐어요 · 1분이면 끝나요';
+      sub.textContent = cur.kind === 'sentences' ? T('헷갈렸던 표현부터 골랐어요 · 1분이면 끝나요') : T('헷갈렸던 단어부터 골랐어요 · 1분이면 끝나요');
       card.appendChild(sub);
       var chips = document.createElement('div');
       chips.className = 'daily3-chips';
@@ -2121,8 +2126,8 @@
     var go = document.createElement('button');
     go.type = 'button';
     go.className = 'btn ' + (doneToday ? 'btn-sm' : 'btn-primary') + ' daily3-go';
-    go.textContent = doneToday ? '🔁 3개 더' : '▶ 시작';
-    go.title = doneToday ? '3개 더 풀어요' : '헷갈렸던 ' + (cur.kind === 'sentences' ? '표현' : '단어') + ' 3개, 1분이면 끝나요';
+    go.textContent = doneToday ? T('🔁 3개 더') : T('▶ 시작');
+    go.title = doneToday ? T('3개 더 풀어요') : (cur.kind === 'sentences' ? T('헷갈렸던 표현 3개, 1분이면 끝나요') : T('헷갈렸던 단어 3개, 1분이면 끝나요'));
     go.addEventListener('click', function () { startDaily3(doneToday); });
     card.appendChild(go);
     host.appendChild(card);
@@ -2163,10 +2168,10 @@
     card.className = 'lab-card speed-card';
     var h = document.createElement('div');
     h.className = 'speed-title';
-    h.textContent = '60초 OX 퀴즈';
+    h.textContent = T('60초 OX 퀴즈');
     var bestEl = document.createElement('div');
     bestEl.className = 'speed-best';
-    bestEl.textContent = best > 0 ? '🏆 최고 ' + best + '개' : '';
+    bestEl.textContent = best > 0 ? T('🏆 최고 {n}개', { n: best }) : '';
     var heroIco = document.createElement('div');
     heroIco.className = 'speed-hero-ico';
     heroIco.textContent = '⭕❌';
@@ -2177,7 +2182,7 @@
     if (pool.length < 4 || Object.keys(meanings).length < 2) {
       var few = document.createElement('div');
       few.className = 'speed-desc';
-      few.textContent = '뜻이 있는 미암기 항목이 4개 이상 있어야 시작할 수 있어요.';
+      few.textContent = T('뜻이 있는 미암기 항목이 4개 이상 있어야 시작할 수 있어요.');
       card.appendChild(few);
       stage.appendChild(card);
       return;
@@ -2185,8 +2190,8 @@
     var start = document.createElement('button');
     start.type = 'button';
     start.className = 'btn btn-primary speed-start';
-    start.textContent = '▶ 시작';
-    start.title = '단어와 뜻이 맞으면 ⭕, 틀리면 ❌ (키보드 ← ❌ · → ⭕)';
+    start.textContent = T('▶ 시작');
+    start.title = T('단어와 뜻이 맞으면 ⭕, 틀리면 ❌ (키보드 ← ❌ · → ⭕)');
     start.addEventListener('click', function () { runSpeed(stage, src, pool, best); });
     card.appendChild(start);
     stage.appendChild(card);
@@ -2239,12 +2244,12 @@
     var noBtn = document.createElement('button');
     noBtn.type = 'button';
     noBtn.className = 'speed-btn is-no';
-    noBtn.setAttribute('aria-label', '틀림');
+    noBtn.setAttribute('aria-label', T('틀림'));
     var yesBtn = document.createElement('button');
     yesBtn.type = 'button';
     yesBtn.className = 'speed-btn is-yes';
-    yesBtn.setAttribute('aria-label', '맞음');
-    [[noBtn, '❌', '틀려요 ←'], [yesBtn, '⭕', '맞아요 →']].forEach(function (b) {
+    yesBtn.setAttribute('aria-label', T('맞음'));
+    [[noBtn, '❌', T('틀려요 ←')], [yesBtn, '⭕', T('맞아요 →')]].forEach(function (b) {
       var ico = document.createElement('span');
       ico.className = 'speed-btn-ico';
       ico.textContent = b[1];
@@ -2302,7 +2307,7 @@
         run.combo = 0;
         run.wrong.push(run.cur.item);
       }
-      comboEl.textContent = '🔥 ' + run.combo + '콤보';
+      comboEl.textContent = T('🔥 {n}콤보', { n: run.combo });
       comboEl.classList.toggle('is-hidden', run.combo < 3);
       if (run.combo >= 3) {
         comboEl.classList.remove('is-pop');
@@ -2319,7 +2324,7 @@
 
     function tick() {
       var left = Math.max(0, run.deadline - Date.now());
-      timeEl.textContent = '⏱ ' + Math.ceil(left / 1000) + '초';
+      timeEl.textContent = T('⏱ {n}초', { n: Math.ceil(left / 1000) });
       barFill.style.width = (left / (SPEED_SECONDS * 1000) * 100) + '%';
       barFill.classList.toggle('is-warn', left <= 20000 && left > 10000);
       barFill.classList.toggle('is-danger', left <= 10000);
@@ -2360,13 +2365,13 @@
     done.className = 'lab-done-box';
     var title = document.createElement('div');
     title.className = 'lab-done-title';
-    title.textContent = (isBest ? '🏆 새 기록! ' : '⏱ 끝! ') + run.correct + '개 정답 (' + run.answered + '문제 · ' + pct + '%)';
+    title.textContent = (isBest ? T('🏆 새 기록! {correct}개 정답 ({answered}문제 · {pct}%)', { correct: run.correct, answered: run.answered, pct: pct }) : T('⏱ 끝! {correct}개 정답 ({answered}문제 · {pct}%)', { correct: run.correct, answered: run.answered, pct: pct }));
     var sub = document.createElement('div');
     sub.className = 'lab-done-sub';
     sub.textContent = isBest
-      ? (best > 0 ? '이전 최고 ' + best + '개를 넘었어요!' : '첫 기록이에요. 다음엔 더 많이!')
-      : '최고 기록 ' + best + '개' + (best - run.correct <= 3 ? ' · 거의 다 왔어요!' : '');
-    if (run.bestCombo >= 3) sub.textContent += ' · 🔥 최고 ' + run.bestCombo + '콤보';
+      ? (best > 0 ? T('이전 최고 {n}개를 넘었어요!', { n: best }) : T('첫 기록이에요. 다음엔 더 많이!'))
+      : (best - run.correct <= 3 ? T('최고 기록 {n}개 · 거의 다 왔어요!', { n: best }) : T('최고 기록 {n}개', { n: best }));
+    if (run.bestCombo >= 3) sub.textContent += ' · ' + T('🔥 최고 {n}콤보', { n: run.bestCombo });
     if (run.answered > 0 && window.OttSubLab && typeof window.OttSubLab.buildScoreSummary === 'function') {
       done.appendChild(window.OttSubLab.buildScoreSummary(run.correct, run.answered));
     }
@@ -2389,7 +2394,7 @@
     if (rows.length) {
       var wt = document.createElement('div');
       wt.className = 'lab-done-sub';
-      wt.textContent = '이번 판에 본 항목 ' + rows.length + '개' + (wrongCount ? ' · 헷갈린 것 ' + wrongCount + '개' : ' · 모두 맞힘!');
+      wt.textContent = wrongCount ? T('이번 판에 본 항목 {n}개 · 헷갈린 것 {wrong}개', { n: rows.length, wrong: wrongCount }) : T('이번 판에 본 항목 {n}개 · 모두 맞힘!', { n: rows.length });
       done.appendChild(wt);
       done.appendChild(buildQuizResultList(rows, src));
     }
@@ -2397,7 +2402,7 @@
     again.type = 'button';
     again.className = 'btn btn-primary';
     again.style.marginTop = '12px';
-    again.textContent = '⚡ 다시 도전';
+    again.textContent = T('⚡ 다시 도전');
     again.addEventListener('click', function () { runSpeed(stage, src, speedPool(src), Math.max(best, run.correct)); });
     done.appendChild(again);
     stage.appendChild(done);
@@ -2425,10 +2430,10 @@
     card.className = 'lab-card show-progress-card';
     var title = document.createElement('div');
     title.className = 'lab-section-title';
-    title.textContent = '🎬 작품별 진행률';
+    title.textContent = T('🎬 작품별 진행률');
     var sub = document.createElement('div');
     sub.className = 'show-prog-sub';
-    sub.textContent = '작품에서 저장한 단어·표현 중 외운 비율이에요. 90%를 넘기면 🎬 작품 정복자 배지!';
+    sub.textContent = T('작품에서 저장한 단어·표현 중 외운 비율이에요. 90%를 넘기면 🎬 작품 정복자 배지!');
     card.appendChild(title);
     card.appendChild(sub);
     var list = document.createElement('div');
@@ -2460,8 +2465,8 @@
         var go = document.createElement('button');
         go.type = 'button';
         go.className = 'btn btn-sm show-prog-go';
-        go.textContent = '퀴즈 ▶';
-        go.title = '남은 ' + (s.leftVocab + s.leftSent) + '개로 퀴즈';
+        go.textContent = T('퀴즈 ▶');
+        go.title = T('남은 {n}개로 퀴즈', { n: s.leftVocab + s.leftSent });
         go.addEventListener('click', function () {
           state.showFilter = s.title;
           state.langFilter = 'all';
@@ -2479,7 +2484,7 @@
       } else {
         var clear = document.createElement('span');
         clear.className = 'show-prog-clear';
-        clear.textContent = '정복 ✓';
+        clear.textContent = T('정복 ✓');
         line.appendChild(clear);
       }
       list.appendChild(row);
@@ -2489,7 +2494,7 @@
       var more = document.createElement('button');
       more.type = 'button';
       more.className = 'btn btn-sm show-prog-more';
-      more.textContent = '작품 ' + (shows.length - LIMIT) + '개 더 보기';
+      more.textContent = T('작품 {n}개 더 보기', { n: shows.length - LIMIT });
       more.addEventListener('click', function () {
         Array.prototype.slice.call(list.children).forEach(function (r) { r.classList.remove('is-hidden'); });
         more.remove();
@@ -2597,7 +2602,7 @@
     fitQuizSetup();
     var title = document.getElementById('quiz-play-title');
     var active = document.querySelector('#quiz-mode-seg .quiz-mode-tab.is-active .qm-lbl');
-    if (title) title.textContent = state.quizSetTag === 'daily3' ? '오늘의 3개' : (state.quizMode === 'ai' ? '✨ AI 심화' : (active ? active.textContent : '퀴즈'));
+    if (title) title.textContent = state.quizSetTag === 'daily3' ? T('오늘의 3개') : (state.quizMode === 'ai' ? T('✨ AI 심화') : (active ? active.textContent : T('퀴즈')));
   }
 
   // 휴대폰의 뒤로 가기(제스처)가 선택 화면으로 돌아오도록 기록을 하나 쌓음
@@ -2627,7 +2632,7 @@
     var scoreEl = document.getElementById('quiz-score');
     var newBtn = document.getElementById('quiz-new-btn');
     if (newBtn) {
-      newBtn.textContent = '🔄 새 문제';
+      newBtn.textContent = T('🔄 새 문제');
     }
     var stage = document.getElementById('quiz-stage');
     state.quizLogged = false;
@@ -2652,7 +2657,7 @@
         clearChildren(stage);
         var spErr = document.createElement('div');
         spErr.className = 'empty-box';
-        spErr.textContent = '말하기 모듈을 불러오는 중입니다. 페이지를 새로고침(Ctrl+Shift+R)해 주세요.';
+        spErr.textContent = T('말하기 모듈을 불러오는 중입니다. 페이지를 새로고침(Ctrl+Shift+R)해 주세요.');
         stage.appendChild(spErr);
       }
       return;
@@ -2665,7 +2670,7 @@
         clearChildren(stage);
         var mErr = document.createElement('div');
         mErr.className = 'empty-box';
-        mErr.textContent = '짝 맞추기 모듈을 불러오는 중입니다. 페이지를 새로고침(Ctrl+Shift+R)해 주세요.';
+        mErr.textContent = T('짝 맞추기 모듈을 불러오는 중입니다. 페이지를 새로고침(Ctrl+Shift+R)해 주세요.');
         stage.appendChild(mErr);
       }
       return;
@@ -2678,7 +2683,7 @@
         clearChildren(stage);
         var sErr = document.createElement('div');
         sErr.className = 'empty-box';
-        sErr.textContent = '문장 순서 모듈을 불러오는 중입니다. 페이지를 새로고침(Ctrl+Shift+R)해 주세요.';
+        sErr.textContent = T('문장 순서 모듈을 불러오는 중입니다. 페이지를 새로고침(Ctrl+Shift+R)해 주세요.');
         stage.appendChild(sErr);
       }
       return;
@@ -2693,7 +2698,7 @@
         clearChildren(stage);
         var rErr = document.createElement('div');
         rErr.className = 'empty-box';
-        rErr.textContent = '단어 비 모듈을 불러오는 중입니다. 페이지를 새로고침(Ctrl+Shift+R)해 주세요.';
+        rErr.textContent = T('단어 비 모듈을 불러오는 중입니다. 페이지를 새로고침(Ctrl+Shift+R)해 주세요.');
         stage.appendChild(rErr);
       }
       return;
@@ -2740,14 +2745,14 @@
     if (state.quizMode === 'mc' && quizTypePref === 'cloze') {
       if (src === 'sentences') {
         pool = [];
-        state.quizEmptyMsg = '🎬 대사 빈칸은 단어장 문제에서만 나와요. 위에서 📖 단어장을 고르거나 다른 유형을 선택해 주세요.';
+        state.quizEmptyMsg = T('🎬 대사 빈칸은 단어장 문제에서만 나와요. 위에서 📖 단어장을 고르거나 다른 유형을 선택해 주세요.');
       } else {
         pool = pool.filter(canCloze);
-        if (!pool.length) state.quizEmptyMsg = '🎬 대사 빈칸으로 낼 단어가 없어요. 영상에서 단어를 저장할 때 원래 대사(예문)가 함께 저장된 단어만 빈칸 문제가 됩니다.';
+        if (!pool.length) state.quizEmptyMsg = T('🎬 대사 빈칸으로 낼 단어가 없어요. 영상에서 단어를 저장할 때 원래 대사(예문)가 함께 저장된 단어만 빈칸 문제가 됩니다.');
       }
     } else if (state.quizMode === 'mc' && quizTypePref === 'listen' && !canSpeakAloud()) {
       pool = [];
-      state.quizEmptyMsg = '🎧 이 브라우저는 음성 재생을 지원하지 않아 듣기 문제를 낼 수 없어요.';
+      state.quizEmptyMsg = T('🎧 이 브라우저는 음성 재생을 지원하지 않아 듣기 문제를 낼 수 없어요.');
     }
     state.quizIdx = 0;
     state.quizCorrect = 0;
@@ -2807,13 +2812,13 @@
           } else if (objStart !== -1 && objEnd > objStart) {
             parsed = JSON.parse(cleaned.slice(objStart, objEnd + 1));
           } else {
-            throw new Error('JSON 응답 파싱 실패');
+            throw new Error(T('JSON 응답 파싱 실패'));
           }
         }
         var rawQuestions = Array.isArray(parsed)
           ? parsed
           : (parsed && Array.isArray(parsed.questions) ? parsed.questions : null);
-        if (!rawQuestions) throw new Error('퀴즈 형식 오류');
+        if (!rawQuestions) throw new Error(T('퀴즈 형식 오류'));
         state.quizQuestions = rawQuestions.filter(function (q) {
           return q && q.question && Array.isArray(q.choices) && q.choices.length >= 2;
         }).map(function (q, idx) {
@@ -2852,7 +2857,7 @@
           };
         });
       } catch (err) {
-        state.quizError = 'AI 퀴즈 생성 실패: ' + ((err && err.message) || '오류');
+        state.quizError = T('AI 퀴즈 생성 실패: {v}', { v: (err && err.message) || T('오류') });
         state.quizQuestions = [];
       } finally {
         state.quizLoading = false;
@@ -2884,7 +2889,7 @@
     if (state.quizLoading) {
       var loadBox = document.createElement('div');
       loadBox.className = 'empty-box';
-      loadBox.textContent = '✨ Gemini가 문맥 기반 AI 복습 퀴즈를 출제 중입니다...';
+      loadBox.textContent = T('✨ Gemini가 문맥 기반 AI 복습 퀴즈를 출제 중입니다...');
       stage.appendChild(loadBox);
       return;
     }
@@ -2897,7 +2902,7 @@
       retryBtn.type = 'button';
       retryBtn.className = 'btn btn-primary btn-sm';
       retryBtn.style.marginTop = '10px';
-      retryBtn.textContent = '다시 시도';
+      retryBtn.textContent = T('다시 시도');
       retryBtn.addEventListener('click', buildQuiz);
       errBox.appendChild(document.createElement('br'));
       errBox.appendChild(retryBtn);
@@ -2912,24 +2917,24 @@
         var hasKey = Boolean(getLocalGeminiConfig().key);
         var introTitle = document.createElement('div');
         introTitle.style.cssText = 'font-size:15.5px; font-weight:800; color:var(--text); margin-bottom:6px;';
-        introTitle.textContent = '✨ AI 심화 문제 (문맥·뉘앙스)';
+        introTitle.textContent = T('✨ AI 심화 문제 (문맥·뉘앙스)');
         var introDesc = document.createElement('div');
         introDesc.style.cssText = 'font-size:13px; color:var(--muted); margin-bottom:14px; line-height:1.55;';
         if (!hasKey) {
-          introDesc.textContent = '무료 개인 Gemini API 키를 연결하면 저장한 단어·표현을 바탕으로 실제 회화 문맥 빈칸 문제와 헷갈리는 유의어 뉘앙스 해설까지 받아볼 수 있어요. (API 키는 이 기기에만 저장됩니다)';
+          introDesc.textContent = T('무료 개인 Gemini API 키를 연결하면 저장한 단어·표현을 바탕으로 실제 회화 문맥 빈칸 문제와 헷갈리는 유의어 뉘앙스 해설까지 받아볼 수 있어요. (API 키는 이 기기에만 저장됩니다)');
           var goAiBtn = document.createElement('a');
           goAiBtn.className = 'btn btn-primary';
           goAiBtn.href = './settings.html#ai';
-          goAiBtn.textContent = '⚙️ Gemini API 키 연결하기';
+          goAiBtn.textContent = T('⚙️ Gemini API 키 연결하기');
           aiIntro.appendChild(introTitle);
           aiIntro.appendChild(introDesc);
           aiIntro.appendChild(goAiBtn);
         } else {
-          introDesc.textContent = '기본 4지선다보다 한 단계 어려운 문제예요. 현재 덱에서 5개를 뽑아 개인 Gemini API 키로 문맥 빈칸·헷갈리는 유의어 문제와 해설을 만듭니다. (버튼을 누를 때만 토큰 사용)';
+          introDesc.textContent = T('기본 4지선다보다 한 단계 어려운 문제예요. 현재 덱에서 5개를 뽑아 개인 Gemini API 키로 문맥 빈칸·헷갈리는 유의어 문제와 해설을 만듭니다. (버튼을 누를 때만 토큰 사용)');
           var genAiBtn = document.createElement('button');
           genAiBtn.type = 'button';
           genAiBtn.className = 'btn btn-primary';
-          genAiBtn.textContent = '✨ AI 심화 문제 5개 만들기';
+          genAiBtn.textContent = T('✨ AI 심화 문제 5개 만들기');
           genAiBtn.addEventListener('click', function () { buildQuiz(true); });
           aiIntro.appendChild(introTitle);
           aiIntro.appendChild(introDesc);
@@ -2940,7 +2945,7 @@
       }
       var empty = document.createElement('div');
       empty.className = 'empty-box';
-      empty.textContent = state.quizEmptyMsg || '복습할 미암기 항목이 없습니다. (외움 처리된 항목은 퀴즈에서 제외됩니다)';
+      empty.textContent = state.quizEmptyMsg || T('복습할 미암기 항목이 없습니다. (외움 처리된 항목은 퀴즈에서 제외됩니다)');
       stage.appendChild(empty);
       return;
     }
@@ -2965,11 +2970,11 @@
       var title = document.createElement('div');
       title.className = 'lab-done-title';
       title.textContent = isDaily
-        ? '☀️ 오늘의 3' + (src === 'sentences' ? '표현' : '단어') + ' 완료! (' + state.quizCorrect + ' / ' + qs.length + ')'
-        : '🎉 퀴즈 세트 완료! (' + state.quizCorrect + ' / ' + qs.length + ' · ' + pct + '%)';
+        ? (src === 'sentences' ? T('☀️ 오늘의 3표현 완료! ({correct} / {shuffledCount})', { correct: state.quizCorrect, shuffledCount: qs.length }) : T('☀️ 오늘의 3단어 완료! ({correct} / {shuffledCount})', { correct: state.quizCorrect, shuffledCount: qs.length }))
+        : T('🎉 퀴즈 세트 완료! ({correct} / {total} · {pct}%)', { correct: state.quizCorrect, total: qs.length, pct: pct });
       var subMsg = document.createElement('div');
       subMsg.className = 'lab-done-sub';
-      subMsg.textContent = isDaily ? '오늘도 한 번 더 봤어요. 조금 더 해 볼까요?' : '이번 세트 결과 요약';
+      subMsg.textContent = isDaily ? T('오늘도 한 번 더 봤어요. 조금 더 해 볼까요?') : T('이번 세트 결과 요약');
       if (window.OttSubLab && typeof window.OttSubLab.buildScoreSummary === 'function') {
         done.appendChild(window.OttSubLab.buildScoreSummary(state.quizCorrect, qs.length));
       }
@@ -2983,7 +2988,7 @@
       again.type = 'button';
       again.className = 'btn btn-primary';
       again.style.marginTop = '12px';
-      again.textContent = isDaily ? '🔁 3개 더' : '🔄 새 문제';
+      again.textContent = isDaily ? T('🔁 3개 더') : T('🔄 새 문제');
       again.addEventListener('click', function () {
         if (isDaily) startDaily3(true);
         else buildQuiz(state.quizMode === 'ai');
@@ -2994,8 +2999,8 @@
         aiNext.type = 'button';
         aiNext.className = 'btn';
         aiNext.style.cssText = 'margin-top:12px;margin-left:8px;';
-        aiNext.textContent = '✨ AI 심화 문제로';
-        aiNext.title = '한 단계 어려운 문제: Gemini가 문맥·뉘앙스를 묻는 문제와 해설을 만듭니다 (Gemini API 키 필요)';
+        aiNext.textContent = T('✨ AI 심화 문제로');
+        aiNext.title = T('한 단계 어려운 문제: Gemini가 문맥·뉘앙스를 묻는 문제와 해설을 만듭니다 (Gemini API 키 필요)');
         aiNext.addEventListener('click', goAiQuiz);
         done.appendChild(aiNext);
       }
@@ -3004,7 +3009,7 @@
         back.type = 'button';
         back.className = 'btn';
         back.style.cssText = 'margin-top:12px;margin-left:8px;';
-        back.textContent = '목록으로';
+        back.textContent = T('목록으로');
         back.addEventListener('click', function () {
           state.quizSetTag = '';
           switchTab(src === 'sentences' ? 'sentences' : 'vocab');
@@ -3019,7 +3024,7 @@
     if (q.isAi) {
       var aiMeta = document.createElement('div');
       aiMeta.className = 'quiz-meta';
-      aiMeta.textContent = '✨ AI 문제 ' + (state.quizIdx + 1) + ' / ' + qs.length;
+      aiMeta.textContent = T('✨ AI 문제 {i} / {total}', { i: state.quizIdx + 1, total: qs.length });
       stage.appendChild(aiMeta);
       if (window.OttSubLab && typeof window.OttSubLab.buildProgressBar === 'function') {
         stage.appendChild(window.OttSubLab.buildProgressBar(state.quizIdx, qs.length));
@@ -3038,7 +3043,7 @@
         var aiSpk = document.createElement('button');
         aiSpk.type = 'button';
         aiSpk.className = 'btn btn-sm';
-        setSpeakerButtonContent(aiSpk, '원어 발음 듣기');
+        setSpeakerButtonContent(aiSpk, T('원어 발음 듣기'));
         aiSpk.addEventListener('click', function () { speakText(q.speak, q.lang); });
         aiSub.appendChild(aiSpk);
         stage.appendChild(aiSub);
@@ -3055,7 +3060,7 @@
       var nextAiBtn = document.createElement('button');
       nextAiBtn.type = 'button';
       nextAiBtn.className = 'btn btn-primary btn-sm';
-      nextAiBtn.textContent = state.quizIdx + 1 < qs.length ? '다음 문제 →' : '결과 보기 →';
+      nextAiBtn.textContent = state.quizIdx + 1 < qs.length ? T('다음 문제 →') : T('결과 보기 →');
       nextAiBtn.addEventListener('click', function () {
         state.quizIdx++;
         renderQuiz();
@@ -3075,7 +3080,7 @@
           if (ok) state.quizCorrect++;
           if (window.OttSubSfx) window.OttSubSfx.play(ok ? 'correct' : 'wrong');
           if (!Array.isArray(state.quizResults)) state.quizResults = [];
-          state.quizResults.push({ isAi: true, label: q.question, sub: '정답: ' + (q.choices[q.answerIndex] || ''), ok: ok, item: q.item || null, kind: q.kind || src });
+          state.quizResults.push({ isAi: true, label: q.question, sub: T('정답: {v}', { v: q.choices[q.answerIndex] || '' }), ok: ok, item: q.item || null, kind: q.kind || src });
           Array.prototype.slice.call(aiOpts.children).forEach(function (b, bi) {
             if (bi === q.answerIndex) b.classList.add('is-correct');
             else if (b === btn && !ok) b.classList.add('is-wrong');
@@ -3083,7 +3088,7 @@
           if (q.speak && readAnswerAloud()) setTimeout(function () { speakText(q.speak, q.lang); }, 300);
           scoreEl.textContent = state.quizCorrect + ' / ' + state.quizAnswered;
           if (q.explanation) {
-            renderFormattedAiText(expDiv, (ok ? '**✓ 정답!** ' : '**✗ 오답** · ') + q.explanation);
+            renderFormattedAiText(expDiv, (ok ? T('**✓ 정답!** ') : T('**✗ 오답** · ')) + q.explanation);
             expDiv.classList.remove('is-hidden');
           }
           nextWrap.classList.remove('is-hidden');
@@ -3107,8 +3112,8 @@
     var clozeOpts = qType === 'cloze' ? clozeDistractors(q) : [];
     if (qType === 'cloze' && clozeOpts.length < 3) qType = 'meaning';
     if (qType === 'listen' && !canSpeakAloud()) qType = 'meaning';
-    meta.textContent = (state.quizSetTag === 'daily3' ? '☀️ 오늘의 3' + (src === 'sentences' ? '표현' : '단어') + ' · ' : '') +
-      '문제 ' + (state.quizIdx + 1) + ' / ' + qs.length +
+    meta.textContent = (state.quizSetTag === 'daily3' ? (src === 'sentences' ? T('☀️ 오늘의 3표현') : T('☀️ 오늘의 3단어')) + ' · ' : '') +
+      T('문제 {i} / {total}', { i: state.quizIdx + 1, total: qs.length }) +
       (qType && qType !== 'meaning' ? ' · ' + QUIZ_TYPE_LABEL[qType] : '') +
       (q.showTitle ? ' · ' + q.showTitle : '');
     stage.appendChild(meta);
@@ -3130,7 +3135,7 @@
           if (pi > 0) {
             var blank = document.createElement('span');
             blank.className = 'cloze-blank';
-            blank.setAttribute('aria-label', '빈칸');
+            blank.setAttribute('aria-label', T('빈칸'));
             qEl.appendChild(blank);
           }
           if (part) qEl.appendChild(document.createTextNode(part));
@@ -3143,7 +3148,7 @@
         }
         var askCloze = document.createElement('span');
         askCloze.className = 'quiz-cloze-ask';
-        askCloze.textContent = '빈칸에 들어갈 단어는?';
+        askCloze.textContent = T('빈칸에 들어갈 단어는?');
         sub.appendChild(askCloze);
         correctText = front;
         choiceTexts = shuffleCopy([front].concat(clozeOpts));
@@ -3152,16 +3157,16 @@
         };
       } else {
         if (qType === 'listen') {
-          qEl.textContent = '🎧 듣고 뜻을 고르세요';
+          qEl.textContent = T('🎧 듣고 뜻을 고르세요');
           var playBtn = document.createElement('button');
           playBtn.type = 'button';
           playBtn.className = 'btn btn-primary';
-          setSpeakerButtonContent(playBtn, '다시 듣기');
+          setSpeakerButtonContent(playBtn, T('다시 듣기'));
           playBtn.addEventListener('click', function () { speakText(front, q.lang); });
           var peekBtn = document.createElement('button');
           peekBtn.type = 'button';
           peekBtn.className = 'btn btn-sm';
-          peekBtn.textContent = '🙈 소리 없이 글자로 보기';
+          peekBtn.textContent = T('🙈 소리 없이 글자로 보기');
           peekBtn.addEventListener('click', function () {
             qEl.className = 'quiz-q';
             qEl.textContent = front;
@@ -3179,7 +3184,7 @@
           var spBtn = document.createElement('button');
           spBtn.type = 'button';
           spBtn.className = 'btn btn-sm';
-          setSpeakerButtonContent(spBtn, '발음 듣기');
+          setSpeakerButtonContent(spBtn, T('발음 듣기'));
           spBtn.addEventListener('click', function () { speakText(front, q.lang); });
           sub.appendChild(spBtn);
         }
@@ -3250,7 +3255,7 @@
   async function addRecommendedWordToCloud(rw) {
     if (!rw || !rw.word) return false;
     var s = await ensureSession();
-    if (!s) { showToast('로그인이 필요합니다'); return false; }
+    if (!s) { showToast(T('로그인이 필요합니다')); return false; }
     var cid = 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
     var nowIso = new Date().toISOString();
     var row = {
@@ -3276,14 +3281,14 @@
       body: [row]
     });
     if (!res.ok) {
-      showToast('단어 저장 실패: ' + (res.error || '오류'));
+      showToast(T('단어 저장 실패: {v}', { v: res.error || T('오류') }));
       return false;
     }
     var savedRow = Array.isArray(res.data) && res.data[0] ? res.data[0] : row;
     state.vocab.unshift(mapVocabRow(savedRow));
     saveCacheStore({ vocab: state.vocab, sentences: state.sentences, lastSyncedAt: state.lastSyncedAt });
     renderStatsAndFilters();
-    showToast('"' + row.word + '" 단어장에 저장됨 ✓');
+    showToast(T('"{word}" 단어장에 저장됨 ✓', { word: row.word }));
     return true;
   }
 
@@ -3323,7 +3328,7 @@
       clearChildren(statsHost);
       var box = document.createElement('div');
       box.className = 'empty-box';
-      box.textContent = '학습 통계 모듈을 새로 불러오는 중입니다. 페이지를 한 번 새로고침해 주세요.';
+      box.textContent = T('학습 통계 모듈을 새로 불러오는 중입니다. 페이지를 한 번 새로고침해 주세요.');
       statsHost.appendChild(box);
     }
   }
@@ -3383,7 +3388,7 @@
       },
       getProfile: async function () {
         var s = await ensureSession();
-        if (!s || !s.user || !s.user.id) return { ok: false, error: '로그인 필요' };
+        if (!s || !s.user || !s.user.id) return { ok: false, error: T('로그인 필요') };
         var res = await restFetch('user_profiles?user_id=eq.' + encodeURIComponent(s.user.id) + '&limit=1');
         if (!res.ok) return { ok: false, error: res.error };
         var row = Array.isArray(res.data) && res.data[0] ? res.data[0] : null;
@@ -3398,7 +3403,7 @@
       },
       saveProfile: async function (prof) {
         var s = await ensureSession();
-        if (!s || !s.user || !s.user.id) return { ok: false, error: '로그인 필요' };
+        if (!s || !s.user || !s.user.id) return { ok: false, error: T('로그인 필요') };
         var res = await restFetch('user_profiles?on_conflict=user_id', {
           method: 'POST',
           headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
@@ -3446,7 +3451,7 @@
       clearChildren(host);
       var box = document.createElement('div');
       box.className = 'empty-box';
-      box.textContent = '랭킹 모듈을 불러오는 중입니다. 페이지를 한 번 새로고침해 주세요.';
+      box.textContent = T('랭킹 모듈을 불러오는 중입니다. 페이지를 한 번 새로고침해 주세요.');
       host.appendChild(box);
     }
   }
@@ -3574,7 +3579,7 @@
       clearChildren(host);
       var box = document.createElement('div');
       box.className = 'empty-box';
-      box.textContent = '카드 모듈을 불러오지 못했습니다. 페이지를 새로고침해 주세요.';
+      box.textContent = T('카드 모듈을 불러오지 못했습니다. 페이지를 새로고침해 주세요.');
       host.appendChild(box);
       return;
     }
@@ -3604,15 +3609,15 @@
     }
     var ua = navigator.userAgent || '';
     if (deferredInstallPrompt) {
-      textEl.textContent = '홈 화면에 설치하면 주소창 없이 앱처럼 바로 실행할 수 있어요.';
+      textEl.textContent = T('홈 화면에 설치하면 주소창 없이 앱처럼 바로 실행할 수 있어요.');
       installBtn.classList.remove('is-hidden');
       pwaBanner.classList.remove('is-hidden');
     } else if (/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line/i.test(ua)) {
-      textEl.textContent = '인앱 브라우저에서는 앱 설치가 제한됩니다. 우측 메뉴에서 Chrome 또는 Safari로 열어 설치해 주세요.';
+      textEl.textContent = T('인앱 브라우저에서는 앱 설치가 제한됩니다. 우측 메뉴에서 Chrome 또는 Safari로 열어 설치해 주세요.');
       installBtn.classList.add('is-hidden');
       pwaBanner.classList.remove('is-hidden');
     } else if (/iPhone|iPad|iPod/i.test(ua) && !/CriOS|FxiOS/i.test(ua)) {
-      textEl.textContent = 'iPhone 앱 설치: 하단 공유(□↑) 버튼을 누른 뒤 "홈 화면에 추가"를 선택하세요.';
+      textEl.textContent = T('iPhone 앱 설치: 하단 공유(□↑) 버튼을 누른 뒤 "홈 화면에 추가"를 선택하세요.');
       installBtn.classList.add('is-hidden');
       pwaBanner.classList.remove('is-hidden');
     }
@@ -3631,7 +3636,7 @@
     syncBtn.classList.remove('is-hidden');
     signoutBtn.classList.remove('is-hidden');
     // 화면 캡처·공유 시 노출되지 않도록 이메일은 표시하지 않음
-    headerSub.textContent = '☁️ 로그인됨 · 자동 동기화';
+    headerSub.textContent = T('☁️ 로그인됨 · 자동 동기화');
     refreshPwaBanner();
   }
 
@@ -3642,7 +3647,7 @@
     bottomNav.classList.add('is-hidden');
     syncBtn.classList.add('is-hidden');
     signoutBtn.classList.add('is-hidden');
-    headerSub.textContent = 'PC 확장과 클라우드 자동 연동';
+    headerSub.textContent = T('PC 확장과 클라우드 자동 연동');
   }
 
   // Wire events
@@ -3673,7 +3678,7 @@
   window.addEventListener('appinstalled', function () {
     deferredInstallPrompt = null;
     if (pwaBanner) pwaBanner.classList.add('is-hidden');
-    showToast('OttSub 앱이 설치되었습니다!');
+    showToast(T('OttSub 앱이 설치되었습니다!'));
   });
 
   if ('serviceWorker' in navigator) {
@@ -3699,13 +3704,13 @@
   document.getElementById('google-login-btn').addEventListener('click', function () {
     var gBtn = this;
     gBtn.disabled = true;
-    setAuthStatus('로그인 서버를 확인하는 중...', false);
+    setAuthStatus(T('로그인 서버를 확인하는 중...'), false);
     Promise.resolve(Auth.startGoogleLogin(isRememberChecked())).then(function (r) {
       if (r && r.ok === false) {
         gBtn.disabled = false;
         setAuthStatus(r.error, true);
       } else {
-        setAuthStatus('Google 로그인 페이지로 이동합니다...', false);
+        setAuthStatus(T('Google 로그인 페이지로 이동합니다...'), false);
       }
     });
   });
@@ -3715,7 +3720,7 @@
     var email = document.getElementById('email-input').value.trim();
     var password = document.getElementById('password-input').value;
     if (!email || !password) return;
-    setAuthStatus('로그인 중...', false);
+    setAuthStatus(T('로그인 중...'), false);
     var res = await Auth.signInWithPassword(email, password, isRememberChecked());
     if (!res.ok) {
       setAuthStatus(res.error, true);
@@ -3728,10 +3733,10 @@
     var email = document.getElementById('email-input').value.trim();
     var password = document.getElementById('password-input').value;
     if (!email || password.length < 6) {
-      setAuthStatus('이메일과 6자 이상의 비밀번호를 입력해 주세요.', true);
+      setAuthStatus(T('이메일과 6자 이상의 비밀번호를 입력해 주세요.'), true);
       return;
     }
-    setAuthStatus('회원가입 처리 중...', false);
+    setAuthStatus(T('회원가입 처리 중...'), false);
     var res = await Auth.signUp(email, password, isRememberChecked());
     if (!res.ok) {
       setAuthStatus(res.error, true);
@@ -3740,7 +3745,7 @@
     if (res.session) {
       await completeLogin(res.session, false);
     } else {
-      setAuthStatus('인증 메일을 발송했습니다. 메일 확인 후 로그인해 주세요.', false);
+      setAuthStatus(T('인증 메일을 발송했습니다. 메일 확인 후 로그인해 주세요.'), false);
     }
   });
 
@@ -3801,7 +3806,7 @@
     clearAllAuthStorage();
     if (Cards) Cards.resetAccount();
     showLoggedOutUi();
-    showToast('로그아웃됨');
+    showToast(T('로그아웃됨'));
   });
 
   document.getElementById('show-filter').addEventListener('change', function (e) {
@@ -3942,7 +3947,7 @@
     });
   }
 
-  // 공부 › 💬 AI 대화 (assets/study-chat.js) — Gemini는 이 기기 키로 직접 부름
+  // 공부 › 💬 AI 대화 (assets/js/study-chat.js) — Gemini는 이 기기 키로 직접 부름
   if (window.OttSubStudyChat) {
     window.OttSubStudyChat.init({
       host: document.getElementById('tab-chat'),
@@ -4037,7 +4042,7 @@
       if (Cards) Cards.setData(state.vocab, state.sentences, state.lastSyncedAt);
       setAuthStatus('', false);
       showLoggedInUi();
-      if (offline) headerSub.textContent = '📴 오프라인 · 저장된 내용으로 표시 중';
+      if (offline) headerSub.textContent = T('📴 오프라인 · 저장된 내용으로 표시 중');
       openTabFromUrl();
     }
 
@@ -4055,12 +4060,12 @@
         if (stored && stored.refresh_token && stored.user && stored.user.id) {
           state.session = stored;
           enterApp(stored, true);
-          showToast(navigator.onLine === false ? '인터넷 연결이 불안정해 저장된 내용으로 표시합니다' : '로그인 서버에 연결하지 못해 저장된 내용으로 표시합니다. 잠시 뒤 다시 연결해요');
+          showToast(navigator.onLine === false ? T('인터넷 연결이 불안정해 저장된 내용으로 표시합니다') : T('로그인 서버에 연결하지 못해 저장된 내용으로 표시합니다. 잠시 뒤 다시 연결해요'));
           var retryOnline = async function () {
             var s2 = await ensureSession();
             if (s2) {
               window.removeEventListener('online', retryOnline);
-              headerSub.textContent = '☁️ 로그인됨 · 자동 동기화';
+              headerSub.textContent = T('☁️ 로그인됨 · 자동 동기화');
               await syncFromCloud(true);
             } else if (!Auth.getSession()) {
               // 서버가 세션을 거부(만료·로그아웃) → 이제는 진짜 로그인 필요

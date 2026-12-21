@@ -6,20 +6,24 @@
 // 확장과 Pages(assets/)가 같은 파일 — 확장은 chrome.storage.local, Pages는 localStorage + 호스트가 setLevels로 수준을 넣음.
 (function () {
   'use strict';
+  // 화면 글 번역 (lib/i18n.js — 없으면 한국어 원문, {이름} 자리는 채움). N_ = 표에만 올릴 값(쓸 때 T)
+  var T = function (s, v) { var I = globalThis.OttSubI18n; return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s); };
+  var errT = function (s) { var I = globalThis.OttSubI18n; return I && I.err ? I.err(s) : s; }; // background 등에서 온 한국어 원문 오류 글 번역
+  var N_ = function (s) { return s; };
   if (window.OttSubChatPractice) return;
 
   const PREFS_KEY = 'chatPracticePrefs';
   const LS_PREFS = 'ottsub_chat_practice_prefs_v1';
   const HAS_CHROME = typeof chrome !== 'undefined' && Boolean(chrome && chrome.storage && chrome.storage.local);
   const LANG_KO = {
-    zh: '중국어', ja: '일본어', en: '영어', es: '스페인어', fr: '프랑스어', de: '독일어', pt: '포르투갈어',
-    ar: '아랍어', ms: '인도네시아어·말레이어', vi: '베트남어', ru: '러시아어', it: '이탈리아어', th: '태국어', ko: '한국어'
+    zh: N_('중국어'), ja: N_('일본어'), en: N_('영어'), es: N_('스페인어'), fr: N_('프랑스어'), de: N_('독일어'), pt: N_('포르투갈어'),
+    ar: N_('아랍어'), ms: N_('인도네시아어·말레이어'), vi: N_('베트남어'), ru: N_('러시아어'), it: N_('이탈리아어'), th: N_('태국어'), ko: N_('한국어')
   };
   const SCOPES = [
-    ['all', '전체', '이 작품 · 언어의 모든 단어'],
-    ['weak', '자주 틀린', '퀴즈에서 틀린 단어만'],
-    ['recent', '최근 7일', '최근 7일 동안 저장한 단어만'],
-    ['learning', '외우는 중', '외움 표시를 하지 않은 단어만']
+    ['all', N_('전체'), N_('이 작품 · 언어의 모든 단어')],
+    ['weak', N_('자주 틀린'), N_('퀴즈에서 틀린 단어만')],
+    ['recent', N_('최근 7일'), N_('최근 7일 동안 저장한 단어만')],
+    ['learning', N_('외우는 중'), N_('외움 표시를 하지 않은 단어만')]
   ];
   const COUNTS = [10, 20, 30];
 
@@ -78,13 +82,13 @@
   }
 
   function langName(code) {
-    return LANG_KO[code] || code || '';
+    return LANG_KO[code] ? T(LANG_KO[code]) : (code || '');
   }
 
   function levelLabel(lang) {
     const hit = levels.filter((x) => x && x.lang === lang)[0];
     if (!hit) return '';
-    const name = [hit.exam, hit.level].filter(Boolean).join(' ').trim();
+    const name = [hit.exam, hit.level].filter(Boolean).map((s) => T(s)).join(' ').trim();
     return name ? `${name}${hit.cefr ? ` (≈${hit.cefr})` : ''}` : (hit.cefr || '');
   }
 
@@ -130,7 +134,7 @@
     c.appendChild(mk(doc, 'span', 'cp-chip-w', short(x.word, x.kind === 'sentences' ? 18 : 16)));
     c.title = [x.word, x.pinyin, x.ko, x.show ? `[${x.show}]` : ''].filter(Boolean).join(' · ');
     if (opts && opts.onRemove) {
-      const del = btn(doc, 'cp-chip-x', '✕', '이 단어 빼기');
+      const del = btn(doc, 'cp-chip-x', '✕', T('이 단어 빼기'));
       del.addEventListener('click', opts.onRemove);
       c.appendChild(del);
     }
@@ -177,7 +181,7 @@
         if (token !== st.token) return;
         st.loading = false;
         if (!res || !res.ok) {
-          st.error = (res && res.error) || '단어를 불러오지 못했습니다.';
+          st.error = (res && res.error) || T('단어를 불러오지 못했습니다.');
           st.res = null;
           st.items = [];
         } else {
@@ -215,7 +219,7 @@
     function seg(list, cur, onPick) {
       const s = mk(doc, 'div', 'cp-seg');
       list.forEach(([val, label, tip]) => {
-        const b = btn(doc, `cp-seg-btn${val === cur ? ' is-on' : ''}`, label, tip || '');
+        const b = btn(doc, `cp-seg-btn${val === cur ? ' is-on' : ''}`, T(String(label)), tip ? T(tip) : '');
         b.setAttribute('aria-pressed', String(val === cur));
         b.addEventListener('click', () => { if (val !== cur) onPick(val); });
         s.appendChild(b);
@@ -227,21 +231,21 @@
       card.textContent = '';
       const isTalk = opts.mode === 'talk';
       const head = mk(doc, 'div', 'cp-head');
-      head.appendChild(mk(doc, 'div', 'cp-title', isTalk ? '🗣 회화 연습' : '✍️ 작문 연습'));
+      head.appendChild(mk(doc, 'div', 'cp-title', isTalk ? T('🗣 회화 연습') : T('✍️ 작문 연습')));
       head.appendChild(mk(doc, 'div', 'cp-desc', isTalk
-        ? '고른 단어로 Gemini가 상황극을 하며 한 줄씩 말을 걸고, 내 대답을 고쳐 줍니다. 🎤로 말해서 대답해도 돼요.'
-        : '고른 단어로 한 문장씩 직접 쓰거나 🎤로 말해 보면, Gemini가 고쳐 주고 더 자연스러운 표현을 알려 줍니다.'));
+        ? T('고른 단어로 Gemini가 상황극을 하며 한 줄씩 말을 걸고, 내 대답을 고쳐 줍니다. 🎤로 말해서 대답해도 돼요.')
+        : T('고른 단어로 한 문장씩 직접 쓰거나 🎤로 말해 보면, Gemini가 고쳐 주고 더 자연스러운 표현을 알려 줍니다.')));
       card.appendChild(head);
       const res = st.res;
       if (res && res.total === 0) {
-        card.appendChild(mk(doc, 'div', 'cp-empty', '단어장 · 표현 노트가 비어 있습니다. 영상에서 단어를 저장하면 그 단어로 연습할 수 있어요.'));
+        card.appendChild(mk(doc, 'div', 'cp-empty', T('단어장 · 표현 노트가 비어 있습니다. 영상에서 단어를 저장하면 그 단어로 연습할 수 있어요.')));
         return;
       }
       const grid = mk(doc, 'div', 'cp-grid');
       // 🎬 작품
-      const fShow = field('작품');
+      const fShow = field(T('작품'));
       const sel = mk(doc, 'select', 'cp-select');
-      const allOpt = mk(doc, 'option', '', '전체 작품');
+      const allOpt = mk(doc, 'option', '', T('전체 작품'));
       allOpt.value = '';
       sel.appendChild(allOpt);
       ((res && res.shows) || []).forEach(([name, n]) => {
@@ -261,12 +265,12 @@
       // 🌐 언어 (둘 이상일 때만)
       const langs = (res && res.langs) || [];
       if (langs.length > 1) {
-        const fLang = field('언어');
+        const fLang = field(T('언어'));
         fLang.appendChild(seg(langs.map(([l, n]) => [l, `${langName(l)} ${n}`]), st.lang, (v) => { st.lang = v; refresh(); }));
         grid.appendChild(fLang);
       }
       // 📚 범위
-      const fScope = field('범위');
+      const fScope = field(T('범위'));
       fScope.appendChild(seg(SCOPES.filter((s) => canWeak || s[0] !== 'weak'), st.scope, (v) => {
         st.scope = v;
         prefs.scope = v;
@@ -275,8 +279,8 @@
       }));
       grid.appendChild(fScope);
       // 🔢 단어 수
-      const fCount = field('단어 수');
-      fCount.appendChild(seg(COUNTS.map((n) => [n, `${n}개`]), st.count, (v) => {
+      const fCount = field(T('단어 수'));
+      fCount.appendChild(seg(COUNTS.map((n) => [n, T('{n}개', { n })]), st.count, (v) => {
         st.count = v;
         prefs.count = v;
         savePrefs();
@@ -284,13 +288,13 @@
       }));
       grid.appendChild(fCount);
       // 📈 수준
-      const fLevel = field('수준');
+      const fLevel = field(T('수준'));
       const lv = st.lang ? levelLabel(st.lang) : '';
       fLevel.appendChild(mk(doc, 'span', `cp-level${lv ? '' : ' is-unset'}`, lv
         ? `${langName(st.lang)} ${lv}`
-        : (st.lang ? `${langName(st.lang)} 수준을 아직 정하지 않았어요` : '—')));
+        : (st.lang ? T('{v} 수준을 아직 정하지 않았어요', { v: langName(st.lang) }) : '—')));
       if (opts.onChangeLevel) {
-        const ch = btn(doc, 'cp-link', lv ? '바꾸기 ›' : '정하기 ›', opts.levelTip || '설정 › 👤 내 프로필에서 언어 수준 고르기 — 수준에 맞춰 말을 걸어 줍니다');
+        const ch = btn(doc, 'cp-link', lv ? T('바꾸기 ›') : T('정하기 ›'), opts.levelTip || T('설정 › 👤 내 프로필에서 언어 수준 고르기 — 수준에 맞춰 말을 걸어 줍니다'));
         ch.addEventListener('click', () => opts.onChangeLevel());
         fLevel.appendChild(ch);
       }
@@ -300,19 +304,19 @@
       // 연습 단어 미리 보기
       const poolHead = mk(doc, 'div', 'cp-pool-head');
       const n = st.items.length;
-      poolHead.appendChild(mk(doc, 'span', 'cp-pool-title', st.loading ? '연습 단어 고르는 중…' : `연습 단어 ${n}개${res && res.eligible > n ? ` (${res.eligible}개 중)` : ''}`));
-      const shuffle = btn(doc, 'cp-link', '다시 섞기', '같은 조건에서 다른 단어로 다시 고르기');
+      poolHead.appendChild(mk(doc, 'span', 'cp-pool-title', st.loading ? T('연습 단어 고르는 중…') : (res && res.eligible > n ? T('연습 단어 {n}개 ({total}개 중)', { n, total: res.eligible }) : T('연습 단어 {n}개', { n }))));
+      const shuffle = btn(doc, 'cp-link', T('다시 섞기'), T('같은 조건에서 다른 단어로 다시 고르기'));
       shuffle.disabled = st.loading || !res || res.eligible <= n;
       shuffle.addEventListener('click', () => refresh(true));
       poolHead.appendChild(shuffle);
       card.appendChild(poolHead);
       const chips = mk(doc, 'div', 'cp-chips');
       if (st.error) {
-        chips.appendChild(mk(doc, 'div', 'cp-empty', st.error));
+        chips.appendChild(mk(doc, 'div', 'cp-empty', errT(st.error)));
       } else if (!st.loading && !n) {
         chips.appendChild(mk(doc, 'div', 'cp-empty', st.scope === 'weak'
-          ? '퀴즈에서 틀린 단어가 없어요. 다른 범위를 골라 보세요.'
-          : '이 조건에 맞는 단어가 없어요. 작품이나 범위를 바꿔 보세요.'));
+          ? T('퀴즈에서 틀린 단어가 없어요. 다른 범위를 골라 보세요.')
+          : T('이 조건에 맞는 단어가 없어요. 작품이나 범위를 바꿔 보세요.')));
       } else {
         st.items.forEach((x, i) => {
           chips.appendChild(chip(doc, x, {
@@ -326,9 +330,9 @@
       card.appendChild(chips);
 
       const foot = mk(doc, 'div', 'cp-foot');
-      const start = btn(doc, 'cp-start', isTalk ? '🗣 회화 시작' : '✍️ 작문 시작');
+      const start = btn(doc, 'cp-start', isTalk ? T('🗣 회화 시작') : T('✍️ 작문 시작'));
       start.disabled = st.loading || !n || opts.hasKey === false;
-      if (opts.hasKey === false) foot.appendChild(mk(doc, 'span', 'cp-note', 'Gemini API 키를 먼저 등록해 주세요.'));
+      if (opts.hasKey === false) foot.appendChild(mk(doc, 'span', 'cp-note', T('Gemini API 키를 먼저 등록해 주세요.')));
       start.addEventListener('click', () => {
         if (!st.items.length) return;
         opts.onStart({
@@ -370,17 +374,17 @@
     row.appendChild(mk(doc, 'span', 'cp-status-txt', bits.join(' · ')));
     const used = usedKeys(pool, opts.messages);
     if (pool.length) {
-      const tg = btn(doc, 'cp-status-toggle', `연습 단어 ${pool.length}개${used.size ? ` · ✓${used.size}` : ''} ${opts.expanded ? '▴' : '▾'}`, '연습 단어 보기 (✓ = 대화에 이미 나온 단어)');
+      const tg = btn(doc, 'cp-status-toggle', `${T('연습 단어 {n}개', { n: pool.length })}${used.size ? ` · ✓${used.size}` : ''} ${opts.expanded ? '▴' : '▾'}`, T('연습 단어 보기 (✓ = 대화에 이미 나온 단어)'));
       tg.setAttribute('aria-expanded', String(Boolean(opts.expanded)));
       tg.addEventListener('click', () => opts.onToggle && opts.onToggle());
       row.appendChild(tg);
     }
     if (meta.ended) {
-      const again = btn(doc, 'cp-status-end is-again', '새 연습', '조건을 다시 골라 새로 시작');
+      const again = btn(doc, 'cp-status-end is-again', T('새 연습'), T('조건을 다시 골라 새로 시작'));
       again.addEventListener('click', () => opts.onRestart && opts.onRestart());
       row.appendChild(again);
     } else {
-      const end = btn(doc, 'cp-status-end', '끝내기', '연습을 끝내고 연습한 단어 · 틀린 표현 · 다시 볼 단어를 정리받기');
+      const end = btn(doc, 'cp-status-end', T('끝내기'), T('연습을 끝내고 연습한 단어 · 틀린 표현 · 다시 볼 단어를 정리받기'));
       end.disabled = Boolean(opts.busy);
       end.addEventListener('click', () => opts.onEnd && opts.onEnd());
       row.appendChild(end);
@@ -406,7 +410,7 @@
   function threadTitle(meta) {
     const m = meta || {};
     const n = Array.isArray(m.pool) ? m.pool.length : 0;
-    return [m.mode === 'talk' ? '회화 연습' : m.mode === 'quiz' ? '단어 퀴즈' : '작문 연습', m.show || '', m.poolLang ? langName(m.poolLang) : '', n ? `단어 ${n}개` : '']
+    return [m.mode === 'talk' ? T('회화 연습') : m.mode === 'quiz' ? T('단어 퀴즈') : T('작문 연습'), m.show || '', m.poolLang ? langName(m.poolLang) : '', n ? T('단어 {n}개', { n }) : '']
       .filter(Boolean).join(' · ').slice(0, 80);
   }
   const END_TEXT = '끝낼게. 오늘 연습 정리해 줘 — 연습한 단어, 내가 틀리거나 어색했던 표현(고친 문장), 다시 볼 단어.';
@@ -416,7 +420,7 @@
   function errorMessage(res) {
     const core = globalThis.OttSubChatCore;
     const info = core ? core.describeError(res) : null;
-    return { role: 'error', text: info ? info.line : `답을 받지 못했습니다: ${(res && res.error) || '알 수 없는 오류'}`, info, at: Date.now() };
+    return { role: 'error', text: info ? info.line : T('답을 받지 못했습니다: {v}', { v: (res && errT(res.error)) || T('알 수 없는 오류') }), info, at: Date.now() };
   }
 
   // 오류 말풍선: 제목 + 안내 + [다시 보내기](분당 한도면 남은 초를 센 뒤 켜짐) + 키 문제면 [키 다시 연결]
@@ -435,7 +439,7 @@
     bubble.appendChild(mk(doc, 'div', 'cp-err-hint', info.hint));
     const row = mk(doc, 'div', 'cp-err-actions');
     if (info.canRetry && opt.onRetry) {
-      const b = btn(doc, 'cp-err-btn', '다시 보내기', '같은 말을 한 번 더 보냅니다');
+      const b = btn(doc, 'cp-err-btn', T('다시 보내기'), T('같은 말을 한 번 더 보냅니다'));
       let first = true;
       const tick = () => {
         if (!first && !b.isConnected) return;
@@ -443,11 +447,11 @@
         const left = Math.ceil(((info.retryAt || 0) - Date.now()) / 1000);
         if (left > 0) {
           b.disabled = true;
-          b.textContent = `${left}초 뒤 다시 보내기`;
+          b.textContent = T('{left}초 뒤 다시 보내기', { left });
           setTimeout(tick, 1000);
         } else {
           b.disabled = Boolean(opt.busy);
-          b.textContent = '다시 보내기';
+          b.textContent = T('다시 보내기');
         }
       };
       tick();
@@ -458,7 +462,7 @@
       row.appendChild(b);
     }
     if (info.keyProblem && opt.onFixKey) {
-      const k = btn(doc, 'cp-err-btn cp-err-key', '키 다시 연결');
+      const k = btn(doc, 'cp-err-btn cp-err-key', T('키 다시 연결'));
       k.addEventListener('click', (e) => {
         e.stopPropagation();
         opt.onFixKey();
@@ -477,7 +481,7 @@
       if (!first && !el.isConnected) return;
       first = false;
       const sec = Math.floor((Date.now() - start) / 1000);
-      el.textContent = core ? core.waitText(sec) : 'Gemini가 생각하는 중…';
+      el.textContent = core ? core.waitText(sec) : T('Gemini가 생각하는 중…');
       setTimeout(tick, 1000);
     };
     tick();

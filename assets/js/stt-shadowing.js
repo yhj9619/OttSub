@@ -1,5 +1,8 @@
 (function (global) {
   'use strict';
+  // 화면 글 번역 (lib/i18n.js — 없으면 한국어 원문, {이름} 자리는 채움). N_ = 표에만 올릴 값(쓸 때 T)
+  var T = function (s, v) { var I = globalThis.OttSubI18n; return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s); };
+  var N_ = function (s) { return s; };
 
   var activeRecognition = null;
   var activeStopCb = null;
@@ -128,7 +131,7 @@
       return {
         score: 0,
         grade: 'retry',
-        gradeLabel: '다시 도전해 보세요',
+        gradeLabel: T('다시 도전해 보세요'),
         targetDiff: [],
         spokenText: String(spokenText || '').trim()
       };
@@ -156,13 +159,13 @@
     }
 
     var grade = 'retry';
-    var gradeLabel = '조금 더 또렷하게 말해 보세요';
+    var gradeLabel = T('조금 더 또렷하게 말해 보세요');
     if (score >= 85) {
       grade = 'perfect';
-      gradeLabel = '완벽해요! 🎉';
+      gradeLabel = T('완벽해요! 🎉');
     } else if (score >= 60) {
       grade = 'good';
-      gradeLabel = '좋아요! 👍';
+      gradeLabel = T('좋아요! 👍');
     }
 
     return {
@@ -218,7 +221,7 @@
       var listenBtn = document.createElement('button');
       listenBtn.type = 'button';
       listenBtn.className = 'btn btn-sm';
-      listenBtn.textContent = '🔊 먼저 듣기';
+      listenBtn.textContent = T('🔊 먼저 듣기');
       listenBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         speakFn(targetText, lang);
@@ -233,7 +236,7 @@
     var recBtn = document.createElement('button');
     recBtn.type = 'button';
     recBtn.className = 'btn btn-sm btn-primary stt-rec-btn';
-    recBtn.textContent = '🎙️ 따라 말하기';
+    recBtn.textContent = T('🎙️ 따라 말하기');
     btnGroup.appendChild(recBtn);
 
     if (opts && opts.nextBtn) {
@@ -246,7 +249,7 @@
       var closeBtn = document.createElement('button');
       closeBtn.type = 'button';
       closeBtn.className = 'stt-close-btn';
-      closeBtn.title = '말하기 패널 닫기';
+      closeBtn.title = T('말하기 패널 닫기');
       closeBtn.textContent = '✕';
       closeBtn.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -264,12 +267,12 @@
     if (!isSupported()) {
       recBtn.disabled = true;
       statusEl.textContent = isIosStandalone()
-        ? 'iOS 홈 화면 앱에서는 음성 인식이 제한될 수 있습니다. Safari 브라우저에서 열어 이용해 주세요.'
-        : '현재 브라우저에서는 음성 인식(STT)을 지원하지 않습니다. Chrome·Edge 또는 iOS Safari를 이용해 주세요.';
+        ? T('iOS 홈 화면 앱에서는 음성 인식이 제한될 수 있습니다. Safari 브라우저에서 열어 이용해 주세요.')
+        : T('현재 브라우저에서는 음성 인식(STT)을 지원하지 않습니다. Chrome·Edge 또는 iOS Safari를 이용해 주세요.');
     } else if (isSingleToken) {
-      statusEl.textContent = '💡 1글자 단어는 천천히 길게 발음하거나 2번 연속 말해 보세요 (' + getSttLocale(lang) + ')';
+      statusEl.textContent = T('💡 1글자 단어는 천천히 길게 발음하거나 2번 연속 말해 보세요 ({locale})', { locale: getSttLocale(lang) });
     } else {
-      statusEl.textContent = '언어: ' + getSttLocale(lang) + ' · 버튼을 누르고 원문을 따라 읽어 보세요.';
+      statusEl.textContent = T('언어: {locale} · 버튼을 누르고 원문을 따라 읽어 보세요.', { locale: getSttLocale(lang) });
     }
     panel.appendChild(statusEl);
 
@@ -284,7 +287,7 @@
       listening = false;
       myRec = null;
       recBtn.classList.remove('is-listening');
-      recBtn.textContent = '🎙️ 따라 말하기';
+      recBtn.textContent = T('🎙️ 따라 말하기');
     }
 
     function renderResult(spokenCandidates) {
@@ -296,7 +299,7 @@
       scoreRow.className = 'stt-score-row';
       var badge = document.createElement('span');
       badge.className = 'stt-score-badge is-' + ev.grade;
-      badge.textContent = '일치도 ' + ev.score + '% · ' + ev.gradeLabel;
+      badge.textContent = T('일치도 {score}% · {grade}', { score: ev.score, grade: ev.gradeLabel });
       scoreRow.appendChild(badge);
       resultEl.appendChild(scoreRow);
 
@@ -307,7 +310,7 @@
       targetBox.className = 'stt-compare-box is-target';
       var targetLbl = document.createElement('div');
       targetLbl.className = 'stt-compare-label';
-      targetLbl.textContent = '🎯 정답 원문';
+      targetLbl.textContent = T('🎯 정답 원문');
       var diffRow = document.createElement('div');
       diffRow.className = 'stt-diff-row';
       var sep = ev.isCjk ? '' : ' ';
@@ -326,10 +329,10 @@
       spokenBox.className = 'stt-compare-box is-spoken';
       var spokenLbl = document.createElement('div');
       spokenLbl.className = 'stt-compare-label';
-      spokenLbl.textContent = '🎙️ 내가 말한 내용';
+      spokenLbl.textContent = T('🎙️ 내가 말한 내용');
       var spokenTxt = document.createElement('div');
       spokenTxt.className = 'stt-spoken-text';
-      spokenTxt.textContent = ev.spokenText || '(인식된 내용 없음)';
+      spokenTxt.textContent = ev.spokenText || T('(인식된 내용 없음)');
       spokenBox.appendChild(spokenLbl);
       spokenBox.appendChild(spokenTxt);
       stack.appendChild(spokenBox);
@@ -367,8 +370,9 @@
       activeStopCb = setIdleUi;
 
       recBtn.classList.add('is-listening');
-      recBtn.textContent = '⏹ 듣는 중...';
-      statusEl.textContent = '지금 말씀하세요... (' + rec.lang + ')';
+      recBtn.textContent = T('⏹ 듣는 중...');
+      statusEl.textContent = T('지금 말씀하세요... ({locale})', { locale: rec.lang });
+      var listeningText = statusEl.textContent; // 끝날 때 아직 이 안내 그대로면(오류 안내로 안 바뀌었으면) '인식 없음'
 
       var finalAlts = [];
       var lastInterimAlts = [];
@@ -394,7 +398,7 @@
         }
         var preview = (finalAlts[0] || interimAlts[0] || '').trim();
         if (preview) {
-          statusEl.textContent = '인식 중: "' + preview + '"';
+          statusEl.textContent = T('인식 중: "{text}"', { text: preview });
         }
       };
 
@@ -402,12 +406,12 @@
         var errCode = event && event.error ? String(event.error) : '';
         if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
           statusEl.textContent = isIosStandalone()
-            ? 'iOS 홈 화면 앱에서는 마이크가 차단될 수 있습니다. Safari 브라우저에서 열어 주세요.'
-            : '마이크 권한이 차단되어 있습니다. 브라우저 사이트 설정에서 마이크를 허용해 주세요.';
+            ? T('iOS 홈 화면 앱에서는 마이크가 차단될 수 있습니다. Safari 브라우저에서 열어 주세요.')
+            : T('마이크 권한이 차단되어 있습니다. 브라우저 사이트 설정에서 마이크를 허용해 주세요. (방법: 설정 › 소리 › 마이크 권한)');
         } else if (errCode === 'no-speech') {
-          statusEl.textContent = '음성이 감지되지 않았습니다. 조금 더 크게 다시 말해 보세요.';
+          statusEl.textContent = T('음성이 감지되지 않았습니다. 조금 더 크게 다시 말해 보세요.');
         } else if (errCode !== 'aborted') {
-          statusEl.textContent = '음성 인식 오류 (' + (errCode || 'unknown') + ')';
+          statusEl.textContent = T('음성 인식 오류 ({code})', { code: errCode || 'unknown' });
         }
       };
 
@@ -421,10 +425,10 @@
         var interimList = lastInterimAlts.filter(Boolean);
         var candidates = finalList.length > 0 ? finalList : interimList;
         if (candidates.length > 0) {
-          statusEl.textContent = '채점 완료 · 다시 누르면 재도전합니다.';
+          statusEl.textContent = T('채점 완료 · 다시 누르면 재도전합니다.');
           renderResult(candidates);
-        } else if (/지금 말씀하세요/.test(statusEl.textContent)) {
-          statusEl.textContent = '인식된 문장이 없습니다. 다시 시도해 보세요.';
+        } else if (statusEl.textContent === listeningText) {
+          statusEl.textContent = T('인식된 문장이 없습니다. 다시 시도해 보세요.');
         }
       };
 
@@ -432,7 +436,7 @@
         rec.start();
       } catch (err) {
         setIdleUi();
-        statusEl.textContent = '음성 인식을 시작할 수 없습니다: ' + ((err && err.message) || '오류');
+        statusEl.textContent = T('음성 인식을 시작할 수 없습니다: {err}', { err: (err && err.message) || T('오류') });
       }
     });
 

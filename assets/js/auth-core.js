@@ -7,6 +7,9 @@
  */
 (function () {
   'use strict';
+  // 화면 다국어 (i18n.js — 없으면 원문 그대로, {이름} 자리만 채움)
+  var T = function (s, v) { var I = globalThis.OttSubI18n; return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s); };
+  var N_ = function (s) { return s; };
 
   var SUPABASE_URL = 'https://bgbdzikbteiheghagdst.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_r0ZPsQA3Pg4-hvEdiT2cWw_nZz0F7_3';
@@ -78,20 +81,20 @@
     if (json && typeof json === 'object') {
       var m = json.error_description || json.msg || json.message || json.error || '';
       if (typeof m === 'string' && m.trim()) {
-        if (/invalid login credentials/i.test(m)) return '이메일 또는 비밀번호가 올바르지 않습니다.';
-        if (/email not confirmed/i.test(m)) return '이메일 인증이 필요합니다. 메일함을 확인해 주세요.';
-        if (/user already registered/i.test(m)) return '이미 가입된 이메일입니다. 로그인해 주세요.';
-        if (/password should be at least/i.test(m)) return '비밀번호는 최소 6자 이상 입력해 주세요.';
+        if (/invalid login credentials/i.test(m)) return T('이메일 또는 비밀번호가 올바르지 않습니다.');
+        if (/email not confirmed/i.test(m)) return T('이메일 인증이 필요합니다. 메일함을 확인해 주세요.');
+        if (/user already registered/i.test(m)) return T('이미 가입된 이메일입니다. 로그인해 주세요.');
+        if (/password should be at least/i.test(m)) return T('비밀번호는 최소 6자 이상 입력해 주세요.');
         return m.trim();
       }
     }
-    return '요청 실패 (HTTP ' + (status || 'ERR') + ')';
+    return T('요청 실패 (HTTP {status})', { status: status || 'ERR' });
   }
 
   // Supabase가 멈췄을 때(무료 플랜 일시 정지 · 점검 · 장애) 보일 말 — 단어 · 기록은 기기에 먼저 저장되므로 사라지지 않음
-  var SERVER_DOWN_MSG = '로그인 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요. 단어 · 기록은 이 기기에 그대로 남아 있어요.';
+  var SERVER_DOWN_MSG = T('로그인 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요. 단어 · 기록은 이 기기에 그대로 남아 있어요.');
   function serverDownMsg() {
-    return typeof navigator !== 'undefined' && navigator.onLine === false ? '인터넷에 연결되어 있지 않아요. 연결을 확인한 뒤 다시 시도해 주세요.' : SERVER_DOWN_MSG;
+    return typeof navigator !== 'undefined' && navigator.onLine === false ? T('인터넷에 연결되어 있지 않아요. 연결을 확인한 뒤 다시 시도해 주세요.') : SERVER_DOWN_MSG;
   }
   // 로그인 서버가 응답하는지 짧게 확인 (/auth/v1/health). Google 로그인처럼 사이트를 떠나기 전에 씀
   async function checkServer(ms) {
@@ -160,7 +163,7 @@
 
   async function restFetch(path, opts) {
     var s = await ensureSession();
-    if (!s) return { ok: false, error: '로그인이 만료되었습니다. 다시 로그인해 주세요.' };
+    if (!s) return { ok: false, error: T('로그인이 만료되었습니다. 다시 로그인해 주세요.') };
     var res;
     try {
       res = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
@@ -173,7 +176,7 @@
         body: opts && opts.body !== undefined ? JSON.stringify(opts.body) : undefined
       });
     } catch (err) {
-      return { ok: false, status: 0, error: '네트워크 오류: ' + ((err && err.message) || '연결 실패') };
+      return { ok: false, status: 0, error: T('네트워크 오류: {v}', { v: (err && err.message) || T('연결 실패') }) };
     }
     if (!res.ok) {
       var detail = 'HTTP ' + res.status;
@@ -236,11 +239,11 @@
 
     if (qErr) {
       handled = true;
-      say('Google 로그인 오류: ' + qErr, true);
+      say(T('Google 로그인 오류: {v}', { v: qErr }), true);
       try { history.replaceState(null, '', window.location.pathname + keepHash); } catch (_) {}
     } else if (authCode) {
       handled = true;
-      say('Google 보안 로그인 확인 중...', false);
+      say(T('Google 보안 로그인 확인 중...'), false);
       try { history.replaceState(null, '', window.location.pathname + keepHash); } catch (_) {}
       var verifier = '';
       try {
@@ -255,10 +258,10 @@
         if (pkceRes.ok) {
           saveSession(buildSession(pkceRes.data));
         } else {
-          say((pkceRes && pkceRes.error) || 'Google PKCE 인증에 실패했습니다.', true);
+          say((pkceRes && pkceRes.error) || T('Google PKCE 인증에 실패했습니다.'), true);
         }
       } else {
-        say('보안 검증 정보가 만료되었습니다. 다시 로그인해 주세요.', true);
+        say(T('보안 검증 정보가 만료되었습니다. 다시 로그인해 주세요.'), true);
       }
     }
 
@@ -269,11 +272,11 @@
       var errDesc = hp.get('error_description') || hp.get('error');
       try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
       if (errDesc) {
-        say('Google 로그인 오류: ' + errDesc, true);
+        say(T('Google 로그인 오류: {v}', { v: errDesc }), true);
       } else {
         var accessToken = hp.get('access_token');
         if (accessToken) {
-          say('Google 계정 확인 중...', false);
+          say(T('Google 계정 확인 중...'), false);
           var uRes = await authFetch('/auth/v1/user', { headers: { Authorization: 'Bearer ' + accessToken } });
           if (uRes.ok && uRes.data && uRes.data.id) {
             saveSession(buildSession({
@@ -283,7 +286,7 @@
               user: uRes.data
             }));
           } else {
-            say((uRes && uRes.error) || 'Google 사용자 정보를 불러오지 못했습니다.', true);
+            say((uRes && uRes.error) || T('Google 사용자 정보를 불러오지 못했습니다.'), true);
           }
         }
       }
@@ -300,7 +303,7 @@
     if (!res.ok) return { ok: false, error: res.error };
     var s = buildSession(res.data);
     saveSession(s);
-    return { ok: Boolean(s), session: s, error: s ? '' : '로그인 응답이 올바르지 않습니다.' };
+    return { ok: Boolean(s), session: s, error: s ? '' : T('로그인 응답이 올바르지 않습니다.') };
   }
 
   async function signUp(email, password, remember) {

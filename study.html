@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-icon-base="./assets/icons/" data-i18n-base="./assets/i18n/">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>OttSub 모바일 복습 — 클라우드 단어장 · 표현 노트 · 퀴즈</title>
+  <title data-i18n>OttSub 모바일 복습 — 클라우드 단어장 · 표현 노트 · 퀴즈</title>
   <meta name="description" content="PC OttSub 확장프로그램과 클라우드로 연동해 스마트폰에서 단어장, 표현 노트, 플래시카드·연속 듣기, 퀴즈를 복습하는 모바일 웹앱" />
   <meta name="theme-color" content="#2563eb" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,9 +14,9 @@
   <link rel="icon" type="image/png" href="./assets/icon.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./assets/dark-mode.css?v=50" />
-  <script src="./assets/dark-mode.js?v=34"></script>
-  <link rel="stylesheet" href="./assets/study.css?v=103" />
+  <link rel="stylesheet" href="./assets/css/dark-mode.css?v=50" />
+  <script src="./assets/js/dark-mode.js?v=35"></script>
+  <link rel="stylesheet" href="./assets/css/study.css?v=103" />
 </head>
 <body>
   <header class="app-header">
@@ -24,37 +24,37 @@
       <a class="brand" href="./index.html?home">
         <img src="./assets/icon.png" alt="OttSub" />
         <div>
-          <div class="brand-title">OttSub 모바일 복습</div>
-          <div class="brand-sub" id="header-user-sub">PC 확장과 클라우드 자동 연동</div>
+          <div class="brand-title" data-i18n>OttSub 모바일 복습</div>
+          <div class="brand-sub" id="header-user-sub" data-i18n>PC 확장과 클라우드 자동 연동</div>
         </div>
       </a>
       <div class="header-actions">
-        <button type="button" class="btn btn-sm" data-theme-toggle title="다크 모드 전환">🌙</button>
-        <button type="button" class="btn btn-sm is-hidden" id="sync-btn">동기화</button>
-        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
+        <button type="button" class="btn btn-sm" data-theme-toggle title="다크 모드 전환" data-i18n-attr="title">🌙</button>
+        <button type="button" class="btn btn-sm is-hidden" id="sync-btn" data-i18n>동기화</button>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-drawer" data-i18n-attr="aria-label">☰</button>
       </div>
     </div>
-    <nav class="mobile-drawer is-hidden" id="mobile-drawer" aria-label="사이트 메뉴">
+    <nav class="mobile-drawer is-hidden" id="mobile-drawer" aria-label="사이트 메뉴" data-i18n-attr="aria-label">
       <div class="drawer-inner">
-        <div class="drawer-group-label">📚 학습</div>
+        <div class="drawer-group-label" data-i18n>📚 학습</div>
         <div class="drawer-grid" id="drawer-study-grid">
-          <a class="drawer-link active" href="./study.html#vocab" data-nav="vocab"><span><img class="ui-ico" src="./assets/icons/vocab.png" alt="" width="20" height="20">단어·표현</span><span class="drawer-sub">단어장 · 표현 노트</span></a>
-          <a class="drawer-link" href="./study.html#learn" data-nav="learn"><span><img class="ui-ico" src="./assets/icons/quiz.png" alt="" width="20" height="20">공부</span><span class="drawer-sub">퀴즈 · 카드 복습</span></a>
-          <a class="drawer-link" href="./study.html#chat" data-nav="chat"><span><img class="ui-ico" src="./assets/icons/talk.png" alt="" width="20" height="20">채팅</span><span class="drawer-sub">AI 질문 · 회화 · 작문</span></a>
-          <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span><img class="ui-ico" src="./assets/icons/stats.png" alt="" width="20" height="20">통계</span><span class="drawer-sub">학습 물결 · 레벨 · 배지</span></a>
-          <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span><img class="ui-ico" src="./assets/icons/rank.png" alt="" width="20" height="20">랭킹</span><span class="drawer-sub">일간 · 주간 순위</span></a>
-          <a class="drawer-link" href="./settings.html" data-nav="settings"><span><img class="ui-ico" src="./assets/icons/settings.png" alt="" width="20" height="20">설정</span><span class="drawer-sub">프로필 · 소리 · AI 키</span></a>
+          <a class="drawer-link active" href="./study.html#vocab" data-nav="vocab"><span><img class="ui-ico" src="./assets/icons/vocab.png" alt="" width="20" height="20"><span data-i18n>단어·표현</span></span><span class="drawer-sub" data-i18n>단어장 · 표현 노트</span></a>
+          <a class="drawer-link" href="./study.html#learn" data-nav="learn"><span><img class="ui-ico" src="./assets/icons/quiz.png" alt="" width="20" height="20"><span data-i18n>공부</span></span><span class="drawer-sub" data-i18n>퀴즈 · 카드 복습</span></a>
+          <a class="drawer-link" href="./study.html#chat" data-nav="chat"><span><img class="ui-ico" src="./assets/icons/talk.png" alt="" width="20" height="20"><span data-i18n>채팅</span></span><span class="drawer-sub" data-i18n>AI 질문 · 회화 · 작문</span></a>
+          <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span><img class="ui-ico" src="./assets/icons/stats.png" alt="" width="20" height="20"><span data-i18n>통계</span></span><span class="drawer-sub" data-i18n>학습 물결 · 레벨 · 배지</span></a>
+          <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span><img class="ui-ico" src="./assets/icons/rank.png" alt="" width="20" height="20"><span data-i18n>랭킹</span></span><span class="drawer-sub" data-i18n>일간 · 주간 순위</span></a>
+          <a class="drawer-link" href="./settings.html" data-nav="settings"><span><img class="ui-ico" src="./assets/icons/settings.png" alt="" width="20" height="20"><span data-i18n>설정</span></span><span class="drawer-sub" data-i18n>프로필 · 소리 · AI 키</span></a>
         </div>
-        <div class="drawer-group-label">안내 및 정보</div>
+        <div class="drawer-group-label" data-i18n>안내 및 정보</div>
         <div class="drawer-grid">
-          <a class="drawer-link" href="./index.html?home"><span>🏠 홈</span><span class="drawer-sub">OttSub 소개</span></a>
-          <a class="drawer-link" href="./manual.html"><span>📘 사용 설명서</span><span class="drawer-sub">기능 및 단축키</span></a>
-          <a class="drawer-link" href="./faq.html"><span>❓ FAQ</span><span class="drawer-sub">자주 묻는 질문</span></a>
-          <a class="drawer-link" href="./privacy.html"><span>🔒 개인정보처리방침</span></a>
-          <a class="drawer-link" href="./terms.html"><span>📄 서비스 약관</span></a>
+          <a class="drawer-link" href="./index.html?home"><span data-i18n>🏠 홈</span><span class="drawer-sub" data-i18n>OttSub 소개</span></a>
+          <a class="drawer-link" href="./manual.html"><span data-i18n>📘 사용 설명서</span><span class="drawer-sub" data-i18n>기능 및 단축키</span></a>
+          <a class="drawer-link" href="./faq.html"><span>❓ FAQ</span><span class="drawer-sub" data-i18n>자주 묻는 질문</span></a>
+          <a class="drawer-link" href="./privacy.html"><span data-i18n>🔒 개인정보처리방침</span></a>
+          <a class="drawer-link" href="./terms.html"><span data-i18n>📄 서비스 약관</span></a>
           <button type="button" class="drawer-link is-hidden" id="signout-btn" style="color: var(--red);">
-            <span>🚪 로그아웃</span>
-            <span class="drawer-sub">이 기기 세션 삭제</span>
+            <span data-i18n>🚪 로그아웃</span>
+            <span class="drawer-sub" data-i18n>이 기기 세션 삭제</span>
           </button>
         </div>
       </div>
@@ -63,58 +63,58 @@
 
   <main class="wrap">
     <div class="pwa-banner is-hidden" id="pwa-banner">
-      <span id="pwa-banner-text"><strong>앱처럼 쓰기:</strong> Safari <code>공유 → 홈 화면에 추가</code> 또는 Chrome <code>앱 설치</code>를 누르면 바로 실행할 수 있어요.</span>
+      <span id="pwa-banner-text" data-i18n="앱처럼 쓰기: Safari 공유 → 홈 화면에 추가 또는 Chrome 앱 설치를 누르면 바로 실행할 수 있어요."><strong>앱처럼 쓰기:</strong> Safari <code>공유 → 홈 화면에 추가</code> 또는 Chrome <code>앱 설치</code>를 누르면 바로 실행할 수 있어요.</span>
       <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
-        <button type="button" class="btn btn-sm btn-primary is-hidden" id="pwa-install-btn">📲 앱 설치</button>
-        <button type="button" class="btn btn-sm" id="pwa-dismiss-btn">닫기</button>
+        <button type="button" class="btn btn-sm btn-primary is-hidden" id="pwa-install-btn" data-i18n>📲 앱 설치</button>
+        <button type="button" class="btn btn-sm" id="pwa-dismiss-btn" data-i18n>닫기</button>
       </div>
     </div>
 
     <!-- 시작 확인 중 (로그인 상태 확인이 끝날 때까지 로그인 창 대신 표시) -->
     <section class="boot-view" id="boot-view" role="status" aria-live="polite">
       <div class="boot-spinner" aria-hidden="true"></div>
-      <p class="boot-text" id="boot-text">로그인 상태를 확인하는 중…</p>
-      <p class="boot-sub is-hidden" id="boot-sub">연결이 느립니다. 조금만 기다려 주세요.</p>
+      <p class="boot-text" id="boot-text" data-i18n>로그인 상태를 확인하는 중…</p>
+      <p class="boot-sub is-hidden" id="boot-sub" data-i18n>연결이 느립니다. 조금만 기다려 주세요.</p>
     </section>
 
     <!-- Login View -->
     <section class="auth-card is-hidden" id="auth-view">
-      <h1>OttSub 클라우드 로그인</h1>
-      <p class="lead">PC Chrome·Edge 확장프로그램에서 로그인한 같은 계정으로 접속하면 저장한 단어장과 표현 노트를 스마트폰에서 바로 복습할 수 있습니다.</p>
+      <h1 data-i18n>OttSub 클라우드 로그인</h1>
+      <p class="lead" data-i18n>PC Chrome·Edge 확장프로그램에서 로그인한 같은 계정으로 접속하면 저장한 단어장과 표현 노트를 스마트폰에서 바로 복습할 수 있습니다.</p>
 
       <button type="button" class="google-btn" id="google-login-btn">
         <span class="g-badge">G</span>
-        <span>Google 계정으로 계속하기</span>
+        <span data-i18n>Google 계정으로 계속하기</span>
       </button>
 
-      <div class="divider"><span>또는 이메일로 로그인</span></div>
+      <div class="divider"><span data-i18n>또는 이메일로 로그인</span></div>
 
       <form class="field-stack" id="email-auth-form">
-        <input type="email" class="input" id="email-input" placeholder="이메일 주소" autocomplete="email" required />
-        <input type="password" class="input" id="password-input" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" required />
+        <input type="email" class="input" id="email-input" placeholder="이메일 주소" autocomplete="email" required data-i18n-attr="placeholder" />
+        <input type="password" class="input" id="password-input" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" required data-i18n-attr="placeholder" />
         <div class="auth-btns">
-          <button type="submit" class="btn btn-primary" id="email-signin-btn">로그인</button>
-          <button type="button" class="btn" id="email-signup-btn">회원가입</button>
+          <button type="submit" class="btn btn-primary" id="email-signin-btn" data-i18n>로그인</button>
+          <button type="button" class="btn" id="email-signup-btn" data-i18n>회원가입</button>
         </div>
       </form>
 
       <label class="remember-row">
         <input type="checkbox" id="remember-me" checked />
-        <span>이 기기에서 로그인 유지 (공용 PC에서는 체크 해제)</span>
+        <span data-i18n>이 기기에서 로그인 유지 (공용 PC에서는 체크 해제)</span>
       </label>
 
       <div class="status-msg is-hidden" id="auth-status"></div>
 
       <div class="auth-note">
-        <strong>안내:</strong> 영상 시청 중 이중 자막·단어 저장은 PC용 Chrome·Edge 확장프로그램에서 동작하며, 이 페이지는 저장된 데이터를 모바일·태블릿에서 양방향 동기화로 복습하기 위한 웹앱입니다. (<a href="./manual.html">사용 설명서</a>)
+        <strong data-i18n>안내:</strong> <span data-i18n>영상 시청 중 이중 자막·단어 저장은 PC용 Chrome·Edge 확장프로그램에서 동작하며, 이 페이지는 저장된 데이터를 모바일·태블릿에서 양방향 동기화로 복습하기 위한 웹앱입니다.</span> (<a href="./manual.html" data-i18n>사용 설명서</a>)
       </div>
     </section>
 
     <!-- Logged-in App View -->
     <section class="is-hidden" id="app-view">
-      <div class="view-seg" id="view-seg" role="tablist" aria-label="목록 전환">
-        <button type="button" class="view-seg-btn is-active" id="seg-vocab-btn" role="tab" aria-selected="true"><img class="ui-ico" src="./assets/icons/vocab.png" alt="" width="20" height="20"><span class="seg-lbl">단어장 (0)</span></button>
-        <button type="button" class="view-seg-btn" id="seg-sent-btn" role="tab" aria-selected="false"><img class="ui-ico" src="./assets/icons/sentences.png" alt="" width="20" height="20"><span class="seg-lbl">표현 노트 (0)</span></button>
+      <div class="view-seg" id="view-seg" role="tablist" aria-label="목록 전환" data-i18n-attr="aria-label">
+        <button type="button" class="view-seg-btn is-active" id="seg-vocab-btn" role="tab" aria-selected="true"><img class="ui-ico" src="./assets/icons/vocab.png" alt="" width="20" height="20"><span class="seg-lbl" data-i18n>단어장 (0)</span></button>
+        <button type="button" class="view-seg-btn" id="seg-sent-btn" role="tab" aria-selected="false"><img class="ui-ico" src="./assets/icons/sentences.png" alt="" width="20" height="20"><span class="seg-lbl" data-i18n>표현 노트 (0)</span></button>
       </div>
 
       <div class="stats-strip" id="stats-strip">
@@ -123,33 +123,33 @@
       </div>
 
       <!-- 공부 탭: 퀴즈 · 카드 · AI 대화 전환 -->
-      <div class="study-sub-seg is-hidden" id="study-sub-seg" role="tablist" aria-label="공부 방식">
-        <button type="button" class="study-sub-btn" data-sub="quiz" role="tab">✏️ 퀴즈</button>
-        <button type="button" class="study-sub-btn" data-sub="cards" role="tab">🗂️ 카드</button>
-        <button type="button" class="study-sub-btn" data-sub="chat" role="tab">💬 AI 대화</button>
+      <div class="study-sub-seg is-hidden" id="study-sub-seg" role="tablist" aria-label="공부 방식" data-i18n-attr="aria-label">
+        <button type="button" class="study-sub-btn" data-sub="quiz" role="tab" data-i18n>✏️ 퀴즈</button>
+        <button type="button" class="study-sub-btn" data-sub="cards" role="tab" data-i18n>🗂️ 카드</button>
+        <button type="button" class="study-sub-btn" data-sub="chat" role="tab" data-i18n>💬 AI 대화</button>
       </div>
 
       <!-- List Filter Controls (used on vocab & sentences tabs) -->
       <div id="list-controls">
         <div class="chip-scroll" id="lang-chips"></div>
         <div class="filter-grid">
-          <select class="select" id="show-filter" aria-label="작품 필터">
-            <option value="all">전체 작품</option>
+          <select class="select" id="show-filter" aria-label="작품 필터" data-i18n-attr="aria-label">
+            <option value="all" data-i18n>전체 작품</option>
           </select>
-          <select class="select" id="mastery-filter" aria-label="암기 상태 필터">
-            <option value="all">전체 상태</option>
-            <option value="due">오늘의 복습 (SRS)</option>
-            <option value="learning">복습 중 (미암기)</option>
-            <option value="mastered">외움 ✓</option>
+          <select class="select" id="mastery-filter" aria-label="암기 상태 필터" data-i18n-attr="aria-label">
+            <option value="all" data-i18n>전체 상태</option>
+            <option value="due" data-i18n>오늘의 복습 (SRS)</option>
+            <option value="learning" data-i18n>복습 중 (미암기)</option>
+            <option value="mastered" data-i18n>외움 ✓</option>
           </select>
         </div>
         <div class="filter-search-row">
-          <input type="search" class="input" id="search-input" placeholder="단어, 뜻, 예문, 작품명 검색..." />
-          <button type="button" class="btn btn-sm is-hidden" id="reset-filter-btn">초기화</button>
+          <input type="search" class="input" id="search-input" placeholder="단어, 뜻, 예문, 작품명 검색..." data-i18n-attr="placeholder" />
+          <button type="button" class="btn btn-sm is-hidden" id="reset-filter-btn" data-i18n>초기화</button>
         </div>
         <div class="study-toggles" id="study-toggles">
-          <button type="button" class="btn btn-sm" id="mask-orig-btn">원문 가리기</button>
-          <button type="button" class="btn btn-sm" id="mask-ko-btn">뜻 가리기</button>
+          <button type="button" class="btn btn-sm" id="mask-orig-btn" data-i18n>원문 가리기</button>
+          <button type="button" class="btn btn-sm" id="mask-ko-btn" data-i18n>뜻 가리기</button>
           <span id="filtered-count-label" style="margin-left: auto; font-size: 12.5px; color: var(--muted);"></span>
         </div>
       </div>
@@ -160,16 +160,16 @@
         <div class="card-list" id="card-list"></div>
       </div>
 
-      <!-- Tab: Cards (21종 테마 · 간격 반복) — assets/study-cards.js -->
+      <!-- Tab: Cards (21종 테마 · 간격 반복) — assets/js/study-cards.js -->
       <div class="is-hidden" id="tab-cards">
         <div class="deck-bar">
           <!-- 모바일 전용 상단 선택 (퀴즈 선택 화면과 같은 모양). 숨겨 둔 select 값을 바꿔 연동 -->
           <div class="deck-mobile-top">
-            <div class="quiz-src-compact" id="deck-src-seg" role="tablist" aria-label="학습 자료 선택">
-              <button type="button" class="quiz-src-chip is-active" data-src="vocab" role="tab">단어장</button>
-              <button type="button" class="quiz-src-chip" data-src="sentences" role="tab">표현 노트</button>
+            <div class="quiz-src-compact" id="deck-src-seg" role="tablist" aria-label="학습 자료 선택" data-i18n-attr="aria-label">
+              <button type="button" class="quiz-src-chip is-active" data-src="vocab" role="tab" data-i18n>단어장</button>
+              <button type="button" class="quiz-src-chip" data-src="sentences" role="tab" data-i18n>표현 노트</button>
             </div>
-            <a class="btn btn-sm" href="./settings.html?from=cards#study">⚙️ 설정</a>
+            <a class="btn btn-sm" href="./settings.html?from=cards#study" data-i18n>⚙️ 설정</a>
           </div>
           <div class="chip-scroll" id="deck-lang-chips"></div>
           <div class="stats-row">
@@ -177,35 +177,35 @@
             <span id="cards-synced-label" style="font-size: 12px; color: var(--muted);"></span>
           </div>
           <div class="deck-grid">
-            <select class="select" id="deck-source" aria-label="학습 자료">
-              <option value="vocab">단어장</option>
-              <option value="sentences">표현 노트</option>
+            <select class="select" id="deck-source" aria-label="학습 자료" data-i18n-attr="aria-label">
+              <option value="vocab" data-i18n>단어장</option>
+              <option value="sentences" data-i18n>표현 노트</option>
             </select>
-            <select class="select" id="deck-lang" aria-label="언어 필터">
-              <option value="all">전체 언어</option>
+            <select class="select" id="deck-lang" aria-label="언어 필터" data-i18n-attr="aria-label">
+              <option value="all" data-i18n>전체 언어</option>
             </select>
-            <select class="select" id="deck-show" aria-label="작품 필터">
-              <option value="all">전체 작품</option>
+            <select class="select" id="deck-show" aria-label="작품 필터" data-i18n-attr="aria-label">
+              <option value="all" data-i18n>전체 작품</option>
             </select>
-            <select class="select" id="deck-mode" aria-label="복습 범위">
-              <option value="due">오늘의 복습 (SRS)</option>
-              <option value="new">신규 카드만</option>
-              <option value="all">전체 카드</option>
+            <select class="select" id="deck-mode" aria-label="복습 범위" data-i18n-attr="aria-label">
+              <option value="due" data-i18n>오늘의 복습 (SRS)</option>
+              <option value="new" data-i18n>신규 카드만</option>
+              <option value="all" data-i18n>전체 카드</option>
             </select>
           </div>
-          <div class="dir-seg" id="dir-seg" role="tablist" aria-label="학습 방향 선택">
-            <button type="button" class="dir-seg-btn" data-mode="word_to_ko" role="tab">외국어 → 한국어</button>
-            <button type="button" class="dir-seg-btn" data-mode="context_to_ko" role="tab">자막 문맥 → 한국어</button>
-            <button type="button" class="dir-seg-btn" data-mode="ko_to_word" role="tab">한국어 → 외국어</button>
+          <div class="dir-seg" id="dir-seg" role="tablist" aria-label="학습 방향 선택" data-i18n-attr="aria-label">
+            <button type="button" class="dir-seg-btn" data-mode="word_to_ko" role="tab" data-i18n>외국어 → 한국어</button>
+            <button type="button" class="dir-seg-btn" data-mode="context_to_ko" role="tab" data-i18n>자막 문맥 → 한국어</button>
+            <button type="button" class="dir-seg-btn" data-mode="ko_to_word" role="tab" data-i18n>한국어 → 외국어</button>
           </div>
         </div>
 
         <div class="stage-toolbar">
           <div class="stage-toolbar-btns">
-            <a class="btn btn-sm" href="./settings.html?from=cards#study">⚙️ 설정</a>
-            <button type="button" class="btn btn-sm" id="shuffle-btn">🔀 섞기</button>
-            <button type="button" class="btn btn-sm" id="undo-btn" disabled>↩ 되돌리기</button>
-            <button type="button" class="btn btn-sm" id="master-btn">✓ 외움</button>
+            <a class="btn btn-sm" href="./settings.html?from=cards#study" data-i18n>⚙️ 설정</a>
+            <button type="button" class="btn btn-sm" id="shuffle-btn" data-i18n>🔀 섞기</button>
+            <button type="button" class="btn btn-sm" id="undo-btn" disabled data-i18n>↩ 되돌리기</button>
+            <button type="button" class="btn btn-sm" id="master-btn" data-i18n>✓ 외움</button>
           </div>
           <span class="stage-progress" id="queue-progress">0 / 0</span>
         </div>
@@ -217,106 +217,106 @@
       <!-- Tab: Quiz -->
       <div class="is-hidden study-panel" id="tab-quiz">
         <select class="is-hidden" id="quiz-source" aria-hidden="true">
-          <option value="vocab">단어장 퀴즈</option>
-          <option value="sentences">표현 노트 퀴즈</option>
+          <option value="vocab" data-i18n>단어장 퀴즈</option>
+          <option value="sentences" data-i18n>표현 노트 퀴즈</option>
         </select>
         <div class="quiz-playbar">
-          <button type="button" class="quiz-back-btn" id="quiz-back-btn" aria-label="퀴즈 선택 화면으로">‹</button>
+          <button type="button" class="quiz-back-btn" id="quiz-back-btn" aria-label="퀴즈 선택 화면으로" data-i18n-attr="aria-label">‹</button>
           <strong class="quiz-play-title" id="quiz-play-title"></strong>
         </div>
-        <div class="quiz-mode-seg" id="quiz-mode-seg" role="tablist" aria-label="퀴즈 종류 선택">
-          <button type="button" class="quiz-mode-tab is-active" id="quiz-mode-mc" role="tab" title="뜻 고르기·대사 빈칸·듣기 문제를 4개 보기 중에서 고릅니다"><span class="qm-ico">📝</span><span class="qm-lbl">4지선다</span></button>
-          <button type="button" class="quiz-mode-tab" id="quiz-mode-speed" role="tab" title="60초 동안 단어와 뜻이 맞으면 ⭕, 틀리면 ❌ — 최고 기록에 도전하는 OX 퀴즈"><span class="qm-ico">⚡</span><span class="qm-lbl">OX 퀴즈</span></button>
-          <button type="button" class="quiz-mode-tab" id="quiz-mode-speak" role="tab" title="원어를 소리 내어 읽으면 음성 인식으로 발음을 채점합니다 (마이크 필요)"><span class="qm-ico">🎙️</span><span class="qm-lbl">말하기</span></button>
-          <button type="button" class="quiz-mode-tab" id="quiz-mode-match" role="tab" title="단어와 뜻을 짝지어 빠르게 맞춥니다 — 기록 시간 측정"><span class="qm-ico">🃏</span><span class="qm-lbl">짝 맞추기</span></button>
-          <button type="button" class="quiz-mode-tab" id="quiz-mode-scramble" role="tab" title="뒤섞인 조각을 순서대로 눌러 문장을 완성합니다"><span class="qm-ico">🧩</span><span class="qm-lbl">문장 순서</span></button>
-          <button type="button" class="quiz-mode-tab" id="quiz-mode-rain" role="tab" title="떨어지는 뜻이 바다에 닿기 전에 맞는 단어를 고르는 게임 — 맞힐수록 빨라집니다"><span class="qm-ico">🌧️</span><span class="qm-lbl">단어 비</span></button>
+        <div class="quiz-mode-seg" id="quiz-mode-seg" role="tablist" aria-label="퀴즈 종류 선택" data-i18n-attr="aria-label">
+          <button type="button" class="quiz-mode-tab is-active" id="quiz-mode-mc" role="tab" title="뜻 고르기·대사 빈칸·듣기 문제를 4개 보기 중에서 고릅니다" data-i18n-attr="title"><span class="qm-ico">📝</span><span class="qm-lbl" data-i18n>4지선다</span></button>
+          <button type="button" class="quiz-mode-tab" id="quiz-mode-speed" role="tab" title="60초 동안 단어와 뜻이 맞으면 ⭕, 틀리면 ❌ — 최고 기록에 도전하는 OX 퀴즈" data-i18n-attr="title"><span class="qm-ico">⚡</span><span class="qm-lbl" data-i18n>OX 퀴즈</span></button>
+          <button type="button" class="quiz-mode-tab" id="quiz-mode-speak" role="tab" title="원어를 소리 내어 읽으면 음성 인식으로 발음을 채점합니다 (마이크 필요)" data-i18n-attr="title"><span class="qm-ico">🎙️</span><span class="qm-lbl" data-i18n>말하기</span></button>
+          <button type="button" class="quiz-mode-tab" id="quiz-mode-match" role="tab" title="단어와 뜻을 짝지어 빠르게 맞춥니다 — 기록 시간 측정" data-i18n-attr="title"><span class="qm-ico">🃏</span><span class="qm-lbl" data-i18n>짝 맞추기</span></button>
+          <button type="button" class="quiz-mode-tab" id="quiz-mode-scramble" role="tab" title="뒤섞인 조각을 순서대로 눌러 문장을 완성합니다" data-i18n-attr="title"><span class="qm-ico">🧩</span><span class="qm-lbl" data-i18n>문장 순서</span></button>
+          <button type="button" class="quiz-mode-tab" id="quiz-mode-rain" role="tab" title="떨어지는 뜻이 바다에 닿기 전에 맞는 단어를 고르는 게임 — 맞힐수록 빨라집니다" data-i18n-attr="title"><span class="qm-ico">🌧️</span><span class="qm-lbl" data-i18n>단어 비</span></button>
         </div>
         <div class="study-bar quiz-toolrow">
-          <div class="quiz-src-compact" id="quiz-src-seg" role="tablist" aria-label="퀴즈 대상 선택">
-            <button type="button" class="quiz-src-chip is-active" id="quiz-src-vocab" role="tab" aria-selected="true">단어장</button>
-            <button type="button" class="quiz-src-chip" id="quiz-src-sent" role="tab" aria-selected="false">표현 노트</button>
+          <div class="quiz-src-compact" id="quiz-src-seg" role="tablist" aria-label="퀴즈 대상 선택" data-i18n-attr="aria-label">
+            <button type="button" class="quiz-src-chip is-active" id="quiz-src-vocab" role="tab" aria-selected="true" data-i18n>단어장</button>
+            <button type="button" class="quiz-src-chip" id="quiz-src-sent" role="tab" aria-selected="false" data-i18n>표현 노트</button>
           </div>
           <span id="quiz-score" class="quiz-score-pill"></span>
           <div class="quiz-tool-actions">
-            <div class="quiz-zoom-group" aria-label="퀴즈 글씨 크기 조절">
-              <button type="button" class="btn btn-sm" id="quiz-font-dec" title="글씨 작게">가-</button>
-              <button type="button" class="btn btn-sm" id="quiz-font-reset" title="기본 크기 (100%)">100%</button>
-              <button type="button" class="btn btn-sm" id="quiz-font-inc" title="글씨 크게">가+</button>
+            <div class="quiz-zoom-group" aria-label="퀴즈 글씨 크기 조절" data-i18n-attr="aria-label">
+              <button type="button" class="btn btn-sm" id="quiz-font-dec" title="글씨 작게" data-i18n data-i18n-attr="title">가-</button>
+              <button type="button" class="btn btn-sm" id="quiz-font-reset" title="기본 크기 (100%)" data-i18n-attr="title">100%</button>
+              <button type="button" class="btn btn-sm" id="quiz-font-inc" title="글씨 크게" data-i18n data-i18n-attr="title">가+</button>
             </div>
-            <button type="button" class="btn btn-sm" id="quiz-weak-only-btn" title="퀴즈 점수가 0점 아래인(자주 틀린) 단어만 모아서 냅니다">🔥 취약 단어</button>
-            <button type="button" class="btn btn-sm" id="quiz-new-btn" title="같은 조건으로 새 문제 세트를 만듭니다">🔄 새 문제</button>
+            <button type="button" class="btn btn-sm" id="quiz-weak-only-btn" title="퀴즈 점수가 0점 아래인(자주 틀린) 단어만 모아서 냅니다" data-i18n data-i18n-attr="title">🔥 취약 단어</button>
+            <button type="button" class="btn btn-sm" id="quiz-new-btn" title="같은 조건으로 새 문제 세트를 만듭니다" data-i18n data-i18n-attr="title">🔄 새 문제</button>
           </div>
         </div>
-        <div class="quiz-type-row" id="quiz-type-row" role="group" aria-label="4지선다 문제 유형">
-          <button type="button" class="quiz-type-chip is-active" data-qtype="mix" title="뜻 고르기·대사 빈칸·듣기 문제를 섞어서 냅니다">전체 유형</button>
-          <button type="button" class="quiz-type-chip" data-qtype="meaning" title="단어를 보고 한국어 뜻을 고릅니다">뜻</button>
-          <button type="button" class="quiz-type-chip" data-qtype="cloze" title="저장할 때 함께 들어온 원래 대사에서 단어를 가리고, 빈칸에 들어갈 단어를 고릅니다">대사 빈칸</button>
-          <button type="button" class="quiz-type-chip" data-qtype="listen" title="발음만 듣고 뜻을 고릅니다 (소리가 나옵니다)">듣기</button>
-          <button type="button" class="quiz-type-chip is-ai" id="quiz-type-ai" title="한 단계 어려운 문제: Gemini가 문맥·뉘앙스를 묻는 문제와 해설을 만듭니다 (Gemini API 키 필요)">✨ AI 심화</button>
+        <div class="quiz-type-row" id="quiz-type-row" role="group" aria-label="4지선다 문제 유형" data-i18n-attr="aria-label">
+          <button type="button" class="quiz-type-chip is-active" data-qtype="mix" title="뜻 고르기·대사 빈칸·듣기 문제를 섞어서 냅니다" data-i18n data-i18n-attr="title">전체 유형</button>
+          <button type="button" class="quiz-type-chip" data-qtype="meaning" title="단어를 보고 한국어 뜻을 고릅니다" data-i18n data-i18n-attr="title">뜻</button>
+          <button type="button" class="quiz-type-chip" data-qtype="cloze" title="저장할 때 함께 들어온 원래 대사에서 단어를 가리고, 빈칸에 들어갈 단어를 고릅니다" data-i18n data-i18n-attr="title">대사 빈칸</button>
+          <button type="button" class="quiz-type-chip" data-qtype="listen" title="발음만 듣고 뜻을 고릅니다 (소리가 나옵니다)" data-i18n data-i18n-attr="title">듣기</button>
+          <button type="button" class="quiz-type-chip is-ai" id="quiz-type-ai" title="한 단계 어려운 문제: Gemini가 문맥·뉘앙스를 묻는 문제와 해설을 만듭니다 (Gemini API 키 필요)" data-i18n data-i18n-attr="title">✨ AI 심화</button>
         </div>
-        <div class="quiz-type-row is-hidden" id="scramble-type-row" role="group" aria-label="문장 순서 문제 유형">
-          <button type="button" class="quiz-type-chip is-active" data-stype="mix" title="보고 맞추기에 듣고 맞추기가 3문제마다 하나씩 섞여 나옵니다">전체 유형</button>
-          <button type="button" class="quiz-type-chip" data-stype="read" title="한국어 뜻을 보고 문장을 완성합니다">보고 맞추기</button>
-          <button type="button" class="quiz-type-chip" data-stype="listen" title="발음을 듣고 문장을 완성합니다 (소리가 나옵니다)">듣고 맞추기</button>
+        <div class="quiz-type-row is-hidden" id="scramble-type-row" role="group" aria-label="문장 순서 문제 유형" data-i18n-attr="aria-label">
+          <button type="button" class="quiz-type-chip is-active" data-stype="mix" title="보고 맞추기에 듣고 맞추기가 3문제마다 하나씩 섞여 나옵니다" data-i18n data-i18n-attr="title">전체 유형</button>
+          <button type="button" class="quiz-type-chip" data-stype="read" title="한국어 뜻을 보고 문장을 완성합니다" data-i18n data-i18n-attr="title">보고 맞추기</button>
+          <button type="button" class="quiz-type-chip" data-stype="listen" title="발음을 듣고 문장을 완성합니다 (소리가 나옵니다)" data-i18n data-i18n-attr="title">듣고 맞추기</button>
         </div>
         <!-- 모바일 선택 화면: 고른 퀴즈의 설명 + 예시 그림 (study.js syncQuizScreen이 data-mode에 맞는 것만 표시) -->
         <div class="quiz-preview" id="quiz-preview">
           <div class="qp-item" data-mode="mc">
-            <p class="qp-desc">문제를 보고 <b>보기 4개</b> 중에서 정답을 골라요.</p>
+            <p class="qp-desc" data-i18n="문제를 보고 보기 4개 중에서 정답을 골라요.">문제를 보고 <b>보기 4개</b> 중에서 정답을 골라요.</p>
             <div class="qp-demo" aria-hidden="true">
               <div class="qp-q">journey</div>
-              <div class="qp-grid"><span class="qp-box">사과</span><span class="qp-box is-ok">여행 ✓</span><span class="qp-box">창문</span><span class="qp-box">약속</span></div>
+              <div class="qp-grid"><span class="qp-box" >사과</span><span class="qp-box is-ok" >여행 ✓</span><span class="qp-box" >창문</span><span class="qp-box" >약속</span></div>
             </div>
           </div>
           <div class="qp-item is-hidden" data-mode="speed">
-            <p class="qp-desc">60초 동안 뜻이 맞으면 <b>⭕</b>, 틀리면 <b>❌</b>를 눌러요.</p>
+            <p class="qp-desc" data-i18n="60초 동안 뜻이 맞으면 ⭕, 틀리면 ❌를 눌러요.">60초 동안 뜻이 맞으면 <b>⭕</b>, 틀리면 <b>❌</b>를 눌러요.</p>
             <div class="qp-demo" aria-hidden="true">
-              <div class="qp-q">apple <small>= 사과</small></div>
-              <div class="qp-grid"><span class="qp-box is-no">❌ 틀려요</span><span class="qp-box is-ok">⭕ 맞아요</span></div>
+              <div class="qp-q">apple <small >= 사과</small></div>
+              <div class="qp-grid"><span class="qp-box is-no" data-i18n>❌ 틀려요</span><span class="qp-box is-ok" data-i18n>⭕ 맞아요</span></div>
             </div>
           </div>
           <div class="qp-item is-hidden" data-mode="speak">
-            <p class="qp-desc">원어를 <b>소리 내어 말하면</b> 발음을 채점해요. (마이크 필요)</p>
+            <p class="qp-desc" data-i18n="원어를 소리 내어 말하면 발음을 채점해요. (마이크 필요)">원어를 <b>소리 내어 말하면</b> 발음을 채점해요. (마이크 필요)</p>
             <div class="qp-demo" aria-hidden="true">
-              <div class="qp-q">여행</div>
-              <div class="qp-row"><span class="qp-mic">🎙️</span><span class="qp-box">“journey”</span><span class="qp-box is-ok">92점</span></div>
+              <div class="qp-q" >여행</div>
+              <div class="qp-row"><span class="qp-mic">🎙️</span><span class="qp-box">“journey”</span><span class="qp-box is-ok" data-i18n>92점</span></div>
             </div>
           </div>
           <div class="qp-item is-hidden" data-mode="match">
-            <p class="qp-desc">단어와 뜻을 <b>짝지어</b> 모두 지우는 시간을 재요.</p>
+            <p class="qp-desc" data-i18n="단어와 뜻을 짝지어 모두 지우는 시간을 재요.">단어와 뜻을 <b>짝지어</b> 모두 지우는 시간을 재요.</p>
             <div class="qp-demo" aria-hidden="true">
-              <div class="qp-grid"><span class="qp-box is-pick">apple</span><span class="qp-box">강</span><span class="qp-box">river</span><span class="qp-box is-pick">사과</span></div>
+              <div class="qp-grid"><span class="qp-box is-pick">apple</span><span class="qp-box" >강</span><span class="qp-box">river</span><span class="qp-box is-pick" >사과</span></div>
             </div>
           </div>
           <div class="qp-item is-hidden" data-mode="scramble">
-            <p class="qp-desc">뒤섞인 조각을 <b>순서대로</b> 눌러 문장을 만들어요.</p>
+            <p class="qp-desc" data-i18n="뒤섞인 조각을 순서대로 눌러 문장을 만들어요.">뒤섞인 조각을 <b>순서대로</b> 눌러 문장을 만들어요.</p>
             <div class="qp-demo" aria-hidden="true">
               <div class="qp-row is-slot"><span class="qp-box is-pick">I</span><span class="qp-box is-pick">saw</span><span class="qp-slot"></span><span class="qp-slot"></span></div>
               <div class="qp-row"><span class="qp-box">yesterday</span><span class="qp-box">it</span></div>
             </div>
           </div>
           <div class="qp-item is-hidden" data-mode="rain">
-            <p class="qp-desc">떨어지는 뜻이 <b>바다에 닿기 전에</b> 맞는 단어를 골라요.</p>
+            <p class="qp-desc" data-i18n="떨어지는 뜻이 바다에 닿기 전에 맞는 단어를 골라요.">떨어지는 뜻이 <b>바다에 닿기 전에</b> 맞는 단어를 골라요.</p>
             <div class="qp-demo" aria-hidden="true">
-              <div class="qp-sky"><span class="qp-drop">💧 사과</span><span class="qp-sea"></span></div>
+              <div class="qp-sky"><span class="qp-drop" >💧 사과</span><span class="qp-sea"></span></div>
               <div class="qp-grid"><span class="qp-box is-ok">apple</span><span class="qp-box">river</span></div>
             </div>
           </div>
           <div class="qp-item is-hidden" data-mode="ai">
-            <p class="qp-desc">Gemini가 <b>문맥·뉘앙스</b> 문제와 해설을 만들어요. (API 키 필요)</p>
+            <p class="qp-desc" data-i18n="Gemini가 문맥·뉘앙스 문제와 해설을 만들어요. (API 키 필요)">Gemini가 <b>문맥·뉘앙스</b> 문제와 해설을 만들어요. (API 키 필요)</p>
             <div class="qp-demo" aria-hidden="true">
               <div class="qp-sub">“The ___ was calm at night.”</div>
               <div class="qp-grid"><span class="qp-box is-ok">harbor ✓</span><span class="qp-box">bridge</span></div>
-              <div class="qp-sub">💡 harbor는 배가 쉬는 ‘항구’</div>
+              <div class="qp-sub" data-i18n>💡 harbor는 배가 쉬는 ‘항구’</div>
             </div>
           </div>
         </div>
-        <button type="button" class="btn btn-primary quiz-start-btn" id="quiz-start-btn">▶ 시작하기</button>
+        <button type="button" class="btn btn-primary quiz-start-btn" id="quiz-start-btn" data-i18n>▶ 시작하기</button>
         <div id="quiz-stage"></div>
       </div>
 
-      <!-- Tab: AI 대화 (assets/study-chat.js) -->
+      <!-- Tab: AI 대화 (assets/js/study-chat.js) -->
       <div class="is-hidden" id="tab-chat"></div>
 
       <!-- Tab: Learning Stats & AI Report -->
@@ -327,27 +327,27 @@
     </section>
   </main>
 
-  <nav class="bottom-nav is-hidden" id="bottom-nav" aria-label="하단 메뉴">
+  <nav class="bottom-nav is-hidden" id="bottom-nav" aria-label="하단 메뉴" data-i18n-attr="aria-label">
     <div class="bottom-nav-inner">
       <button type="button" class="nav-tab is-active" data-tab="vocab">
         <span class="nav-ico"><img src="./assets/icons/vocab.png" alt="" width="26" height="26"></span>
-        <span>단어·표현</span>
+        <span data-i18n>단어·표현</span>
       </button>
       <button type="button" class="nav-tab" data-tab="study">
         <span class="nav-ico"><img src="./assets/icons/quiz.png" alt="" width="26" height="26"></span>
-        <span>공부</span>
+        <span data-i18n>공부</span>
       </button>
       <button type="button" class="nav-tab" data-tab="stats">
         <span class="nav-ico"><img src="./assets/icons/stats.png" alt="" width="26" height="26"></span>
-        <span>통계</span>
+        <span data-i18n>통계</span>
       </button>
       <button type="button" class="nav-tab" data-tab="ranking">
         <span class="nav-ico"><img src="./assets/icons/rank.png" alt="" width="26" height="26"></span>
-        <span>랭킹</span>
+        <span data-i18n>랭킹</span>
       </button>
       <a class="nav-tab" href="./settings.html">
         <span class="nav-ico"><img src="./assets/icons/settings.png" alt="" width="26" height="26"></span>
-        <span>설정</span>
+        <span data-i18n>설정</span>
       </a>
     </div>
   </nav>
@@ -356,46 +356,47 @@
 
   <div class="modal-backdrop is-hidden" id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-title">
     <div class="modal-sheet edit-sheet">
-      <h3 class="modal-title" id="edit-title">편집</h3>
-      <p class="modal-desc">고친 내용은 클라우드에 저장되어 PC 확장프로그램에도 반영됩니다.</p>
+      <h3 class="modal-title" id="edit-title" data-i18n>편집</h3>
+      <p class="modal-desc" data-i18n>고친 내용은 클라우드에 저장되어 PC 확장프로그램에도 반영됩니다.</p>
       <div class="edit-form" id="edit-form"></div>
       <p class="edit-warn is-hidden" id="edit-warn" role="alert"></p>
       <div class="modal-actions">
-        <button type="button" class="btn" id="edit-cancel-btn">취소</button>
-        <button type="button" class="btn btn-primary" id="edit-save-btn">저장</button>
+        <button type="button" class="btn" id="edit-cancel-btn" data-i18n>취소</button>
+        <button type="button" class="btn btn-primary" id="edit-save-btn" data-i18n>저장</button>
       </div>
     </div>
   </div>
 
   <div class="modal-backdrop is-hidden" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
     <div class="modal-sheet">
-      <h3 class="modal-title" id="confirm-title">항목 삭제</h3>
+      <h3 class="modal-title" id="confirm-title" data-i18n>항목 삭제</h3>
       <p class="modal-desc" id="confirm-desc"></p>
       <div class="modal-actions">
-        <button type="button" class="btn" id="confirm-cancel-btn">취소</button>
-        <button type="button" class="btn btn-danger-solid" id="confirm-ok-btn">삭제</button>
+        <button type="button" class="btn" id="confirm-cancel-btn" data-i18n>취소</button>
+        <button type="button" class="btn btn-danger-solid" id="confirm-ok-btn" data-i18n>삭제</button>
       </div>
     </div>
   </div>
 
-  <script src="./assets/tts.js?v=46"></script>
-  <script src="./assets/quiz-sfx.js?v=47"></script>
-  <script src="./assets/stt-shadowing.js?v=42"></script>
-  <script src="./assets/ottsub-icons.js?v=7"></script>
-  <script src="./assets/study-lab.js?v=77"></script>
-  <script src="./assets/ranking-ui.js?v=58"></script>
-  <script src="./assets/auth-core.js?v=59"></script>
-  <script src="./assets/study-cards.js?v=64"></script>
-  <script src="./assets/chat-core.js?v=6"></script>
-  <script src="./assets/chat-practice-ui.js?v=3"></script>
-  <script src="./assets/chat-voice.js?v=2"></script>
-  <script src="./assets/gemini-connect.js?v=1"></script>
-  <script src="./assets/ja-deinflect.js?v=1"></script>
-  <script src="./assets/es-deinflect.js?v=1"></script>
-  <script src="./assets/zh-function-words.js?v=1"></script>
-  <script src="./assets/ja-function-words.js?v=1"></script>
-  <script src="./assets/builtin-dict.js?v=1"></script>
-  <script src="./assets/study-chat.js?v=16"></script>
-  <script src="./assets/study.js?v=90"></script>
+  <script src="./assets/js/i18n.js?v=6"></script>
+  <script src="./assets/js/tts.js?v=47"></script>
+  <script src="./assets/js/quiz-sfx.js?v=47"></script>
+  <script src="./assets/js/stt-shadowing.js?v=44"></script>
+  <script src="./assets/js/ottsub-icons.js?v=7"></script>
+  <script src="./assets/js/study-lab.js?v=78"></script>
+  <script src="./assets/js/ranking-ui.js?v=60"></script>
+  <script src="./assets/js/auth-core.js?v=60"></script>
+  <script src="./assets/js/study-cards.js?v=65"></script>
+  <script src="./assets/js/chat-core.js?v=8"></script>
+  <script src="./assets/js/chat-practice-ui.js?v=5"></script>
+  <script src="./assets/js/chat-voice.js?v=4"></script>
+  <script src="./assets/js/gemini-connect.js?v=3"></script>
+  <script src="./assets/js/ja-deinflect.js?v=1"></script>
+  <script src="./assets/js/es-deinflect.js?v=1"></script>
+  <script src="./assets/js/zh-function-words.js?v=1"></script>
+  <script src="./assets/js/ja-function-words.js?v=1"></script>
+  <script src="./assets/js/builtin-dict.js?v=2"></script>
+  <script src="./assets/js/study-chat.js?v=18"></script>
+  <script src="./assets/js/study.js?v=92"></script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-icon-base="./assets/icons/" data-i18n-base="./assets/i18n/" data-i18n-extra="docs">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>서비스 약관 — OttSub</title>
+  <title data-i18n>서비스 약관 — OttSub</title>
   <link rel="icon" href="./assets/icon.png" />
   <style>
     :root {
@@ -162,76 +162,78 @@
         <span>OttSub</span>
       </a>
       <nav class="top">
-        <a href="./index.html">홈</a>
-        <a href="./manual.html">사용 설명서</a>
+        <a href="./index.html" data-i18n>홈</a>
+        <a href="./manual.html" data-i18n>사용 설명서</a>
         <a href="./faq.html">FAQ</a>
         <span class="nav-sep" aria-hidden="true"></span>
-        <a href="./study.html" class="nav-pill">📖 복습하기</a>
+        <a href="./study.html" class="nav-pill" data-i18n>📖 복습하기</a>
       </nav>
-      <button type="button" class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-drawer" data-i18n-attr="aria-label">☰</button>
     </div>
-    <nav class="mobile-drawer is-hidden" id="mobile-drawer" aria-label="모바일 메뉴">
+    <nav class="mobile-drawer is-hidden" id="mobile-drawer" aria-label="모바일 메뉴" data-i18n-attr="aria-label">
       <div class="drawer-inner">
-        <div class="drawer-label">📚 학습</div>
+        <div class="drawer-label" data-i18n>📚 학습</div>
         <div class="drawer-grid" id="drawer-study-grid">
-          <a class="drawer-link" href="./study.html#vocab" data-nav="vocab"><span><img class="ui-ico" src="./assets/icons/vocab.png" alt="" width="20" height="20">단어·표현</span><span class="drawer-sub">단어장 · 표현 노트</span></a>
-          <a class="drawer-link" href="./study.html#learn" data-nav="learn"><span><img class="ui-ico" src="./assets/icons/quiz.png" alt="" width="20" height="20">공부</span><span class="drawer-sub">퀴즈 · 카드 복습</span></a>
-          <a class="drawer-link" href="./study.html#chat" data-nav="chat"><span><img class="ui-ico" src="./assets/icons/talk.png" alt="" width="20" height="20">채팅</span><span class="drawer-sub">AI 질문 · 회화 · 작문</span></a>
-          <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span><img class="ui-ico" src="./assets/icons/stats.png" alt="" width="20" height="20">통계</span><span class="drawer-sub">학습 물결 · 레벨 · 배지</span></a>
-          <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span><img class="ui-ico" src="./assets/icons/rank.png" alt="" width="20" height="20">랭킹</span><span class="drawer-sub">일간 · 주간 순위</span></a>
-          <a class="drawer-link" href="./settings.html" data-nav="settings"><span><img class="ui-ico" src="./assets/icons/settings.png" alt="" width="20" height="20">설정</span><span class="drawer-sub">프로필 · 소리 · AI 키</span></a>
+          <a class="drawer-link" href="./study.html#vocab" data-nav="vocab"><span data-i18n-rich><img class="ui-ico" src="./assets/icons/vocab.png" alt="" width="20" height="20">단어·표현</span><span class="drawer-sub" data-i18n>단어장 · 표현 노트</span></a>
+          <a class="drawer-link" href="./study.html#learn" data-nav="learn"><span data-i18n-rich><img class="ui-ico" src="./assets/icons/quiz.png" alt="" width="20" height="20">공부</span><span class="drawer-sub" data-i18n>퀴즈 · 카드 복습</span></a>
+          <a class="drawer-link" href="./study.html#chat" data-nav="chat"><span data-i18n-rich><img class="ui-ico" src="./assets/icons/talk.png" alt="" width="20" height="20">채팅</span><span class="drawer-sub" data-i18n>AI 질문 · 회화 · 작문</span></a>
+          <a class="drawer-link" href="./study.html#stats" data-nav="stats"><span data-i18n-rich><img class="ui-ico" src="./assets/icons/stats.png" alt="" width="20" height="20">통계</span><span class="drawer-sub" data-i18n>학습 물결 · 레벨 · 배지</span></a>
+          <a class="drawer-link" href="./study.html#ranking" data-nav="ranking"><span data-i18n-rich><img class="ui-ico" src="./assets/icons/rank.png" alt="" width="20" height="20">랭킹</span><span class="drawer-sub" data-i18n>일간 · 주간 순위</span></a>
+          <a class="drawer-link" href="./settings.html" data-nav="settings"><span data-i18n-rich><img class="ui-ico" src="./assets/icons/settings.png" alt="" width="20" height="20">설정</span><span class="drawer-sub" data-i18n>프로필 · 소리 · AI 키</span></a>
         </div>
-        <div class="drawer-label">안내 및 정보</div>
+        <div class="drawer-label" data-i18n>안내 및 정보</div>
         <div class="drawer-grid">
-          <a class="drawer-link" href="./index.html"><span>🏠 홈</span></a>
-          <a class="drawer-link" href="./manual.html"><span>📘 사용 설명서</span></a>
+          <a class="drawer-link" href="./index.html"><span data-i18n>🏠 홈</span></a>
+          <a class="drawer-link" href="./manual.html"><span data-i18n>📘 사용 설명서</span></a>
           <a class="drawer-link" href="./faq.html"><span>❓ FAQ</span></a>
-          <a class="drawer-link" href="./privacy.html"><span>🔒 개인정보처리방침</span></a>
-          <a class="drawer-link active" href="./terms.html"><span>📄 서비스 약관</span></a>
+          <a class="drawer-link" href="./privacy.html"><span data-i18n>🔒 개인정보처리방침</span></a>
+          <a class="drawer-link active" href="./terms.html"><span data-i18n>📄 서비스 약관</span></a>
         </div>
       </div>
     </nav>
   </header>
 
   <main class="wrap">
-    <h1>서비스 이용약관 (Terms of Service)</h1>
-    <p class="meta">최종 업데이트: 2026-12-04 · 서비스명: OttSub</p>
+    <h1 data-i18n>서비스 이용약관 (Terms of Service)</h1>
+    <p class="meta" data-i18n>최종 업데이트: 2026-12-04 · 서비스명: OttSub</p>
 
-    <h2>1. 서비스 개요</h2>
-    <p>OttSub(이하 "서비스")은 사용자가 정당하게 이용 중인 OTT 플랫폼(Netflix, Disney+, YouTube, 쿠팡플레이)에서 외국어 학습을 돕기 위해 이중 자막 표시, 사전 조회, 단어장·표현 노트 저장 및 선택적 클라우드 동기화 기능을 제공하는 브라우저 확장프로그램입니다.</p>
+    <h2 data-i18n>1. 서비스 개요</h2>
+    <p data-i18n>OttSub(이하 "서비스")은 사용자가 정당하게 이용 중인 OTT 플랫폼(Netflix, Disney+, YouTube, 쿠팡플레이)에서 외국어 학습을 돕기 위해 이중 자막 표시, 사전 조회, 단어장·표현 노트 저장 및 선택적 클라우드 동기화 기능을 제공하는 브라우저 확장프로그램입니다.</p>
 
-    <h2>2. 독립성 및 저작권 안내</h2>
+    <h2 data-i18n>2. 독립성 및 저작권 안내</h2>
     <ul>
-      <li>본 서비스는 Netflix, Disney+, YouTube, 쿠팡플레이 등 각 OTT 플랫폼과 제휴하거나 공식 승인받은 서비스가 아닙니다.</li>
-      <li>영상·오디오 및 자막 콘텐츠의 저작권은 각 권리자에게 있으며, 본 서비스는 개인의 언어 학습 보조 용도로만 제공됩니다.</li>
-      <li>사용자는 저장한 자막·예문 데이터를 상업적으로 재배포하거나 타인의 저작권을 침해하는 용도로 사용해서는 안 됩니다.</li>
+      <li data-i18n>본 서비스는 Netflix, Disney+, YouTube, 쿠팡플레이 등 각 OTT 플랫폼과 제휴하거나 공식 승인받은 서비스가 아닙니다.</li>
+      <li data-i18n>영상·오디오 및 자막 콘텐츠의 저작권은 각 권리자에게 있으며, 본 서비스는 개인의 언어 학습 보조 용도로만 제공됩니다.</li>
+      <li data-i18n>사용자는 저장한 자막·예문 데이터를 상업적으로 재배포하거나 타인의 저작권을 침해하는 용도로 사용해서는 안 됩니다.</li>
     </ul>
 
-    <h2>3. 계정 및 데이터 관리</h2>
+    <h2 data-i18n>3. 계정 및 데이터 관리</h2>
     <ul>
-      <li>사용자는 로그인 없이 로컬 모드로 서비스를 이용할 수 있으며, 선택적으로 이메일 또는 Google 계정으로 로그인해 클라우드 동기화를 이용할 수 있습니다.</li>
-      <li>개인 번역 API 키(Gemini, DeepL 등)의 발급·관리 및 각 외부 서비스의 이용약관 준수 책임은 사용자 본인에게 있습니다.</li>
-      <li>중요한 단어장·표현 노트 데이터는 확장프로그램 내 <code>백업 (.json)</code> 기능을 통해 주기적으로 백업하는 것을 권장합니다.</li>
-      <li>최종 로그인 또는 동기화일로부터 1년 이상 미접속한 계정의 클라우드 데이터는 사전 이메일 안내 후 정리(삭제)될 수 있습니다.</li>
+      <li data-i18n>사용자는 로그인 없이 로컬 모드로 서비스를 이용할 수 있으며, 선택적으로 이메일 또는 Google 계정으로 로그인해 클라우드 동기화를 이용할 수 있습니다.</li>
+      <li data-i18n>개인 번역 API 키(Gemini, DeepL 등)의 발급·관리 및 각 외부 서비스의 이용약관 준수 책임은 사용자 본인에게 있습니다.</li>
+      <li data-i18n-rich>중요한 단어장·표현 노트 데이터는 확장프로그램 내 <code>백업 (.json)</code> 기능을 통해 주기적으로 백업하는 것을 권장합니다.</li>
+      <li data-i18n>최종 로그인 또는 동기화일로부터 1년 이상 미접속한 계정의 클라우드 데이터는 사전 이메일 안내 후 정리(삭제)될 수 있습니다.</li>
     </ul>
 
-    <h2>4. 서비스 변경 및 면책</h2>
+    <h2 data-i18n>4. 서비스 변경 및 면책</h2>
     <ul>
-      <li>본 서비스는 무료로 제공되며, 각 OTT 플랫폼의 웹사이트 구조 변경이나 외부 API 정책 변경에 따라 일부 기능이 일시적으로 제한되거나 변경될 수 있습니다.</li>
-      <li>운영자는 천재지변, 외부 플랫폼·클라우드 인프라 장애 등 불가항력적 사유로 인한 서비스 중단이나 데이터 손실에 대해 법령이 허용하는 범위 내에서 책임을 지지 않습니다.</li>
+      <li data-i18n>본 서비스는 무료로 제공되며, 각 OTT 플랫폼의 웹사이트 구조 변경이나 외부 API 정책 변경에 따라 일부 기능이 일시적으로 제한되거나 변경될 수 있습니다.</li>
+      <li data-i18n>운영자는 천재지변, 외부 플랫폼·클라우드 인프라 장애 등 불가항력적 사유로 인한 서비스 중단이나 데이터 손실에 대해 법령이 허용하는 범위 내에서 책임을 지지 않습니다.</li>
     </ul>
 
-    <h2>5. 약관 변경 및 문의</h2>
-    <p>본 약관은 서비스 개선 또는 법령 변경에 따라 수정될 수 있으며, 변경 시 본 페이지에 업데이트 일자를 표기합니다. 문의 사항은 <a href="mailto:ottsubapp@gmail.com">ottsubapp@gmail.com</a>으로 연락해 주세요.</p>
+    <h2 data-i18n>5. 약관 변경 및 문의</h2>
+    <p data-i18n-rich>본 약관은 서비스 개선 또는 법령 변경에 따라 수정될 수 있으며, 변경 시 본 페이지에 업데이트 일자를 표기합니다. 문의 사항은 <a href="mailto:ottsubapp@gmail.com">ottsubapp@gmail.com</a>으로 연락해 주세요.</p>
   </main>
 
   <footer>
     <div class="wrap">
       <span>OttSub</span>
-      <span><a href="./index.html">홈</a> · <a href="./manual.html">사용 설명서</a> · <a href="./faq.html">FAQ</a> · <a href="./study.html">모바일 복습</a> · <a href="./study.html#cards">카드 복습</a> · <a href="./privacy.html">개인정보처리방침</a> · <a href="mailto:ottsubapp@gmail.com">문의</a></span>
+      <span><a href="./index.html" data-i18n>홈</a> · <a href="./manual.html" data-i18n>사용 설명서</a> · <a href="./faq.html">FAQ</a> · <a href="./study.html" data-i18n>모바일 복습</a> · <a href="./study.html#cards" data-i18n>카드 복습</a> · <a href="./privacy.html" data-i18n>개인정보처리방침</a> · <a href="mailto:ottsubapp@gmail.com" data-i18n>문의</a></span>
     </div>
   </footer>
-  <script src="./assets/ottsub-icons.js?v=7"></script>
+  <script src="./assets/js/i18n.js?v=6"></script>
+  <script src="./assets/js/page-i18n.js?v=1"></script>
+  <script src="./assets/js/ottsub-icons.js?v=7"></script>
   <script>
     (function () {
       var btn = document.getElementById('menu-toggle');

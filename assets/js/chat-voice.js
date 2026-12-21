@@ -5,6 +5,9 @@
 // 말하기 퀴즈의 stt-shadowing.js는 Pages와 같은 파일로 유지해야 해서 따로 둔다. 순수 DOM (innerHTML 없음).
 (function () {
   'use strict';
+  // 화면 글 번역 (lib/i18n.js — 없으면 한국어 원문, {이름} 자리는 채움). N_ = 표에만 올릴 값(쓸 때 T)
+  var T = function (s, v) { var I = globalThis.OttSubI18n; return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s); };
+  var N_ = function (s) { return s; };
   if (window.OttSubChatVoice) return;
 
   const LOCALE = {
@@ -16,7 +19,7 @@
   // 말이 끊기면 저절로 멈춤: 말한 뒤 4초 조용하면, 누르고 7초 동안 아무 말도 없으면
   const SILENCE_MS = 4000;
   const START_SILENCE_MS = 7000;
-  const SHORT = { zh: '中', ja: '日', ko: '한', en: 'EN', es: 'ES', fr: 'FR', de: 'DE', pt: 'PT', it: 'IT', ru: 'RU', vi: 'VI', th: 'TH', ar: 'AR', ms: 'MS', id: 'ID' };
+  const SHORT = { zh: '中', ja: '日', ko: N_('한'), en: 'EN', es: 'ES', fr: 'FR', de: 'DE', pt: 'PT', it: 'IT', ru: 'RU', vi: 'VI', th: 'TH', ar: 'AR', ms: 'MS', id: 'ID' };
 
 
   function baseLang(v) {
@@ -31,7 +34,7 @@
 
   function shortLabel(lang) {
     const b = baseLang(lang);
-    return SHORT[b] || (b ? b.toUpperCase().slice(0, 3) : '원어');
+    return (b === 'ko' ? T(SHORT.ko) : SHORT[b]) || (b ? b.toUpperCase().slice(0, 3) : T('원어'));
   }
 
   function recCtor(win) {
@@ -102,7 +105,7 @@
       silenceTimer = setTimeout(() => {
         silenceTimer = null;
         if (!rec) return;
-        if (!heard && o.toast) o.toast('말소리가 없어 듣기를 멈췄어요. 다시 누르고 말해 보세요.');
+        if (!heard && o.toast) o.toast(T('말소리가 없어 듣기를 멈췄어요. 다시 누르고 말해 보세요.'));
         stop();
       }, ms);
     }
@@ -112,12 +115,12 @@
 
     function syncLabels() {
       const t = targetLang();
-      lang.textContent = micKo || !t ? '한' : shortLabel(t);
+      lang.textContent = micKo || !t ? T('한') : shortLabel(t);
       lang.title = t
-        ? `말하기 인식 언어: ${micKo ? '한국어' : '원어'} — 눌러서 ${micKo ? '원어' : '한국어'}로 바꾸기`
-        : '말하기 인식 언어: 한국어 (채팅 언어를 알 수 없어 한국어로 인식)';
+        ? T('말하기 인식 언어: {v} — 눌러서 {v2}로 바꾸기', { v: micKo ? T('한국어') : T('원어'), v2: micKo ? T('원어') : T('한국어') })
+        : T('말하기 인식 언어: 한국어 (채팅 언어를 알 수 없어 한국어로 인식)');
       lang.disabled = !t;
-      if (!rec) mic.title = recCtor(mic.ownerDocument.defaultView) ? `말해서 입력 (${recLang() === 'ko' ? '한국어' : shortLabel(recLang())}) — 알아들은 글은 입력칸에 들어가고, 확인 뒤 보내세요` : '이 브라우저는 음성 인식을 지원하지 않습니다';
+      if (!rec) mic.title = recCtor(mic.ownerDocument.defaultView) ? T('말해서 입력 ({v}) — 알아들은 글은 입력칸에 들어가고, 확인 뒤 보내세요', { v: recLang() === 'ko' ? T('한국어') : shortLabel(recLang()) }) : T('이 브라우저는 음성 인식을 지원하지 않습니다');
     }
 
     // 듣는 동안 입력칸이 바뀌었으면(보내기로 비워짐 · 직접 고침) 지금 글을 새 바탕으로 — 보낸 글이 다시 채워지지 않게
@@ -166,18 +169,18 @@
       recWin = mic.ownerDocument.defaultView || window;
       const Ctor = recCtor(recWin);
       if (!Ctor) {
-        if (o.toast) o.toast('이 브라우저는 음성 인식을 지원하지 않습니다. Chrome · Edge에서 써 주세요.');
+        if (o.toast) o.toast(T('이 브라우저는 음성 인식을 지원하지 않습니다. Chrome · Edge에서 써 주세요.'));
         return;
       }
       if (!micAllowedBySite(mic.ownerDocument)) {
-        if (o.toast) o.toast('이 사이트는 마이크 사용을 막아 두었어요. 단어장 페이지의 💬 Gemini 채팅에서는 🎤를 쓸 수 있습니다.');
+        if (o.toast) o.toast(T('이 사이트는 마이크 사용을 막아 두었어요. 단어장 페이지의 💬 Gemini 채팅에서는 🎤를 쓸 수 있습니다.'));
         return;
       }
       try {
         rec = new Ctor();
       } catch (_) {
         rec = null;
-        if (o.toast) o.toast('음성 인식을 시작하지 못했습니다.');
+        if (o.toast) o.toast(T('음성 인식을 시작하지 못했습니다.'));
         return;
       }
       rec.lang = localeFor(recLang());
@@ -202,12 +205,12 @@
       rec.onerror = (e) => {
         const err = e && e.error;
         const msg = err === 'not-allowed' || err === 'service-not-allowed'
-          ? '마이크 권한이 필요합니다. 주소창 왼쪽 자물쇠(사이트 설정)에서 마이크를 허용해 주세요.'
-          : err === 'no-speech' ? (heard ? '' : '말소리를 듣지 못했어요. 다시 눌러 말해 보세요.')
-            : err === 'audio-capture' ? '마이크를 찾지 못했습니다.'
-              : err === 'network' ? '음성 인식 서버에 연결하지 못했습니다.'
-                : err === 'language-not-supported' ? '이 언어는 음성 인식을 지원하지 않습니다.'
-                  : err === 'aborted' ? '' : '음성 인식 중 오류가 났습니다.';
+          ? T('마이크 권한이 필요합니다. 주소창 왼쪽 자물쇠(사이트 설정)에서 마이크를 허용해 주세요. 자세한 방법은 설정 › 소리 › 마이크 권한에 있어요.')
+          : err === 'no-speech' ? (heard ? '' : T('말소리를 듣지 못했어요. 다시 눌러 말해 보세요.'))
+            : err === 'audio-capture' ? T('마이크를 찾지 못했습니다.')
+              : err === 'network' ? T('음성 인식 서버에 연결하지 못했습니다.')
+                : err === 'language-not-supported' ? T('이 언어는 음성 인식을 지원하지 않습니다.')
+                  : err === 'aborted' ? '' : T('음성 인식 중 오류가 났습니다.');
         if (msg && o.toast) o.toast(msg);
       };
       rec.onend = () => {
@@ -225,7 +228,7 @@
       mic.classList.add('is-on');
       mic.setAttribute('aria-pressed', 'true');
       mic.textContent = '⏹';
-      mic.title = `듣는 중… 말을 멈추고 ${SILENCE_MS / 1000}초가 지나면 저절로 끝나요 (눌러서 바로 끝내기)`;
+      mic.title = T('듣는 중… 말을 멈추고 {v}초가 지나면 저절로 끝나요 (눌러서 바로 끝내기)', { v: SILENCE_MS / 1000 });
       heard = false;
       armSilence(START_SILENCE_MS);
       if (o.onStart) o.onStart();
@@ -305,13 +308,13 @@
     b.type = 'button';
     b.className = cls;
     b.textContent = '🔊';
-    b.title = '답의 외국어 부분 듣기 (한 번 더 누르면 멈춤)';
+    b.title = T('답의 외국어 부분 듣기 (한 번 더 누르면 멈춤)');
     const key = `${Math.random()}`;
     b.addEventListener('click', (e) => {
       e.stopPropagation();
       const lang = getLang && getLang();
       const r = speak(text, lang, key, b.ownerDocument.defaultView);
-      if (r === null && toast) toast('읽을 외국어 문장이 없어요.');
+      if (r === null && toast) toast(T('읽을 외국어 문장이 없어요.'));
     });
     return b;
   }

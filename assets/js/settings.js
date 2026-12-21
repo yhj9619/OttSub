@@ -1,6 +1,10 @@
   (function () {
     'use strict';
 
+    // 화면 다국어 (assets/js/i18n.js — 없으면 한국어 원문)
+    var I18n = window.OttSubI18n || null;
+    function T(s, v) { return I18n ? I18n.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s); }
+
     var SUPABASE_URL = 'https://bgbdzikbteiheghagdst.supabase.co';
     var SUPABASE_ANON_KEY = 'sb_publishable_r0ZPsQA3Pg4-hvEdiT2cWw_nZz0F7_3';
 
@@ -67,27 +71,27 @@
     ];
 
     var THEMES = [
-      { id: 'default', name: '기본', group: 'basic', icon: '🤍', font: 'gothic', colors: ['#202124', '#1a73e8', '#5f6368'], deco: {} },
-      { id: 'flashcard', name: '링 단어장', group: 'basic', icon: '🏷️', font: 'gothic', colors: ['#0f172a', '#2563eb', '#64748b'], deco: { bgType: 'pattern', bgColor: '#f8f7f2', bgColor2: '#e2e8f0', bgPattern: 'lines', box: 'shadow', boxColor: '#ffffff', border: 'thin', borderColor: '#e2e8f0', divider: 'solid', dividerColor: '#cbd5e1', textColor: '#0f172a', mutedColor: '#64748b' } },
-      { id: 'sticky', name: '스티키 메모', group: 'basic', icon: '🟨', font: 'gothic', colors: ['#292524', '#b45309', '#78716c'], deco: { bgType: 'solid', bgColor: '#f4f4f5', box: 'shadow', boxColor: '#fef9c3', border: 'none', borderColor: '#fde047', divider: 'dashed', dividerColor: '#ca8a04', textColor: '#292524', mutedColor: '#78716c' } },
-      { id: 'forest', name: '포레스트', group: 'basic', icon: '🌿', font: 'gothic', colors: ['#1b382b', '#2d6a4f', '#52796f'], deco: { bgType: 'solid', bgColor: '#edf3ee', box: 'round', boxColor: '#ffffff', border: 'thin', borderColor: '#b7d5bf', divider: 'solid', dividerColor: '#a3c9ad', textColor: '#1b382b', mutedColor: '#52796f' } },
-      { id: 'paper', name: '종이 노트', group: 'basic', icon: '📒', font: 'gothic', colors: ['#3a3631', '#2f6496', '#6f6658'], deco: { bgType: 'pattern', bgColor: '#fcf7ea', bgColor2: '#d3e0ec', bgPattern: 'lines', border: 'left', borderColor: '#eba9a3', divider: 'dashed', dividerColor: '#c8bba2', textColor: '#3a3631', mutedColor: '#6f6658' } },
-      { id: 'pastel', name: '파스텔', group: 'basic', icon: '🌸', font: 'gothic', colors: ['#4a4358', '#b83d70', '#6b6480'], deco: { bgType: 'gradient', bgColor: '#fde4ec', bgColor2: '#dcebfd', bgDir: 'diagonal', box: 'shadow', boxColor: '#ffffff', divider: 'dashed', dividerColor: '#f1bfd0', textColor: '#4a4358', mutedColor: '#6b6480' } },
-      { id: 'dark', name: '고급 다크', group: 'basic', icon: '🖤', font: 'serif', colors: ['#f2ead8', '#e2bf68', '#a9aec0'], deco: { bgType: 'gradient', bgColor: '#161c2f', bgColor2: '#0b0f1b', bgDir: 'down', box: 'shadow', boxColor: '#1c2339', border: 'thin', borderColor: '#9c8240', divider: 'double', dividerColor: '#b8954a', textColor: '#f2ead8', mutedColor: '#a9aec0' } },
-      { id: 'chalk', name: '칠판', group: 'basic', icon: '🟩', font: 'gothic', colors: ['#f3f1e7', '#f6d76b', '#b9c8bc'], deco: { bgType: 'pattern', bgColor: '#2c4a3e', bgColor2: '#e8f0e8', bgPattern: 'fiber', border: 'thick', borderColor: '#8a5a36', divider: 'dashed', dividerColor: '#d9d6c4', textColor: '#f3f1e7', mutedColor: '#b9c8bc' } },
-      { id: 'ocean', name: '바다', group: 'basic', icon: '🌊', font: 'gothic', colors: ['#12324a', '#0b7a8a', '#587386'], deco: { bgType: 'gradient', bgColor: '#b5e3ec', bgColor2: '#4f8fc0', bgDir: 'down', box: 'shadow', boxColor: '#ffffff', divider: 'solid', dividerColor: '#a7d3e2', textColor: '#12324a', mutedColor: '#587386' } },
-      { id: 'sheet', name: '스프레드시트', group: 'basic', icon: '📊', font: 'gothic', colors: ['#1f1f1f', '#217346', '#595959'], deco: { bgType: 'solid', bgColor: '#ffffff', box: 'sheet', boxColor: '#ffffff', border: 'none', borderColor: '#217346', divider: 'solid', dividerColor: '#d4d4d4', textColor: '#1f1f1f', mutedColor: '#595959' } },
-      { id: 'hanji', name: '한지', group: 'trad', icon: '📜', font: 'serif', colors: ['#1f1a16', '#9e2a2b', '#6b5d4f'], deco: { bgType: 'pattern', bgColor: '#faf6ec', bgColor2: '#a08560', bgPattern: 'fiber', border: 'thin', borderColor: '#ddd0b6', divider: 'double', dividerColor: '#9e2a2b', textColor: '#1f1a16', mutedColor: '#6b5d4f' } },
-      { id: 'obang', name: '오방색', group: 'trad', icon: '🌈', font: 'gothic', colors: ['#1f4e9c', '#c8102e', '#6b6252'], deco: { bgType: 'solid', bgColor: '#fbf8f1', border: 'obang', borderColor: '#1f4e9c', divider: 'obang', dividerColor: '#c8102e', textColor: '#1a1a1a', mutedColor: '#6b6252' } },
-      { id: 'bangwi', name: '방위 오방색', group: 'trad', icon: '🧭', font: 'gothic', colors: ['#1f4e9c', '#c8102e', '#6b6252'], deco: { bgType: 'solid', bgColor: '#e8e2d2', box: 'round', boxColor: '#fdf6d6', border: 'bangwi', borderColor: '#1f4e9c', divider: 'solid', dividerColor: '#e0c35a', textColor: '#1a1a1a', mutedColor: '#6b6252' } },
-      { id: 'irworobong', name: '일월오봉도', group: 'trad', icon: '🌄', font: 'serif', colors: ['#2b2118', '#b8321f', '#6b5d4f'], deco: { bgType: 'solid', bgColor: '#23406e', box: 'shadow', boxColor: '#f8f3e6', border: 'thin', borderColor: '#c9a24a', ornament: 'irworobong', divider: 'double', dividerColor: '#c9a24a', textColor: '#2b2118', mutedColor: '#6b5d4f' } },
-      { id: 'dancheong', name: '단청', group: 'trad', icon: '🖌️', font: 'serif', colors: ['#2b2118', '#b8321f', '#6b5d4f'], deco: { bgType: 'solid', bgColor: '#2b5547', box: 'round', boxColor: '#f6efe0', border: 'dancheong', borderColor: '#b8321f', divider: 'dancheong', dividerColor: '#b8321f', textColor: '#2b2118', mutedColor: '#6b5d4f' } },
-      { id: 'taegeuk', name: '태극', group: 'trad', icon: '☯️', font: 'gothic', colors: ['#cd2e3a', '#0047a0', '#5f6368'], deco: { bgType: 'solid', bgColor: '#ffffff', border: 'thin', borderColor: '#d5d9e0', ornament: 'taegeuk', divider: 'solid', dividerColor: '#9fb3d1', textColor: '#1a1a1a', mutedColor: '#5f6368' } },
-      { id: 'jogakbo', name: '조각보', group: 'trad', icon: '🧵', font: 'gothic', colors: ['#3b3330', '#b5446e', '#7a6d66'], deco: { bgType: 'pattern', bgColor: '#f7f2e8', bgColor2: '#ffffff', bgPattern: 'jogakbo', box: 'shadow', boxColor: '#fffdf8', divider: 'dashed', dividerColor: '#e7a9b4', textColor: '#3b3330', mutedColor: '#7a6d66' } },
-      { id: 'celadon', name: '청자', group: 'trad', icon: '🏺', font: 'serif', colors: ['#1f3a31', '#2e6b5a', '#5d7a6e'], deco: { bgType: 'gradient', bgColor: '#d7e8de', bgColor2: '#a8c9b6', bgDir: 'down', box: 'shadow', boxColor: '#f3f8f3', border: 'thin', borderColor: '#86ad99', divider: 'double', dividerColor: '#86ad99', textColor: '#1f3a31', mutedColor: '#5d7a6e' } },
-      { id: 'najeon', name: '자개', group: 'trad', icon: '🐚', font: 'serif', colors: ['#f1ece4', '#f0b7c9', '#a9a4b0'], deco: { bgType: 'solid', bgColor: '#141216', box: 'shadow', boxColor: '#1c1a1f', border: 'najeon', borderColor: '#c4d7f2', divider: 'najeon', dividerColor: '#c4d7f2', textColor: '#f1ece4', mutedColor: '#a9a4b0' } },
-      { id: 'munsal', name: '문살', group: 'trad', icon: '🪟', font: 'serif', colors: ['#2b2118', '#8a3b1f', '#6b5d4f'], deco: { bgType: 'pattern', bgColor: '#efe3c8', bgColor2: '#8a5a36', bgPattern: 'munsal', box: 'round', boxColor: '#f8f2e4', border: 'thick', borderColor: '#7a5230', divider: 'solid', dividerColor: '#b08a5f', textColor: '#2b2118', mutedColor: '#6b5d4f' } },
-      { id: 'minhwa', name: '민화', group: 'trad', icon: '🌺', font: 'gothic', colors: ['#3d2b2b', '#c43d6b', '#7a6a62'], deco: { bgType: 'gradient', bgColor: '#fbe1e7', bgColor2: '#e9f3d6', bgDir: 'diagonal', box: 'shadow', boxColor: '#fffaf5', divider: 'dashed', dividerColor: '#e79bb1', textColor: '#3d2b2b', mutedColor: '#7a6a62' } }
+      { id: 'default', name: T('기본'), group: 'basic', icon: '🤍', font: 'gothic', colors: ['#202124', '#1a73e8', '#5f6368'], deco: {} },
+      { id: 'flashcard', name: T('링 단어장'), group: 'basic', icon: '🏷️', font: 'gothic', colors: ['#0f172a', '#2563eb', '#64748b'], deco: { bgType: 'pattern', bgColor: '#f8f7f2', bgColor2: '#e2e8f0', bgPattern: 'lines', box: 'shadow', boxColor: '#ffffff', border: 'thin', borderColor: '#e2e8f0', divider: 'solid', dividerColor: '#cbd5e1', textColor: '#0f172a', mutedColor: '#64748b' } },
+      { id: 'sticky', name: T('스티키 메모'), group: 'basic', icon: '🟨', font: 'gothic', colors: ['#292524', '#b45309', '#78716c'], deco: { bgType: 'solid', bgColor: '#f4f4f5', box: 'shadow', boxColor: '#fef9c3', border: 'none', borderColor: '#fde047', divider: 'dashed', dividerColor: '#ca8a04', textColor: '#292524', mutedColor: '#78716c' } },
+      { id: 'forest', name: T('포레스트'), group: 'basic', icon: '🌿', font: 'gothic', colors: ['#1b382b', '#2d6a4f', '#52796f'], deco: { bgType: 'solid', bgColor: '#edf3ee', box: 'round', boxColor: '#ffffff', border: 'thin', borderColor: '#b7d5bf', divider: 'solid', dividerColor: '#a3c9ad', textColor: '#1b382b', mutedColor: '#52796f' } },
+      { id: 'paper', name: T('종이 노트'), group: 'basic', icon: '📒', font: 'gothic', colors: ['#3a3631', '#2f6496', '#6f6658'], deco: { bgType: 'pattern', bgColor: '#fcf7ea', bgColor2: '#d3e0ec', bgPattern: 'lines', border: 'left', borderColor: '#eba9a3', divider: 'dashed', dividerColor: '#c8bba2', textColor: '#3a3631', mutedColor: '#6f6658' } },
+      { id: 'pastel', name: T('파스텔'), group: 'basic', icon: '🌸', font: 'gothic', colors: ['#4a4358', '#b83d70', '#6b6480'], deco: { bgType: 'gradient', bgColor: '#fde4ec', bgColor2: '#dcebfd', bgDir: 'diagonal', box: 'shadow', boxColor: '#ffffff', divider: 'dashed', dividerColor: '#f1bfd0', textColor: '#4a4358', mutedColor: '#6b6480' } },
+      { id: 'dark', name: T('고급 다크'), group: 'basic', icon: '🖤', font: 'serif', colors: ['#f2ead8', '#e2bf68', '#a9aec0'], deco: { bgType: 'gradient', bgColor: '#161c2f', bgColor2: '#0b0f1b', bgDir: 'down', box: 'shadow', boxColor: '#1c2339', border: 'thin', borderColor: '#9c8240', divider: 'double', dividerColor: '#b8954a', textColor: '#f2ead8', mutedColor: '#a9aec0' } },
+      { id: 'chalk', name: T('칠판'), group: 'basic', icon: '🟩', font: 'gothic', colors: ['#f3f1e7', '#f6d76b', '#b9c8bc'], deco: { bgType: 'pattern', bgColor: '#2c4a3e', bgColor2: '#e8f0e8', bgPattern: 'fiber', border: 'thick', borderColor: '#8a5a36', divider: 'dashed', dividerColor: '#d9d6c4', textColor: '#f3f1e7', mutedColor: '#b9c8bc' } },
+      { id: 'ocean', name: T('바다'), group: 'basic', icon: '🌊', font: 'gothic', colors: ['#12324a', '#0b7a8a', '#587386'], deco: { bgType: 'gradient', bgColor: '#b5e3ec', bgColor2: '#4f8fc0', bgDir: 'down', box: 'shadow', boxColor: '#ffffff', divider: 'solid', dividerColor: '#a7d3e2', textColor: '#12324a', mutedColor: '#587386' } },
+      { id: 'sheet', name: T('스프레드시트'), group: 'basic', icon: '📊', font: 'gothic', colors: ['#1f1f1f', '#217346', '#595959'], deco: { bgType: 'solid', bgColor: '#ffffff', box: 'sheet', boxColor: '#ffffff', border: 'none', borderColor: '#217346', divider: 'solid', dividerColor: '#d4d4d4', textColor: '#1f1f1f', mutedColor: '#595959' } },
+      { id: 'hanji', name: T('한지'), group: 'trad', icon: '📜', font: 'serif', colors: ['#1f1a16', '#9e2a2b', '#6b5d4f'], deco: { bgType: 'pattern', bgColor: '#faf6ec', bgColor2: '#a08560', bgPattern: 'fiber', border: 'thin', borderColor: '#ddd0b6', divider: 'double', dividerColor: '#9e2a2b', textColor: '#1f1a16', mutedColor: '#6b5d4f' } },
+      { id: 'obang', name: T('오방색'), group: 'trad', icon: '🌈', font: 'gothic', colors: ['#1f4e9c', '#c8102e', '#6b6252'], deco: { bgType: 'solid', bgColor: '#fbf8f1', border: 'obang', borderColor: '#1f4e9c', divider: 'obang', dividerColor: '#c8102e', textColor: '#1a1a1a', mutedColor: '#6b6252' } },
+      { id: 'bangwi', name: T('방위 오방색'), group: 'trad', icon: '🧭', font: 'gothic', colors: ['#1f4e9c', '#c8102e', '#6b6252'], deco: { bgType: 'solid', bgColor: '#e8e2d2', box: 'round', boxColor: '#fdf6d6', border: 'bangwi', borderColor: '#1f4e9c', divider: 'solid', dividerColor: '#e0c35a', textColor: '#1a1a1a', mutedColor: '#6b6252' } },
+      { id: 'irworobong', name: T('일월오봉도'), group: 'trad', icon: '🌄', font: 'serif', colors: ['#2b2118', '#b8321f', '#6b5d4f'], deco: { bgType: 'solid', bgColor: '#23406e', box: 'shadow', boxColor: '#f8f3e6', border: 'thin', borderColor: '#c9a24a', ornament: 'irworobong', divider: 'double', dividerColor: '#c9a24a', textColor: '#2b2118', mutedColor: '#6b5d4f' } },
+      { id: 'dancheong', name: T('단청'), group: 'trad', icon: '🖌️', font: 'serif', colors: ['#2b2118', '#b8321f', '#6b5d4f'], deco: { bgType: 'solid', bgColor: '#2b5547', box: 'round', boxColor: '#f6efe0', border: 'dancheong', borderColor: '#b8321f', divider: 'dancheong', dividerColor: '#b8321f', textColor: '#2b2118', mutedColor: '#6b5d4f' } },
+      { id: 'taegeuk', name: T('태극'), group: 'trad', icon: '☯️', font: 'gothic', colors: ['#cd2e3a', '#0047a0', '#5f6368'], deco: { bgType: 'solid', bgColor: '#ffffff', border: 'thin', borderColor: '#d5d9e0', ornament: 'taegeuk', divider: 'solid', dividerColor: '#9fb3d1', textColor: '#1a1a1a', mutedColor: '#5f6368' } },
+      { id: 'jogakbo', name: T('조각보'), group: 'trad', icon: '🧵', font: 'gothic', colors: ['#3b3330', '#b5446e', '#7a6d66'], deco: { bgType: 'pattern', bgColor: '#f7f2e8', bgColor2: '#ffffff', bgPattern: 'jogakbo', box: 'shadow', boxColor: '#fffdf8', divider: 'dashed', dividerColor: '#e7a9b4', textColor: '#3b3330', mutedColor: '#7a6d66' } },
+      { id: 'celadon', name: T('청자'), group: 'trad', icon: '🏺', font: 'serif', colors: ['#1f3a31', '#2e6b5a', '#5d7a6e'], deco: { bgType: 'gradient', bgColor: '#d7e8de', bgColor2: '#a8c9b6', bgDir: 'down', box: 'shadow', boxColor: '#f3f8f3', border: 'thin', borderColor: '#86ad99', divider: 'double', dividerColor: '#86ad99', textColor: '#1f3a31', mutedColor: '#5d7a6e' } },
+      { id: 'najeon', name: T('자개'), group: 'trad', icon: '🐚', font: 'serif', colors: ['#f1ece4', '#f0b7c9', '#a9a4b0'], deco: { bgType: 'solid', bgColor: '#141216', box: 'shadow', boxColor: '#1c1a1f', border: 'najeon', borderColor: '#c4d7f2', divider: 'najeon', dividerColor: '#c4d7f2', textColor: '#f1ece4', mutedColor: '#a9a4b0' } },
+      { id: 'munsal', name: T('문살'), group: 'trad', icon: '🪟', font: 'serif', colors: ['#2b2118', '#8a3b1f', '#6b5d4f'], deco: { bgType: 'pattern', bgColor: '#efe3c8', bgColor2: '#8a5a36', bgPattern: 'munsal', box: 'round', boxColor: '#f8f2e4', border: 'thick', borderColor: '#7a5230', divider: 'solid', dividerColor: '#b08a5f', textColor: '#2b2118', mutedColor: '#6b5d4f' } },
+      { id: 'minhwa', name: T('민화'), group: 'trad', icon: '🌺', font: 'gothic', colors: ['#3d2b2b', '#c43d6b', '#7a6a62'], deco: { bgType: 'gradient', bgColor: '#fbe1e7', bgColor2: '#e9f3d6', bgDir: 'diagonal', box: 'shadow', boxColor: '#fffaf5', divider: 'dashed', dividerColor: '#e79bb1', textColor: '#3d2b2b', mutedColor: '#7a6a62' } }
     ];
 
     function clearChildren(el) { if (el) while (el.firstChild) el.removeChild(el.firstChild); }
@@ -399,12 +403,12 @@
 
     // ===== 🔊 발음 테스트 (기기 TTS 음성 진단) =====
     var TTS_TEST_LANGS = [
-      { locale: 'zh-CN', label: '중국어 (간체)', sample: '你好，很高兴认识你。' },
-      { locale: 'zh-TW', label: '중국어 (번체)', sample: '你好，很高興認識你。' },
-      { locale: 'ja-JP', label: '일본어', sample: 'こんにちは、はじめまして。' },
-      { locale: 'en-US', label: '영어', sample: 'Hello, nice to meet you.' },
-      { locale: 'es-ES', label: '스페인어', sample: 'Hola, mucho gusto.' },
-      { locale: 'fr-FR', label: '프랑스어', sample: 'Bonjour, enchanté.' }
+      { locale: 'zh-CN', label: T('중국어 (간체)'), sample: '你好，很高兴认识你。' },
+      { locale: 'zh-TW', label: T('중국어 (번체)'), sample: '你好，很高興認識你。' },
+      { locale: 'ja-JP', label: T('일본어'), sample: 'こんにちは、はじめまして。' },
+      { locale: 'en-US', label: T('영어'), sample: 'Hello, nice to meet you.' },
+      { locale: 'es-ES', label: T('스페인어'), sample: 'Hola, mucho gusto.' },
+      { locale: 'fr-FR', label: T('프랑스어'), sample: 'Bonjour, enchanté.' }
     ];
 
     function ttsDiagLine(parent, text, style) {
@@ -423,9 +427,9 @@
       var isInApp = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(ua);
 
       if (!diag.supported) {
-        ttsDiagLine(box, '❌ 이 브라우저는 발음 재생(Web Speech)을 지원하지 않습니다.', 'font-weight:700;color:var(--red);');
+        ttsDiagLine(box, T('❌ 이 브라우저는 발음 재생(Web Speech)을 지원하지 않습니다.'), 'font-weight:700;color:var(--red);');
       } else {
-        ttsDiagLine(box, '기기 음성 ' + diag.voiceCount + '개 감지됨', 'font-weight:700;margin-bottom:6px;');
+        ttsDiagLine(box, T('기기 음성 {n}개 감지됨', { n: diag.voiceCount }), 'font-weight:700;margin-bottom:6px;');
       }
 
       var missing = 0;
@@ -438,12 +442,12 @@
         row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;';
         var name = document.createElement('span');
         var v = ok && window.OttSubTts.pickVoice(t.locale);
-        name.textContent = (ok ? '✅ ' : '❌ ') + t.label + (v ? ' · ' + v.name : ' · 음성 없음');
+        name.textContent = (ok ? '✅ ' : '❌ ') + t.label + (v ? ' · ' + v.name : T(' · 음성 없음'));
         name.style.cssText = 'font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
         var play = document.createElement('button');
         play.type = 'button';
         play.className = 'btn btn-sm';
-        play.textContent = '▶ 듣기';
+        play.textContent = T('▶ 듣기');
         play.style.flexShrink = '0';
         play.disabled = !diag.supported;
         play.addEventListener('click', function () { window.OttSubTts.speak(t.sample, t.locale); });
@@ -457,16 +461,16 @@
         var help = document.createElement('div');
         help.className = 'hint-note';
         help.style.marginTop = '10px';
-        ttsDiagLine(help, '💡 발음이 안 나올 때 확인해 주세요', 'font-weight:700;margin-bottom:4px;');
-        if (isInApp) ttsDiagLine(help, '• 카카오톡·네이버 등 앱 안에서 연 페이지는 음성이 막혀 있을 수 있어요. Chrome에서 직접 열어 주세요.');
+        ttsDiagLine(help, T('💡 발음이 안 나올 때 확인해 주세요'), 'font-weight:700;margin-bottom:4px;');
+        if (isInApp) ttsDiagLine(help, T('• 카카오톡·네이버 등 앱 안에서 연 페이지는 음성이 막혀 있을 수 있어요. Chrome에서 직접 열어 주세요.'));
         if (isAndroid) {
-          ttsDiagLine(help, '• 갤럭시: 설정 → 일반 → 텍스트 음성 변환(TTS) → 기본 엔진을 “Google 음성 인식 및 음성 합성”으로 바꿔 주세요. (삼성 TTS는 웹에서 재생이 안 되거나 중국어·일본어 음성이 없는 경우가 많아요)');
-          ttsDiagLine(help, '• 같은 화면의 엔진 설정(⚙) → 음성 데이터 설치에서 필요한 언어(중국어·일본어 등)를 내려받아 주세요.');
-          ttsDiagLine(help, '• 바꾼 뒤에는 홈 화면 앱(또는 Chrome)을 완전히 종료했다가 다시 열어야 적용됩니다.');
+          ttsDiagLine(help, T('• 갤럭시: 설정 → 일반 → 텍스트 음성 변환(TTS) → 기본 엔진을 “Google 음성 인식 및 음성 합성”으로 바꿔 주세요. (삼성 TTS는 웹에서 재생이 안 되거나 중국어·일본어 음성이 없는 경우가 많아요)'));
+          ttsDiagLine(help, T('• 같은 화면의 엔진 설정(⚙) → 음성 데이터 설치에서 필요한 언어(중국어·일본어 등)를 내려받아 주세요.'));
+          ttsDiagLine(help, T('• 바꾼 뒤에는 홈 화면 앱(또는 Chrome)을 완전히 종료했다가 다시 열어야 적용됩니다.'));
         } else {
-          ttsDiagLine(help, '• 기기 설정의 음성/접근성 메뉴에서 해당 언어 음성을 추가한 뒤 브라우저를 다시 열어 주세요.');
+          ttsDiagLine(help, T('• 기기 설정의 음성/접근성 메뉴에서 해당 언어 음성을 추가한 뒤 브라우저를 다시 열어 주세요.'));
         }
-        ttsDiagLine(help, '• 기기 볼륨(미디어 음량)이 켜져 있는지도 확인해 주세요.');
+        ttsDiagLine(help, T('• 기기 볼륨(미디어 음량)이 켜져 있는지도 확인해 주세요.'));
         box.appendChild(help);
       }
 
@@ -474,11 +478,11 @@
         var det = document.createElement('details');
         det.style.marginTop = '8px';
         var sum = document.createElement('summary');
-        sum.textContent = '전체 음성 목록 보기 (' + diag.voiceCount + '개)';
+        sum.textContent = T('전체 음성 목록 보기 ({n}개)', { n: diag.voiceCount });
         sum.style.cssText = 'cursor:pointer;font-size:12.5px;color:var(--muted);';
         det.appendChild(sum);
         diag.voices.forEach(function (v) {
-          ttsDiagLine(det, v.lang + ' — ' + v.name + (v.local ? ' (기기 내장)' : ' (온라인)') + (v.isDefault ? ' · 기본' : ''),
+          ttsDiagLine(det, v.lang + ' — ' + v.name + (v.local ? T(' (기기 내장)') : T(' (온라인)')) + (v.isDefault ? T(' · 기본') : ''),
             'font-size:12px;color:var(--muted);padding:2px 0;');
         });
         box.appendChild(det);
@@ -490,14 +494,14 @@
       var box = document.getElementById('tts-diag-result');
       if (!btn || !box) return;
       btn.addEventListener('click', function () {
-        if (!window.OttSubTts) { showToast('발음 모듈을 불러오지 못했습니다. 새로고침해 주세요.'); return; }
+        if (!window.OttSubTts) { showToast(T('발음 모듈을 불러오지 못했습니다. 새로고침해 주세요.')); return; }
         window.OttSubTts.setNotifier(showToast);
         btn.disabled = true;
-        btn.textContent = '확인 중...';
+        btn.textContent = T('확인 중...');
         window.OttSubTts.diagnose(2000).then(function (diag) {
           renderTtsDiag(box, diag);
           btn.disabled = false;
-          btn.textContent = '🔊 다시 테스트';
+          btn.textContent = T('🔊 다시 테스트');
         });
       });
     }
@@ -530,7 +534,7 @@
         btn.addEventListener('click', function () {
           state.prefs.theme = th.id;
           state.prefs.cardFont = th.font || 'gothic';
-          persistPrefs("'" + th.name + "' 테마 적용됨");
+          persistPrefs(T("'{name}' 테마 적용됨", { name: th.name }));
         });
         (th.group === 'trad' ? tradWrap : basicWrap).appendChild(btn);
       });
@@ -557,9 +561,9 @@
       document.getElementById('opt-collapse-dict').checked = Boolean(state.prefs.collapseDict);
       document.getElementById('opt-hide-dict').checked = Boolean(state.prefs.hideDict);
       var nb = document.getElementById('preview-night-btn');
-      nb.textContent = state.prefs.night ? '☀️ 라이트' : '🌙 다크';
+      nb.textContent = state.prefs.night ? T('☀️ 라이트') : T('🌙 다크');
       nb.classList.toggle('is-active', Boolean(state.prefs.night));
-      document.getElementById('preview-flip-btn').textContent = state.previewBack ? '🔄 앞면 보기' : '🔄 뒷면 보기';
+      document.getElementById('preview-flip-btn').textContent = state.previewBack ? T('🔄 앞면 보기') : T('🔄 뒷면 보기');
     }
 
     function renderPreview() {
@@ -587,7 +591,7 @@
       var sideTag = document.createElement('span');
       sideTag.className = 'card-side-tag';
       sideTag.style.color = look.muted;
-      sideTag.textContent = state.previewBack ? '미리보기 · 뒷면' : '미리보기 · 앞면';
+      sideTag.textContent = state.previewBack ? T('미리보기 · 뒷면') : T('미리보기 · 앞면');
       top.appendChild(sideTag);
       box.appendChild(top);
 
@@ -686,7 +690,7 @@
     }
 
     async function ensureSession() {
-      // 공통 로그인 모듈(assets/auth-core.js)이 있으면 같은 세션 갱신 로직을 사용
+      // 공통 로그인 모듈(assets/js/auth-core.js)이 있으면 같은 세션 갱신 로직을 사용
       if (window.OttSubAuth) return window.OttSubAuth.ensureSession();
       var s = loadSessionStore();
       if (!s || !s.access_token) return null;
@@ -721,8 +725,8 @@
           saveJson(LS_LEVELS, list);
           saveJson(LS_LEVELS_AT, Date.now());
           return pushLevelsToCloud().then(function (r) {
-            if (r === 'nologin') showToast('이 기기에 저장했어요. 로그인하면 PC 확장과 함께 씁니다.');
-            else if (!r) showToast('클라우드에 올리지 못했어요. 다음에 다시 올립니다.');
+            if (r === 'nologin') showToast(T('이 기기에 저장했어요. 로그인하면 PC 확장과 함께 씁니다.'));
+            else if (!r) showToast(T('클라우드에 올리지 못했어요. 다음에 다시 올립니다.'));
           });
         }
       });
@@ -800,7 +804,7 @@
           },
           body: JSON.stringify([{ user_id: s.user.id, settings: base, updated_at: new Date().toISOString() }])
         });
-        if (pRes.ok) document.getElementById('sync-status-sub').textContent = '클라우드 설정 동기화됨';
+        if (pRes.ok) document.getElementById('sync-status-sub').textContent = T('클라우드 설정 동기화됨');
       } catch (_) {}
     }
 
@@ -819,7 +823,7 @@
       el.addEventListener('change', function () {
         var raw = el.type === 'checkbox' ? el.checked : el.value;
         state.prefs[key] = transform ? transform(raw) : raw;
-        persistPrefs('설정 저장됨');
+        persistPrefs(T('설정 저장됨'));
       });
     }
 
@@ -837,6 +841,37 @@
       window.OttSubSfx.bindPrefToggle(document.getElementById('opt-mc-read'), 'mcReadAnswer');
     }
     bindTtsDiagnostics();
+    // 🎤 마이크 권한 상태 · 차단 되돌리기 안내 (assets/js/mic-permission.js)
+    function renderMicPerm() {
+      if (window.OttSubMicPerm) window.OttSubMicPerm.renderInto(document.getElementById('mic-perm'));
+    }
+    renderMicPerm();
+    // 내 언어: 저장된 언어로 정적 글자 바꾸기 + (개발 중) 선택 칸
+    if (I18n) {
+      I18n.init({ reloadOnMismatch: true }).then(function (lang) {
+        if (lang !== 'ko') { I18n.applyDom(document); renderMicPerm(); }
+      });
+      bindAppLang();
+    }
+    function bindAppLang() {
+      var box = document.getElementById('app-lang-box');
+      var sel = document.getElementById('app-lang-select');
+      if (!box || !sel || !I18n.devEnabled()) return;
+      box.classList.remove('is-hidden');
+      I18n.ready().then(function (lang) {
+        I18n.LANGS.forEach(function (code) {
+          var o = document.createElement('option');
+          o.value = code;
+          o.textContent = I18n.NAMES[code];
+          sel.appendChild(o);
+        });
+        sel.value = lang;
+      });
+      sel.addEventListener('change', function () {
+        // 화면 전체를 새 언어로 다시 그리는 가장 확실한 방법 = 새로고침
+        I18n.setLang(sel.value).then(function () { location.reload(); });
+      });
+    }
     bindPref('opt-card-font', 'cardFont');
     bindPref('opt-font-scale', 'fontScale', parseFloat);
     bindPref('opt-example-box', 'exampleBox');
@@ -857,10 +892,10 @@
       if (window.OttSubTheme) {
         var isD = window.OttSubTheme.toggle();
         state.prefs.night = isD;
-        persistPrefs(isD ? '전체 다크 모드 켜짐' : '전체 라이트 모드 켜짐');
+        persistPrefs(isD ? T('전체 다크 모드 켜짐') : T('전체 라이트 모드 켜짐'));
       } else {
         state.prefs.night = !state.prefs.night;
-        persistPrefs(state.prefs.night ? '다크 카드 켜짐' : '라이트 카드 켜짐');
+        persistPrefs(state.prefs.night ? T('다크 카드 켜짐') : T('라이트 카드 켜짐'));
       }
     });
     window.addEventListener('ottsub-theme-change', function (e) {
@@ -870,7 +905,7 @@
     });
     document.getElementById('reset-all-btn').addEventListener('click', function () {
       state.prefs = Object.assign({}, DEFAULT_PREFS);
-      persistPrefs('모든 설정을 기본값으로 되돌렸습니다');
+      persistPrefs(T('모든 설정을 기본값으로 되돌렸습니다'));
     });
 
     // Local-only Gemini API Key Management (never uploaded to Supabase)
@@ -964,9 +999,9 @@
       if (modelSel) modelSel.value = model;
       if (scopeSel) scopeSel.value = scopePref === 'session' ? 'session' : 'local';
       if (info.key) {
-        setAiKeyStatus('로컬 키 저장됨 (' + (info.scope === 'session' ? '이번 세션 전용' : '이 브라우저 유지') + ' · 클라우드 미전송)', 'ok');
+        setAiKeyStatus(info.scope === 'session' ? T('로컬 키 저장됨 (이번 세션 전용 · 클라우드 미전송)') : T('로컬 키 저장됨 (이 브라우저 유지 · 클라우드 미전송)'), 'ok');
       } else {
-        setAiKeyStatus('등록된 로컬 API 키가 없습니다. (없어도 일반 복습·퀴즈는 모두 동작합니다)', '');
+        setAiKeyStatus(T('등록된 로컬 API 키가 없습니다. (없어도 일반 복습·퀴즈는 모두 동작합니다)'), '');
       }
     }
 
@@ -975,7 +1010,7 @@
       if (!inp) return;
       var show = inp.type === 'password';
       inp.type = show ? 'text' : 'password';
-      this.textContent = show ? '🙈 숨김' : '👁 보기';
+      this.textContent = show ? T('🙈 숨김') : T('👁 보기');
     });
 
     document.getElementById('ai-key-save-btn').addEventListener('click', function () {
@@ -983,7 +1018,7 @@
       var model = document.getElementById('ai-gemini-model').value || 'auto';
       var scope = document.getElementById('ai-key-storage').value === 'session' ? 'session' : 'local';
       if (!key) {
-        setAiKeyStatus('저장할 API 키를 먼저 입력해 주세요.', 'err');
+        setAiKeyStatus(T('저장할 API 키를 먼저 입력해 주세요.'), 'err');
         return;
       }
       try {
@@ -996,11 +1031,11 @@
         localStorage.setItem(LS_AI_MODEL, model);
         localStorage.setItem(LS_AI_SCOPE, scope);
       } catch (_) {
-        setAiKeyStatus('브라우저 저장소 접근에 실패했습니다.', 'err');
+        setAiKeyStatus(T('브라우저 저장소 접근에 실패했습니다.'), 'err');
         return;
       }
       syncAiKeyUi();
-      showToast('로컬 Gemini API 키가 저장되었습니다');
+      showToast(T('로컬 Gemini API 키가 저장되었습니다'));
     });
 
     document.getElementById('ai-key-clear-btn').addEventListener('click', function () {
@@ -1011,7 +1046,7 @@
         sessionStorage.removeItem(LS_AI_WORKING);
       } catch (_) {}
       syncAiKeyUi();
-      showToast('로컬 API 키가 삭제되었습니다');
+      showToast(T('로컬 API 키가 삭제되었습니다'));
     });
 
     document.getElementById('ai-key-test-btn').addEventListener('click', async function () {
@@ -1021,15 +1056,15 @@
       var selectedModel = document.getElementById('ai-gemini-model').value || 'auto';
       var scope = document.getElementById('ai-key-storage').value === 'session' ? 'session' : 'local';
       if (!key) {
-        setAiKeyStatus('테스트할 API 키를 입력하거나 먼저 저장해 주세요.', 'err');
+        setAiKeyStatus(T('테스트할 API 키를 입력하거나 먼저 저장해 주세요.'), 'err');
         return;
       }
       btn.disabled = true;
-      setAiKeyStatus('Gemini API 연결 테스트 중...', '');
+      setAiKeyStatus(T('Gemini API 연결 테스트 중...'), '');
       try {
         var queue = buildGeminiTestQueue(selectedModel);
         var discoveredTried = false;
-        var lastErr = '연결에 실패했습니다.';
+        var lastErr = T('연결에 실패했습니다.');
         var okModel = '';
         for (var i = 0; i < queue.length; i++) {
           var model = queue[i];
@@ -1090,17 +1125,17 @@
           break;
         }
         if (!okModel) {
-          setAiKeyStatus('연결 실패: ' + lastErr, 'err');
+          setAiKeyStatus(T('연결 실패: {v}', { v: lastErr }), 'err');
         } else {
           try {
             if (scope === 'session') sessionStorage.setItem(LS_AI_WORKING, okModel);
             else localStorage.setItem(LS_AI_WORKING, okModel);
             localStorage.setItem(LS_AI_MODEL, selectedModel);
           } catch (_) {}
-          setAiKeyStatus('✓ Gemini API 연결 성공! (사용 모델: ' + okModel + ')', 'ok');
+          setAiKeyStatus(T('✓ Gemini API 연결 성공! (사용 모델: {model})', { model: okModel }), 'ok');
         }
       } catch (_) {
-        setAiKeyStatus('네트워크 오류로 연결 테스트에 실패했습니다.', 'err');
+        setAiKeyStatus(T('네트워크 오류로 연결 테스트에 실패했습니다.'), 'err');
       } finally {
         btn.disabled = false;
       }
@@ -1147,8 +1182,8 @@
         return;
       }
       var title = document.querySelector('.brand-title');
-      if (title) title.textContent = '카드 설정';
-      document.title = 'OttSub 카드 설정';
+      if (title) title.textContent = T('카드 설정');
+      document.title = T('OttSub 카드 설정');
       // 카드 설정은 공부 탭에서 들어오므로 하단 메뉴도 '공부'를 표시
       Array.prototype.slice.call(document.querySelectorAll('.bottom-nav .nav-tab')).forEach(function (a) {
         var on = /#study$/.test(a.getAttribute('href') || '');
@@ -1221,7 +1256,7 @@
           renderPreview();
         }
         try { localStorage.setItem(LS_UID, s.user.id); } catch (_) {}
-        document.getElementById('sync-status-sub').textContent = '☁️ 로그인됨 · 클라우드 자동 반영'; // 이메일은 화면에 표시하지 않음
+        document.getElementById('sync-status-sub').textContent = T('☁️ 로그인됨 · 클라우드 자동 반영'); // 이메일은 화면에 표시하지 않음
         try {
           var res = await fetch(SUPABASE_URL + '/rest/v1/user_settings?user_id=eq.' + encodeURIComponent(s.user.id) + '&limit=1', {
             headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + s.access_token }

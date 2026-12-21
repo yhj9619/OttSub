@@ -1,6 +1,6 @@
 /*
  * OttSub quiz sound effects (window.OttSubSfx)
- * - PC 확장(extension/src/lib/) ↔ Pages(OttSub/assets/) 동일 파일 유지
+ * - PC 확장(extension/src/lib/) ↔ Pages(OttSub/assets/js/) 동일 파일 유지
  * - 오디오 파일 없이 Web Audio API로 짧은 효과음을 합성 (CSP·패키지 용량 영향 없음)
  * - ON/OFF는 기기별 localStorage(ottsub_quiz_sfx_v1)에 저장, 기본값 ON
  */
