@@ -475,9 +475,60 @@
     return { ok: false, error: busyDetail || timeoutDetail || lastDetail };
   }
 
+  // 한국어 학습자('내 언어'가 한국어가 아님): 한국어 사용자용으로 쓴 해설 · 점검 · 퀴즈 지시 앞에 붙여 설명 언어를 바꿈
+  function learnerAiNote() {
+    var I = globalThis.OttSubI18n;
+    if (!I || !I.learnsKorean || !I.learnsKorean()) return '';
+    var L = ({ en: 'English', ja: 'Japanese', 'zh-Hans': 'Simplified Chinese', 'zh-Hant': 'Traditional Chinese' })[I.lang()] || 'English';
+    return 'LEARNER NOTE (overrides any language choice below): the learner\'s own language is ' + L + ' and they are learning KOREAN, so the words and sentences to explain are Korean. ' +
+      'Write every explanation, meaning, hint and translation in ' + L + ' (not Korean), keep Korean examples in Korean, and treat any instruction to answer in Korean as ' + L + '.\n\n';
+  }
+
+  // 퀴즈 미리보기 예시(study.html data-learn): 한국어 사용자용은 '외국어 → 한국어'라, 한국어 학습자에게는 '한국어 → 내 언어' 예시로 바꿔 보여 줌.
+  // 예시 단어 · 뜻은 그림일 뿐이라 번역 표 대신 여기 언어별로 둠(여행 · 사과 · 창문 · 약속 · 강 · 항구 · 다리).
+  var LEARNER_DEMO_MEANINGS = {
+    en: { trip: 'trip', apple: 'apple', window: 'window', promise: 'promise', river: 'river', harbor: 'harbor', bridge: 'bridge', tip: '💡 항구 = harbor, where ships rest' },
+    ja: { trip: '旅行', apple: 'りんご', window: '窓', promise: '約束', river: '川', harbor: '港', bridge: '橋', tip: '💡 항구＝港（船が休む場所）' },
+    'zh-Hans': { trip: '旅行', apple: '苹果', window: '窗户', promise: '约定', river: '河', harbor: '港口', bridge: '桥', tip: '💡 항구＝港口（船停泊的地方）' },
+    'zh-Hant': { trip: '旅行', apple: '蘋果', window: '窗戶', promise: '約定', river: '河', harbor: '港口', bridge: '橋', tip: '💡 항구＝港口（船停泊的地方）' }
+  };
+  function applyLearnerQuizDemo() {
+    var I = globalThis.OttSubI18n;
+    var els = Array.prototype.slice.call(document.querySelectorAll('#quiz-preview [data-learn]'));
+    if (!I || !I.learnsKorean || !I.learnsKorean()) {
+      // 한국어로 돌아오면 처음 예시로
+      els.forEach(function (el) {
+        if (el.dataset.learnOrig == null) return;
+        el.textContent = el.dataset.learnOrig;
+        delete el.dataset.learnOrig;
+        el.removeAttribute('lang');
+      });
+      return;
+    }
+    var m = LEARNER_DEMO_MEANINGS[I.lang()] || LEARNER_DEMO_MEANINGS.en;
+    var text = {
+      mcQ: '여행', mc1: m.apple, mc2: m.trip + ' ✓', mc3: m.window, mc4: m.promise,
+      spQ: '사과', spM: '= ' + m.apple,
+      skQ: m.trip, skSay: '“여행”',
+      ma1: '사과', ma2: m.river, ma3: '강', ma4: m.apple,
+      sc1: '나는', sc2: '어제', sc3: '봤어', sc4: '그걸',
+      raD: '💧 ' + m.apple, ra1: '사과', ra2: '강',
+      aiS: '“밤이 되자 ___는 조용했다.”', ai1: '항구 ✓', ai2: '다리', aiTip: m.tip
+    };
+    els.forEach(function (el) {
+      var v = text[el.getAttribute('data-learn')];
+      if (v == null || el.textContent === v) return;
+      if (el.dataset.learnOrig == null) el.dataset.learnOrig = el.textContent;
+      el.textContent = v;
+      // 한국어 예시 글은 lang="ko"로 (일본어 · 중국어 화면의 글자 단위 줄바꿈 · 글꼴에서 빠지게)
+      if (/[가-힣]/.test(v) && !/[A-Za-z぀-ヿ一-鿿]/.test(v.replace(/[가-힣]/g, ''))) el.setAttribute('lang', 'ko');
+      else el.removeAttribute('lang');
+    });
+  }
+
   // 예전 호출 방식(글 하나 → 답 글, 실패하면 던짐) — 오류 문구는 사용자 말로 (무료 키 한도 · 붐빔 · 시간 초과)
   async function callGeminiApi(prompt, jsonMode) {
-    var r = await geminiRequest({ prompt: prompt, jsonMode: jsonMode });
+    var r = await geminiRequest({ prompt: learnerAiNote() + prompt, jsonMode: jsonMode });
     if (r.ok) return r.text;
     var Core = window.OttSubChatCore;
     throw new Error(Core && Core.describeError ? Core.describeError(r).line : r.error);
@@ -2584,6 +2635,7 @@
     panel.classList.toggle('is-setup', mobile && !playing);
     panel.classList.toggle('is-playing', playing);
     var previewMode = state.quizMode;
+    applyLearnerQuizDemo();
     Array.prototype.slice.call(panel.querySelectorAll('#quiz-preview .qp-item')).forEach(function (el) {
       el.classList.toggle('is-hidden', el.getAttribute('data-mode') !== previewMode);
     });
@@ -2783,8 +2835,22 @@
           var m = src === 'sentences' ? it.translation : it.korean;
           return (idx + 1) + '. ' + w + ' — 뜻: ' + m + (it.sentenceZh ? ' (예문: ' + it.sentenceZh + ')' : '');
         }).join('\n');
-        var prompt =
-          '당신은 한국인 학습자를 위한 외국어 뉘앙스·문맥 퀴즈 출제자입니다.\n' +
+        // 한국어 학습자('내 언어'가 한국어가 아님): 한국어 퀴즈, 설명은 내 언어로 (돌려받는 칸은 같음)
+        var I18 = globalThis.OttSubI18n;
+        var exL = I18 && I18.learnsKorean && I18.learnsKorean()
+          ? ({ en: 'English', ja: 'Japanese', 'zh-Hans': 'Simplified Chinese', 'zh-Hant': 'Traditional Chinese' })[I18.lang()] || 'English'
+          : '';
+        var prompt = exL
+          ? 'You write a Korean nuance and context quiz for a learner of Korean whose own language is ' + exL + '.\n' +
+            'Write ONE 4-choice review question for each item below (' + sample.length + ' questions in all) and return JSON only.\n' +
+            'Rules:\n' +
+            '1. "question": a natural Korean sentence with a blank (____) where the target word or expression belongs (conjugated with the right particles), or a short real-life situation question; you may add a short ' + exL + ' hint in parentheses.\n' +
+            '2. "choices": 4 Korean options of the same part of speech (or sentence form) as the target. The 3 wrong ones must be genuinely confusing: synonyms with a different nuance or collocation, look-alike or sound-alike words, or options that seem plausible but fail the context.\n' +
+            '3. "answerIndex": index of the correct option (0-3).\n' +
+            '4. "explanation": 1-2 ' + exL + ' sentences on why the answer is right and how it differs from the most confusing wrong option.\n' +
+            'Return JSON: {"questions":[{"question":"...","choices":["a","b","c","d"],"answerIndex":0,"explanation":"...","speak":"Korean text","lang":"ko"}]}\n' +
+            'Items (word — meaning):\n' + rows
+          : '당신은 한국인 학습자를 위한 외국어 뉘앙스·문맥 퀴즈 출제자입니다.\n' +
           '아래 학습 항목으로 각각 1문제씩(총 ' + sample.length + '문제) 4지선다 복습 퀴즈를 JSON으로만 작성하세요.\n' +
           '출제 규칙:\n' +
           '1. "question": 대상 표현/단어가 들어갈 자연스러운 문맥 빈칸(____) 문장 또는 실제 회화 상황 질문(한국어 번역 힌트를 짧게 괄호로 병기 가능).\n' +
@@ -3377,6 +3443,10 @@
 
   function getRankingApi() {
     return {
+      // 닉네임 · 캐릭터 · 랭킹 공개는 설정 › 프로필(settings.html#profile)에서만 — 랭킹 화면은 순위만
+      profileInSettings: true,
+      profileHidden: true,
+      openProfileSettings: function () { window.location.href = './settings.html#profile'; },
       isSignedIn: function () { return Boolean(state.session && state.session.user && state.session.user.id); },
       getStatsData: function () {
         return {
@@ -4020,6 +4090,8 @@
   // Boot: OAuth 복귀(PKCE/hash) 처리 또는 저장된 세션 복원
   (async function init() {
     state.srs = loadJson(LS_SRS, {});
+    applyLearnerQuizDemo();
+    if (globalThis.OttSubI18n && globalThis.OttSubI18n.onChange) globalThis.OttSubI18n.onChange(applyLearnerQuizDemo);
     var remCheckbox = document.getElementById('remember-me');
     if (remCheckbox && !Auth.getRememberMe()) remCheckbox.checked = false;
 

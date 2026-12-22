@@ -399,12 +399,17 @@
   }
 
   // 연습 첫 말 / 끝내기 말
+  // 내 말풍선에 그대로 보이므로 '내 언어'로 번역(AI는 어느 언어든 알아들음 — 한국어 사용자에겐 원문 그대로)
   function startText(cfg) {
-    const n = cfg.pool.length;
-    const where = cfg.show ? `「${cfg.show}」에서 저장한 ` : '';
-    return cfg.mode === 'talk'
-      ? `🗣 ${where}연습 단어 ${n}개로 회화 연습을 하자.${cfg.show ? ' 이 작품 같은 상황으로 시작해 줘.' : ''}`
-      : `✍️ ${where}연습 단어 ${n}개로 작문 연습을 하자. 한 단어씩 문제를 내 줘.`;
+    const v = { n: cfg.pool.length, show: cfg.show || '' };
+    if (cfg.mode === 'talk') {
+      return cfg.show
+        ? T('🗣 「{show}」에서 저장한 연습 단어 {n}개로 회화 연습을 하자. 이 작품 같은 상황으로 시작해 줘.', v)
+        : T('🗣 연습 단어 {n}개로 회화 연습을 하자.', v);
+    }
+    return cfg.show
+      ? T('✍️ 「{show}」에서 저장한 연습 단어 {n}개로 작문 연습을 하자. 한 단어씩 문제를 내 줘.', v)
+      : T('✍️ 연습 단어 {n}개로 작문 연습을 하자. 한 단어씩 문제를 내 줘.', v);
   }
   // 질의 내역 제목 (목록에서 앞에 🗣 · ✍️를 따로 붙이므로 여기엔 넣지 않음)
   function threadTitle(meta) {
@@ -413,7 +418,7 @@
     return [m.mode === 'talk' ? T('회화 연습') : m.mode === 'quiz' ? T('단어 퀴즈') : T('작문 연습'), m.show || '', m.poolLang ? langName(m.poolLang) : '', n ? T('단어 {n}개', { n }) : '']
       .filter(Boolean).join(' · ').slice(0, 80);
   }
-  const END_TEXT = '끝낼게. 오늘 연습 정리해 줘 — 연습한 단어, 내가 틀리거나 어색했던 표현(고친 문장), 다시 볼 단어.';
+  const END_TEXT_KO = N_('끝낼게. 오늘 연습 정리해 줘 — 연습한 단어, 내가 틀리거나 어색했던 표현(고친 문장), 다시 볼 단어.');
 
   // ── 무료 키 문제 알리기 (세 채팅 + Pages 공용) ──
   // 오류 말 { role:'error', text, info } — info = OttSubChatCore.describeError(...)
@@ -524,5 +529,5 @@
   }
 
   loadLevels();
-  window.OttSubChatPractice = { renderSetup, renderStatus, usedKeys, levelLabel, langName, startText, threadTitle, END_TEXT, setLevels, errorMessage, renderError, mountWait, stickBottom, isSendKey };
+  window.OttSubChatPractice = { renderSetup, renderStatus, usedKeys, levelLabel, langName, startText, threadTitle, get END_TEXT() { return T(END_TEXT_KO); }, setLevels, errorMessage, renderError, mountWait, stickBottom, isSendKey };
 })();

@@ -184,147 +184,237 @@
       padding: 14px 16px 0;
     }
 
+    /* ── 설정 화면 골격: 탭 → 섹션 제목 → 묶음 카드 → 행 (왼쪽 설명 · 오른쪽 조작) ── */
     .settings-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      padding: 5px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      margin: 6px 0 24px;
       background: var(--soft);
       border: 1px solid var(--line);
-      border-radius: 13px;
+      border-radius: 12px;
     }
 
     .settings-tab-btn {
-      padding: 9px 10px;
+      min-height: 38px;
+      padding: 8px 10px;
       border-radius: 9px;
-      border: 1px solid transparent;
+      border: 0;
       background: transparent;
       color: var(--muted);
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 700;
+      line-height: 1.2;
       cursor: pointer;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
     }
-    .settings-tab-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.7); }
+    .settings-tab-btn:hover { color: var(--text); }
     .settings-tab-btn.is-active {
-      background: var(--cobalt);
-      color: #ffffff;
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
-    }
-    @media (max-width: 440px) {
-      .settings-tabs { grid-template-columns: repeat(2, 1fr); }
-      .settings-tab-btn { font-size: 12.5px; padding: 8px 6px; }
-    }
-
-    .scope-note {
-      margin: 0 0 12px;
-      padding: 6px 10px;
-      font-size: 12px;
-      color: var(--muted);
-      background: var(--soft);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-    }
-
-    .panel {
       background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.06);
     }
+    .settings-tab-btn:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 1px; }
+
+    .panel { margin-bottom: 8px; }
 
     .panel-head {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--line);
-      flex-wrap: wrap;
+      gap: 14px;
+      margin: 0 2px 20px;
     }
-    .panel-head h2 { margin: 0; font-size: 16px; }
+    .panel-head h2 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; }
+    .panel-desc { margin: 5px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+    .panel-desc strong { color: var(--text); font-weight: 700; }
 
-    .sec-label {
-      font-size: 12px;
-      font-weight: 800;
+    .scope-badge {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
       color: var(--muted);
-      margin: 14px 0 7px;
-    }
-
-    .opt-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px 12px;
-    }
-
-    .opt-field label {
-      display: block;
       font-size: 12px;
       font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 4px;
+      white-space: nowrap;
     }
+    .scope-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .scope-badge.is-cloud { color: var(--cobalt-dark); background: var(--cobalt-soft); border-color: #bfdbfe; }
+
+    .set-section { margin-bottom: 24px; }
+    .set-section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 4px 8px;
+      min-height: 22px;
+    }
+    .set-section-title { margin: 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .set-section-tools { display: flex; gap: 6px; }
+
+    .set-group {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+    .set-group > * + * { border-top: 1px solid var(--line); }
+
+    .set-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 58px;
+      padding: 12px 16px;
+      margin: 0;
+    }
+    label.set-row { cursor: pointer; user-select: none; transition: background 0.12s ease; }
+    label.set-row:hover { background: var(--bg); }
+    .set-text { flex: 1 1 auto; min-width: 0; }
+    .set-label { display: block; font-size: 14.5px; font-weight: 600; color: var(--text); line-height: 1.45; }
+    .set-desc { display: block; margin: 2px 0 0; font-size: 12.5px; font-weight: 400; color: var(--muted); line-height: 1.5; }
+    .set-ctrl { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+    .set-ctrl .select { width: 260px; }
+    #panel-ai .set-ctrl .select { width: 360px; }
+    .set-block { padding: 14px 16px; }
+    .set-block-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .set-block-head .set-label { margin: 0; }
+    .set-sub { padding: 0 16px 14px; border-top: 0 !important; }
+    .set-foot { margin: 8px 4px 0; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+    .set-foot strong, .set-foot code { color: var(--text); font-weight: 700; font-family: inherit; font-size: inherit; }
+    .set-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      background: var(--bg);
+    }
+    .set-actions .ai-status { margin: 0; flex: 1 1 220px; min-width: 0; }
+    .set-actions-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+    .btn-danger-text { color: var(--red); }
 
     .select {
       width: 100%;
-      padding: 9px 11px;
+      min-height: 40px;
+      padding: 8px 34px 8px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 9px;
-      background: var(--surface);
+      background-color: var(--surface);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 12px 12px;
       color: var(--text);
       font-family: inherit;
-      font-size: 16px;
+      font-size: 14.5px;
       outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      text-overflow: ellipsis;
+      cursor: pointer;
     }
+    .select:hover { border-color: #94a3b8; }
     .select:focus {
       border-color: var(--cobalt);
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
 
-    .check-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px 16px;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--line);
-    }
-
-    .check-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 600;
+    /* 켜고 끄는 스위치 (체크박스 그대로 — id · checked 값은 settings.js가 씀) */
+    .switch, .rank-vis-chk {
+      -webkit-appearance: none;
+      appearance: none;
+      position: relative;
+      flex-shrink: 0;
+      width: 44px;
+      height: 26px;
+      margin: 0;
+      border-radius: 999px;
+      background: #cbd5e1;
       cursor: pointer;
-      user-select: none;
+      transition: background 0.18s ease;
     }
-    .check-pill input { width: 16px; height: 16px; accent-color: var(--cobalt); }
+    .switch::after, .rank-vis-chk::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+      transition: transform 0.18s ease;
+    }
+    .switch:checked, .rank-vis-chk:checked { background: var(--cobalt); }
+    .switch:checked::after, .rank-vis-chk:checked::after { transform: translateX(18px); }
+    .switch:focus-visible, .rank-vis-chk:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
 
+    /* 발음 테스트 결과의 도움말 상자 (settings.js가 만듦) */
     .hint-note {
       margin: 10px 0 0;
-      padding: 9px 11px;
-      border-radius: 9px;
+      padding: 10px 12px;
+      border-radius: 10px;
       background: var(--soft);
       font-size: 12.5px;
       color: var(--muted);
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
-    /* Theme Grid */
     .theme-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-      gap: 7px;
+      gap: 8px;
     }
+    .set-group > .card-canvas { border: 0; border-radius: 0; }
+
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 8px 0 0;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .action-bar .btn { min-height: 42px; padding: 9px 16px; }
+    .action-bar .btn-primary { margin-left: auto; }
+
+    .ai-key-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 14.5px;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+    .ai-key-input:focus { border-color: var(--cobalt); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+    .ai-input-row { display: flex; gap: 8px; align-items: center; }
+    .ai-input-row .btn { flex-shrink: 0; min-height: 40px; }
+    .ai-status { font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.5; }
+    .ai-status.is-ok { color: #15803d; }
+    .ai-status.is-err { color: var(--red); }
 
     .theme-btn {
       display: flex;
@@ -445,30 +535,6 @@
     .ott-tone-4 { color: #a855f7; }
     .ott-tone-5 { opacity: 0.78; }
 
-    .action-bar {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 10px;
-      margin-top: 4px;
-    }
-
-    .ai-key-input {
-      width: 100%;
-      box-sizing: border-box;
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      padding: 8px 10px;
-      font-size: 16px;
-      font-family: inherit;
-      background: var(--surface);
-      color: var(--text);
-    }
-    .ai-key-input:focus { outline: 2px solid rgba(37, 99, 235, 0.25); border-color: var(--cobalt); }
-    .ai-input-row { display: flex; gap: 6px; align-items: center; }
-    .ai-btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
-    .ai-status { margin-top: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.45; }
-    .ai-status.is-ok { color: #15803d; }
-    .ai-status.is-err { color: var(--red); }
 
     .toast {
       position: fixed;
@@ -486,20 +552,6 @@
       pointer-events: none;
     }
 
-    @media (max-width: 640px) {
-      .opt-grid { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 440px) {
-      .app-header-inner { padding: 8px 12px; gap: 6px; }
-      .brand { font-size: 14.5px; gap: 7px; }
-      .brand img { width: 22px; height: 22px; }
-      .brand-sub { font-size: 11px; }
-      .header-actions { gap: 4px; }
-      .btn-sm { padding: 5px 8px; font-size: 12px; }
-      .wrap { padding: 12px 12px 0; }
-      .action-bar { grid-template-columns: 1fr; }
-    }
       .ui-ico { width: 20px; height: 20px; vertical-align: -5px; margin-right: 6px; flex-shrink: 0; }
     img.oi { width: 1.2em; height: 1.2em; vertical-align: -0.22em; display: inline-block; object-fit: contain; }
     img.oi-lead { margin-right: 0.3em; }
@@ -519,23 +571,48 @@
     .bottom-nav .nav-tab.is-active .nav-ico img { opacity: 1; transform: scale(1.08); }
     .toast { bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important; }
     /* 👤 프로필 › 언어 수준 (assets/js/learner-profile.js — PC 확장 ui/learner-profile.js와 같은 파일) */
-    .lp-empty { color: var(--muted); font-size: 13px; padding: 6px 0 10px; }
-    .lp-row { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; background: var(--surface); }
-    .lp-row-head { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+    .lp-empty { color: var(--muted); font-size: 13px; padding: 0 0 12px; }
+    .lp-row { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; background: var(--bg); }
+    .lp-row-head { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
     .lp-lang { font-weight: 800; font-size: 14px; color: var(--text); min-width: 52px; }
     .lp-exam { flex: 1 1 auto; min-width: 0; }
     .lp-cefr { white-space: nowrap; }
-    .lp-exam, .lp-add { padding: 6px 9px; border: 1px solid #cbd5e1; border-radius: 9px; background: var(--surface); color: var(--text); font-family: inherit; font-size: 15px; max-width: 200px; }
-    .lp-add { max-width: 220px; }
+    .lp-exam, .lp-add { min-height: 36px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 9px; background: var(--surface); color: var(--text); font-family: inherit; font-size: 14px; max-width: 220px; }
+    .lp-add { max-width: 240px; }
+    .lp-exam, .lp-add { -webkit-appearance: none; appearance: none; padding-right: 30px; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 12px 12px; }
+    html[data-theme="dark"] .lp-exam, html[data-theme="dark"] .lp-add { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2394a3b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
     .lp-cefr { font-size: 12px; font-weight: 700; color: var(--cobalt); background: var(--cobalt-soft); border: 1px solid #bfdbfe; border-radius: 999px; padding: 2px 8px; }
-    .lp-del { margin-left: 0; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 4px 8px; }
-    .lp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .lp-chip { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 999px; padding: 6px 12px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .lp-del { margin-left: auto; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 4px 8px; border-radius: 8px; }
+    .lp-del:hover { background: var(--soft); color: var(--text); }
+    .lp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .lp-chip { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 999px; padding: 5px 12px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .lp-chip:hover { border-color: #94a3b8; }
     .lp-chip.is-active { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
     .lp-add-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
     .lp-msg { font-size: 12.5px; color: #15803d; font-weight: 600; }
+    /* 👤 프로필 › 랭킹 (assets/js/ranking-ui.js renderProfileInto — 닉네임 · 캐릭터 · 공개) */
+    .rank-profile-editor .empty-box { margin: 0 !important; padding: 0; border: 0; background: none; text-align: left; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .rank-profile-row { display: flex; align-items: center; gap: 8px; }
+    .rank-avatar-btn { width: 44px; height: 44px; flex-shrink: 0; padding: 0; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-size: 24px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .rank-avatar-btn:hover { border-color: #94a3b8; }
+    .rank-avatar-btn img.oi-avatar { width: 30px; height: 30px; }
+    .rank-nick-input { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 9px; background: var(--surface); color: var(--text); font-family: inherit; font-size: 14.5px; outline: none; }
+    .rank-nick-input:focus { border-color: var(--cobalt); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+    .rank-profile-row .btn { flex-shrink: 0; min-height: 40px; }
+    .rank-avatar-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-top: 10px; padding: 8px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+    .rank-avatar-opt { padding: 5px 0; border-radius: 8px; border: 1px solid transparent; background: transparent; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .rank-avatar-opt img.oi-avatar { width: 28px; height: 28px; }
+    .rank-avatar-opt.is-active { background: var(--cobalt-soft); border-color: #93c5fd; }
+    .rank-opt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .rank-vis-label { flex: 1 1 auto; display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 12px; font-size: 14.5px; font-weight: 600; color: var(--text); cursor: pointer; user-select: none; }
+    .rank-save-msg { flex-basis: 100%; font-size: 12.5px; font-weight: 600; color: #15803d; }
+    .rank-save-msg:empty { display: none; }
+    #rank-profile .stats-help-btn, #rank-profile .stats-hm-help { display: none !important; }
+    html[data-theme="dark"] .rank-nick-input { border-color: #334155; }
+    html[data-theme="dark"] .rank-save-msg { color: #4ade80; }
+    @media (max-width: 440px) { .rank-avatar-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
     /* 🔊 소리 › 마이크 권한 (assets/js/mic-permission.js — PC 확장 lib/mic-permission.js와 같은 파일) */
-    .mp-box { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface); }
+    .mp-box { border: 0; padding: 0; background: transparent; }
     .mp-row { display: flex; align-items: flex-start; gap: 8px; }
     .mp-badge { flex: 0 0 auto; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 9px; white-space: nowrap; border: 1px solid var(--line); color: var(--muted); background: var(--surface); }
     .mp-badge.is-granted { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; }
@@ -544,12 +621,64 @@
     .mp-badge.is-dismissed { color: #92400e; background: #fffbeb; border-color: #fde68a; }
     html[data-theme="dark"] .mp-badge.is-dismissed { color: #fde68a; background: rgba(234, 179, 8, 0.14); border-color: rgba(234, 179, 8, 0.45); }
     .mp-desc { font-size: 13px; color: var(--text); line-height: 1.5; }
-    .mp-actions { margin-top: 8px; }
+    .mp-actions { margin-top: 10px; }
     .mp-steps { margin: 10px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.6; color: var(--text); }
     .mp-steps li + li { margin-top: 4px; }
     .mp-note { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
     html[data-theme="dark"] .mp-badge.is-granted { color: #86efac; background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.4); }
     html[data-theme="dark"] .mp-badge.is-denied, html[data-theme="dark"] .mp-badge.is-nodevice, html[data-theme="dark"] .mp-badge.is-unsupported { color: #fca5a5; background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); }
+
+    /* 다크 모드 (공통 값은 dark-mode.css) */
+    html[data-theme="dark"] .settings-tabs { background: #0f172a; }
+    html[data-theme="dark"] .settings-tab-btn.is-active { background: var(--soft); color: var(--text); box-shadow: none; }
+    html[data-theme="dark"] .set-group { box-shadow: none; }
+    html[data-theme="dark"] label.set-row:hover { background: rgba(255, 255, 255, 0.03); }
+    html[data-theme="dark"] .set-actions { background: rgba(255, 255, 255, 0.02); }
+    html[data-theme="dark"] .scope-badge.is-cloud { color: #93c5fd; border-color: rgba(96, 165, 250, 0.35); }
+    html[data-theme="dark"] .btn-danger-text { color: var(--red); }
+    html[data-theme="dark"] .switch, html[data-theme="dark"] .rank-vis-chk { background: #334155; }
+    html[data-theme="dark"] .switch:checked, html[data-theme="dark"] .rank-vis-chk:checked { background: #2563eb; }
+    html[data-theme="dark"] .select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2394a3b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 12px 12px;
+    }
+    html[data-theme="dark"] .select:hover, html[data-theme="dark"] .ai-key-input, html[data-theme="dark"] .lp-exam, html[data-theme="dark"] .lp-add { border-color: #334155; }
+    html[data-theme="dark"] .lp-cefr { border-color: rgba(96, 165, 250, 0.35); }
+    html[data-theme="dark"] .ai-status.is-ok, html[data-theme="dark"] .lp-msg { color: #4ade80; }
+
+    /* 좁은 화면: 고르는 칸은 설명 아래로 내려 한 줄 전체를 씀 (켜고 끄기 행은 그대로) */
+    @media (max-width: 600px) {
+      .set-row.has-select { flex-direction: column; align-items: stretch; gap: 8px; }
+      .set-row.has-select .set-ctrl, .set-ctrl .select, #panel-ai .set-ctrl .select { width: 100%; }
+      .select, .ai-key-input, .lp-exam, .lp-add { font-size: 16px; }
+      .panel-head h2 { font-size: 19px; }
+    }
+
+    @media (max-width: 440px) {
+      .app-header-inner { padding: 8px 12px; gap: 6px; }
+      .brand { font-size: 14.5px; gap: 7px; }
+      .brand img { width: 22px; height: 22px; }
+      .brand-sub { font-size: 11px; }
+      .header-actions { gap: 4px; }
+      .btn-sm { padding: 5px 8px; font-size: 12px; }
+      .wrap { padding: 12px 12px 0; }
+      .settings-tab-btn { font-size: 13px; padding: 8px 4px; }
+      .panel-head { flex-direction: column; gap: 8px; }
+      .set-row, .set-block { padding-left: 14px; padding-right: 14px; }
+      .set-sub { padding: 0 14px 14px; }
+      .action-bar { flex-direction: column-reverse; align-items: stretch; }
+      .action-bar .btn-primary { margin-left: 0; }
+      .lp-exam, .lp-add { max-width: none; }
+    }
+
+
+    /* 일본어 · 중국어 화면: 띄어쓰기가 없어 keep-all이면 줄이 안 바뀌어 넘침 → 글자 단위 줄바꿈(한국어로 표시한 lang="ko" 요소는 그대로) + 그 언어 글꼴 */
+    :lang(ja), :lang(zh) { word-break: normal !important; }
+    body:lang(ja) { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    body:lang(zh-CN), body:lang(zh-Hans) { font-family: 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    body:lang(zh-TW), body:lang(zh-Hant) { font-family: 'PingFang TC', 'Microsoft JhengHei UI', 'Microsoft JhengHei', 'Noto Sans TC', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
 </style>
 </head>
 <body>
@@ -592,243 +721,391 @@
     </nav>
   </header>
 
+
   <main class="wrap">
     <div class="settings-tabs" id="settings-tabs" role="tablist" aria-label="설정 카테고리" data-i18n-attr="aria-label">
-      <button type="button" class="settings-tab-btn is-active" data-stab="study" role="tab" aria-selected="true" data-i18n>🗂️ 카드 학습</button>
-      <button type="button" class="settings-tab-btn" data-stab="theme" role="tab" aria-selected="false" data-i18n>🎨 카드 디자인</button>
-      <button type="button" class="settings-tab-btn" data-stab="profile" role="tab" aria-selected="false" data-i18n>👤 프로필</button>
-      <button type="button" class="settings-tab-btn" data-stab="sound" role="tab" aria-selected="false" data-i18n>🔊 소리</button>
-      <button type="button" class="settings-tab-btn" data-stab="ai" role="tab" aria-selected="false" data-i18n>🔑 AI API 키</button>
+      <button type="button" class="settings-tab-btn is-active" data-stab="study" role="tab" aria-selected="true" data-i18n>카드 학습</button>
+      <button type="button" class="settings-tab-btn" data-stab="theme" role="tab" aria-selected="false" data-i18n>카드 디자인</button>
+      <button type="button" class="settings-tab-btn" data-stab="profile" role="tab" aria-selected="false" data-i18n>프로필</button>
+      <button type="button" class="settings-tab-btn" data-stab="sound" role="tab" aria-selected="false" data-i18n>소리</button>
+      <button type="button" class="settings-tab-btn" data-stab="ai" role="tab" aria-selected="false" data-i18n>AI API 키</button>
     </div>
 
-    <!-- Tab 1: 카드 학습 (일일 학습량 · 복습 방식) -->
+    <!-- 카드 학습 (하루 학습량 · 복습 방식) -->
     <section class="panel" id="panel-study" data-spanel="study" aria-label="카드 학습 설정" data-i18n-attr="aria-label">
       <div class="panel-head">
-        <h2 data-i18n>🗂️ 카드 학습 · 하루 학습량과 복습 방식</h2>
-      </div>
-      <p class="scope-note" data-i18n>☁️ 로그인하면 PC 확장 · 다른 기기와 자동 동기화됩니다.</p>
-      <div class="opt-grid">
-        <div class="opt-field">
-          <label for="opt-daily-new" data-i18n>하루 신규 카드 한도</label>
-          <select class="select" id="opt-daily-new">
-            <option value="10" data-i18n>10장 (가볍게)</option>
-            <option value="20" data-i18n>20장 (표준 · 추천)</option>
-            <option value="30" data-i18n>30장 (집중)</option>
-            <option value="50" data-i18n>50장 (많이)</option>
-            <option value="0" data-i18n>제한 없음 (전체)</option>
-          </select>
+        <div>
+          <h2 data-i18n>카드 학습</h2>
+          <p class="panel-desc" data-i18n>로그인하면 PC 확장 · 다른 기기와 자동 동기화됩니다.</p>
         </div>
-        <div class="opt-field">
-          <label for="opt-daily-review" data-i18n>하루 최대 복습량</label>
-          <select class="select" id="opt-daily-review">
-            <option value="30" data-i18n>30장</option>
-            <option value="50" data-i18n>50장</option>
-            <option value="100" data-i18n>100장 (추천)</option>
-            <option value="200" data-i18n>200장</option>
-            <option value="0" data-i18n>제한 없음 (전체)</option>
-          </select>
-        </div>
-        <div class="opt-field">
-          <label for="opt-study-mode" data-i18n>학습 방향 (앞면 → 뒷면)</label>
-          <select class="select" id="opt-study-mode">
-            <option value="word_to_ko" data-i18n>원어 보고 뜻 맞히기</option>
-            <option value="context_to_ko" data-i18n>자막 문맥 보고 뜻 맞히기</option>
-            <option value="ko_to_word" data-i18n>한국어 보고 원어 떠올리기</option>
-          </select>
-        </div>
-        <div class="opt-field">
-          <label for="opt-front-reading" data-i18n>앞면 병음 · 발음기호</label>
-          <select class="select" id="opt-front-reading">
-            <option value="hide" data-i18n>숨기기 (뒷면에서만)</option>
-            <option value="hint" data-i18n>눌러서 힌트로 보기</option>
-            <option value="show" data-i18n>바로 보여주기</option>
-          </select>
-        </div>
-        <div class="opt-field">
-          <label for="opt-front-sentence" data-i18n>앞면 자막 예문</label>
-          <select class="select" id="opt-front-sentence">
-            <option value="hide" data-i18n>숨기기 (뒷면에서만)</option>
-            <option value="hint" data-i18n>눌러서 힌트로 보기</option>
-            <option value="show" data-i18n>바로 보여주기</option>
-          </select>
-        </div>
+        <span class="scope-badge is-cloud" data-i18n>계정 동기화</span>
       </div>
 
-      <div class="check-row">
-        <label class="check-pill"><input type="checkbox" id="opt-auto-tts" /> <span data-i18n>🔊 카드 열 때 자동 발음 읽어주기</span></label>
-      </div>
-      <p class="hint-note" data-i18n="간격 반복(SRS) 안내: 오늘의 복습 (SRS)에서는 기한이 된 복습 카드를 먼저 출제하고, 남은 한도만큼 신규 카드를 섞어 보여줍니다. 목표를 다 마치면 카드 화면에서 +10장 더 공부하기로 이어서 복습할 수 있습니다.">
-        <strong>간격 반복(SRS) 안내:</strong> <code>오늘의 복습 (SRS)</code>에서는 기한이 된 복습 카드를 먼저 출제하고, 남은 한도만큼 신규 카드를 섞어 보여줍니다. 목표를 다 마치면 카드 화면에서 <strong>+10장 더 공부하기</strong>로 이어서 복습할 수 있습니다.
-      </p>
-    </section>
-
-    <!-- Tab 2: 카드 디자인 (21종 테마 · 실시간 미리보기) -->
-    <section class="panel is-hidden" id="panel-theme" data-spanel="theme" aria-label="카드 디자인 설정" data-i18n-attr="aria-label">
-      <div class="panel-head">
-        <h2 data-i18n>🎨 카드 디자인 · 21종 테마 미리보기</h2>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="btn btn-sm" id="preview-flip-btn" data-i18n>🔄 뒷면 보기</button>
-          <button type="button" class="btn btn-sm" id="preview-night-btn" data-i18n>🌙 다크</button>
-        </div>
-      </div>
-      <p class="scope-note" data-i18n>☁️ 로그인하면 PC 확장 · 다른 기기와 자동 동기화됩니다.</p>
-
-      <div class="card-canvas" id="preview-canvas"></div>
-
-      <div class="sec-label" data-i18n>기본 테마 (10종)</div>
-      <div class="theme-grid" id="theme-grid-basic"></div>
-
-      <div class="sec-label" data-i18n>한국 전통 테마 (11종)</div>
-      <div class="theme-grid" id="theme-grid-trad"></div>
-
-      <div class="sec-label" data-i18n>글꼴 · 예문 · 표시 상세</div>
-      <div class="opt-grid">
-        <div class="opt-field">
-          <label for="opt-card-font" data-i18n>카드 글꼴</label>
-          <select class="select" id="opt-card-font">
-            <option value="gothic" data-i18n>기본 고딕 (추천)</option>
-            <option value="serif" data-i18n>명조 (바탕체)</option>
-            <option value="mono" data-i18n>타자기체 (고정폭)</option>
-          </select>
-        </div>
-        <div class="opt-field">
-          <label for="opt-font-scale" data-i18n>글자 크기 배율</label>
-          <select class="select" id="opt-font-scale">
-            <option value="0.88" data-i18n>작게 (88%)</option>
-            <option value="1" data-i18n>보통 (100%)</option>
-            <option value="1.15" data-i18n>크게 (115%)</option>
-            <option value="1.3" data-i18n>아주 크게 (130%)</option>
-          </select>
-        </div>
-        <div class="opt-field">
-          <label for="opt-example-box" data-i18n>예문 상자 모양</label>
-          <select class="select" id="opt-example-box">
-            <option value="card" data-i18n>둥근 예문 박스 (추천)</option>
-            <option value="quote" data-i18n>왼쪽 세로선 인용형</option>
-            <option value="plain" data-i18n>깔끔한 여백 (박스 없음)</option>
-          </select>
-        </div>
-        <div class="opt-field">
-          <label for="opt-highlight-style" data-i18n>예문 속 단어 강조</label>
-          <select class="select" id="opt-highlight-style">
-            <option value="tint" data-i18n>은은한 형광펜</option>
-            <option value="underline" data-i18n>밑줄 + 굵게</option>
-            <option value="bold" data-i18n>강조색 + 굵게</option>
-            <option value="off" data-i18n>강조 안 함</option>
-          </select>
-        </div>
-        <div class="opt-field">
-          <label for="opt-tone-mode" data-i18n>중국어 성조 색상</label>
-          <select class="select" id="opt-tone-mode">
-            <option value="both" data-i18n>병음 + 한자 모두</option>
-            <option value="reading" data-i18n>병음에만</option>
-            <option value="off" data-i18n>사용 안 함</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="check-row">
-        <label class="check-pill"><input type="checkbox" id="opt-center-align" checked /> <span data-i18n>가운데 정렬</span></label>
-        <label class="check-pill"><input type="checkbox" id="opt-show-badge" checked /> <span data-i18n>🎬 작품명 배지</span></label>
-        <label class="check-pill"><input type="checkbox" id="opt-dict-link" checked /> <span data-i18n>🌐 네이버 사전 링크</span></label>
-        <label class="check-pill"><input type="checkbox" id="opt-collapse-dict" checked /> <span data-i18n>긴 사전 뜻 접기</span></label>
-        <label class="check-pill"><input type="checkbox" id="opt-hide-dict" /> <span data-i18n>🙈 사전 뜻 숨기기</span></label>
-      </div>
-    </section>
-
-    <!-- 👤 프로필: 언어 수준 (PC 확장 › 설정 › 내 프로필과 같은 값 — user_settings.learnerLevels) -->
-    <section class="panel is-hidden" id="panel-profile" data-spanel="profile" aria-label="내 프로필" data-i18n-attr="aria-label">
-      <div class="panel-head">
-        <h2 data-i18n>👤 내 프로필 · 언어 수준</h2>
-      </div>
-      <p class="scope-note" id="profile-scope" data-i18n>☁️ 로그인 계정에 저장되어 PC 확장(설정 › 내 프로필)과 함께 씁니다.</p>
-      <p class="hint-note" style="margin-top:0;" data-i18n>공부하는 언어를 모두 고르고, 자격증 급수(없으면 CEFR이나 일반 난이도)로 수준을 정하세요. AI 대화의 질문 · 회화 · 작문이 이 수준에 맞춰 단어 · 문장 길이 · 한국어 설명 양을 조절합니다.</p>
-      <div id="profile-levels"></div>
-      <p class="hint-note"><span data-i18n>닉네임 · 캐릭터 · 랭킹 공개는 랭킹의 내 설정에서 바꿀 수 있어요.</span> <a href="./study.html#ranking" data-i18n>랭킹 열기 ↗</a></p>
-      <!-- 내 언어 (다국어 준비 중 — ?i18n=1 일 때만 보임, assets/js/i18n.js) -->
-      <div id="app-lang-box" class="is-hidden">
-        <div class="sec-label" data-i18n>내 언어 (개발 중)</div>
-        <p class="hint-note" style="margin-top:0;" data-i18n>화면 언어이자 학습 방향입니다. 한국어 = 지금처럼 외국어 공부, 그 밖의 언어 = 한국어 공부. 번역은 아직 일부만 되어 있어요.</p>
-        <select id="app-lang-select" class="lp-add" aria-label="내 언어" data-i18n-attr="aria-label"></select>
-      </div>
-    </section>
-
-    <!-- Tab 3: 소리 (발음 · 효과음 · 발음 테스트) -->
-    <section class="panel is-hidden" id="panel-sound" data-spanel="sound" aria-label="소리 설정" data-i18n-attr="aria-label">
-      <div class="panel-head">
-        <h2 data-i18n>🔊 소리 · 퀴즈 효과음과 자동 발음</h2>
-      </div>
-
-      <p class="scope-note" data-i18n>📱 이 기기에만 저장됩니다. (PC 확장은 PC 설정에서 따로 켜고 끌 수 있어요)</p>
-
-      <div class="sec-label" data-i18n>퀴즈 효과음</div>
-      <div class="check-row">
-        <label class="check-pill"><input type="checkbox" id="opt-quiz-sfx" /> <span data-i18n>🔔 정답 · 오답 · 완료 효과음</span></label>
-      </div>
-
-      <div class="sec-label" data-i18n>퀴즈 자동 발음</div>
-      <div class="check-row">
-        <label class="check-pill"><input type="checkbox" id="opt-dictation-autoplay" /> <span data-i18n>🎧 듣기 문제 나올 때 자동 재생</span></label>
-        <label class="check-pill"><input type="checkbox" id="opt-mc-read" /> <span data-i18n>📝 4지선다 답 고르면 단어 읽어주기</span></label>
-        <label class="check-pill"><input type="checkbox" id="opt-speak-autoplay" /> <span data-i18n>🎙️ 말하기 문제 나올 때 자동 재생</span></label>
-        <label class="check-pill"><input type="checkbox" id="opt-scramble-read" /> <span data-i18n>🧩 문장 순서 정답 확인 시 문장 읽어주기</span></label>
-      </div>
-      <p class="hint-note" style="margin-top:0;" data-i18n>꺼도 각 문제의 🔊 듣기 버튼으로 언제든 직접 들을 수 있습니다.</p>
-
-      <div class="sec-label" data-i18n>발음 테스트</div>
-      <p class="hint-note" style="margin-top:0;" data-i18n>발음 듣기가 안 나올 때 눌러 보세요. 이 기기에서 언어별 음성이 있는지 확인하고 바로 들어볼 수 있습니다.</p>
-      <div class="check-row">
-        <button type="button" class="btn btn-primary btn-sm" id="tts-diag-btn" data-i18n>🔊 발음 테스트 시작</button>
-      </div>
-      <div id="tts-diag-result" class="is-hidden" style="margin-top:10px;"></div>
-
-      <div class="sec-label" data-i18n>마이크 권한</div>
-      <p class="hint-note" style="margin-top:0;" data-i18n>말하기 퀴즈 · AI 대화의 마이크가 안 될 때 확인해 보세요. 처음에 차단을 눌렀다면 여기서 되돌리는 방법을 알려 드려요.</p>
-      <div id="mic-perm"></div>
-    </section>
-
-    <!-- Tab 4: AI API 키 -->
-    <section class="panel is-hidden" id="panel-ai" data-spanel="ai" aria-label="AI API 키 설정" data-i18n-attr="aria-label">
-      <div class="panel-head">
-        <h2 data-i18n>🔑 AI API 키 · Gemini 연결</h2>
-        <a class="btn btn-sm" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" data-i18n>키 발급 ↗</a>
-      </div>
-      <p class="scope-note" data-i18n>🔒 이 기기 브라우저에만 저장되며 클라우드에는 절대 올라가지 않습니다.</p>
-      <p class="hint-note" style="margin-top:0; margin-bottom:12px;" data-i18n="키를 등록하면 모바일 복습·카드 복습에서 AI 해설과 AI 퀴즈 버튼이 열립니다. 키가 없어도 복습·퀴즈는 모두 동작합니다.">키를 등록하면 <strong>모바일 복습</strong>·<strong>카드 복습</strong>에서 AI 해설과 AI 퀴즈 버튼이 열립니다. 키가 없어도 복습·퀴즈는 모두 동작합니다.</p>
-
-      <div class="opt-grid">
-        <div class="opt-field" style="grid-column: 1 / -1;">
-          <label for="ai-gemini-key" data-i18n>Gemini API 키 (Google AI Studio)</label>
-          <div class="ai-input-row">
-            <input type="password" class="ai-key-input" id="ai-gemini-key" autocomplete="off" spellcheck="false" placeholder="AIza... (입력 시 이 기기에만 저장)" data-i18n-attr="placeholder" />
-            <button type="button" class="btn btn-sm" id="ai-key-toggle-btn" style="flex-shrink:0;" data-i18n>👁 보기</button>
+      <div class="set-section">
+        <div class="set-section-head"><h3 class="set-section-title" data-i18n>하루 학습량</h3></div>
+        <div class="set-group">
+          <div class="set-row has-select">
+            <div class="set-text"><label class="set-label" for="opt-daily-new" data-i18n>하루 신규 카드 한도</label></div>
+            <div class="set-ctrl">
+              <select class="select" id="opt-daily-new">
+                <option value="10" data-i18n>10장 (가볍게)</option>
+                <option value="20" data-i18n>20장 (표준 · 추천)</option>
+                <option value="30" data-i18n>30장 (집중)</option>
+                <option value="50" data-i18n>50장 (많이)</option>
+                <option value="0" data-i18n>제한 없음 (전체)</option>
+              </select>
+            </div>
+          </div>
+          <div class="set-row has-select">
+            <div class="set-text"><label class="set-label" for="opt-daily-review" data-i18n>하루 최대 복습량</label></div>
+            <div class="set-ctrl">
+              <select class="select" id="opt-daily-review">
+                <option value="30" data-i18n>30장</option>
+                <option value="50" data-i18n>50장</option>
+                <option value="100" data-i18n>100장 (추천)</option>
+                <option value="200" data-i18n>200장</option>
+                <option value="0" data-i18n>제한 없음 (전체)</option>
+              </select>
+            </div>
           </div>
         </div>
-        <div class="opt-field">
-          <label for="ai-gemini-model" data-i18n>사용 모델</label>
-          <select class="select" id="ai-gemini-model">
-            <option value="auto" data-i18n>자동 추천 (최신 Flash-Lite 우선 · 자동 대체)</option>
-            <option value="gemini-3.5-flash-lite" data-i18n>Gemini 3.5 Flash-Lite (빠름 · 무료 한도 넉넉)</option>
-            <option value="gemini-flash-lite-latest" data-i18n>Gemini Flash-Lite Latest (최신 경량 자동)</option>
-            <option value="gemini-flash-latest" data-i18n>Gemini Flash Latest (최신 정밀 해설)</option>
-            <option value="gemini-2.5-flash" data-i18n>Gemini 2.5 Flash (기존 계정 호환)</option>
-          </select>
+        <p class="set-foot" data-i18n="간격 반복(SRS) 안내: 오늘의 복습 (SRS)에서는 기한이 된 복습 카드를 먼저 출제하고, 남은 한도만큼 신규 카드를 섞어 보여줍니다. 목표를 다 마치면 카드 화면에서 +10장 더 공부하기로 이어서 복습할 수 있습니다.">
+          <strong>간격 반복(SRS) 안내:</strong> <code>오늘의 복습 (SRS)</code>에서는 기한이 된 복습 카드를 먼저 출제하고, 남은 한도만큼 신규 카드를 섞어 보여줍니다. 목표를 다 마치면 카드 화면에서 <strong>+10장 더 공부하기</strong>로 이어서 복습할 수 있습니다.
+        </p>
+      </div>
+
+      <div class="set-section">
+        <div class="set-section-head"><h3 class="set-section-title" data-i18n>카드 앞면</h3></div>
+        <div class="set-group">
+          <div class="set-row has-select">
+            <div class="set-text"><label class="set-label" for="opt-study-mode" data-i18n>학습 방향 (앞면 → 뒷면)</label></div>
+            <div class="set-ctrl">
+              <select class="select" id="opt-study-mode">
+                <option value="word_to_ko" data-i18n>원어 보고 뜻 맞히기</option>
+                <option value="context_to_ko" data-i18n>자막 문맥 보고 뜻 맞히기</option>
+                <option value="ko_to_word" data-i18n>한국어 보고 원어 떠올리기</option>
+              </select>
+            </div>
+          </div>
+          <div class="set-row has-select">
+            <div class="set-text"><label class="set-label" for="opt-front-reading" data-i18n>앞면 병음 · 발음기호</label></div>
+            <div class="set-ctrl">
+              <select class="select" id="opt-front-reading">
+                <option value="hide" data-i18n>숨기기 (뒷면에서만)</option>
+                <option value="hint" data-i18n>눌러서 힌트로 보기</option>
+                <option value="show" data-i18n>바로 보여주기</option>
+              </select>
+            </div>
+          </div>
+          <div class="set-row has-select">
+            <div class="set-text"><label class="set-label" for="opt-front-sentence" data-i18n>앞면 자막 예문</label></div>
+            <div class="set-ctrl">
+              <select class="select" id="opt-front-sentence">
+                <option value="hide" data-i18n>숨기기 (뒷면에서만)</option>
+                <option value="hint" data-i18n>눌러서 힌트로 보기</option>
+                <option value="show" data-i18n>바로 보여주기</option>
+              </select>
+            </div>
+          </div>
+          <label class="set-row">
+            <span class="set-text"><span class="set-label" data-i18n>카드 열 때 자동 발음 읽어주기</span></span>
+            <input type="checkbox" class="switch" id="opt-auto-tts" />
+          </label>
         </div>
-        <div class="opt-field">
-          <label for="ai-key-storage" data-i18n>보관 범위</label>
-          <select class="select" id="ai-key-storage">
-            <option value="local" data-i18n>이 브라우저에 유지 (localStorage)</option>
-            <option value="session" data-i18n>이번 탭 세션만 유지 (닫으면 삭제)</option>
-          </select>
+      </div>
+    </section>
+
+    <!-- 카드 디자인 (21종 테마 · 실시간 미리보기) -->
+    <section class="panel is-hidden" id="panel-theme" data-spanel="theme" aria-label="카드 디자인 설정" data-i18n-attr="aria-label">
+      <div class="panel-head">
+        <div>
+          <h2 data-i18n>카드 디자인</h2>
+          <p class="panel-desc" data-i18n>테마를 고르면 미리보기에 바로 반영됩니다. 카드를 누르면 뒷면을 볼 수 있어요.</p>
+        </div>
+        <span class="scope-badge is-cloud" data-i18n>계정 동기화</span>
+      </div>
+
+      <div class="set-section">
+        <div class="set-section-head">
+          <h3 class="set-section-title" data-i18n>미리보기</h3>
+          <div class="set-section-tools">
+            <button type="button" class="btn btn-sm" id="preview-flip-btn" data-i18n>🔄 뒷면 보기</button>
+            <button type="button" class="btn btn-sm" id="preview-night-btn" data-i18n>🌙 다크</button>
+          </div>
+        </div>
+        <div class="set-group">
+          <div class="card-canvas" id="preview-canvas"></div>
         </div>
       </div>
 
-      <div class="ai-btn-row">
-        <button type="button" class="btn btn-primary btn-sm" id="ai-key-save-btn" data-i18n>키 저장</button>
-        <button type="button" class="btn btn-sm" id="ai-key-test-btn" data-i18n>연결 테스트</button>
-        <button type="button" class="btn btn-sm" id="ai-key-clear-btn" style="color: var(--red);" data-i18n>로컬 키 삭제</button>
+      <div class="set-section">
+        <div class="set-section-head"><h3 class="set-section-title" data-i18n>테마</h3></div>
+        <div class="set-group">
+          <div class="set-block">
+            <div class="set-block-head"><span class="set-label" data-i18n>기본 테마 (10종)</span></div>
+            <div class="theme-grid" id="theme-grid-basic"></div>
+          </div>
+          <div class="set-block">
+            <div class="set-block-head"><span class="set-label" data-i18n>한국 전통 테마 (11종)</span></div>
+            <div class="theme-grid" id="theme-grid-trad"></div>
+          </div>
+        </div>
       </div>
-      <div class="ai-status" id="ai-key-status" data-i18n>등록된 로컬 API 키가 없습니다. (없어도 복습·퀴즈는 모두 동작합니다)</div>
+
+      <div class="set-section">
+        <div class="set-section-head"><h3 class="set-section-title" data-i18n>글꼴 · 예문 · 표시 상세</h3></div>
+        <div class="set-group">
+          <div class="set-row has-select">
+            <div class="set-text"><label class="set-label" for="opt-card-font" data-i18n>카드 글꼴</label></div>
+            <div class="set-ctrl">
+              <select class="select" id="opt-card-font">
+                <option value="gothic" data-i18n>기본 고딕 (추천)</option>
+                <option value="serif" data-i18n>명조 (바탕체)</option>
+                <option value="mono" data-i18n>타자기체 (고정폭)</option>
+              </select>
+            </div>
+          </div>
+          <div class="set-row has-select">
+            <div class="set-text"><label class="set-label" for="opt-font-scale" data-i18n>글자 크기 배율</label></div>
+            <div class="set-ctrl">
+              <select class="select" id="opt-font-scale">
+                <option value="0.88" data-i18n>작게 (88%)</option>
+                <option value="1" data-i18n>보통 (100%)</option>
+                <option value="1.15" data-i18n>크게 (115%)</option>
+                <option value="1.3" data-i18n>아주 크게 (130%)</option>
+              </select>
+            </div>
+          </div>
+          <div class="set-row has-select">
+            <div class="set-text"><label class="set-label" for="opt-example-box" data-i18n>예문 상자 모양</label></div>
+            <div class="set-ctrl">
+              <select class="select" id="opt-example-box">
+                <option value="card" data-i18n>둥근 예문 박스 (추천)</option>
+                <option value="quote" data-i18n>왼쪽 세로선 인용형</option>
+                <option value="plain" data-i18n>깔끔한 여백 (박스 없음)</option>
+              </select>
+            </div>
+          </div>
+          <div class="set-row has-select">
+            <div class="set-text"><label class="set-label" for="opt-highlight-style" data-i18n>예문 속 단어 강조</label></div>
+            <div class="set-ctrl">
+              <select class="select" id="opt-highlight-style">
+                <option value="tint" data-i18n>은은한 형광펜</option>
+                <option value="underline" data-i18n>밑줄 + 굵게</option>
+                <option value="bold" data-i18n>강조색 + 굵게</option>
+                <option value="off" data-i18n>강조 안 함</option>
+              </select>
+            </div>
+          </div>
+          <div class="set-row has-select">
+            <div class="set-text"><label class="set-label" for="opt-tone-mode" data-i18n>중국어 성조 색상</label></div>
+            <div class="set-ctrl">
+              <select class="select" id="opt-tone-mode">
+                <option value="both" data-i18n>병음 + 한자 모두</option>
+                <option value="reading" data-i18n>병음에만</option>
+                <option value="off" data-i18n>사용 안 함</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="set-section">
+        <div class="set-section-head"><h3 class="set-section-title" data-i18n>카드에 보일 것</h3></div>
+        <div class="set-group">
+          <label class="set-row">
+            <span class="set-text"><span class="set-label" data-i18n>가운데 정렬</span></span>
+            <input type="checkbox" class="switch" id="opt-center-align" checked />
+          </label>
+          <label class="set-row">
+            <span class="set-text"><span class="set-label" data-i18n>작품명 배지</span></span>
+            <input type="checkbox" class="switch" id="opt-show-badge" checked />
+          </label>
+          <label class="set-row">
+            <span class="set-text"><span class="set-label" data-i18n>네이버 사전 링크</span></span>
+            <input type="checkbox" class="switch" id="opt-dict-link" checked />
+          </label>
+          <label class="set-row">
+            <span class="set-text"><span class="set-label" data-i18n>긴 사전 뜻 접기</span></span>
+            <input type="checkbox" class="switch" id="opt-collapse-dict" checked />
+          </label>
+          <label class="set-row">
+            <span class="set-text"><span class="set-label" data-i18n>사전 뜻 숨기기</span></span>
+            <input type="checkbox" class="switch" id="opt-hide-dict" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 프로필: 언어 수준 (PC 확장 › 설정 › 내 프로필과 같은 값 — user_settings.learnerLevels) -->
+    <section class="panel is-hidden" id="panel-profile" data-spanel="profile" aria-label="내 프로필" data-i18n-attr="aria-label">
+      <div class="panel-head">
+        <div>
+          <h2 data-i18n>내 프로필</h2>
+          <p class="panel-desc" data-i18n>로그인 계정에 저장되어 PC 확장(설정 › 내 프로필)과 함께 씁니다.</p>
+        </div>
+        <span class="scope-badge is-cloud" id="profile-scope" data-i18n>계정 동기화</span>
+      </div>
+
+      <div class="set-section">
+        <div class="set-section-head">
+          <h3 class="set-section-title" data-i18n>랭킹</h3>
+          <div class="set-section-tools"><a class="btn btn-sm" href="./study.html#ranking" data-i18n>랭킹 열기 ↗</a></div>
+        </div>
+        <div class="set-group">
+          <div class="set-block">
+            <p class="set-desc" style="margin:0 0 12px;" data-i18n>닉네임과 캐릭터를 정하고 랭킹 공개를 켜면 다른 사용자의 랭킹에 함께 표시됩니다. 기본은 비공개예요.</p>
+            <div id="rank-profile"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="set-section">
+        <div class="set-section-head"><h3 class="set-section-title" data-i18n>언어 수준</h3></div>
+        <div class="set-group">
+          <div class="set-block">
+            <p class="set-desc" style="margin:0 0 12px;" data-i18n>공부하는 언어를 모두 고르고, 자격증 급수(없으면 CEFR이나 일반 난이도)로 수준을 정하세요. AI 대화의 질문 · 회화 · 작문이 이 수준에 맞춰 단어 · 문장 길이 · 한국어 설명 양을 조절합니다.</p>
+            <div id="profile-levels"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 내 언어 (assets/js/i18n.js — settings.js가 보이게 함) -->
+      <div class="set-section is-hidden" id="app-lang-box">
+        <div class="set-section-head"><h3 class="set-section-title" data-i18n>내 언어</h3></div>
+        <div class="set-group">
+          <div class="set-row has-select">
+            <div class="set-text">
+              <label class="set-label" for="app-lang-select" data-i18n>화면 언어</label>
+              <span class="set-desc" data-i18n>화면 언어이자 학습 방향입니다. 한국어 = 지금처럼 외국어 공부, 그 밖의 언어 = 한국어 공부.</span>
+            </div>
+            <div class="set-ctrl"><select id="app-lang-select" class="select"></select></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 소리 (효과음 · 자동 발음 · 문제 해결) -->
+    <section class="panel is-hidden" id="panel-sound" data-spanel="sound" aria-label="소리 설정" data-i18n-attr="aria-label">
+      <div class="panel-head">
+        <div>
+          <h2 data-i18n>소리</h2>
+          <p class="panel-desc" data-i18n>퀴즈 효과음과 자동 발음을 정합니다. PC 확장은 PC 설정에서 따로 켜고 끌 수 있어요.</p>
+        </div>
+        <span class="scope-badge" data-i18n>이 기기에만 저장</span>
+      </div>
+
+      <div class="set-section">
+        <div class="set-section-head"><h3 class="set-section-title" data-i18n>퀴즈 효과음</h3></div>
+        <div class="set-group">
+          <label class="set-row">
+            <span class="set-text"><span class="set-label" data-i18n>정답 · 오답 · 완료 효과음</span></span>
+            <input type="checkbox" class="switch" id="opt-quiz-sfx" />
+          </label>
+        </div>
+      </div>
+
+      <div class="set-section">
+        <div class="set-section-head"><h3 class="set-section-title" data-i18n>퀴즈 자동 발음</h3></div>
+        <div class="set-group">
+          <label class="set-row">
+            <span class="set-text"><span class="set-label" data-i18n>듣기 문제 나올 때 자동 재생</span></span>
+            <input type="checkbox" class="switch" id="opt-dictation-autoplay" />
+          </label>
+          <label class="set-row">
+            <span class="set-text"><span class="set-label" data-i18n>4지선다 답 고르면 단어 읽어주기</span></span>
+            <input type="checkbox" class="switch" id="opt-mc-read" />
+          </label>
+          <label class="set-row">
+            <span class="set-text"><span class="set-label" data-i18n>말하기 문제 나올 때 자동 재생</span></span>
+            <input type="checkbox" class="switch" id="opt-speak-autoplay" />
+          </label>
+          <label class="set-row">
+            <span class="set-text"><span class="set-label" data-i18n>문장 순서 정답 확인 시 문장 읽어주기</span></span>
+            <input type="checkbox" class="switch" id="opt-scramble-read" />
+          </label>
+        </div>
+        <p class="set-foot" data-i18n>꺼도 각 문제의 듣기 버튼으로 언제든 직접 들을 수 있습니다.</p>
+      </div>
+
+      <div class="set-section">
+        <div class="set-section-head"><h3 class="set-section-title" data-i18n>문제 해결</h3></div>
+        <div class="set-group">
+          <div class="set-row">
+            <div class="set-text">
+              <span class="set-label" data-i18n>발음 테스트</span>
+              <span class="set-desc" data-i18n>발음 듣기가 안 나올 때 눌러 보세요. 이 기기에서 언어별 음성이 있는지 확인하고 바로 들어볼 수 있습니다.</span>
+            </div>
+            <div class="set-ctrl"><button type="button" class="btn btn-sm" id="tts-diag-btn" data-i18n>테스트 시작</button></div>
+          </div>
+          <div id="tts-diag-result" class="set-sub is-hidden"></div>
+          <div class="set-block">
+            <div class="set-text" style="margin-bottom:10px;">
+              <span class="set-label" data-i18n>마이크 권한</span>
+              <span class="set-desc" data-i18n>말하기 퀴즈 · AI 대화의 마이크가 안 될 때 확인해 보세요. 처음에 차단을 눌렀다면 여기서 되돌리는 방법을 알려 드려요.</span>
+            </div>
+            <div id="mic-perm"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI API 키 -->
+    <section class="panel is-hidden" id="panel-ai" data-spanel="ai" aria-label="AI API 키 설정" data-i18n-attr="aria-label">
+      <div class="panel-head">
+        <div>
+          <h2 data-i18n>AI API 키</h2>
+          <p class="panel-desc" data-i18n="키를 등록하면 모바일 복습·카드 복습에서 AI 해설과 AI 퀴즈 버튼이 열립니다. 키가 없어도 복습·퀴즈는 모두 동작합니다.">키를 등록하면 <strong>모바일 복습</strong>·<strong>카드 복습</strong>에서 AI 해설과 AI 퀴즈 버튼이 열립니다. 키가 없어도 복습·퀴즈는 모두 동작합니다.</p>
+        </div>
+        <span class="scope-badge" data-i18n>이 기기에만 저장</span>
+      </div>
+
+      <div class="set-section">
+        <div class="set-section-head"><h3 class="set-section-title" data-i18n>Gemini 연결</h3></div>
+        <div class="set-group">
+          <div class="set-block">
+            <div class="set-block-head">
+              <label class="set-label" for="ai-gemini-key" data-i18n>Gemini API 키 (Google AI Studio)</label>
+              <a class="btn btn-sm" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" data-i18n>키 발급 ↗</a>
+            </div>
+            <div class="ai-input-row">
+              <input type="password" class="ai-key-input" id="ai-gemini-key" autocomplete="off" spellcheck="false" placeholder="AIza... (입력 시 이 기기에만 저장)" data-i18n-attr="placeholder" />
+              <button type="button" class="btn btn-sm" id="ai-key-toggle-btn" data-i18n>👁 보기</button>
+            </div>
+          </div>
+          <div class="set-row has-select">
+            <div class="set-text"><label class="set-label" for="ai-gemini-model" data-i18n>사용 모델</label></div>
+            <div class="set-ctrl">
+              <select class="select" id="ai-gemini-model">
+                <option value="auto" data-i18n>자동 추천 (최신 Flash-Lite 우선 · 자동 대체)</option>
+                <option value="gemini-3.5-flash-lite" data-i18n>Gemini 3.5 Flash-Lite (빠름 · 무료 한도 넉넉)</option>
+                <option value="gemini-flash-lite-latest" data-i18n>Gemini Flash-Lite Latest (최신 경량 자동)</option>
+                <option value="gemini-flash-latest" data-i18n>Gemini Flash Latest (최신 정밀 해설)</option>
+                <option value="gemini-2.5-flash" data-i18n>Gemini 2.5 Flash (기존 계정 호환)</option>
+              </select>
+            </div>
+          </div>
+          <div class="set-row has-select">
+            <div class="set-text"><label class="set-label" for="ai-key-storage" data-i18n>보관 범위</label></div>
+            <div class="set-ctrl">
+              <select class="select" id="ai-key-storage">
+                <option value="local" data-i18n>이 브라우저에 유지 (localStorage)</option>
+                <option value="session" data-i18n>이번 탭 세션만 유지 (닫으면 삭제)</option>
+              </select>
+            </div>
+          </div>
+          <div class="set-actions">
+            <div class="ai-status" id="ai-key-status" role="status" data-i18n>등록된 로컬 API 키가 없습니다. (없어도 일반 복습·퀴즈는 모두 동작합니다)</div>
+            <div class="set-actions-btns">
+              <button type="button" class="btn btn-sm btn-danger-text" id="ai-key-clear-btn" data-i18n>로컬 키 삭제</button>
+              <button type="button" class="btn btn-sm" id="ai-key-test-btn" data-i18n>연결 테스트</button>
+              <button type="button" class="btn btn-primary btn-sm" id="ai-key-save-btn" data-i18n>키 저장</button>
+            </div>
+          </div>
+        </div>
+        <p class="set-foot" data-i18n>이 기기 브라우저에만 저장되며 클라우드에는 절대 올라가지 않습니다.</p>
+      </div>
     </section>
 
     <div class="action-bar">
@@ -853,10 +1130,11 @@
   <script src="./assets/js/tts.js?v=47"></script>
   <script src="./assets/js/quiz-sfx.js?v=47"></script>
   <script src="./assets/js/auth-core.js?v=60"></script>
-  <script src="./assets/js/i18n.js?v=6"></script>
+  <script src="./assets/js/i18n.js?v=7"></script>
   <script src="./assets/js/ottsub-icons.js?v=7"></script>
-  <script src="./assets/js/learner-profile.js?v=2"></script>
+  <script src="./assets/js/learner-profile.js?v=3"></script>
+  <script src="./assets/js/ranking-ui.js?v=62"></script>
   <script src="./assets/js/mic-permission.js?v=2"></script>
-  <script src="./assets/js/settings.js?v=10"></script>
+  <script src="./assets/js/settings.js?v=13"></script>
 </body>
 </html>

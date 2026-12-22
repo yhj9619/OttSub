@@ -1,6 +1,6 @@
 'use strict';
 
-var CACHE_NAME = 'ottsub-pwa-v157';
+var CACHE_NAME = 'ottsub-pwa-v169';
 // 내장 사전(assets/dict/*.json, 1MB 안팎)은 따로 둬서 CACHE_NAME을 올려도 다시 받지 않게 — 사전을 바꾸면 builtin-dict.js DICT_VER(?v=)를 올림
 var DICT_CACHE = 'ottsub-dict-v1';
 var APP_SHELL = [
@@ -25,6 +25,7 @@ var APP_SHELL = [
   './assets/js/ja-function-words.js',
   './assets/js/ja-deinflect.js',
   './assets/js/es-deinflect.js',
+  './assets/js/ko-deinflect.js',
   './assets/js/quiz-sfx.js',
   './assets/js/study-lab.js',
   './assets/js/ranking-ui.js',
@@ -87,7 +88,7 @@ self.addEventListener('fetch', function (event) {
   if (url.search && /[?&](code|access_token|error)=/i.test(url.search)) return;
 
   // 내장 사전: 캐시에 있으면 그대로(같은 ?v=), 없으면 받아서 넣음
-  if (/\/assets\/dict\/[a-z]+\.json$/.test(url.pathname)) {
+  if (/\/assets\/dict\/[a-z-]+\.json$/.test(url.pathname)) {
     event.respondWith(
       caches.open(DICT_CACHE).then(function (cache) {
         return cache.match(req).then(function (hit) {

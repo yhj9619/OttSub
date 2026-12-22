@@ -5,6 +5,7 @@
 // - 일본어 활용형은 ja-deinflect.js, 스페인어는 es-deinflect.js, 중국어 · 일본어 기능어(了 · 的 · 看 · は …)는
 //   zh-function-words.js · ja-function-words.js (모두 확장 lib/와 같은 파일 — 확장처럼 기능어를 사전보다 먼저 봄)
 // window.OttSubDict.lookup(word, lang) → Promise<{ lang, meanings[], reading, note, guessed } | null>
+// 한국어 학습자('내 언어'가 한국어가 아님)가 한국어 단어를 찾으면 ko{en,ja,zh}.json + ko-deinflect.js (lang 'ko', note에 기본형 · 품사 · 꼬리표)
 (function () {
   'use strict';
   // 화면 다국어 (i18n.js — 없으면 원문 그대로, {이름} 자리만 채움)
@@ -12,7 +13,7 @@
   var N_ = function (s) { return s; };
   if (window.OttSubDict) return;
 
-  var DICT_VER = '1'; // 사전 파일을 바꾸면 올림 (sw.js DICT_CACHE에 남은 예전 파일 대신 새로 받게)
+  var DICT_VER = '2'; // 사전 파일을 바꾸면 올림 (sw.js DICT_CACHE에 남은 예전 파일 대신 새로 받게)
   var FILES = { zh: 'zhko', ja: 'jako', en: 'enko', es: 'esko', fr: 'frko', de: 'deko', pt: 'ptko', ar: 'arko', ms: 'msko', vi: 'viko' };
   var LANG_DICT_ALIAS = { id: 'ms', in: 'ms', zsm: 'ms', ind: 'ms', msa: 'ms', may: 'ms' };
   var PHRASE_LANGS = { vi: true };
@@ -112,15 +113,98 @@
   function pickLang(word, lang) {
     var l = String(lang || '').toLowerCase().split(/[-_]/)[0];
     l = LANG_DICT_ALIAS[l] || l;
+    if (/[가-힣]/.test(word) && koTarget()) return 'ko'; // 한국어 학습자: 한국어 단어 → 내 언어 사전
     if (/[぀-ヿ]/.test(word)) return 'ja';
     if (/^[㐀-鿿豈-﫿]+$/.test(word)) return l === 'ja' ? 'ja' : 'zh';
     return FILES[l] && l !== 'zh' && l !== 'ja' ? l : '';
+  }
+
+  // ── 한국어 → 내 언어 (한국어 학습자 — '내 언어'가 en · ja · zh-*) ──
+  // 확장 background.js lookupKoDictEntry와 같은 규칙: 사전 f(규칙으로 못 푸는 활용형) → ko-deinflect.js로 원형 · 꼬리표
+  // 파일: koen · koja · kozh · kozh-hant.json (scripts/build-ko-dict.mjs · build-kozh-hant.mjs — 국립국어원 한국어기초사전, CC BY-SA 2.0 KR)
+  var KO_POS = { n: N_('명사'), bn: N_('의존 명사'), pron: N_('대명사'), num: N_('수사'), v: N_('동사'), a: N_('형용사'), adv: N_('부사'), det: N_('관형사'), int: N_('감탄사') };
+  var koLoading = {};
+  function koTarget() {
+    var I = globalThis.OttSubI18n;
+    if (!I || !I.learnsKorean || !I.learnsKorean()) return '';
+    var full = String(I.lang() || '');
+    if (/^zh-(Hant|TW|HK|MO)\b/i.test(full)) return 'zh-hant'; // kozh-hant.json (scripts/build-kozh-hant.mjs — OpenCC 번체)
+    var l = full.split('-')[0];
+    return l === 'en' || l === 'ja' || l === 'zh' ? l : '';
+  }
+  function loadKo(to) {
+    if (!koLoading[to]) {
+      koLoading[to] = fetch(BASE + 'ko' + to + '.json?v=' + DICT_VER)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) { return data && data.d && typeof data.d === 'object' ? data : null; })
+        .catch(function () { delete koLoading[to]; return null; });
+    }
+    return koLoading[to];
+  }
+  function parseKoRaw(raw) {
+    if (!raw || typeof raw !== 'string') return [];
+    return raw.split('\n').map(function (line) {
+      var p = line.split('\t');
+      return { pos: p[0] || '', level: Number(p[1]) || 0, hanja: p[2] || '', meanings: String(p[3] || '').split('|').filter(Boolean) };
+    }).filter(function (h) { return h.meanings.length > 0; });
+  }
+  function lookupKo(w) {
+    var to = koTarget();
+    var K = window.StudySub && window.StudySub.KoDeinflect;
+    if (!to || /\s/.test(w) || w.length > 20) return Promise.resolve(null);
+    return loadKo(to).then(function (data) {
+      if (!data) return null;
+      var d = data.d;
+      var f = data.f || {};
+      var bare = w.replace(/^[^가-힣]+|[^가-힣]+$/g, '');
+      var has = function (base, pos) {
+        var hs = parseKoRaw(d[base]);
+        if (!hs.length) return false;
+        if (pos === 'verb') return /다$/.test(base) && hs.some(function (h) { return h.pos === 'v' || h.pos === 'a'; });
+        if (pos === 'noun') return hs.some(function (h) { return h.pos !== 'v' && h.pos !== 'a'; });
+        return true;
+      };
+      var final = /[.!?…~]$/.test(w);
+      var lemma = '';
+      var tags = [];
+      if (K && K.resolve) {
+        // 활용형 표(f)와 원형 찾기를 함께(f가 틀리는 흔한 말은 KoDeinflect FORMS_FIX — 확장 background와 같게)
+        var hit = K.resolve(w, has, { final: final, forms: f });
+        if (!hit) return null;
+        lemma = hit.base;
+        tags = hit.tags || [];
+      } else if (bare && f[bare] && d[f[bare]]) {
+        lemma = f[bare];
+      } else if (d[bare]) {
+        lemma = bare;
+      } else {
+        return null;
+      }
+      var homs = parseKoRaw(d[lemma]);
+      if (!homs.length) return null;
+      var meanings = [];
+      // 첫 동형어 뜻 + 다른 동형어는 초급 · 중급만(너 '네(4)' 같은 드문 뜻은 뺌)
+      homs.slice(0, 3).forEach(function (h, i) {
+        if (i > 0 && !(h.level === 1 || h.level === 2)) return;
+        h.meanings.forEach(function (m) { if (meanings.indexOf(m) < 0 && meanings.length < 6) meanings.push(m); });
+      });
+      var pos = KO_POS[homs[0].pos] ? T(KO_POS[homs[0].pos]) : '';
+      // 말투(합니다체 · 해요체 · 반말 · 해라체 — 문장부호로 끝난 어절이면 이음 어미도 판정)
+      var verb = homs.some(function (h) { return h.pos === 'v' || h.pos === 'a'; });
+      var speech = K && K.speechLevel ? K.speechLevel(w, { base: lemma, tags: tags, verb: verb }, { final: final }) : '';
+      var note = [speech ? T(speech) : '', lemma !== bare ? T('기본형') + ' ' + lemma : '', pos].concat(tags.map(function (t) { return T(t); })).filter(Boolean).join(' · ');
+      var reading = K && K.romanize ? K.romanize(bare) : ''; // 개정 로마자(보인 꼴 그대로)
+      var pron = K && K.pronounce ? K.pronounce(bare, { tags: tags }) : ''; // 소리 나는 대로(글자와 다를 때만 붙임)
+      if (pron && pron !== bare) reading = (reading ? reading + ' ' : '') + '[' + pron + ']';
+      return { lang: 'ko', meanings: meanings, reading: reading, note: note, guessed: false, lemma: lemma, tags: tags };
+    });
   }
 
   function lookup(word, lang) {
     var w = String(word || '').trim();
     var L = pickLang(w, lang);
     if (!w || !L || w.length > 40) return Promise.resolve(null);
+    if (L === 'ko') return lookupKo(w);
     var FW = window.StudySub && window.StudySub[L === 'zh' ? 'ZhFunctionWords' : L === 'ja' ? 'JaFunctionWords' : ''];
     var fw = FW && typeof FW.lookup === 'function' ? FW.lookup(w) : null;
     if (fw) {

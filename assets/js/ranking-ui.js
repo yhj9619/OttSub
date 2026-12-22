@@ -329,6 +329,7 @@
       visLabel.className = 'rank-vis-label';
       var visChk = document.createElement('input');
       visChk.type = 'checkbox';
+      visChk.className = 'rank-vis-chk';
       visChk.checked = rankState.profile.showInRanking === true;
       visLabel.appendChild(visChk);
       visLabel.appendChild(document.createTextNode(T(' 랭킹에 내 기록 공개')));
@@ -481,9 +482,17 @@
     profileSec.className = 'rank-sec-profile';
     var filterSec = document.createElement('div');
     filterSec.className = 'rank-sec-filters';
-    profileSec.appendChild(title);
+    if (hostApi.profileHidden === true) {
+      // Pages: 닉네임 · 캐릭터 · 공개는 설정 › 프로필에서만 — 랭킹 화면은 필터와 순위만
+      var fTitle = document.createElement('div');
+      fTitle.className = 'lab-section-title rank-filter-title';
+      fTitle.textContent = T('랭킹 필터');
+      filterSec.appendChild(fTitle);
+    } else profileSec.appendChild(title);
 
-    if (hostApi.profileInSettings && typeof hostApi.openProfileSettings === 'function') {
+    if (hostApi.profileHidden === true) {
+      // 프로필 칸 없음
+    } else if (hostApi.profileInSettings && typeof hostApi.openProfileSettings === 'function') {
       // 확장 단어장: 닉네임 · 캐릭터 · 공개는 설정 › 내 프로필에서 — 여기는 요약과 바로가기만
       profileSec.appendChild(buildProfileSummary(hostApi));
     } else {
@@ -975,14 +984,40 @@
     head.appendChild(btnGroup);
     boardHost.appendChild(head);
 
-    var subHint = document.createElement('div');
-    subHint.className = 'lab-hint';
     var isPublic = !!(rankState.profile && rankState.profile.showInRanking === true &&
       String(rankState.profile.nickname || '').trim());
-    subHint.textContent = isPublic
-      ? T('단어 저장·퀴즈·카드 복습을 할 때마다 오늘 기록이 자동 반영됩니다. (이메일·단어 내용은 비공개)')
-      : T('🔒 비공개 중 — 닉네임 저장 후 공개를 체크하면 참여돼요.');
-    boardHost.appendChild(subHint);
+    var signedInNow = Boolean(hostApi.isSignedIn && hostApi.isSignedIn());
+    var inSettings = Boolean(hostApi.profileInSettings && typeof hostApi.openProfileSettings === 'function');
+    // 로그인했는데 서버 프로필을 아직 못 받았으면 안내를 미룸 (받은 뒤 다시 그림 — 공개 중인 사람에게 잠깐 뜨지 않게)
+    if (inSettings && !isPublic && signedInNow && !rankState.profileLoaded) {
+      // 아무것도 안 보임
+    } else if (inSettings && !isPublic) {
+      // 프로필을 설정에서 고치는 곳(Pages · PC 확장): 랭킹에 아직 안 나오면 안내 줄 + 설정 바로가기
+      var join = document.createElement('div');
+      join.className = 'rank-join-note';
+      var joinText = document.createElement('span');
+      joinText.className = 'rank-join-text';
+      joinText.textContent = signedInNow
+        ? T('아직 랭킹에 표시되지 않아요. 설정에서 닉네임을 정하고 랭킹 공개를 켜면 함께 표시됩니다.')
+        : T('클라우드 계정으로 로그인하면 닉네임 · 캐릭터를 정하고 실시간 랭킹에 참여할 수 있습니다.');
+      join.appendChild(joinText);
+      if (signedInNow) {
+        var joinBtn = document.createElement('button');
+        joinBtn.type = 'button';
+        joinBtn.className = 'btn btn-sm btn-primary rank-join-btn';
+        joinBtn.textContent = T('설정 열기');
+        joinBtn.addEventListener('click', function () { hostApi.openProfileSettings(); });
+        join.appendChild(joinBtn);
+      }
+      boardHost.appendChild(join);
+    } else {
+      var subHint = document.createElement('div');
+      subHint.className = 'lab-hint';
+      subHint.textContent = isPublic
+        ? T('단어 저장·퀴즈·카드 복습을 할 때마다 오늘 기록이 자동 반영됩니다. (이메일·단어 내용은 비공개)')
+        : T('🔒 비공개 중 — 닉네임 저장 후 공개를 체크하면 참여돼요.');
+      boardHost.appendChild(subHint);
+    }
 
     if (rankState.loading) {
       var loadBox = document.createElement('div');
@@ -1144,7 +1179,27 @@
     { key: 30, label: T('최근 30일') },
     { key: 90, label: T('최근 90일') }
   ];
-  var popState = { platform: 'all', lang: 'all', days: 30, rows: [], loading: false, error: '', seq: 0 };
+  // group: foreign = 외국어 배우는 사람들(저장한 단어가 한국어가 아님), korean = 한국어 배우는 사람들(한국어 단어를 저장)
+  // 국적은 모르므로 저장한 단어의 언어로 나눔 (schema.sql popular_shows의 p_lang notko · ko). 처음엔 내 언어에 맞춰 엶
+  var popState = { platform: 'all', lang: 'all', group: '', days: 30, rows: [], loading: false, error: '', seq: 0 };
+  // 이름은 보는 사람 기준: 한국어 화면 = 한국인 · 외국인, 그 밖의 화면(한국어 학습자) = 한국어 학습자 · 한국인. 내 쪽이 앞
+  function popViewerLearnsKorean() {
+    var I = globalThis.OttSubI18n;
+    return Boolean(I && typeof I.learnsKorean === 'function' && I.learnsKorean());
+  }
+  function popGroups() {
+    return popViewerLearnsKorean()
+      ? [{ key: 'korean', label: T('한국어 학습자에게 인기 있는 한국 작품') }, { key: 'foreign', label: T('한국인에게 인기 있는 외국 작품') }]
+      : [{ key: 'foreign', label: T('한국인에게 인기 있는 외국 작품') }, { key: 'korean', label: T('외국인에게 인기 있는 한국 작품') }];
+  }
+  function popGroup() {
+    if (!popState.group) popState.group = popViewerLearnsKorean() ? 'korean' : 'foreign';
+    return popState.group;
+  }
+  function popLangParam() {
+    if (popGroup() === 'korean') return 'ko';
+    return popState.lang === 'all' ? 'notko' : popState.lang;
+  }
 
   function platformLabel(key) {
     var p = PLATFORM_FILTERS.filter(function (x) { return x.key === key; })[0];
@@ -1221,6 +1276,25 @@
       : T('OttSub 사용자들이 단어·표현을 많이 저장한 작품이에요. 3명 이상이 저장한 작품만 보이고, 누가 저장했는지는 보이지 않아요.');
     card.appendChild(hint);
 
+    var gSeg = document.createElement('div');
+    gSeg.className = 'rank-period-seg rank-group-seg';
+    gSeg.setAttribute('role', 'group');
+    gSeg.setAttribute('aria-label', T('누가 많이 보는 작품인지'));
+    popGroups().forEach(function (g) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rank-period-btn' + (popGroup() === g.key ? ' is-active' : '');
+      b.setAttribute('aria-pressed', popGroup() === g.key ? 'true' : 'false');
+      b.textContent = g.label;
+      b.addEventListener('click', function () {
+        if (popGroup() === g.key) return;
+        popState.group = g.key;
+        loadPopularShows(card, hostApi);
+      });
+      gSeg.appendChild(b);
+    });
+    card.appendChild(gSeg);
+
     var pRow = document.createElement('div');
     pRow.className = 'rank-pill-row rank-platform-row';
     PLATFORM_FILTERS.forEach(function (pf) {
@@ -1248,7 +1322,8 @@
       popState.days = k;
       loadPopularShows(card, hostApi);
     });
-    pickRow.appendChild(langPick.wrap);
+    if (popGroup() === 'korean') pickRow.classList.add('is-single');
+    else pickRow.appendChild(langPick.wrap);
     pickRow.appendChild(dayPick.wrap);
     card.appendChild(langPick.list);
     card.appendChild(dayPick.list);
@@ -1322,7 +1397,7 @@
     popState.error = '';
     renderPopularShowsCard(card, hostApi);
     try {
-      var res = await hostApi.fetchPopularShows({ platform: popState.platform, lang: popState.lang, days: popState.days, limit: 30 });
+      var res = await hostApi.fetchPopularShows({ platform: popState.platform, lang: popLangParam(), days: popState.days, limit: 30 });
       if (mySeq !== popState.seq) return;
       if (res && res.ok) {
         // 유튜브 영상 제목은 '작품' 랭킹에서 제외하고 순위를 다시 매김
@@ -1346,9 +1421,12 @@
   // 모바일(CSS)에서만 보이는 탭: 사용자 랭킹 · 인기 작품 · 설정. 넓은 화면은 세 묶음을 모두 표시
   var RANK_VIEWS = [['board', T('🏆 사용자 랭킹')], ['shows', T('🔥 인기 작품')], ['settings', T('⚙️ 내 설정')]];
 
-  function buildRankTabs(containerEl) {
+  function buildRankTabs(containerEl, hostApi) {
+    var views = RANK_VIEWS.filter(function (v) { return !(v[0] === 'settings' && hostApi && hostApi.profileHidden === true); });
+    if (!views.some(function (v) { return v[0] === rankState.view; })) rankState.view = 'board';
     var bar = document.createElement('div');
     bar.className = 'rank-tabs';
+    bar.style.gridTemplateColumns = 'repeat(' + views.length + ', minmax(0, 1fr))';
     bar.setAttribute('role', 'tablist');
     var sync = function () {
       containerEl.setAttribute('data-rank-view', rankState.view);
@@ -1358,7 +1436,7 @@
         b.setAttribute('aria-selected', on ? 'true' : 'false');
       });
     };
-    RANK_VIEWS.forEach(function (v) {
+    views.forEach(function (v) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'rank-tab';
@@ -1431,7 +1509,7 @@
 
     var layout = document.createElement('div');
     layout.className = 'rank-layout';
-    containerEl.appendChild(buildRankTabs(containerEl));
+    containerEl.appendChild(buildRankTabs(containerEl, hostApi));
 
     var boardHost = document.createElement('div');
     var popCard = typeof hostApi.fetchPopularShows === 'function' ? document.createElement('div') : null;

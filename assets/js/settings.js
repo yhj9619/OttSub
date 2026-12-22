@@ -501,7 +501,7 @@
         window.OttSubTts.diagnose(2000).then(function (diag) {
           renderTtsDiag(box, diag);
           btn.disabled = false;
-          btn.textContent = T('🔊 다시 테스트');
+          btn.textContent = T('다시 테스트');
         });
       });
     }
@@ -731,6 +731,57 @@
         }
       });
     }
+    // 👤 프로필 › 랭킹: 닉네임 · 캐릭터 · 랭킹 공개 (공용 ranking-ui.js의 편집기 — 랭킹 화면에는 순위만 있고 여기로 보냄)
+    // 저장하는 곳은 study.js getRankingApi와 같은 user_profiles 행
+    var rankSession = null;
+    var rankReady = false;
+    async function rankRest(path, opts) {
+      var s = await ensureSession();
+      if (!s || !s.user || !s.user.id) return { ok: false, error: T('로그인 필요') };
+      var o = opts || {};
+      var headers = Object.assign({ apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + s.access_token }, o.headers || {});
+      if (o.body) headers['Content-Type'] = 'application/json';
+      try {
+        var res = await fetch(SUPABASE_URL + '/rest/v1/' + path, { method: o.method || 'GET', headers: headers, body: o.body ? JSON.stringify(o.body) : undefined });
+        if (!res.ok) return { ok: false, error: 'HTTP ' + res.status };
+        var txt = await res.text();
+        return { ok: true, uid: s.user.id, data: txt ? JSON.parse(txt) : null };
+      } catch (err) {
+        return { ok: false, error: (err && err.message) || T('저장 실패') };
+      }
+    }
+    function renderRankProfile() {
+      var host = document.getElementById('rank-profile');
+      if (!host || !window.OttSubRanking || typeof window.OttSubRanking.renderProfileInto !== 'function') return;
+      rankReady = true;
+      window.OttSubRanking.renderProfileInto(host, {
+        isSignedIn: function () { return Boolean(rankSession && rankSession.user && rankSession.user.id); },
+        getProfile: async function () {
+          var uid = rankSession && rankSession.user ? rankSession.user.id : '';
+          var r = await rankRest('user_profiles?user_id=eq.' + encodeURIComponent(uid) + '&limit=1');
+          if (!r.ok) return r;
+          var row = Array.isArray(r.data) && r.data[0] ? r.data[0] : null;
+          return { ok: true, profile: row ? { nickname: row.nickname || '', avatar: row.avatar || '🐳', showInRanking: row.show_in_ranking === true } : null };
+        },
+        saveProfile: async function (prof) {
+          var uid = rankSession && rankSession.user ? rankSession.user.id : '';
+          if (!uid) return { ok: false, error: T('로그인 필요') };
+          var r = await rankRest('user_profiles?on_conflict=user_id', {
+            method: 'POST',
+            headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+            body: [{
+              user_id: uid,
+              nickname: String(prof.nickname || '').trim().slice(0, 16),
+              avatar: String(prof.avatar || '🐳'),
+              show_in_ranking: prof.showInRanking === true,
+              updated_at: new Date().toISOString()
+            }]
+          });
+          return r.ok ? { ok: true } : { ok: false, error: r.error };
+        }
+      });
+    }
+
     // 클라우드 값이 더 최근이면 받기, 이 기기 값이 더 최근이면 올리기
     function adoptRemoteLevels(remote) {
       if (!remote || typeof remote !== 'object') return;
@@ -846,10 +897,10 @@
       if (window.OttSubMicPerm) window.OttSubMicPerm.renderInto(document.getElementById('mic-perm'));
     }
     renderMicPerm();
-    // 내 언어: 저장된 언어로 정적 글자 바꾸기 + (개발 중) 선택 칸
+    // 내 언어: 저장된 언어로 정적 글자 바꾸기 + 선택 칸
     if (I18n) {
       I18n.init({ reloadOnMismatch: true }).then(function (lang) {
-        if (lang !== 'ko') { I18n.applyDom(document); renderMicPerm(); }
+        if (lang !== 'ko') { I18n.applyDom(document); renderMicPerm(); if (rankReady) renderRankProfile(); }
       });
       bindAppLang();
     }
@@ -1243,6 +1294,8 @@
       renderProfilePanel();
 
       var s = await ensureSession();
+      rankSession = s && s.user && s.user.id ? s : null;
+      renderRankProfile();
       if (s && s.user && s.user.id) {
         var prevUid = '';
         try { prevUid = localStorage.getItem(LS_UID) || ''; } catch (_) {}

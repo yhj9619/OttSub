@@ -247,9 +247,23 @@
     return { sync: syncLabels, stop, isOn: () => Boolean(rec) };
   }
 
+  // 한국어 학습자(연습 언어 = 한국어): 답에서 한글 문장만 (괄호 속 로마자 · 번역, 설명 언어 글은 뺌)
+  function koreanText(text) {
+    const out = [];
+    String(text || '').split(/\n+/).forEach((line) => {
+      const l = line.replace(/\*\*|__|`/g, '').replace(/[(（][^)）]*[)）]/g, ' ');
+      (l.match(/[ᄀ-ᇿ㄰-㆏가-힯][ᄀ-ᇿ㄰-㆏가-힯\s.,!?~…0-9]*/gu) || []).forEach((m) => {
+        const p = m.replace(/\s+/g, ' ').trim();
+        if (p) out.push(p);
+      });
+    });
+    return out.map((p, i) => (i < out.length - 1 && !/[.!?…]$/.test(p) ? p + '.' : p)).join(' ').slice(0, 1200);
+  }
+
   // 답 글에서 읽을 외국어 부분만 고름 (한국어 · 병음 · 이모지 · 마크다운 기호 제외)
   function foreignText(text, lang) {
     const b = baseLang(lang);
+    if (b === 'ko') return koreanText(text);
     const cjk = b === 'zh' || b === 'ja';
     const out = [];
     String(text || '').split(/\n+/).forEach((line) => {

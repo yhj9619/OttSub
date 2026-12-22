@@ -10,6 +10,15 @@
   // 화면 다국어 (i18n.js — 없으면 원문 그대로, {이름} 자리만 채움)
   var T = function (s, v) { var I = globalThis.OttSubI18n; return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s); };
   var N_ = function (s) { return s; };
+  // 한국어 학습자('내 언어'가 한국어가 아님): 한국어 사용자용으로 쓴 해설 · 점검 · 퀴즈 지시 앞에 붙여 설명 언어를 바꿈
+  function learnerAiNote() {
+    var I = globalThis.OttSubI18n;
+    if (!I || !I.learnsKorean || !I.learnsKorean()) return '';
+    var L = ({ en: 'English', ja: 'Japanese', 'zh-Hans': 'Simplified Chinese', 'zh-Hant': 'Traditional Chinese' })[I.lang()] || 'English';
+    return 'LEARNER NOTE (overrides any language choice below): the learner\'s own language is ' + L + ' and they are learning KOREAN, so the words and sentences to explain are Korean. ' +
+      'Write every explanation, meaning, hint and translation in ' + L + ' (not Korean), keep Korean examples in Korean, and treat any instruction to answer in Korean as ' + L + '.\n\n';
+  }
+
 
   var LS_SRS = 'ottsub_cards_srs';
   var LS_LEGACY_SRS = 'ottsub_web_srs';
@@ -864,6 +873,7 @@
     var prompt = '한국인 학습자를 위해 아래 ' + (LANG_LABELS[item.lang] || item.lang) + ' 표현을 아주 간결하게 해설해 주세요. (**이나 # 같은 마크다운 기호 없이 각 항목 1줄로 작성)\n' +
       '대상: ' + targetTxt + (item.pinyin ? ' [' + item.pinyin + ']' : '') + '\n뜻: ' + (meanTxt || '미입력') + ctxTxt +
       '\n\n형식:\n1. 핵심 의미·어감: (1문장)\n2. 문법/표현 포인트: (1문장)\n3. 짧은 활용 예문: 원문 — 한국어 해석';
+    prompt = learnerAiNote() + prompt;
     var queue = [];
     if (cfg.model && cfg.model !== 'auto') queue.push(cfg.model);
     if (cfg.working && cfg.working !== 'gemini-2.5-flash-lite' && queue.indexOf(cfg.working) === -1) queue.push(cfg.working);

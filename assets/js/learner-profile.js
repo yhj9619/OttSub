@@ -9,7 +9,9 @@
   const T = (s, v) => (window.OttSubI18n ? window.OttSubI18n.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s));
   const N_ = (s) => s; // 표에만 올릴 값 (쓸 때 T)
 
+  // 한국어(ko)는 한국어 학습자('내 언어'가 한국어가 아님 — I18n.learnsKorean)에게만 추가 목록에 보이고 맨 앞
   const LANGS = [
+    ['ko', N_('한국어')],
     ['zh', N_('중국어')], ['ja', N_('일본어')], ['en', N_('영어')], ['es', N_('스페인어')], ['fr', N_('프랑스어')],
     ['de', N_('독일어')], ['pt', N_('포르투갈어')], ['ar', N_('아랍어')], ['ms', N_('인도네시아어·말레이어')],
     ['vi', N_('베트남어')], ['ru', N_('러시아어')], ['it', N_('이탈리아어')], ['th', N_('태국어')]
@@ -19,6 +21,8 @@
   const CEFR = [[N_('A1 (입문)'), 'A1'], [N_('A2 (초급)'), 'A2'], [N_('B1 (중급)'), 'B1'], [N_('B2 (중상급)'), 'B2'], [N_('C1 (고급)'), 'C1'], [N_('C2 (최상급)'), 'C2']];
   const GENERAL = [[N_('입문'), 'A1'], [N_('초급'), 'A2'], [N_('중급'), 'B1'], [N_('중상급'), 'B2'], [N_('고급'), 'C1'], [N_('원어민 수준'), 'C2']];
   const EXAMS = {
+    // TOPIK I 1 · 2급, TOPIK II 3 ~ 6급 (급수 이름은 다른 시험과 같은 키)
+    ko: [['TOPIK', [[N_('1급'), 'A1'], [N_('2급'), 'A2'], [N_('3급'), 'B1'], [N_('4급'), 'B2'], [N_('5급'), 'C1'], [N_('6급'), 'C2']]]],
     en: [
       [N_('토익'), [[N_('600점'), 'A2'], [N_('700점'), 'B1'], [N_('760점'), 'B1'], [N_('800점'), 'B2'], [N_('850점'), 'B2'], [N_('900점 이상'), 'C1']]],
       [N_('오픽(OPIc)'), [['NL·NM', 'A1'], ['NH·IL', 'A2'], ['IM1', 'B1'], ['IM2', 'B1'], ['IM3', 'B2'], ['IH', 'B2'], ['AL', 'C1']]],
@@ -50,7 +54,12 @@
     pt: [['CELPE-Bras', [['Intermediário', 'B1'], ['Intermediário Superior', 'B2'], ['Avançado', 'C1'], ['Avançado Superior', 'C2']]]]
   };
   // 처음 고를 때 기본값 (Anki 프롬프트 생성기의 언어별 기본 시험)
-  const DEFAULT_EXAM = { en: N_('토익'), ja: 'JLPT', zh: 'HSK', fr: 'DELF', de: N_('괴테어학검정(Goethe)'), es: 'DELE', ru: N_('토르플(TORFL)'), it: N_('칠스(CILS)'), pt: 'CELPE-Bras' };
+  const DEFAULT_EXAM = { ko: 'TOPIK', en: N_('토익'), ja: 'JLPT', zh: 'HSK', fr: 'DELF', de: N_('괴테어학검정(Goethe)'), es: 'DELE', ru: N_('토르플(TORFL)'), it: N_('칠스(CILS)'), pt: 'CELPE-Bras' };
+
+  function learnsKorean() {
+    const I = window.OttSubI18n;
+    return Boolean(I && I.learnsKorean && I.learnsKorean());
+  }
 
   function examsFor(lang) {
     return (EXAMS[lang] || []).concat([['CEFR', CEFR], [N_('일반 난이도'), GENERAL]]);
@@ -164,7 +173,7 @@
       const ph = el('option', '', T('+ 언어 추가'));
       ph.value = '';
       addSel.appendChild(ph);
-      LANGS.filter((l) => !list.some((x) => x.lang === l[0])).forEach(([code, name]) => {
+      LANGS.filter((l) => !list.some((x) => x.lang === l[0]) && (l[0] !== 'ko' || learnsKorean())).forEach(([code, name]) => {
         const o = el('option', '', T(name));
         o.value = code;
         addSel.appendChild(o);

@@ -14,7 +14,8 @@
 //
 // ■ 저장
 // - 확장: chrome.storage.local settings.appLang · Pages: localStorage ottsub_app_lang_v1 (이 기기).
-// - 값이 없으면 한국어. AUTO_DETECT(출시 전까지 false)를 켜면 기존 사용 흔적이 없는 새 사용자만 브라우저 언어로 정함.
+// - 값이 없으면: 기존 사용 흔적이 없는 새 사용자만 브라우저 언어로 정함(AUTO_DETECT — 다국어 5단계에서 켬, 지원 안 하는 언어 → en),
+//   기존 사용자는 한국어. 흔적: 확장은 settings에 appLang 말고 다른 값이 있음, Pages는 다른 ottsub_* · sb- 키.
 //   확장 background onInstalled는 업데이트한 기존 사용자에게 'ko'를 미리 적어 둔다(rememberKoForExistingUsers).
 //
 // - 주소에 ?lang=en · ja · zh-Hans · zh-Hant · ko 가 있으면 그 언어로 열고 저장(공유 링크 · 스토어 안내용 — StudyWithWanzi와 같은 방식).
@@ -42,7 +43,7 @@
   var LANGS = ['ko', 'en', 'ja', 'zh-Hans', 'zh-Hant'];
   var NAMES = { ko: '한국어', en: 'English', ja: '日本語', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文' };
   var LOCALE = { ko: 'ko-KR', en: 'en', ja: 'ja-JP', 'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW' };
-  var AUTO_DETECT = false;
+  var AUTO_DETECT = true;
   var LS_KEY = 'ottsub_app_lang_v1';
   var EXTRA = (function () {
     try {
@@ -186,7 +187,9 @@
         try {
           chrome.storage.local.get('settings', function (r) {
             var s = r && r.settings;
-            resolve({ lang: normalize(s && s.appLang), existing: true });
+            // 새로 설치하면 settings가 비어 있음 — appLang 말고 다른 설정이 있으면 기존 사용자
+            var existing = Boolean(s && typeof s === 'object' && Object.keys(s).some(function (k) { return k !== 'appLang'; }));
+            resolve({ lang: normalize(s && s.appLang), existing: existing });
           });
         } catch (_) { resolve({ lang: '', existing: true }); }
       });
@@ -516,13 +519,7 @@
     locale: locale,
     fmtNumber: fmtNumber,
     fmtDate: fmtDate,
-    // 개발 중 '내 언어' 선택을 보일지 (?i18n=1 로 켜고 ?i18n=0 으로 끔 — 출시 전까지 일반 사용자에겐 숨김)
-    devEnabled: function () {
-      try {
-        var q = root.location && /[?&]i18n=([01])/.exec(root.location.search || '');
-        if (q) lsSet('ottsub_i18n_dev', q[1]);
-      } catch (_) {}
-      return lsGet('ottsub_i18n_dev') === '1';
-    }
+    // '내 언어' 선택 칸을 보일지 — 다국어 5단계(공개)부터 늘 보임. 이름은 예전 호출(개발 중 ?i18n=1)과 맞춰 둠.
+    devEnabled: function () { return true; }
   };
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : window));

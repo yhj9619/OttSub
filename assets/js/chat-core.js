@@ -274,6 +274,21 @@
       Object.keys(LEVEL_GUIDE).filter(function (k) { return list.some(function (x) { return x.cefr === k; }); }).map(function (k) { return 'CEFR ' + k + ': ' + LEVEL_GUIDE[k]; }).join('\n') + '\n';
   }
 
+  // 한국어 학습자: 프로필의 한국어 수준(lang 'ko' — 보통 TOPIK)에 맞춰 한국어 난이도와 설명 양을 조절(설명 언어 L)
+  function learnerLevelNote(levels, L) {
+    var hit = (Array.isArray(levels) ? levels : []).filter(function (x) { return x && x.lang === 'ko' && LEVEL_GUIDE[x.cefr]; })[0];
+    if (!hit) return '';
+    var guide = {
+      A1: 'beginner — only very common words and very short, simple Korean sentences in polite 해요 style; give the ' + L + ' meaning for every Korean line and explain everything in ' + L + '.',
+      A2: 'elementary — short, simple everyday Korean sentences; give the ' + L + ' meaning for each Korean line; explain grammar simply in ' + L + '.',
+      B1: 'intermediate — everyday Korean with common grammar and endings; give ' + L + ' meanings for harder lines and new words.',
+      B2: 'upper-intermediate — natural Korean including common idioms and casual speech; translate only the hard parts into ' + L + '.',
+      C1: 'advanced — natural, rich Korean including slang, honorific nuance and idioms; use ' + L + ' only for subtle points.',
+      C2: 'near-native — speak like a native Korean speaker; keep ' + L + ' to a minimum.'
+    }[hit.cefr];
+    return '\nLearner Korean level — ' + String(hit.exam || '').slice(0, 30) + ' ' + String(hit.level || '').slice(0, 30) + ' (about CEFR ' + hit.cefr + '). Adapt your Korean to this level: ' + guide + '\n';
+  }
+
   // 외국어 문장 한가운데서 한국어로 넘어가지 않게 (예: 你先不用急，待会(조금 뒤) 제가 업무를… — 2026-12-16 실제 사례)
   var FOREIGN_LINE_RULE =
     '- FOREIGN-LANGUAGE SENTENCES: whenever you write an example, a model answer, a corrected sentence or a role-play line in the foreign language, ' +
@@ -566,7 +581,80 @@
     return contents;
   }
 
+  // ── 한국어 학습자('내 언어'가 한국어가 아님): 연습 언어 = 한국어, 설명 언어 = msg.explainLang(English · Japanese · …) ──
+  // 한국어 사용자 흐름(위 규칙 · JSON 칸 · 한글 섞임 검사)은 건드리지 않고 따로 만든다. 답은 글로 받음(json 없음, lang 'ko' → 섞임 검사 없음).
+  function koreanLineRule(L) {
+    return '- KOREAN SENTENCES: whenever you write an example, a model answer, a corrected sentence or a role-play line in Korean, ' +
+      'write the WHOLE sentence in Korean (Hangul) and never put ' + L + ' words inside it. Put the romanization (when useful for a beginner) and the ' + L +
+      ' translation AFTER the complete sentence, on the next line in parentheses. Explain single words on their own line after that. Format:\n' +
+      '  <complete Korean sentence, key words in **bold**>\n' +
+      '  (<romanization if useful> — <' + L + ' translation>)\n' +
+      '  - **<word>** (<dictionary form if conjugated>): <' + L + ' meaning>\n';
+  }
+  function learnerPracticeRules(mode, L, focusMissing, poolSize) {
+    if (!mode) return '';
+    var head = '\nPRACTICE MODE. Practice language: Korean. Explanation language: ' + L + '. ' +
+      (poolSize
+        ? 'Use ONLY the PRACTICE WORDS above as the target vocabulary (other words only as simple glue). Over the session, try to use every practice word at least once.\n'
+        : 'Use the learner\'s saved vocabulary above as the material.\n') +
+      (focusMissing ? 'The requested word group was empty, so use their other saved words and say so briefly in ' + L + ' at the start.\n' : '') +
+      '- Fit the vocabulary and grammar to a beginner-to-intermediate learner unless the learner shows a higher level. Use polite 해요-style speech unless the scene clearly calls for casual 반말, and point out speech-level mistakes.\n';
+    var finish = '- If the learner says they want to finish, stop the practice and give a short ' + L + ' summary: practice words used, the learner\'s mistakes with corrected Korean versions, and the words to review again.\n';
+    if (mode === 'talk') {
+      return head +
+        '- This is a CONVERSATION, not a writing task. In one ' + L + ' sentence set up a simple everyday scene where the learner takes part as themselves or an easy role (customer, coworker, friend, classmate, neighbour). Then speak as your character in Korean.\n' +
+        '- Each of your turns: ONE or TWO short Korean lines as your character, at most ONE practice word per line (wrap it in **bold**), each followed by (romanization — ' + L + ' translation) on the next line.\n' +
+        '- End every turn with ONE easy question from your character that the learner can answer in one short Korean sentence. Then stop and wait.\n' +
+        '- NEVER tell the learner what to say and never assign a word they must use (a short Korean sentence starter as a hint is fine).\n' +
+        '- When the learner replies: give 1-2 lines of ' + L + ' feedback (one thing done well, or the one most important correction with a more natural Korean version — particles, verb endings, speech level), then answer in character and continue. Keep every turn under 8 lines.\n' +
+        '- If the learner replies in ' + L + ', show briefly how to say it in Korean, then continue in character.\n' + finish;
+    }
+    if (mode === 'write') {
+      return head +
+        '- Writing / speaking practice (the learner may type or use speech-to-text, so ignore missing punctuation and obvious speech-recognition slips, but mention them briefly if they change the meaning).\n' +
+        '- Each task: ONE practice word (wrap it in **bold**, with its ' + L + ' meaning). Give ONE short task in ' + L + ', rotating types: make your own Korean sentence with the word; translate a short ' + L + ' sentence (that needs the word) into Korean; answer a short Korean question using the word; change a sentence between polite 해요체 and casual 반말. Number the tasks (1/N).\n' +
+        '- Never give a model answer before the learner tries. Then stop and wait.\n' +
+        '- When the learner answers: in ' + L + ', say what is good, point out each mistake (particles, verb endings and conjugation, word order, spelling, speech level) with the corrected Korean sentence, and give 1-2 more natural Korean alternatives. Keep it under 8 lines, then give the next task in the same message.\n' +
+        '- If the learner answers in ' + L + ' or asks for help, show how to say it in Korean, then ask them to try writing it themselves.\n' + finish;
+    }
+    var total = poolSize ? Math.min(poolSize, 30) : 10;
+    return head +
+      '- Vocabulary quiz, ONE question per turn, ' + (poolSize ? 'one question for each practice word in random order (' + total + ' questions)' : '10 questions') + ', rotating types: meaning choice with 4 options (1-4), fill in the blank (a word, particle or verb ending) in a short natural Korean sentence, ' + L + ' → Korean.\n' +
+      '- Never reveal the answer in the same turn as the question. Number the questions (Q1, Q2, ...).\n' +
+      '- After the learner answers: say ⭕ or ❌, give the correct answer with a one-line tip in ' + L + ', then ask the next question in the same message.\n' +
+      '- After Q' + total + ', give the score and list the words to review again, then ask if they want another round.\n' + finish;
+  }
+  function buildLearnerRequest(msg, d, contents, L, show) {
+    var system =
+      'You are a friendly, precise Korean-language tutor for a learner whose own language is ' + L + ' and who is studying Korean by watching ' +
+      (show ? '"' + show + '"' : 'a Korean TV show or movie') + '.\n' +
+      'The learner pastes subtitle lines (Korean original + ' + L + ' subtitle) and asks questions about meaning, grammar (particles, verb endings, honorifics and speech levels), nuance, slang, culture or pronunciation.\n' +
+      'Rules:\n' +
+      '- Answer in natural ' + L + '. Quote Korean words and sentences in Hangul. For a conjugated verb or adjective give its dictionary form (e.g. 먹었어요 → 먹다), and name the particles and endings it contains.\n' +
+      '- Be concise and practical: short paragraphs or short bullet lines starting with "- ". No markdown headings, no tables.\n' +
+      '- If the ' + L + ' subtitle is a loose translation, explain the literal meaning too.\n' +
+      '- If you are not sure, say so instead of guessing.\n' +
+      koreanLineRule(L);
+    var practice = practiceMode(msg);
+    var vctx = { text: '', words: 0, sentences: 0 };
+    var pctx = practice && msg && Array.isArray(msg.pool) ? poolContext(msg.pool, 'ko') : null;
+    if (pctx) vctx = pctx;
+    else if (msg && (msg.useVocab || practice)) vctx = vocabContext(d.vocab, d.sentences, msg, contents[contents.length - 1].parts[0].text);
+    var fullSystem = system + learnerLevelNote(d.levels, L) + vctx.text + learnerPracticeRules(practice, L, vctx.focusMissing, vctx.pool || 0);
+    return {
+      ok: true,
+      system: fullSystem,
+      json: null,
+      contents: contents,
+      temperature: practice ? 0.7 : 0.4,
+      lang: 'ko',
+      explainLang: L,
+      vocabUsed: { words: vctx.words || 0, sentences: vctx.sentences || 0 }
+    };
+  }
+
   // 한 번의 채팅 요청을 만든다. data = { vocab, sentences, levels }, msg = AI_CHAT 메시지
+  //   msg.explainLang(English · Japanese · Simplified Chinese · Traditional Chinese)이 있으면 한국어 학습자용(buildLearnerRequest)
   //   반환: { ok, system, contents, temperature, vocabUsed } 또는 { ok:false, error }
   function buildRequest(msg, data) {
     var d = data || {};
@@ -575,6 +663,8 @@
     var ctx = msg && msg.context && typeof msg.context === 'object' ? msg.context : {};
     var show = String(ctx.show || '').slice(0, 120);
     var lang = String(ctx.lang || '').slice(0, 20);
+    var explainLang = String((msg && msg.explainLang) || '').replace(/[^A-Za-z ()-]/g, '').slice(0, 40).trim();
+    if (explainLang) return buildLearnerRequest(msg, d, contents, explainLang, show);
     var system =
       'You are a friendly, precise language tutor for a Korean learner who is studying a foreign language by watching ' +
       (show ? '"' + show + '"' : 'a TV show or movie') + (lang ? ' (subtitle language: ' + lang + ')' : '') + '.\n' +
@@ -733,6 +823,8 @@
     waitText: waitText,
     POOL_MAX: POOL_MAX,
     LANG_NAMES: LANG_NAMES,
+    // '내 언어'(OttSubI18n 코드) → AI 설명 언어 이름 (한국어 학습자 — buildRequest msg.explainLang)
+    EXPLAIN_LANG_NAMES: { en: 'English', ja: 'Japanese', 'zh-Hans': 'Simplified Chinese', 'zh-Hant': 'Traditional Chinese' },
     langBase: langBase,
     vocabText: vocabText,
     cleanPool: cleanPool,

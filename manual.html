@@ -732,6 +732,12 @@
       img.oi-lead { margin-right: 0.3em; }
       img.oi-tail { margin-left: 0.3em; }
       img.oi-mid { margin: 0 0.3em; }
+
+    /* 일본어 · 중국어 화면: 띄어쓰기가 없어 keep-all이면 줄이 안 바뀌어 넘침 → 글자 단위 줄바꿈(한국어로 표시한 lang="ko" 요소는 그대로) + 그 언어 글꼴 */
+    :lang(ja), :lang(zh) { word-break: normal !important; }
+    body:lang(ja) { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    body:lang(zh-CN), body:lang(zh-Hans) { font-family: 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    body:lang(zh-TW), body:lang(zh-Hant) { font-family: 'PingFang TC', 'Microsoft JhengHei UI', 'Microsoft JhengHei', 'Noto Sans TC', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
 </style>
 </head>
 <body>
@@ -1349,13 +1355,13 @@
 
   <footer>
     <div class="wrap">
-      <span data-i18n-rich>OttSub · 사전 데이터: <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener noreferrer">CC-CEDICT</a> · <a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noopener noreferrer">JMdict/EDRDG</a> · <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener noreferrer">FrequencyWords</a> (CC BY-SA 4.0)</span>
+      <span data-i18n-rich>OttSub · 사전 데이터: <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener noreferrer">CC-CEDICT</a> · <a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noopener noreferrer">JMdict/EDRDG</a> · <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener noreferrer">FrequencyWords</a> (CC BY-SA 4.0) · <a href="https://krdict.korean.go.kr" target="_blank" rel="noopener noreferrer">국립국어원 한국어기초사전</a> (CC BY-SA 2.0 KR)</span>
       <span><a href="./index.html" data-i18n>홈</a> · <a href="./faq.html">FAQ</a> · <a href="./study.html" data-i18n>모바일 복습</a> · <a href="./study.html#cards" data-i18n>카드 복습</a> · <a href="./settings.html" data-i18n>설정</a> · <a href="./privacy.html" data-i18n>개인정보처리방침</a> · <a href="./terms.html" data-i18n>서비스 약관</a> · <a href="mailto:ottsubapp@gmail.com" data-i18n>문의</a></span>
     </div>
   </footer>
 
-  <script src="./assets/js/i18n.js?v=6"></script>
-  <script src="./assets/js/page-i18n.js?v=1"></script>
+  <script src="./assets/js/i18n.js?v=7"></script>
+  <script src="./assets/js/page-i18n.js?v=2"></script>
   <script src="./assets/js/ottsub-icons.js?v=7"></script>
   <script>
     (function () {

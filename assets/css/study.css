@@ -3659,3 +3659,20 @@ body.chat-full .toast { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 
   .wchat-note-inline { display: none; }
   .wchat-tool { padding: 4px 8px; font-size: 12px; }
 }
+
+/* 일본어 · 중국어 화면: 띄어쓰기가 없어 keep-all이면 줄이 안 바뀌어 넘침 → 글자 단위 줄바꿈(한국어로 표시한 lang="ko" 요소는 그대로) + 그 언어 글꼴 */
+:lang(ja), :lang(zh) { word-break: normal !important; }
+body:lang(ja) { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+body:lang(zh-CN), body:lang(zh-Hans) { font-family: 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+body:lang(zh-TW), body:lang(zh-Hant) { font-family: 'PingFang TC', 'Microsoft JhengHei UI', 'Microsoft JhengHei', 'Noto Sans TC', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+
+/* 랭킹에 아직 안 나오는 사람 안내 (ranking-ui.js — 프로필은 설정에서) */
+.rank-join-note { display: flex; align-items: center; gap: 10px; margin: 8px 0 2px; padding: 10px 12px; border-radius: 10px; background: var(--cobalt-soft, #eff6ff); border: 1px solid #bfdbfe; font-size: 12.5px; line-height: 1.5; color: var(--text); }
+.rank-join-text { flex: 1 1 auto; min-width: 0; }
+.rank-join-btn { flex: 0 0 auto; white-space: nowrap; }
+html[data-theme="dark"] .rank-join-note { border-color: rgba(96, 165, 250, 0.35); }
+.rank-filter-title { margin-bottom: 4px; }
+/* 인기 작품: 외국어 · 한국어 배우는 사람들 전환 (ranking-ui.js POP_GROUPS) */
+.rank-group-seg { margin-top: 10px; }
+.rank-group-seg .rank-period-btn { white-space: normal; line-height: 1.3; }
+#tab-ranking .rank-pick-row.is-single { grid-template-columns: minmax(0, 1fr); }

@@ -143,6 +143,10 @@
 
   async function askGemini(msg) {
     var C = Core();
+    // 한국어 학습자('내 언어'가 한국어가 아님)는 한국어 연습 · 설명은 내 언어로 (chat-core buildLearnerRequest)
+    var I = globalThis.OttSubI18n;
+    var exL = I && I.learnsKorean && I.learnsKorean() && C.EXPLAIN_LANG_NAMES ? C.EXPLAIN_LANG_NAMES[I.lang()] : '';
+    if (exL && msg && !msg.explainLang) msg = Object.assign({}, msg, { explainLang: exL });
     var req = C.buildRequest(msg, { vocab: vocab(), sentences: sentences(), levels: (api.getLevels && api.getLevels()) || [] });
     if (!req.ok) return req;
     // 회화 · 작문은 칸(JSON)으로 받아 외국어 문장에 한국어가 섞이지 않게, 묻기는 글로 받아 섞인 줄 검사 (확장 background와 같은 흐름)
@@ -916,11 +920,14 @@
   }
   function googleMeaning(word, lang) {
     var sl = gtLang(lang);
-    var key = sl + '|' + word;
+    var key = sl + '|' + (globalThis.OttSubI18n && globalThis.OttSubI18n.lang ? globalThis.OttSubI18n.lang() : 'ko') + '|' + word;
     if (gtCache[key] != null) return Promise.resolve(gtCache[key]);
     var ctl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
-    var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + encodeURIComponent(sl) + '&tl=ko&dt=t&dt=bd&q=' + encodeURIComponent(word);
+    // 한국어 학습자는 뜻을 '내 언어'로
+    var I = globalThis.OttSubI18n;
+    var tl = I && I.learnsKorean && I.learnsKorean() ? gtLang(I.lang()) : 'ko';
+    var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + encodeURIComponent(sl) + '&tl=' + encodeURIComponent(tl) + '&dt=t&dt=bd&q=' + encodeURIComponent(word);
     return fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       clearTimeout(timer);
       if (!Array.isArray(d)) return '';
