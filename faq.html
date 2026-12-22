@@ -754,8 +754,9 @@
           <details class="more">
             <summary data-i18n>키 없이도 정확한 이유 · AI 기능 목록</summary>
             <div class="more-body">
-              <p data-i18n-rich>중국어와 일본어는 Google 번역의 어색한 직역을 피하기 위해 <strong>내장 사전(중국어 약 3.3만 · 일본어 약 2.5만 단어)</strong>과 <strong>조사·허사 문법 사전</strong>을 확장 프로그램 안에 넣어 두었습니다. 그래서 인터넷 지연 없이 바로 뜻이 나옵니다.</p>
-              <p data-i18n-rich>영어·스페인어·프랑스어·독일어·포르투갈어·아랍어·인도네시아어/말레이어·베트남어도 영화·드라마 자막에 자주 나오는 단어(언어마다 약 1.4만~2.7만 개)를 <strong>내장 사전</strong>으로 넣어 두었습니다. <code>estava</code>처럼 활용된 형태는 <code>원형 estar</code>를 함께 보여 주고, 베트남어는 <code>cảm ơn</code>처럼 여러 음절로 된 단어를 한 단어로 묶어 찾습니다. 사전에 없는 단어는 Google 번역으로 보여 줍니다.</p>
+              <p data-audience="learner" data-i18n-rich hidden><strong>한국어 내장 사전</strong>(국립국어원 한국어기초사전 기반)이 확장 프로그램 안에 들어 있어서 인터넷 지연 없이 바로 뜻이 나옵니다. 활용형은 <strong>원형</strong>으로 되돌려 찾고, 문법 태그 · 말투 · 실제 발음도 함께 보여 줍니다.</p>
+              <p data-i18n-rich data-audience="ko">중국어와 일본어는 Google 번역의 어색한 직역을 피하기 위해 <strong>내장 사전(중국어 약 3.3만 · 일본어 약 2.5만 단어)</strong>과 <strong>조사·허사 문법 사전</strong>을 확장 프로그램 안에 넣어 두었습니다. 그래서 인터넷 지연 없이 바로 뜻이 나옵니다.</p>
+              <p data-i18n-rich data-audience="ko">영어·스페인어·프랑스어·독일어·포르투갈어·아랍어·인도네시아어/말레이어·베트남어도 영화·드라마 자막에 자주 나오는 단어(언어마다 약 1.4만~2.7만 개)를 <strong>내장 사전</strong>으로 넣어 두었습니다. <code>estava</code>처럼 활용된 형태는 <code>원형 estar</code>를 함께 보여 주고, 베트남어는 <code>cảm ơn</code>처럼 여러 음절로 된 단어를 한 단어로 묶어 찾습니다. 사전에 없는 단어는 Google 번역으로 보여 줍니다.</p>
               <p data-i18n-rich>Gemini 키를 연결하면 <code>✨ 문장 해설</code>(의역·직역·문법·말투), <code>🎯 유의어·예문</code>, 단어장 <code>AI 뜻 보강</code>, <code>AI 복습 퀴즈</code>를 추가로 쓸 수 있습니다.</p>
             </div>
           </details>
@@ -802,7 +803,7 @@
         </div>
       </details>
 
-      <details class="faq-item" id="q-token-saver" data-cat="dict-ai" data-keywords="토큰 절약 모드 묶음 번역 한도 아끼기 추천 설정">
+      <details class="faq-item" id="q-token-saver" data-audience="ko" data-cat="dict-ai" data-keywords="토큰 절약 모드 묶음 번역 한도 아끼기 추천 설정">
         <summary data-i18n>Gemini API 무료 한도를 최대한 아끼면서 오래 쓰는 추천 설정은 뭔가요?</summary>
         <div class="faq-ans">
           <p class="short" data-i18n-rich>팝업 → 번역 · AI API에서 <strong>토큰 절약 모드는 켜고</strong>, <strong>자막 자동번역에도 AI 사용은 끈 채로</strong>(기본값) 두세요.</p>
@@ -815,7 +816,7 @@
         </div>
       </details>
 
-      <details class="faq-item" id="q-hanja" data-cat="dict-ai" data-keywords="한자음 한국 한자음 중국어 일본어 신자체 병음 성조">
+      <details class="faq-item" id="q-hanja" data-audience="ko" data-cat="dict-ai" data-keywords="한자음 한국 한자음 중국어 일본어 신자체 병음 성조">
         <summary data-i18n>중국어·일본어 단어 옆에 한글로 적힌 한자음은 무엇인가요?</summary>
         <div class="faq-ans">
           <p class="short" data-i18n-rich>한자를 우리말로 읽은 음입니다(예: <code>学习 → 학습</code>, <code>約束 → 약속</code>). 한국어와 뿌리가 같은 단어를 쉽게 외우도록 돕습니다.</p>
@@ -841,7 +842,7 @@
         </div>
       </details>
 
-      <details class="faq-item" id="q-ja-deinflect" data-cat="dict-ai" data-keywords="일본어 활용형 원형 복원 테루 知ってる 食べちゃった">
+      <details class="faq-item" id="q-ja-deinflect" data-audience="ko" data-cat="dict-ai" data-keywords="일본어 활용형 원형 복원 테루 知ってる 食べちゃった">
         <summary data-i18n>일본어 동사가 '~고 있다(てる)'나 과거·부정형으로 변형되어 있을 때도 사전이 나오나요?</summary>
         <div class="faq-ans">
           <p class="short" data-i18n-rich>네. 바뀐 모양을 기본형으로 되돌려 사전 뜻을 찾아 줍니다(예: <code>知ってる → 知る</code>, <code>食べちゃった → 食べる</code>).</p>
@@ -867,7 +868,7 @@
         </div>
       </details>
 
-      <details class="faq-item" id="q-furigana" data-cat="dict-ai" data-keywords="후리가나 일본어 읽기 히라가나 한자 루비 P 키 끄기">
+      <details class="faq-item" id="q-furigana" data-audience="ko" data-cat="dict-ai" data-keywords="후리가나 일본어 읽기 히라가나 한자 루비 P 키 끄기">
         <summary data-i18n>일본어 자막 한자 위에 읽는 법(후리가나)을 볼 수 있나요?</summary>
         <div class="faq-ans">
           <p class="short" data-i18n-rich>네(확장 1.4.0부터). 일본어 자막의 한자 위에 히라가나 읽기가 작게 나옵니다. 기본으로 켜져 있고 <kbd>P</kbd> 키나 패널의 <code>후리가나 (P)</code>로 켜고 끕니다.</p>
@@ -1068,7 +1069,7 @@
                 <li data-i18n-rich><strong>PC 단어장</strong>: 확장 프로그램 1.3.0부터 휴대폰과 같은 구성(받아쓰기 탭 없음, <code>✨ AI 심화</code> 칩, 오늘의 3단어 · 작품별 진행률 포함)으로 바뀝니다.</li>
                 <li data-i18n-rich><strong>짝 맞추기</strong>: <strong>▶ 시작하기</strong>(PC는 <kbd>Space</kbd>)를 누르면 오른쪽 뜻이 열리고 시간이 재기 시작합니다. 중국어는 병음 가리기도 됩니다.</li>
                 <li data-i18n-rich><strong>외운 단어 다시 풀기</strong>: 필터에서 <code>외움 ✓</code>을 선택하면 됩니다.</li>
-                <li data-i18n-rich><strong>결과 목록의 병음</strong>: 퀴즈가 끝난 뒤 결과 목록에는 단어 아래 병음(발음 표기)도 함께 나옵니다.</li>
+                <li data-i18n-rich data-audience="ko"><strong>결과 목록의 병음</strong>: 퀴즈가 끝난 뒤 결과 목록에는 단어 아래 병음(발음 표기)도 함께 나옵니다.</li>
                 <li data-i18n-rich><strong>완료 화면</strong>: 결과 목록에서 바로 <code>외움</code> 처리하거나 <code>🔄 새 문제</code>를 풀 수 있습니다. 상단에서 단어장/표현 노트 전환과 글씨 크기(<kbd>가-</kbd>/<kbd>100%</kbd>/<kbd>가+</kbd>) 조절도 가능합니다.</li>
               </ul>
             </div>
@@ -1201,7 +1202,7 @@
   </footer>
 
   <script src="./assets/js/i18n.js?v=7"></script>
-  <script src="./assets/js/page-i18n.js?v=4"></script>
+  <script src="./assets/js/page-i18n.js?v=5"></script>
   <script src="./assets/js/ottsub-icons.js?v=7"></script>
   <script>
     (function () {
@@ -1220,18 +1221,24 @@
       var activeCat = 'all';
       var T = window.OttSubI18n ? window.OttSubI18n.t : function (s, v) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return v && k in v ? v[k] : m; }); };
 
-      // Precompute category counts
-      var catCounts = { all: items.length };
-      items.forEach(function (item) {
-        var cat = item.getAttribute('data-cat') || '';
-        catCounts[cat] = (catCounts[cat] || 0) + 1;
-      });
-      Array.prototype.slice.call(document.querySelectorAll('[data-cnt]')).forEach(function (el) {
-        var key = el.getAttribute('data-cnt');
-        if (typeof catCounts[key] === 'number') {
-          el.textContent = '(' + catCounts[key] + ')';
-        }
-      });
+      // Precompute category counts (data-audience로 숨긴 질문은 뺌 — 학습자 화면에서 page-i18n.js가 알려 주면 다시 셈)
+      var catCounts = {};
+      function countCats() {
+        catCounts = { all: 0 };
+        items.forEach(function (item) {
+          if (item.hasAttribute('hidden')) return;
+          var cat = item.getAttribute('data-cat') || '';
+          catCounts.all++;
+          catCounts[cat] = (catCounts[cat] || 0) + 1;
+        });
+        Array.prototype.slice.call(document.querySelectorAll('[data-cnt]')).forEach(function (el) {
+          var key = el.getAttribute('data-cnt');
+          if (typeof catCounts[key] === 'number') {
+            el.textContent = '(' + catCounts[key] + ')';
+          }
+        });
+      }
+      countCats();
 
       function applyFilter() {
         var q = (searchInput.value || '').trim().toLowerCase();
@@ -1239,6 +1246,7 @@
 
         var shown = 0;
         items.forEach(function (item) {
+          if (item.hasAttribute('hidden')) return;
           var catOk = activeCat === 'all' || item.getAttribute('data-cat') === activeCat;
           var hay = (
             item.textContent + ' ' +
@@ -1260,15 +1268,15 @@
         });
 
         groups.forEach(function (group) {
-          var hasVisible = group.querySelector('details.faq-item:not(.is-hidden)') !== null;
+          var hasVisible = group.querySelector('details.faq-item:not(.is-hidden):not([hidden])') !== null;
           group.classList.toggle('is-hidden', !hasVisible);
         });
 
         emptyEl.classList.toggle('is-visible', shown === 0);
         if (q || activeCat !== 'all') {
-          resultCountEl.textContent = T('검색 결과 {shown}개 (전체 {total}개)', { shown: shown, total: items.length });
+          resultCountEl.textContent = T('검색 결과 {shown}개 (전체 {total}개)', { shown: shown, total: catCounts.all });
         } else {
-          resultCountEl.textContent = T('전체 {n}개 질문', { n: items.length });
+          resultCountEl.textContent = T('전체 {n}개 질문', { n: catCounts.all });
         }
       }
 
@@ -1334,6 +1342,7 @@
       window.addEventListener('hashchange', openTargetFromHash);
       applyFilter();
       if (window.OttSubI18n) window.OttSubI18n.onChange(applyFilter);
+      document.addEventListener('ottsub-learner-view', function () { countCats(); applyFilter(); });
       openTargetFromHash();
 
       var mBtn = document.getElementById('menu-toggle');

@@ -46,7 +46,8 @@
   // 한국어를 배우는 언어(en · ja · zh) 화면 = 한국어 학습자용으로 바꿈 (한국어 화면은 HTML 그대로)
   // - 소개 영상(index.html .promo-video iframe): data-video-learn의 영어 영상(YouTube 영상 ID 11자)
   // - 그림 img[data-learn-src]: 주소의 {lang}을 지금 언어로 바꾼 그림 + class is-learn (첫 화면 사전 창 그림)
-  // - [data-audience="ko"]: 한국어 사용자에게만 맞는 줄(일본어 · 중국어 영상 DeepL 시간, 단어 번역 토큰 절약 등) → 숨김
+  // - [data-audience="ko"]: 한국어 사용자에게만 맞는 줄(일본어 · 중국어 영상 DeepL 시간, 중국어 · 일본어 · 영어 사전 설명 등) → 숨김
+  // - [data-audience="learner"]: 학습자에게만 보이는 줄(처음에는 hidden) → 보임
   function applyLearnerView() {
     if (!I.learnsKorean()) return;
     var frame = document.querySelector('iframe[data-video-learn]');
@@ -67,6 +68,10 @@
     }
     var koOnly = document.querySelectorAll('[data-audience="ko"]');
     for (var j = 0; j < koOnly.length; j++) koOnly[j].setAttribute('hidden', '');
+    var onlyLearner = document.querySelectorAll('[data-audience="learner"]');
+    for (var m = 0; m < onlyLearner.length; m++) onlyLearner[m].removeAttribute('hidden');
+    // 숨긴 줄이 있으면 알림(faq 질문 개수 다시 셈)
+    try { document.dispatchEvent(new CustomEvent('ottsub-learner-view')); } catch (_) {}
   }
   I.ready().then(function () {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyLearnerView);
