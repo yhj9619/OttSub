@@ -3033,7 +3033,6 @@ img.oi-theme { width: 1.7em; height: 1.7em; vertical-align: middle; }
 .rank-pick-list { margin-top: 8px; }
 /* ── 🔥 지금 많이 보는 작품 (ranking-ui.js) ── */
 .rank-popular-card { margin-top: 16px; }
-.rank-platform-row { margin-top: 10px; }
 .rank-popular-row { align-items: center; }
 .rank-popular-name { flex-wrap: wrap; row-gap: 5px; }
 .rank-popular-name .rank-name { white-space: normal; word-break: keep-all; }
@@ -3671,8 +3670,68 @@ body:lang(zh-TW), body:lang(zh-Hant) { font-family: 'PingFang TC', 'Microsoft Jh
 .rank-join-text { flex: 1 1 auto; min-width: 0; }
 .rank-join-btn { flex: 0 0 auto; white-space: nowrap; }
 html[data-theme="dark"] .rank-join-note { border-color: rgba(96, 165, 250, 0.35); }
-.rank-filter-title { margin-bottom: 4px; }
-/* 인기 작품: 외국어 · 한국어 배우는 사람들 전환 (ranking-ui.js POP_GROUPS) */
-.rank-group-seg { margin-top: 10px; }
-.rank-group-seg .rank-period-btn { white-space: normal; line-height: 1.3; }
-#tab-ranking .rank-pick-row.is-single { grid-template-columns: minmax(0, 1fr); }
+/* ── 랭킹 화면 다듬기 (ranking-ui.js) — 고르는 칸은 모두 같은 높이(--rk-h), 카드 간격 하나로 ── */
+#tab-ranking { --rk-h: 40px; }
+#tab-ranking .rank-layout { gap: 12px; }
+#tab-ranking .lab-card { margin: 0; }
+#tab-ranking .rank-popular-card { margin-top: 12px; }
+#tab-ranking .lab-head-row .btn,
+#tab-ranking .rank-join-btn { height: 32px; min-height: 32px; padding: 0 11px; font-size: 12.5px; line-height: 1; white-space: nowrap; }
+/* 기간 칸 · 접이식 선택 같은 높이 */
+#tab-ranking .rank-period-seg { height: var(--rk-h); box-sizing: border-box; padding: 3px; gap: 3px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); }
+#tab-ranking .rank-period-btn { height: 100%; padding: 0 8px; border-radius: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+#tab-ranking .rank-period-btn.is-active { color: var(--cobalt); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.10), 0 0 0 1px var(--line); }
+#tab-ranking .rank-pick-btn { height: var(--rk-h); box-sizing: border-box; padding: 0 12px; border-color: var(--line); }
+#tab-ranking .rank-pick-row { margin-top: 10px; gap: 8px; }
+#tab-ranking .rank-pick-list { margin-top: 8px; padding: 8px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); }
+#tab-ranking .rank-pill { height: 30px; padding: 0 11px; background: var(--surface); }
+/* 필터 막대(Pages): 기간 · 학습 언어 · 랭킹 종목 한 줄 */
+#tab-ranking .rank-side-card.is-toolbar { padding: 10px; }
+.rank-sec-filters.is-toolbar { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.rank-sec-filters.is-toolbar > .stats-sub-title { display: none; }
+#tab-ranking .rank-sec-filters.is-toolbar > .rank-pick-row { display: contents; }
+.rank-sec-filters.is-toolbar > .rank-pick-list { grid-column: 1 / -1; margin-top: 0; }
+/* 순위 줄 */
+#tab-ranking .rank-list { gap: 6px; margin-top: 10px; }
+#tab-ranking .rank-row { min-height: 48px; box-sizing: border-box; padding: 6px 12px; background: var(--surface); border-color: var(--line); }
+#tab-ranking .rank-row.is-me { background: var(--cobalt-soft); border-color: #93c5fd; }
+#tab-ranking .rank-medal { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; }
+#tab-ranking .rank-medal.is-num { border-radius: 999px; background: var(--soft); font-size: 12.5px; font-weight: 800; color: var(--muted); }
+#tab-ranking .rank-name { font-size: 14px; }
+#tab-ranking .rank-score { font-size: 14px; font-variant-numeric: tabular-nums; }
+/* 인기 작품: 누구에게 인기 있는 · 어떤 작품 — 두 줄, 아랫줄을 크게 */
+.rank-group-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.rank-group-btn {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-width: 0;
+  padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--soft); color: var(--text);
+  font-family: inherit; text-align: left; cursor: pointer; transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.rank-group-btn:hover { border-color: #bfdbfe; }
+.rank-group-btn.is-active { background: var(--surface); border-color: var(--cobalt); box-shadow: 0 0 0 1px var(--cobalt), 0 2px 8px rgba(37, 99, 235, 0.10); }
+.rank-group-lead { font-size: 12px; font-weight: 600; color: var(--muted); line-height: 1.35; }
+.rank-group-main { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.25; letter-spacing: -0.01em; }
+.rank-group-btn.is-active .rank-group-main { color: var(--cobalt); }
+.rank-popular-card .rank-pick-row, #tab-ranking .rank-popular-card .rank-pick-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rank-popular-card .rank-pick-row.is-two, #tab-ranking .rank-popular-card .rank-pick-row.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#tab-ranking .rank-popular-row { min-height: 58px; }
+#tab-ranking .rank-popular-name .rank-name { font-size: 14.5px; }
+html[data-theme="dark"] .rank-group-btn:hover { border-color: rgba(96, 165, 250, 0.45); }
+html[data-theme="dark"] #tab-ranking .rank-row.is-me { border-color: rgba(96, 165, 250, 0.45); }
+@media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
+  #tab-ranking { --rk-h: 38px; }
+  #tab-ranking .lab-card { padding: 10px 12px; }
+  .rank-sec-filters.is-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .rank-sec-filters.is-toolbar > .rank-period-seg { grid-column: 1 / -1; }
+  #tab-ranking .rank-popular-card .rank-pick-row { gap: 6px; }
+  #tab-ranking .rank-popular-card .rank-pick-btn { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; height: 46px; padding: 0 22px 0 10px; position: relative; }
+  #tab-ranking .rank-popular-card .rank-pick-title { font-size: 10.5px; line-height: 1.2; }
+  #tab-ranking .rank-popular-card .rank-pick-val { width: 100%; font-size: 12.5px; line-height: 1.3; }
+  #tab-ranking .rank-popular-card .rank-pick-caret { position: absolute; right: 8px; top: 50%; margin-top: -7px; }
+  .rank-group-seg { gap: 6px; margin-top: 8px; }
+  .rank-group-btn { padding: 8px 10px; border-radius: 11px; }
+  .rank-group-lead { font-size: 11px; }
+  .rank-group-main { font-size: 15.5px; }
+  #tab-ranking .rank-row { min-height: 44px; padding: 5px 10px; }
+  #tab-ranking .rank-popular-row { min-height: 54px; }
+  #tab-ranking .rank-board-card .btn-row .btn { height: 30px; min-height: 30px; padding: 0 8px; font-size: 12px; }
+}

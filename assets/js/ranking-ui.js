@@ -483,11 +483,9 @@
     var filterSec = document.createElement('div');
     filterSec.className = 'rank-sec-filters';
     if (hostApi.profileHidden === true) {
-      // Pages: 닉네임 · 캐릭터 · 공개는 설정 › 프로필에서만 — 랭킹 화면은 필터와 순위만
-      var fTitle = document.createElement('div');
-      fTitle.className = 'lab-section-title rank-filter-title';
-      fTitle.textContent = T('랭킹 필터');
-      filterSec.appendChild(fTitle);
+      // Pages: 닉네임 · 캐릭터 · 공개는 설정 › 프로필에서만 — 랭킹 화면은 필터 막대(기간 · 언어 · 종목 한 줄)와 순위만
+      card.classList.add('is-toolbar');
+      filterSec.classList.add('is-toolbar');
     } else profileSec.appendChild(title);
 
     if (hostApi.profileHidden === true) {
@@ -1052,7 +1050,7 @@
       row.className = 'rank-row' + (r.is_me ? ' is-me' : '');
 
       var medal = document.createElement('span');
-      medal.className = 'rank-medal';
+      medal.className = 'rank-medal' + (r.rank > 3 ? ' is-num' : '');
       medal.textContent = r.rank === 1 ? '🥇' : (r.rank === 2 ? '🥈' : (r.rank === 3 ? '🥉' : String(r.rank)));
 
       var av = document.createElement('span');
@@ -1189,8 +1187,10 @@
   }
   function popGroups() {
     return popViewerLearnsKorean()
-      ? [{ key: 'korean', label: T('한국어 학습자에게 인기 있는 한국 작품') }, { key: 'foreign', label: T('한국인에게 인기 있는 외국 작품') }]
-      : [{ key: 'foreign', label: T('한국인에게 인기 있는 외국 작품') }, { key: 'korean', label: T('외국인에게 인기 있는 한국 작품') }];
+      ? [{ key: 'korean', label: T('한국어 학습자에게 인기 있는 한국 작품'), lead: T('한국어 학습자에게 인기 있는'), main: T('한국 작품') },
+        { key: 'foreign', label: T('한국인에게 인기 있는 외국 작품'), lead: T('한국인에게 인기 있는'), main: T('외국 작품') }]
+      : [{ key: 'foreign', label: T('한국인에게 인기 있는 외국 작품'), lead: T('한국인에게 인기 있는'), main: T('외국 작품') },
+        { key: 'korean', label: T('외국인에게 인기 있는 한국 작품'), lead: T('외국인에게 인기 있는'), main: T('한국 작품') }];
   }
   function popGroup() {
     if (!popState.group) popState.group = popViewerLearnsKorean() ? 'korean' : 'foreign';
@@ -1277,15 +1277,24 @@
     card.appendChild(hint);
 
     var gSeg = document.createElement('div');
-    gSeg.className = 'rank-period-seg rank-group-seg';
+    gSeg.className = 'rank-group-seg';
     gSeg.setAttribute('role', 'group');
     gSeg.setAttribute('aria-label', T('누가 많이 보는 작품인지'));
     popGroups().forEach(function (g) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'rank-period-btn' + (popGroup() === g.key ? ' is-active' : '');
+      // 두 줄: 작게 '누구에게 인기 있는' · 크게 '어떤 작품' (읽어 주는 이름은 한 문장)
+      b.className = 'rank-group-btn' + (popGroup() === g.key ? ' is-active' : '');
       b.setAttribute('aria-pressed', popGroup() === g.key ? 'true' : 'false');
-      b.textContent = g.label;
+      b.setAttribute('aria-label', g.label);
+      var lead = document.createElement('span');
+      lead.className = 'rank-group-lead';
+      lead.textContent = g.lead;
+      var main = document.createElement('span');
+      main.className = 'rank-group-main';
+      main.textContent = g.main;
+      b.appendChild(lead);
+      b.appendChild(main);
       b.addEventListener('click', function () {
         if (popGroup() === g.key) return;
         popState.group = g.key;
@@ -1295,25 +1304,13 @@
     });
     card.appendChild(gSeg);
 
-    var pRow = document.createElement('div');
-    pRow.className = 'rank-pill-row rank-platform-row';
-    PLATFORM_FILTERS.forEach(function (pf) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'rank-pill' + (popState.platform === pf.key ? ' is-active' : '');
-      b.textContent = pf.label;
-      b.addEventListener('click', function () {
-        if (popState.platform === pf.key) return;
-        popState.platform = pf.key;
-        loadPopularShows(card, hostApi);
-      });
-      pRow.appendChild(b);
-    });
-    card.appendChild(pRow);
-
     var pickRow = document.createElement('div');
     pickRow.className = 'rank-pick-row';
     card.appendChild(pickRow);
+    var platPick = buildPick(card, T('플랫폼'), PLATFORM_FILTERS, popState.platform, function (k) {
+      popState.platform = k;
+      loadPopularShows(card, hostApi);
+    });
     var langPick = buildPick(card, T('학습 언어'), LANG_FILTERS, popState.lang, function (k) {
       popState.lang = k;
       loadPopularShows(card, hostApi);
@@ -1322,9 +1319,11 @@
       popState.days = k;
       loadPopularShows(card, hostApi);
     });
-    if (popGroup() === 'korean') pickRow.classList.add('is-single');
+    pickRow.appendChild(platPick.wrap);
+    if (popGroup() === 'korean') pickRow.classList.add('is-two');
     else pickRow.appendChild(langPick.wrap);
     pickRow.appendChild(dayPick.wrap);
+    card.appendChild(platPick.list);
     card.appendChild(langPick.list);
     card.appendChild(dayPick.list);
 
@@ -1355,7 +1354,7 @@
       var row = document.createElement('div');
       row.className = 'rank-row rank-popular-row';
       var medal = document.createElement('span');
-      medal.className = 'rank-medal';
+      medal.className = 'rank-medal' + (r.rank > 3 ? ' is-num' : '');
       medal.textContent = r.rank === 1 ? '🥇' : (r.rank === 2 ? '🥈' : (r.rank === 3 ? '🥉' : String(r.rank)));
       var nameWrap = document.createElement('div');
       nameWrap.className = 'rank-name-wrap rank-popular-name';
