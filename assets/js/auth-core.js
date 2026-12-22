@@ -133,6 +133,32 @@
   // 유효한 세션 반환 (만료 1분 전이면 refresh_token으로 갱신). 실패 시 null
   var refreshing = null;
   async function ensureSession() {
+    var s = await ensureSessionRaw();
+    if (s) touchActivity(s);
+    return s;
+  }
+
+  // 마지막 사용 기록 (장기 미접속 계정 안내용, schema.sql touch_my_activity) — 이 기기에서 하루 한 번만, 기다리지 않음.
+  // 실패(네트워크)면 다음 호출에서 다시, 404(아직 SQL을 안 돌린 DB)면 그날은 그만.
+  var activityTouching = false;
+  function touchActivity(s) {
+    if (activityTouching || !s || !s.user || !s.user.id) return;
+    var d = new Date();
+    var mark = s.user.id + '|' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    try { if (localStorage.getItem('ottsub_activity_touch') === mark) return; } catch (_) { return; }
+    activityTouching = true;
+    fetch(SUPABASE_URL + '/rest/v1/rpc/touch_my_activity', {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_client: 'web' })
+    }).then(function (res) {
+      if (res.ok || res.status === 404) {
+        try { localStorage.setItem('ottsub_activity_touch', mark); } catch (_) {}
+      }
+    }, function () {}).then(function () { activityTouching = false; });
+  }
+
+  async function ensureSessionRaw() {
     var s = current || loadSession();
     if (!s || !s.access_token) return null;
     if (s.expires_at && Date.now() < s.expires_at - 60000) {

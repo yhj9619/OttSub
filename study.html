@@ -16,7 +16,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./assets/css/dark-mode.css?v=50" />
   <script src="./assets/js/dark-mode.js?v=35"></script>
-  <link rel="stylesheet" href="./assets/css/study.css?v=107" />
+  <link rel="stylesheet" href="./assets/css/study.css?v=113" />
 </head>
 <body>
   <header class="app-header">
@@ -24,7 +24,7 @@
       <a class="brand" href="./index.html?home">
         <img src="./assets/icon.png" alt="OttSub" />
         <div>
-          <div class="brand-title" data-i18n>OttSub 모바일 복습</div>
+          <div class="brand-title" data-i18n>OttSub 복습</div>
           <div class="brand-sub" id="header-user-sub" data-i18n>PC 확장과 클라우드 자동 연동</div>
         </div>
       </a>
@@ -169,7 +169,7 @@
               <button type="button" class="quiz-src-chip is-active" data-src="vocab" role="tab" data-i18n>단어장</button>
               <button type="button" class="quiz-src-chip" data-src="sentences" role="tab" data-i18n>표현 노트</button>
             </div>
-            <a class="btn btn-sm" href="./settings.html?from=cards#study" data-i18n>⚙️ 설정</a>
+            <button type="button" class="deck-opts-btn" id="deck-opts-btn" aria-expanded="false" title="학습 조건 (작품 · 범위 · 학습 방향)" data-i18n-attr="title"><span class="deck-opts-sum" id="deck-opts-sum"></span><span class="deck-opts-caret" aria-hidden="true">▾</span></button>
           </div>
           <div class="chip-scroll" id="deck-lang-chips"></div>
           <div class="stats-row">
@@ -198,6 +198,7 @@
             <button type="button" class="dir-seg-btn" data-mode="context_to_ko" role="tab" data-i18n>자막 문맥 → 한국어</button>
             <button type="button" class="dir-seg-btn" data-mode="ko_to_word" role="tab" data-i18n>한국어 → 외국어</button>
           </div>
+          <a class="btn btn-sm deck-opts-settings" href="./settings.html?from=cards#study" data-i18n>⚙️ 카드 설정</a>
         </div>
 
         <div class="stage-toolbar">
@@ -383,11 +384,11 @@
   <script src="./assets/js/quiz-sfx.js?v=47"></script>
   <script src="./assets/js/stt-shadowing.js?v=44"></script>
   <script src="./assets/js/ottsub-icons.js?v=7"></script>
-  <script src="./assets/js/study-lab.js?v=78"></script>
-  <script src="./assets/js/ranking-ui.js?v=63"></script>
-  <script src="./assets/js/auth-core.js?v=60"></script>
-  <script src="./assets/js/study-cards.js?v=66"></script>
-  <script src="./assets/js/chat-core.js?v=10"></script>
+  <script src="./assets/js/study-lab.js?v=83"></script>
+  <script src="./assets/js/ranking-ui.js?v=64"></script>
+  <script src="./assets/js/auth-core.js?v=61"></script>
+  <script src="./assets/js/study-cards.js?v=67"></script>
+  <script src="./assets/js/chat-core.js?v=11"></script>
   <script src="./assets/js/chat-practice-ui.js?v=6"></script>
   <script src="./assets/js/chat-voice.js?v=5"></script>
   <script src="./assets/js/gemini-connect.js?v=3"></script>
@@ -396,8 +397,8 @@
   <script src="./assets/js/ko-deinflect.js?v=5"></script>
   <script src="./assets/js/zh-function-words.js?v=1"></script>
   <script src="./assets/js/ja-function-words.js?v=1"></script>
-  <script src="./assets/js/builtin-dict.js?v=8"></script>
+  <script src="./assets/js/builtin-dict.js?v=9"></script>
   <script src="./assets/js/study-chat.js?v=19"></script>
-  <script src="./assets/js/study.js?v=95"></script>
+  <script src="./assets/js/study.js?v=98"></script>
 </body>
 </html>

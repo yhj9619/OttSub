@@ -54,6 +54,30 @@
     return svg;
   }
 
+  // 줄 아이콘 (편집 · 삭제) — 이모지 그림 대신 말하기 버튼과 같은 선 그림
+  function createLineIcon(kind) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', '16');
+    svg.setAttribute('height', '16');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    var ds = kind === 'edit'
+      ? ['M12 20h9', 'M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z']
+      : ['M3 6h18', 'M8 6V4h8v2', 'M19 6l-1 14H6L5 6', 'M10 11v6', 'M14 11v6'];
+    for (var i = 0; i < ds.length; i++) {
+      var p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', ds[i]);
+      svg.appendChild(p);
+    }
+    return svg;
+  }
+
   function setSpeakerButtonContent(btn, labelText) {
     clearChildren(btn);
     btn.appendChild(createSpeakerSvg());
@@ -1617,9 +1641,10 @@
 
       var delBtn = document.createElement('button');
       delBtn.type = 'button';
-      delBtn.className = 'icon-btn';
+      delBtn.className = 'icon-btn is-danger';
       delBtn.title = T('삭제');
-      delBtn.textContent = '✕';
+      delBtn.setAttribute('aria-label', T('삭제'));
+      delBtn.appendChild(createLineIcon('delete'));
       delBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         deleteItem(kind, it, card);
@@ -1630,7 +1655,7 @@
       editBtn.className = 'icon-btn';
       editBtn.title = T('편집');
       editBtn.setAttribute('aria-label', T('편집'));
-      editBtn.textContent = '✏️';
+      editBtn.appendChild(createLineIcon('edit'));
       editBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         openEditModal(kind, it);
@@ -2478,13 +2503,13 @@
     shows.sort(function (a, b) { return b.total - a.total; });
 
     var card = document.createElement('div');
-    card.className = 'lab-card show-progress-card';
+    card.className = 'lab-card st-card show-progress-card';
     var title = document.createElement('div');
-    title.className = 'lab-section-title';
-    title.textContent = T('🎬 작품별 진행률');
+    title.className = 'st-title';
+    title.textContent = T('작품별 진행률');
     var sub = document.createElement('div');
     sub.className = 'show-prog-sub';
-    sub.textContent = T('작품에서 저장한 단어·표현 중 외운 비율이에요. 90%를 넘기면 🎬 작품 정복자 배지!');
+    sub.textContent = T('저장한 단어 · 표현 중 외운 비율입니다. 90%를 넘기면 작품 정복 배지를 받습니다.');
     card.appendChild(title);
     card.appendChild(sub);
     var list = document.createElement('div');
@@ -2860,6 +2885,12 @@
           '4. "explanation": 정답이 왜 맞는지 + 가장 헷갈리는 오답과의 뉘앙스 차이를 한국어 1~2문장으로 핵심 설명.\n' +
           '반환 JSON 형식: {"questions":[{"question":"...","choices":["선지1","선지2","선지3","선지4"],"answerIndex":0,"explanation":"...","speak":"원어 텍스트","lang":"zh"}]}\n' +
           '학습 항목:\n' + rows;
+        // 프로필의 언어 수준(설정 › 프로필)이 있으면 그 수준에 맞춰 문장 · 오답 · 설명 난이도 조절 (없으면 예전처럼)
+        var CC = globalThis.OttSubChatCore;
+        if (CC && typeof CC.quizLevelNote === 'function') {
+          var lvList = loadJson(LS_LEARNER_LEVELS, []);
+          prompt += CC.quizLevelNote(Array.isArray(lvList) ? lvList : [], exL ? ['ko'] : sample.map(function (it) { return it.lang; }));
+        }
         var raw = await callGeminiApi(prompt, true);
         var cleaned = String(raw || '').trim()
           .replace(/^```(?:json)?\s*/i, '')
@@ -4114,7 +4145,7 @@
       if (Cards) Cards.setData(state.vocab, state.sentences, state.lastSyncedAt);
       setAuthStatus('', false);
       showLoggedInUi();
-      if (offline) headerSub.textContent = T('📴 오프라인 · 저장된 내용으로 표시 중');
+      if (offline) headerSub.textContent = T('📴 오프라인 · 저장본 보는 중');
       openTabFromUrl();
     }
 

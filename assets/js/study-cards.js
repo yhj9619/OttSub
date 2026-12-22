@@ -1233,6 +1233,7 @@
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    syncDeckOptsSummary();
     var chips = document.getElementById('deck-lang-chips');
     if (chips) {
       clearChildren(chips);
@@ -1264,7 +1265,24 @@
       var active = btn.getAttribute('data-mode') === cur;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
+    });    syncDeckOptsSummary();
+  }
+
+  // 휴대폰 카드 탭: 작품 · 범위 · 학습 방향을 '학습 조건' 버튼 하나로 접음 — 버튼에는 지금 조건 요약
+  function syncDeckOptsSummary() {
+    var sum = document.getElementById('deck-opts-sum');
+    if (!sum) return;
+    var modeSel = document.getElementById('deck-mode');
+    var showSel = document.getElementById('deck-show');
+    var scope = { due: T('오늘 복습'), 'new': T('신규만'), all: T('전체 카드') }[modeSel ? modeSel.value : 'due'] || '';
+    var dir = {
+      word_to_ko: T('외국어 → 한국어'),
+      context_to_ko: T('자막 문맥 → 한국어'),
+      ko_to_word: T('한국어 → 외국어')
+    }[state.prefs.studyMode || 'word_to_ko'] || '';
+    var parts = [scope, dir];
+    if (showSel && showSel.value && showSel.value !== 'all') parts.push(showSel.value);
+    sum.textContent = parts.join(' · ');
   }
 
   // ===== Render Current Card Stage =====
@@ -1831,6 +1849,17 @@
     rebuildQueue(false);
     renderCardStage();
   });
+  document.getElementById('deck-show').addEventListener('change', syncDeckOptsSummary);
+  document.getElementById('deck-mode').addEventListener('change', syncDeckOptsSummary);
+  var deckOptsBtn = document.getElementById('deck-opts-btn');
+  if (deckOptsBtn) {
+    deckOptsBtn.addEventListener('click', function () {
+      var tab = document.getElementById('tab-cards');
+      var open = !tab.classList.contains('opts-open');
+      tab.classList.toggle('opts-open', open);
+      deckOptsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
 
   var DIR_LABELS = {
     word_to_ko: T('외국어 → 한국어 모드'),

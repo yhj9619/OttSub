@@ -42,103 +42,6 @@
       margin: 0 auto;
     }
 
-    header.site {
-      border-bottom: 1px solid var(--line);
-      background: var(--bg);
-    }
-
-    header.site .wrap {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 58px;
-      padding: 9px 0;
-      gap: 10px 14px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-weight: 700;
-      font-size: 17px;
-      color: var(--text);
-      flex-shrink: 0;
-    }
-
-    .brand:hover { text-decoration: none; }
-    .brand img { width: 24px; height: 24px; border-radius: 6px; }
-
-    nav.top {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    nav.top a {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 5px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: var(--bg);
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--muted);
-      white-space: nowrap;
-      transition: background 0.14s, border-color 0.14s, color 0.14s;
-    }
-
-    nav.top a:hover { background: var(--soft); border-color: #cbd5e1; color: var(--text); text-decoration: none; }
-    nav.top a.active { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; font-weight: 700; }
-    nav.top a.nav-pill { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; font-weight: 600; }
-    nav.top a.nav-pill:hover { background: #dbeafe; border-color: #93c5fd; }
-    .nav-sep { width: 1px; height: 18px; background: var(--line); margin: 0 2px; }
-
-    .menu-toggle {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      width: 38px;
-      height: 36px;
-      border-radius: 9px;
-      border: 1px solid var(--line);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 18px;
-      line-height: 1;
-      cursor: pointer;
-      padding: 0;
-    }
-    .menu-toggle:hover { background: var(--soft); }
-
-    .mobile-drawer {
-      border-top: 1px solid var(--line);
-      background: #ffffff;
-      padding: 12px 16px 16px;
-      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
-    }
-    .mobile-drawer.is-hidden { display: none; }
-    .drawer-inner { width: min(860px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
-    .drawer-label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.03em; }
-    .drawer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .drawer-link {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: var(--soft);
-      color: var(--text);
-      font-size: 13.5px;
-      font-weight: 600;
-    }
-    .drawer-link:hover { background: #e2e8f0; text-decoration: none; }
-    .drawer-link.active { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; font-weight: 700; }
-    .drawer-sub { font-size: 11.5px; font-weight: 400; color: var(--muted); }
 
     .page-head {
       padding: 40px 0 28px;
@@ -357,7 +260,7 @@
       border-radius: 9px;
       padding: 0 16px;
       background: var(--bg);
-      scroll-margin-top: 20px;
+      scroll-margin-top: 80px;
       transition: border-color 0.14s ease, box-shadow 0.14s ease;
     }
 
@@ -550,10 +453,6 @@
       gap: 8px;
     }
 
-    @media (max-width: 760px) {
-      nav.top { display: none; }
-      .menu-toggle { display: inline-flex; }
-    }
 
     @media (max-width: 600px) {
       .wrap { width: min(860px, calc(100% - 32px)); }
@@ -573,6 +472,7 @@
     body:lang(zh-CN), body:lang(zh-Hans) { font-family: 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
     body:lang(zh-TW), body:lang(zh-Hant) { font-family: 'PingFang TC', 'Microsoft JhengHei UI', 'Microsoft JhengHei', 'Noto Sans TC', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
 </style>
+  <link rel="stylesheet" href="./assets/css/site-header.css?v=2" />
 </head>
 <body>
   <header class="site">
@@ -585,8 +485,7 @@
         <a href="./index.html" data-i18n>홈</a>
         <a href="./manual.html" data-i18n>사용 설명서</a>
         <a href="./faq.html" class="active">FAQ</a>
-        <span class="nav-sep" aria-hidden="true"></span>
-        <a href="./study.html" class="nav-pill" data-i18n>📖 복습하기</a>
+        <a href="./study.html" class="nav-cta" data-i18n>복습하기</a>
       </nav>
       <button type="button" class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-drawer" data-i18n-attr="aria-label">☰</button>
     </div>
@@ -725,6 +624,19 @@
         </div>
       </details>
 
+      <details class="faq-item" id="q-app-lang" data-cat="install" data-keywords="언어 영어 일본어 중국어 화면 언어 내 언어 외국인 한국어 공부 학습자 English Japanese Chinese Korean learner">
+        <summary data-i18n>화면을 영어 · 일본어 · 중국어로 볼 수 있나요? 외국인이 한국어 공부에 써도 되나요?</summary>
+        <div class="faq-ans">
+          <p class="short" data-i18n-rich>네. 안내 페이지와 모바일 복습은 오른쪽 위 언어 칸이나 <code>설정 › 프로필</code>의 <strong>내 언어</strong>에서 바꿉니다. 확장 프로그램은 1.4.0부터 팝업 위 언어 칸에서 바꿀 수 있습니다.</p>
+          <details class="more">
+            <summary data-i18n>자세히 보기</summary>
+            <div class="more-body">
+              <p data-i18n-rich>확장 프로그램(1.4.0부터)에서 내 언어를 한국어가 아닌 언어로 고르면 <strong>한국어 학습자 모드</strong>가 됩니다. 한국어 자막이 위에, 내 언어 자막이 아래에 나오고, 한국어 단어에 마우스를 올리면 내 언어로 된 뜻(국립국어원 한국어기초사전)과 실제 발음 · 말투(합니다체 · 해요체 · 반말)를 보여 줍니다.</p>
+            </div>
+          </details>
+        </div>
+      </details>
+
       <details class="faq-item" id="q-pwa-install" data-cat="install" data-keywords="모바일 앱 설치 PWA 홈 화면 아이콘 바로가기 아이폰 사파리 크롬 카톡 인앱">
         <summary data-i18n>스마트폰 홈 화면에 앱처럼 설치하려면 어떻게 하나요?</summary>
         <div class="faq-ans">
@@ -756,6 +668,7 @@
             <div class="more-body">
               <ol>
                 <li data-i18n>영상 플레이어의 자막(CC) 메뉴에 해당 언어 자막이 있는지 확인합니다.</li>
+                <li data-i18n>유튜브는 플레이어의 자막(CC) 버튼을 한 번 켜야 OttSub이 자막을 받아 옵니다. CC를 켜 둔 채로 두면 다음 영상부터는 자동으로 받아 옵니다.</li>
                 <li data-i18n-rich>영상 오른쪽 위 OttSub 패널에서 <strong>주/보조 자막 트랙</strong>을 직접 선택하거나 <strong>트랙 다시 감지</strong>를 누릅니다.</li>
                 <li data-i18n-rich>자주 보는 언어가 있다면 툴바 팝업의 <strong>선호 주 자막 언어</strong>를 <code>자동 감지</code> 대신 그 언어로 지정합니다.</li>
                 <li data-i18n-rich>영상에 원하는 자막이 없으면 패널 하단에서 자막 파일(<code>.srt</code>, <code>.vtt</code>)을 직접 불러옵니다.</li>
@@ -818,11 +731,12 @@
       <details class="faq-item" id="q-overlap" data-cat="playback" data-keywords="원본 자막 겹침 두개 이중 화면자막숨김">
         <summary data-i18n>OTT 자체 자막과 OttSub 자막이 화면에 겹쳐서 두 번 나와요.</summary>
         <div class="faq-ans">
-          <p class="short" data-i18n>영상 사이트의 기본 자막(유튜브 CC 버튼, 넷플릭스 자막 메뉴 등)을 끄세요.</p>
+          <p class="short" data-i18n>Netflix · Disney+ · 쿠팡플레이는 플레이어 자막 메뉴에서 기본 자막을 끄세요. 유튜브는 CC 버튼을 켜 둔 채로 두세요.</p>
           <details class="more">
             <summary data-i18n>자세히 보기</summary>
             <div class="more-body">
               <p data-i18n-rich>OttSub은 자체 자막을 따로 띄우기 때문에 사이트 기본 자막이 켜져 있으면 두 번 보일 수 있습니다. 대본 사이드바만 보며 공부할 때는 <strong>화면 자막 숨김</strong> 토글로 OttSub 자막을 끌 수도 있습니다.</p>
+              <p data-i18n>유튜브는 플레이어의 CC가 켜져 있어야 OttSub이 자막을 받아 올 수 있습니다. OttSub 자막이 나오는 동안에는 유튜브 기본 자막을 가리므로 CC를 꺼 둘 필요가 없습니다.</p>
             </div>
           </details>
         </div>
@@ -939,6 +853,32 @@
           </details>
         </div>
       </details>
+
+      <details class="faq-item" id="q-join-words" data-cat="dict-ai" data-keywords="단어 잇기 쪼개짐 붙이기 묶기 합치기 여러 단어 구 표현 give up 가위 떼어 내기">
+        <summary data-i18n>단어가 이상하게 쪼개져 나와요. 여러 단어를 한 단어로 저장할 수 있나요?</summary>
+        <div class="faq-ans">
+          <p class="short" data-i18n-rich>네. 단어 팝업의 <strong>단어 잇기</strong> 줄에서 <code>◀ 앞 단어</code>나 <code>뒤 단어 ▶</code>를 누르면 옆 단어와 이어 한 단어로 뜻을 보고 저장할 수 있습니다.</p>
+          <details class="more">
+            <summary data-i18n>자세히 보기</summary>
+            <div class="more-body">
+              <p data-i18n-rich><code>✂</code> 버튼으로 앞뒤 글자를 다시 떼어 내고, <code>↺ 처음으로</code>로 원래대로 되돌립니다. 중국어처럼 띄어 쓰지 않는 자막뿐 아니라 <code>give up</code> 같은 여러 단어 표현에도 쓸 수 있고, 분리 자막 창(PiP)의 사전 칸에서도 똑같이 됩니다.</p>
+            </div>
+          </details>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-furigana" data-cat="dict-ai" data-keywords="후리가나 일본어 읽기 히라가나 한자 루비 P 키 끄기">
+        <summary data-i18n>일본어 자막 한자 위에 읽는 법(후리가나)을 볼 수 있나요?</summary>
+        <div class="faq-ans">
+          <p class="short" data-i18n-rich>네(확장 1.4.0부터). 일본어 자막의 한자 위에 히라가나 읽기가 작게 나옵니다. 기본으로 켜져 있고 <kbd>P</kbd> 키나 패널의 <code>후리가나 (P)</code>로 켜고 끕니다.</p>
+          <details class="more">
+            <summary data-i18n>자세히 보기</summary>
+            <div class="more-body">
+              <p data-i18n-rich>읽기는 내장 일한 사전에서 가져오며 분리 자막 창(PiP)에도 똑같이 나옵니다. 중국어 자막에서는 같은 <kbd>P</kbd> 키가 병음을 켜고 끕니다.</p>
+            </div>
+          </details>
+        </div>
+      </details>
     </div>
 
     <!-- 4. PiP · 사이드바 -->
@@ -1023,6 +963,19 @@
                 <li data-i18n-rich><strong>📖 사전</strong>: 편집 창 위쪽 버튼으로, 입력 중인 원문을 네이버 사전에서 바로 찾습니다.</li>
                 <li data-i18n-rich><strong>✨ AI로 점검</strong>: Gemini가 철자·발음·뜻·번역에서 고칠 점을 제안합니다. 자동으로 바꾸지 않고, <code>적용</code>을 누른 칸만 바뀝니다(<code>되돌리기</code> 가능). Gemini API 키가 필요하며, 키는 이 기기에만 저장됩니다.</li>
               </ul>
+            </div>
+          </details>
+        </div>
+      </details>
+
+      <details class="faq-item" id="q-hide-dict" data-cat="vocab" data-keywords="사전 뜻 숨기기 가리기 내 뜻만 내장 사전 안 보이게">
+        <summary data-i18n>단어장에서 내장 사전 뜻을 가리고 내가 적은 뜻만 볼 수 있나요?</summary>
+        <div class="faq-ans">
+          <p class="short" data-i18n-rich>네. PC 단어장 위 <code>사전 뜻 숨기기</code> 버튼, 휴대폰은 <code>설정 › 카드 디자인 › 사전 뜻 숨기기</code>를 켜면 됩니다.</p>
+          <details class="more">
+            <summary data-i18n>자세히 보기</summary>
+            <div class="more-body">
+              <p data-i18n>단어장 표와 카드에 함께 적용되고, 로그인해 두면 PC와 휴대폰이 같이 바뀝니다. 다시 끄면 사전 뜻이 그대로 돌아옵니다.</p>
             </div>
           </details>
         </div>
@@ -1152,6 +1105,23 @@
         </div>
       </details>
 
+      <details class="faq-item" id="q-ranking" data-cat="vocab" data-keywords="랭킹 닉네임 캐릭터 공개 비공개 이름 순위 인기 작품 프로필">
+        <summary data-i18n>랭킹에 내 이름이 나오나요? 닉네임은 어디서 바꾸나요?</summary>
+        <div class="faq-ans">
+          <p class="short" data-i18n-rich>기본은 비공개라 나오지 않습니다. <code>설정 › 프로필</code>의 랭킹 칸에서 닉네임 · 캐릭터를 정하고 공개를 켜야 랭킹에 표시됩니다.</p>
+          <details class="more">
+            <summary data-i18n>자세히 보기</summary>
+            <div class="more-body">
+              <ul>
+                <li data-i18n>공개해도 이메일이나 저장한 단어 · 문장 내용은 보이지 않고, 닉네임 · 캐릭터 · 학습량 점수만 나옵니다.</li>
+                <li data-i18n>언제든 다시 비공개로 바꿀 수 있습니다.</li>
+                <li data-i18n>인기 작품은 여러 사용자가 단어를 저장한 작품을 모아 보여 줍니다.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </details>
+
       <details class="faq-item" id="q-global-dark-mode" data-cat="vocab" data-keywords="다크모드 야간모드 검정 어두운 테마 달 버튼">
         <summary data-i18n>모바일 웹앱에서 다크 모드는 어디서 켜고 끌 수 있나요?</summary>
         <div class="faq-ans">
@@ -1231,7 +1201,7 @@
   </footer>
 
   <script src="./assets/js/i18n.js?v=7"></script>
-  <script src="./assets/js/page-i18n.js?v=2"></script>
+  <script src="./assets/js/page-i18n.js?v=4"></script>
   <script src="./assets/js/ottsub-icons.js?v=7"></script>
   <script>
     (function () {

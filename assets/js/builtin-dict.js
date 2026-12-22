@@ -13,7 +13,7 @@
   var N_ = function (s) { return s; };
   if (window.OttSubDict) return;
 
-  var DICT_VER = '3'; // 사전 파일을 바꾸면 올림 (sw.js DICT_CACHE에 남은 예전 파일 대신 새로 받게)
+  var DICT_VER = '4'; // 사전 파일을 바꾸면 올림 (sw.js DICT_CACHE에 남은 예전 파일 대신 새로 받게)
   var FILES = { zh: 'zhko', ja: 'jako', en: 'enko', es: 'esko', fr: 'frko', de: 'deko', pt: 'ptko', ar: 'arko', ms: 'msko', vi: 'viko', ru: 'ruko' };
   var LANG_DICT_ALIAS = { id: 'ms', in: 'ms', zsm: 'ms', ind: 'ms', msa: 'ms', may: 'ms' };
   var PHRASE_LANGS = { vi: true };

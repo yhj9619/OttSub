@@ -289,6 +289,35 @@
     return '\nLearner Korean level — ' + String(hit.exam || '').slice(0, 30) + ' ' + String(hit.level || '').slice(0, 30) + ' (about CEFR ' + hit.cefr + '). Adapt your Korean to this level: ' + guide + '\n';
   }
 
+  // AI 퀴즈 출제용: 프로필의 언어 수준(learnerLevels)에 맞춰 빈칸 문장 · 오답 · 설명의 난이도를 조절.
+  // langs = 문제에 나오는 언어 코드들(한국어 학습자는 ['ko']). 수준을 적어 둔 언어가 없으면 '' (예전처럼 출제)
+  var QUIZ_LEVEL_GUIDE = {
+    A1: 'beginner — very short sentences (about 8 words or fewer) built only from the most common everyday words; wrong options clearly differ in meaning but keep the same word class; very simple explanation.',
+    A2: 'elementary — short everyday sentences with basic grammar and common words; wrong options are plausible but can be ruled out by basic meaning; simple explanation.',
+    B1: 'intermediate — natural everyday sentences with common grammar and connectors; wrong options are near-synonyms or related words that differ in basic usage.',
+    B2: 'upper-intermediate — natural native-like sentences, common idioms allowed; wrong options are close synonyms that differ in nuance or collocation.',
+    C1: 'advanced — rich, idiomatic sentences as natives write them; wrong options differ only in subtle nuance, register or collocation.',
+    C2: 'near-native — fully native sentences; wrong options test very fine distinctions of nuance, register and idiom.'
+  };
+  function quizLevelNote(levels, langs) {
+    var list = (Array.isArray(levels) ? levels : []).filter(function (x) { return x && x.lang && QUIZ_LEVEL_GUIDE[x.cefr]; });
+    if (!list.length) return '';
+    var want = [];
+    (Array.isArray(langs) ? langs : []).forEach(function (l) { var b = langBase(l); if (b && want.indexOf(b) < 0) want.push(b); });
+    var hits = [];
+    want.forEach(function (b) {
+      var hit = list.filter(function (x) { return langBase(x.lang) === b; })[0];
+      if (hit) hits.push(hit);
+    });
+    if (!hits.length) return '';
+    return '\nLearner level (from the learner profile) — set the difficulty of each question by the language it is in:\n' +
+      hits.map(function (x) {
+        return '- ' + (LANG_NAMES[langBase(x.lang)] || x.lang) + ': ' + String(x.exam || '').slice(0, 30) + ' ' + String(x.level || '').slice(0, 30) +
+          ' (about CEFR ' + x.cefr + ') — ' + QUIZ_LEVEL_GUIDE[x.cefr];
+      }).join('\n') +
+      '\nThe saved target word stays the correct answer even if it is above this level; only the sentence around it, the wrong options and the explanation follow the level.\n';
+  }
+
   // 외국어 문장 한가운데서 한국어로 넘어가지 않게 (예: 你先不用急，待会(조금 뒤) 제가 업무를… — 2026-12-16 실제 사례)
   var FOREIGN_LINE_RULE =
     '- FOREIGN-LANGUAGE SENTENCES: whenever you write an example, a model answer, a corrected sentence or a role-play line in the foreign language, ' +
@@ -833,6 +862,7 @@
     practicePool: practicePool,
     poolContext: poolContext,
     levelNote: levelNote,
+    quizLevelNote: quizLevelNote,
     practiceRules: practiceRules,
     toContents: toContents,
     buildRequest: buildRequest

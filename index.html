@@ -62,105 +62,6 @@
       margin: 0 auto;
     }
 
-    header.site {
-      position: relative;
-      border-bottom: 1px solid var(--line);
-      background: var(--bg);
-    }
-
-    header.site .wrap {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 58px;
-      padding: 9px 0;
-      gap: 10px 14px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-weight: 700;
-      font-size: 17px;
-      color: var(--text);
-      flex-shrink: 0;
-    }
-
-    .brand:hover { text-decoration: none; }
-
-    .brand img { width: 24px; height: 24px; border-radius: 6px; }
-
-    nav.top {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    nav.top a {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 5px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: var(--bg);
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--muted);
-      white-space: nowrap;
-      transition: background 0.14s, border-color 0.14s, color 0.14s;
-    }
-
-    nav.top a:hover { background: var(--soft); border-color: #cbd5e1; color: var(--text); text-decoration: none; }
-    nav.top a.active { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; font-weight: 700; }
-    nav.top a.nav-pill { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; font-weight: 600; }
-    nav.top a.nav-pill:hover { background: #dbeafe; border-color: #93c5fd; }
-    .nav-sep { width: 1px; height: 18px; background: var(--line); margin: 0 2px; }
-
-    .menu-toggle {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      width: 38px;
-      height: 36px;
-      border-radius: 9px;
-      border: 1px solid var(--line);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 18px;
-      line-height: 1;
-      cursor: pointer;
-      padding: 0;
-    }
-    .menu-toggle:hover { background: var(--soft); }
-
-    .mobile-drawer {
-      border-top: 1px solid var(--line);
-      background: #ffffff;
-      padding: 12px 16px 16px;
-      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
-    }
-    .mobile-drawer.is-hidden { display: none; }
-    .drawer-inner { width: min(720px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
-    .drawer-label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.03em; }
-    .drawer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .drawer-link {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: var(--soft);
-      color: var(--text);
-      font-size: 13.5px;
-      font-weight: 600;
-    }
-    .drawer-link:hover { background: #e2e8f0; text-decoration: none; }
-    .drawer-link.active { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; font-weight: 700; }
-    .drawer-sub { font-size: 11.5px; font-weight: 400; color: var(--muted); }
 
     .hero {
       padding: 64px 0 48px;
@@ -191,26 +92,7 @@
       gap: 10px;
     }
 
-    .start-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-top: 4px;
-    }
-    .start-card {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 20px 20px 16px;
-      background: var(--bg);
-    }
-    .start-card .start-q { margin: 0 0 6px; font-size: 18px; letter-spacing: -0.01em; }
-    .start-card .start-d { margin: 0 0 14px; font-size: 14.5px; color: var(--muted); }
-    .start-card .start-sub { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
-    .start-card .btn { padding: 9px 13px; font-size: 14px; }
-    @media (max-width: 760px) { .start-grid { grid-template-columns: 1fr; } }
-
     .promo-video {
-      margin-top: 28px;
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
@@ -338,27 +220,11 @@
 
     .table-scroll { overflow-x: auto; }
 
-    /* 한 줄 요약 기능 카드 */
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin: 4px 0 16px;
-    }
-    .feature {
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 16px 16px 14px;
-    }
-    .feature-icon { width: 52px; height: 52px; border-radius: 14px; background: #eef6ff; border: 1px solid #dbeafe; display: flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1; margin-bottom: 10px; }
-    .feature-icon img.oi { width: 34px; height: 34px; margin: 0; vertical-align: middle; }
     .ui-ico { width: 20px; height: 20px; vertical-align: -5px; margin-right: 6px; flex-shrink: 0; }
     img.oi { width: 1.2em; height: 1.2em; vertical-align: -0.22em; display: inline-block; object-fit: contain; }
     img.oi-lead { margin-right: 0.3em; }
     img.oi-tail { margin-left: 0.3em; }
     img.oi-mid { margin: 0 0.3em; }
-    .feature h3 { margin: 0 0 6px; font-size: 16px; }
-    .feature p { margin: 0; font-size: 14.5px; color: var(--muted); }
 
     /* 접이식 자세히 보기 */
     details.more {
@@ -414,17 +280,12 @@
       gap: 8px;
     }
 
-    @media (max-width: 760px) {
-      nav.top { display: none; }
-      .menu-toggle { display: inline-flex; }
-    }
 
     @media (max-width: 600px) {
       .wrap { width: min(720px, calc(100% - 32px)); }
       .hero { padding: 40px 0 34px; }
       .hero h1 { font-size: 26px; }
       .actions .btn { flex: 1 1 100%; text-align: center; }
-      .feature-grid { grid-template-columns: 1fr; }
     }
       .ui-ico { width: 20px; height: 20px; vertical-align: -5px; margin-right: 6px; flex-shrink: 0; }
 
@@ -433,7 +294,167 @@
     body:lang(ja) { font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
     body:lang(zh-CN), body:lang(zh-Hans) { font-family: 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
     body:lang(zh-TW), body:lang(zh-Hant) { font-family: 'PingFang TC', 'Microsoft JhengHei UI', 'Microsoft JhengHei', 'Noto Sans TC', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+
+    /* ── 첫 화면 다듬기 (2026-12-22) ── */
+    :root { --cobalt: #2563eb; --cobalt-hover: #1d4ed8; --ink-soft: #3b4450; }
+    .wrap-wide { width: min(1080px, calc(100% - 48px)); margin: 0 auto; }
+
+
+    /* 첫 화면: 왼쪽 글 + 오른쪽 실제 화면 */
+    .hero { padding: 72px 0 56px; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: center; }
+    .hero-eyebrow { margin: 0 0 14px; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0.01em; }
+    .hero h1 { font-size: 38px; line-height: 1.28; letter-spacing: -0.03em; margin: 0 0 18px; }
+    .hero p.lead { font-size: 16.5px; line-height: 1.75; margin: 0 0 28px; color: var(--ink-soft); max-width: 34em; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { border-radius: 8px; transition: background 0.14s, border-color 0.14s, color 0.14s; }
+    .btn-lg { padding: 11px 20px; font-size: 15px; }
+    .btn.primary { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+    .btn.primary:hover { background: var(--cobalt-hover); border-color: var(--cobalt-hover); }
+    .btn:not(.primary):hover { border-color: #b6bfc8; }
+    .hero-note { margin: 16px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+    .hero-note a { white-space: nowrap; }
+
+    .hero-shot { margin: 0; }
+    .shot-frame {
+      position: relative;
+      aspect-ratio: 560 / 470;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #000;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12), 0 24px 48px -16px rgba(15, 23, 42, 0.35);
+    }
+    /* 원본(1349×758)의 사전 창 + 자막 부분(x 395~955, y 285~755)만 보이게 */
+    .shot-frame img { position: absolute; width: 240.9%; height: auto; max-width: none; left: -70.5%; top: -60.6%; display: block; }
+    /* 한국어 학습자 화면(en · ja · zh): page-i18n.js가 사전 창 부분만 잘라 둔 그림(learn-hover-<언어>.jpg)으로 바꿈 */
+    .shot-frame img.is-learn { width: 100%; height: 100%; left: 0; top: 0; object-fit: cover; }
+    .hero-shot figcaption { margin-top: 12px; font-size: 12.5px; color: var(--muted); text-align: center; }
+
+    /* 복습 안내: 카드 두 개 대신 얇은 띠 하나 */
+    .review-band { display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; padding: 18px 22px; margin-bottom: 56px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+    .review-q { margin: 0 0 2px; font-size: 15.5px; letter-spacing: -0.01em; }
+    .review-d { margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
+    .review-actions { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
+    .btn-quiet { background: transparent; }
+
+    /* 기능 4개: 그림 타일 대신 번호 단계 */
+    .steps { list-style: none; counter-reset: step; padding: 0; margin: 8px 0 28px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+    .step { counter-increment: step; margin: 0; padding: 18px 0 18px 44px; border-top: 1px solid var(--line); position: relative; }
+    .step::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: 19px; font: 600 13px/1.4 Consolas, 'SF Mono', monospace; color: var(--cobalt); letter-spacing: 0.02em; }
+    .step h3 { margin: 0 0 4px; font-size: 16px; letter-spacing: -0.01em; }
+    .step p { margin: 0; font-size: 14.5px; line-height: 1.65; color: var(--muted); }
+
+    section h2 { font-size: 22px; letter-spacing: -0.02em; }
+    section { padding: 48px 0; scroll-margin-top: 64px; }
+
+    /* 접이식: 오른쪽 '자세히 보기' 글(번역 안 됨) 대신 꺾쇠 하나 */
+    details.more { border-radius: 10px; transition: border-color 0.14s; }
+    details.more:hover { border-color: #b6bfc8; }
+    details.more > summary { color: var(--text); font-size: 14.5px; padding: 12px 16px; }
+    details.more > summary::before { content: none; }
+    details.more > summary::after,
+    details.more[open] > summary::after {
+      content: '';
+      width: 7px; height: 7px; margin: 0 4px 3px auto;
+      border-right: 1.75px solid var(--muted); border-bottom: 1.75px solid var(--muted);
+      transform: rotate(45deg); transition: transform 0.15s ease;
+    }
+    details.more[open] > summary::after { transform: rotate(225deg); margin-bottom: -3px; }
+    details.more > .more-body { padding: 14px 16px 16px; }
+
+    footer .wrap { width: min(1080px, calc(100% - 48px)); }
+
+    /* 아래 섹션도 첫 화면과 같은 1080 폭 · 왼쪽 맞춤 */
+    main section > .wrap { width: min(1080px, calc(100% - 48px)); }
+    #features .sub { margin-bottom: 18px; }
+    .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; }
+    .step { padding: 18px 0 4px; }
+    .step::before { position: static; display: block; margin-bottom: 8px; }
+    .feat-more { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 12px; }
+    .feat-more .promo-video { margin: 0; }
+    .feat-details details.more:first-child { margin-top: 0; }
+    /* AI 연결 · Anki: 왼쪽 제목·설명, 오른쪽 접이식 */
+    #anki .wrap { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.35fr); column-gap: 56px; align-items: start; }
+    #anki .sec-head { grid-column: 1; grid-row: 1 / span 8; }
+    #anki .sec-head .sub { margin: 0; }
+    #anki .wrap > details { grid-column: 2; margin: 0 0 10px; }
+    #anki .wrap > details:first-of-type { grid-row: 1; }
+    @media (max-width: 1000px) {
+      .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .step { padding-bottom: 18px; }
+    }
+    @media (max-width: 900px) {
+      .feat-more { grid-template-columns: 1fr; }
+      #anki .wrap { display: block; }
+      #anki .sec-head .sub { margin: 0 0 20px; }
+    }
+    @media (max-width: 760px) {
+      main section > .wrap { width: calc(100% - 32px); }
+      .steps { grid-template-columns: 1fr; }
+      .step { padding: 16px 0 16px 40px; }
+      .step::before { position: absolute; left: 0; top: 18px; margin: 0; }
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+      .hero-copy { max-width: 640px; }
+      .hero-shot { max-width: 560px; }
+    }
+    @media (max-width: 760px) {
+      .wrap-wide, footer .wrap { width: calc(100% - 32px); }
+      .review-band { flex-direction: column; align-items: stretch; }
+      .review-actions .btn { flex: 1 1 auto; text-align: center; }
+      .steps { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .hero { padding: 36px 0 36px; }
+      .hero h1 { font-size: 28px; }
+      .hero-cta .btn { flex: 1 1 0; text-align: center; padding-left: 12px; padding-right: 12px; }
+      .review-band { margin-bottom: 40px; padding: 16px; }
+      .shot-frame { border-radius: 12px; }
+    }
+
+    /* AI 연결: 숨은 접이식 대신 보이는 소개 + 실제 화면 */
+    .sec-eyebrow { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--cobalt); letter-spacing: 0.01em; }
+    .ai-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr); gap: 56px; align-items: center; }
+    .ai-title { font-size: 26px; line-height: 1.35; letter-spacing: -0.025em; margin: 0 0 10px; }
+    #api .ai-copy .sub { margin: 0 0 22px; }
+    #api .ai-copy .sub strong { color: var(--text); }
+    .ai-list { list-style: none; padding: 0; margin: 0 0 18px; }
+    .ai-list li { margin: 0; padding: 14px 0 14px 16px; border-left: 2px solid var(--line); }
+    .ai-list li + li { margin-top: 2px; }
+    .ai-list li:hover { border-left-color: var(--cobalt); }
+    .ai-list h3 { margin: 0 0 2px; font-size: 16px; letter-spacing: -0.01em; }
+    .ai-list p { margin: 0; font-size: 14.5px; line-height: 1.65; color: var(--muted); }
+    .ai-extra { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--muted); }
+    .ai-shot { margin: 0; }
+    .ai-frame { position: relative; aspect-ratio: 456 / 610; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 24px 48px -18px rgba(15, 23, 42, 0.3); }
+    .ai-frame img { display: block; width: 100%; height: auto; }
+    .ai-frame::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: linear-gradient(rgba(255, 255, 255, 0), #fff); }
+    .ai-shot figcaption { margin-top: 12px; font-size: 12.5px; color: var(--muted); text-align: center; }
+    .ai-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 40px; align-items: start; }
+    .ai-more details.more { margin: 0; }
+    .ai-more details.more-wide { grid-column: 1 / -1; }
+    /* 자막 번역: 엔진 비교 표 (보이는 칸) */
+    #translate .sub { margin: 0 0 20px; }
+    #translate .sub strong { color: var(--text); }
+    .tr-table { min-width: 640px; margin: 0; font-size: 14.5px; }
+    .tr-table th, .tr-table td { padding: 12px 14px; line-height: 1.55; }
+    .tr-table thead th { font-size: 15px; color: var(--text); border-bottom: 2px solid var(--line); }
+    .tr-table thead th.is-ai { color: var(--cobalt); }
+    .tr-table tbody th { width: 120px; font-size: 13px; color: var(--muted); font-weight: 600; }
+    .tr-table td.is-ai { background: rgba(37, 99, 235, 0.04); }
+    .tr-note { margin: 14px 0 0; font-size: 13.5px; line-height: 1.65; color: var(--muted); }
+    @media (max-width: 900px) {
+      .ai-grid { grid-template-columns: 1fr; gap: 32px; }
+      .ai-shot { max-width: 400px; }
+      .ai-more { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .ai-title { font-size: 22px; }
+    }
 </style>
+  <link rel="stylesheet" href="./assets/css/site-header.css?v=2" />
 </head>
 <body>
   <header class="site">
@@ -446,8 +467,7 @@
         <a href="./index.html" class="active" data-i18n>홈</a>
         <a href="./manual.html" data-i18n>사용 설명서</a>
         <a href="./faq.html">FAQ</a>
-        <span class="nav-sep" aria-hidden="true"></span>
-        <a href="./study.html" class="nav-pill" data-i18n>📖 복습하기</a>
+        <a href="./study.html" class="nav-cta" data-i18n>복습하기</a>
       </nav>
       <button type="button" class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-drawer" data-i18n-attr="aria-label">☰</button>
     </div>
@@ -475,39 +495,37 @@
   </header>
 
   <main>
-    <div class="wrap hero">
-      <h1 data-i18n-rich>OTT를 보면서<br />자막 속 단어를 바로 확인하세요</h1>
-      <p class="lead" data-i18n>외국어 자막과 한국어 자막을 함께 보여 주고, 단어에 마우스를 올리면 뜻과 발음을 알려 주는 Chrome · Edge 확장 프로그램입니다. 기본 기능은 모두 무료입니다.</p>
-      <p class="sites" data-i18n>Netflix · Disney+ · YouTube · 쿠팡플레이 지원</p>
-      <div class="start-grid">
-        <div class="start-card">
-          <h2 class="start-q" data-i18n>처음 사용하신다면?</h2>
-          <p class="start-d" data-i18n>브라우저에 확장 프로그램을 설치하면 바로 쓸 수 있어요. 가입이나 API 키는 필요 없어요.</p>
-          <div class="actions">
-            <a class="btn primary" href="https://chromewebstore.google.com/detail/bcmibfndbnamaplmpghbgdnonlgmaaom" target="_blank" rel="noopener noreferrer" data-i18n>🧩 Chrome에 설치</a>
-            <a class="btn primary" href="https://microsoftedge.microsoft.com/addons/detail/fgplnbhaglgblgnkechhallkabfalfll" target="_blank" rel="noopener noreferrer" data-i18n>🧩 Edge에 설치</a>
+    <div class="hero">
+      <div class="wrap-wide hero-grid">
+        <div class="hero-copy">
+          <p class="hero-eyebrow" data-i18n>Netflix · Disney+ · YouTube · 쿠팡플레이 지원</p>
+          <h1 data-i18n-rich>OTT를 보면서<br />자막 속 단어를 바로 확인하세요</h1>
+          <p class="lead" data-i18n>외국어 자막과 한국어 자막을 함께 보여 주고, 단어에 마우스를 올리면 뜻과 발음을 알려 주는 Chrome · Edge 확장 프로그램입니다. 기본 기능은 모두 무료입니다.</p>
+          <div class="hero-cta">
+            <a class="btn btn-lg primary" href="https://chromewebstore.google.com/detail/bcmibfndbnamaplmpghbgdnonlgmaaom" target="_blank" rel="noopener noreferrer" data-i18n>Chrome에 설치</a>
+            <a class="btn btn-lg" href="https://microsoftedge.microsoft.com/addons/detail/fgplnbhaglgblgnkechhallkabfalfll" target="_blank" rel="noopener noreferrer" data-i18n>Edge에 설치</a>
           </div>
-          <p class="start-sub"><a href="./manual.html" data-i18n>사용 설명서 보기</a></p>
+          <p class="hero-note"><span data-i18n>브라우저에 확장 프로그램을 설치하면 바로 쓸 수 있어요. 가입이나 API 키는 필요 없어요.</span> <a href="./manual.html" data-i18n>사용 설명서 보기</a></p>
         </div>
-        <div class="start-card">
-          <h2 class="start-q" data-i18n>저장한 단어를 복습하고 싶다면?</h2>
-          <p class="start-d" data-i18n>로그인하면 PC에서 저장한 단어를 휴대폰 브라우저에서 바로 이어서 복습해요. 앱 설치는 필요 없어요.</p>
-          <div class="actions">
-            <a class="btn primary" href="./study.html" data-i18n>📖 복습하러 가기</a>
-            <button type="button" class="btn is-hidden" id="pwa-install-btn" data-i18n>📲 홈 화면에 추가</button>
+        <figure class="hero-shot">
+          <div class="shot-frame">
+            <img src="./assets/manual/01-hover-dict.png" data-learn-src="./assets/manual/learn-hover-{lang}.jpg" alt="" width="1349" height="758" decoding="async" fetchpriority="high" />
           </div>
-          <p class="start-sub" data-i18n>카드 · 퀴즈 · 통계 · 랭킹</p>
-        </div>
+          <figcaption data-i18n>실제 화면 · 중국어 자막의 단어에 마우스를 올린 모습</figcaption>
+        </figure>
       </div>
-      <div class="promo-video">
-        <iframe
-          src="https://www.youtube.com/embed/cmLoQxqRL8M"
-          title="OttSub 소개 영상"
-          loading="lazy"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allowfullscreen data-i18n-attr="title"
-        ></iframe>
+    </div>
+
+    <div class="wrap-wide">
+      <div class="review-band">
+        <div class="review-copy">
+          <h2 class="review-q" data-i18n>저장한 단어를 복습하고 싶다면?</h2>
+          <p class="review-d" data-i18n>로그인하면 PC에서 저장한 단어를 휴대폰 브라우저에서 바로 이어서 복습해요. 앱 설치는 필요 없어요.</p>
+        </div>
+        <div class="review-actions">
+          <a class="btn" href="./study.html" data-i18n>복습하러 가기 →</a>
+          <button type="button" class="btn btn-quiet is-hidden" id="pwa-install-btn" data-i18n>📲 홈 화면에 추가</button>
+        </div>
       </div>
     </div>
 
@@ -516,29 +534,37 @@
         <h2 data-i18n>이렇게 공부합니다</h2>
         <p class="sub" data-i18n>설치만 하면 가입이나 API 키 없이 바로 쓸 수 있습니다.</p>
 
-        <div class="feature-grid">
-          <div class="feature">
-            <div class="feature-icon">🎬</div>
+        <ol class="steps">
+          <li class="step">
             <h3 data-i18n>자막 두 줄로 보기</h3>
-            <p data-i18n>외국어 자막 아래에 한국어 자막이 함께 나옵니다. 한국어 자막이 없으면 자동으로 번역합니다.</p>
-          </div>
-          <div class="feature">
-            <div class="feature-icon">🔍</div>
+            <p data-i18n>외국어 자막 아래에 한국어 자막이 함께 나옵니다. 한국어 자막이 없는 외국 영상도 원어 자막을 Google · DeepL · Gemini로 실시간 번역해서 보여 줍니다.</p>
+          </li>
+          <li class="step">
             <h3 data-i18n>단어에 마우스 올리기</h3>
-            <p data-i18n>영상이 잠시 멈추고 뜻과 발음이 나옵니다. 클릭하면 단어장에 저장됩니다.</p>
-          </div>
-          <div class="feature">
-            <div class="feature-icon">💬</div>
-            <h3 data-i18n>문장 저장하기</h3>
-            <p data-i18n-rich>외우고 싶은 대사는 <code>B</code> 키를 누르면 표현 노트에 작품명·재생 시간과 함께 저장됩니다.</p>
-          </div>
-          <div class="feature">
-            <div class="feature-icon">🗂️</div>
-            <h3 data-i18n>카드와 퀴즈로 복습</h3>
-            <p data-i18n>저장한 단어를 카드와 여러 가지 퀴즈로 복습합니다. 로그인하면 휴대폰에서도 이어서 할 수 있습니다.</p>
-          </div>
-        </div>
+            <p data-i18n>영상이 잠시 멈추고 뜻과 발음이 나옵니다. 마우스를 떼면 다시 재생됩니다.</p>
+          </li>
+          <li class="step">
+            <h3 data-i18n>단어 · 문장 저장하기</h3>
+            <p data-i18n-rich>단어는 클릭하면 단어장에, 외우고 싶은 대사는 <code>B</code> 키를 누르면 표현 노트에 작품명·재생 시간과 함께 저장됩니다.</p>
+          </li>
+          <li class="step">
+            <h3 data-i18n>퀴즈와 AI로 복습</h3>
+            <p data-i18n>저장한 단어를 여러 가지 퀴즈와 카드로 복습하고, AI와 대화하며 직접 써 봅니다. 로그인하면 휴대폰에서도 이어서 할 수 있습니다.</p>
+          </li>
+        </ol>
 
+        <div class="feat-more">
+        <div class="promo-video">
+          <iframe
+            src="https://www.youtube.com/embed/cdpqaceX7D4" data-video-learn="_YlSA3AsqKs"
+            title="OttSub 소개 영상"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen data-i18n-attr="title"
+          ></iframe>
+        </div>
+        <div class="feat-details">
         <details class="more">
           <summary data-i18n>기능 자세히 보기</summary>
           <div class="more-body">
@@ -582,24 +608,86 @@
             </div>
           </div>
         </details>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="translate">
+      <div class="wrap">
+        <p class="sec-eyebrow" data-i18n>실시간 자막 번역</p>
+        <h2 data-i18n>원어 자막만 있는 영상도 실시간으로 번역해서 보세요</h2>
+        <p class="sub" data-i18n-rich>한국어 자막이 없는 외국 영상도 재생하는 동안 원어 자막을 바로 번역해 아래에 띄웁니다. 영상 화면 <strong>⚙️ → 보조 자막</strong>에서 번역 방법을 고르세요. 유튜브는 플레이어의 자막(CC) 버튼을 한 번 켜 두어야 원어 자막을 받아 옵니다.</p>
+        <div class="table-scroll">
+          <table class="tr-table">
+            <thead>
+              <tr><th></th><th data-i18n>Google 번역</th><th data-i18n>DeepL 번역</th><th class="is-ai" data-i18n>AI 번역 · Gemini</th></tr>
+            </thead>
+            <tbody>
+              <tr><th data-i18n>비용</th><td data-i18n>무료 · 키 필요 없음</td><td data-i18n>무료 키로 한 달 50만 글자 (영어 영상 약 8~14시간)</td><td class="is-ai" data-i18n>무료 키 · 하루 요청 한도 안에서 몇 시간</td></tr>
+              <tr><th data-i18n>옮기는 방식</th><td data-i18n>한 줄씩 바로</td><td data-i18n>한 줄씩, 더 자연스러운 문장으로</td><td class="is-ai" data-i18n>25줄을 함께 보고 앞뒤 대사 맥락까지 반영</td></tr>
+              <tr><th data-i18n>잘 맞는 영상</th><td data-i18n>가볍게 볼 때 · 짧은 대사</td><td data-i18n>일상 대화가 많은 드라마 · 예능</td><td class="is-ai" data-i18n>한 문장이 여러 줄로 나뉘는 강의 · 다큐, 말투가 중요한 드라마</td></tr>
+              <tr><th data-i18n>준비</th><td data-i18n>설치하면 바로</td><td data-i18n>DeepL API 키 연결</td><td class="is-ai" data-i18n>Gemini 키 연결 (카드 없이 무료 발급)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tr-note" data-i18n>DeepL · Gemini는 아래 AI 연결에서 키를 넣으면 보조 자막 목록에 나옵니다. DeepL로 볼 수 있는 시간과 유료 요금은 아래 'DeepL로 몇 시간 볼 수 있나요 · 요금'에 있습니다.</p>
       </div>
     </section>
 
     <section id="api">
       <div class="wrap">
-        <h2 data-i18n>AI 연결 (선택)</h2>
-        <p class="sub" data-i18n-rich>기본 번역은 무료 Google 번역이라 따로 설정할 것이 없습니다. 문장 해설 같은 <strong>AI 기능</strong>이 필요할 때만 Gemini 키를 연결하면 됩니다. 결제 카드를 등록하지 않았다면 요금은 청구되지 않습니다.</p>
+        <div class="ai-grid">
+          <div class="ai-copy">
+            <p class="sec-eyebrow" data-i18n>AI 연결 · 무료 Gemini 키</p>
+            <h2 class="ai-title" data-i18n>모르는 건 묻고, 배운 단어는 직접 써 보세요</h2>
+            <p class="sub" data-i18n-rich>Gemini 키를 연결하면 자막 문장과 내 단어장을 바탕으로 AI와 대화할 수 있습니다. 키는 결제 카드 없이 <strong>무료</strong>로 발급됩니다.</p>
+            <ul class="ai-list">
+              <li>
+                <h3 data-i18n>질문</h3>
+                <p data-i18n>영상 속 문장이나 단어를 붙여 뜻 · 문법 · 뉘앙스 · 문화 배경을 물어봅니다.</p>
+              </li>
+              <li>
+                <h3 data-i18n>회화 연습</h3>
+                <p data-i18n>내 단어로 상황극을 합니다. AI가 말을 걸고, 대답할 때마다 짧게 고쳐 줍니다. 마이크로 말해서 대답할 수도 있습니다.</p>
+              </li>
+              <li>
+                <h3 data-i18n>작문</h3>
+                <p data-i18n>내 단어로 문장 만들기 · 옮기기 과제를 한 문제씩 받고, 쓴 답을 자세히 고쳐 받습니다.</p>
+              </li>
+            </ul>
+            <p class="ai-extra" data-i18n>그 밖에 버튼 하나로 문장 해설 · 유의어와 예문 · AI 복습 퀴즈 · 학습 리포트도 쓸 수 있습니다. 버튼을 누를 때만 AI를 사용하므로 영상 재생에는 영향이 없습니다.</p>
+          </div>
+          <figure class="ai-shot">
+            <div class="ai-frame">
+              <img src="./assets/manual/09-ai-practice.png?v=3" alt="" width="456" height="1264" loading="lazy" decoding="async" />
+            </div>
+            <figcaption data-i18n>실제 화면 · 내 중국어 단어로 하는 회화 연습</figcaption>
+          </figure>
+        </div>
 
-        <details class="more">
-          <summary data-i18n>AI로 할 수 있는 것</summary>
+        <div class="ai-more">
+        <details class="more more-wide">
+          <summary data-i18n>DeepL로 몇 시간 볼 수 있나요 · 요금</summary>
           <div class="more-body">
-            <p class="muted" data-i18n>버튼을 누를 때만 AI를 사용하므로 영상 재생에는 영향이 없습니다.</p>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th data-i18n>영상</th><th data-i18n>1시간 자막 글자 수</th><th data-i18n>DeepL API Free로 한 달에</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-i18n>영어 드라마 · 예능</td><td data-i18n>약 3만 5천 자</td><td data-i18n>약 14시간</td></tr>
+                  <tr><td data-i18n>영어 강의 · 다큐 (말이 빠른 영상)</td><td data-i18n>약 6만 자</td><td data-i18n>약 8시간</td></tr>
+                  <tr data-audience="ko"><td data-i18n>일본어 영상</td><td data-i18n>약 1만 5천 자</td><td data-i18n>약 30시간</td></tr>
+                  <tr data-audience="ko"><td data-i18n>중국어 영상</td><td data-i18n>약 1만 자</td><td data-i18n>약 50시간</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p data-i18n>DeepL API Free는 한 달에 50만 글자까지 무료이고, 원어 자막 글자 수(공백 포함)로 셉니다. 대사 양에 따라 달라지는 어림값이며, 같은 영상을 다시 보면 다시 셉니다.</p>
             <ul>
-              <li data-i18n-rich><strong>문장 해설</strong> — 의역, 직역, 문법 포인트, 말투를 설명합니다.</li>
-              <li data-i18n-rich><strong>유의어·예문</strong> — 비슷한 표현의 차이와 회화 예문을 보여 줍니다.</li>
-              <li data-i18n-rich><strong>AI 뜻 보강</strong> — 저장한 단어의 뜻을 문맥에 맞게 제안하고, 선택한 항목만 반영합니다.</li>
-              <li data-i18n-rich><strong>AI 복습 퀴즈</strong> — 내 단어로 빈칸 퀴즈를 만듭니다.</li>
-              <li data-i18n-rich><strong>AI 학습 리포트</strong> — 복습 페이지의 <code>📊 학습 통계</code>에서 부족한 어휘를 분석하고 추천 단어를 1클릭으로 저장합니다.</li>
+              <li data-i18n-rich><strong>더 보고 싶다면 DeepL API Pro</strong>: 적은 월 기본료에 쓴 글자 수만큼 요금이 붙는 방식으로, 영어 드라마 1시간에 1달러 안팎입니다. 요금은 바뀔 수 있으니 <a href="https://www.deepl.com/ko/pro-api" target="_blank" rel="noopener noreferrer">DeepL API 안내</a>에서 확인하세요.</li>
+              <li data-i18n-rich><strong>주의</strong>: DeepL 홈페이지의 번역기 요금제(Individual · Team · Business — 월 10~60달러 정도, 한 달 수십만 자부터 무제한까지)는 DeepL 앱 · 웹에서 쓰는 것이라 OttSub에 넣을 API 키가 없습니다. 꼭 <strong>DeepL API</strong> 요금제로 가입하세요.</li>
+              <li data-i18n-rich><strong>Gemini 무료 키</strong>는 글자가 아니라 요청 횟수로 셉니다. 1시간 영상에 40~50번쯤 요청하므로 하루 무료 한도 안에서 몇 시간은 볼 수 있습니다.</li>
             </ul>
           </div>
         </details>
@@ -632,20 +720,23 @@
           <div class="more-body">
             <ul>
               <li data-i18n-rich><strong>무료 한도</strong>: 대략 분당 10~15회, 하루 수백~1,000회 정도입니다. 분당 한도는 1분 안에 풀리고, 하루 한도는 한국시간 매일 오후 5시(서머타임 기간 오후 4시)에 초기화됩니다. 그 사이에는 자동으로 Google 번역으로 바뀝니다.</li>
-              <li data-i18n-rich><strong>토큰 절약 모드</strong>: 켜 두면 평소에는 Google 번역을 보여 주고, <strong>Gemini 번역</strong>(또는 DeepL 번역) 버튼을 누를 때만 API를 씁니다.</li>
-              <li data-i18n-rich><strong>자막 자동번역에도 AI 사용</strong>: 기본은 꺼짐입니다. 켜면 한국어 자막이 없는 영상을 25줄씩 문맥에 맞게 묶어 번역합니다.</li>
+              <li data-i18n-rich data-audience="ko"><strong>토큰 절약 모드</strong>: 켜 두면 평소에는 Google 번역을 보여 주고, <strong>Gemini 번역</strong>(또는 DeepL 번역) 버튼을 누를 때만 API를 씁니다.</li>
+              <li data-i18n-rich><strong>자막 자동번역에도 AI 사용</strong>: 기본은 꺼짐입니다. 영상 화면 ⚙️ → 보조 자막에서 <strong>AI 번역</strong>을 고르면 켜지고, 한국어 자막이 없는 영상을 25줄씩 문맥에 맞게 묶어 번역합니다.</li>
               <li data-i18n>키는 내 브라우저에만 저장되며 백업 파일이나 클라우드에는 들어가지 않습니다.</li>
             </ul>
             <p><a href="./manual.html#gemini-api" data-i18n>사용 설명서에서 자세히 보기 →</a></p>
           </div>
         </details>
+        </div>
       </div>
     </section>
 
     <section id="anki">
       <div class="wrap">
-        <h2 data-i18n>Anki로 가져오기</h2>
-        <p class="sub" data-i18n-rich>단어장에서 <strong>Anki (.tsv) 내보내기</strong>를 누르고, Anki에서 <strong>파일 → 가져오기</strong>로 불러오면 됩니다. (Anki 2.1.54 이상)</p>
+        <div class="sec-head">
+          <h2 data-i18n>Anki로 가져오기</h2>
+          <p class="sub" data-i18n-rich>단어장에서 <strong>Anki (.tsv) 내보내기</strong>를 누르고, Anki에서 <strong>파일 → 가져오기</strong>로 불러오면 됩니다. (Anki 2.1.54 이상)</p>
+        </div>
 
         <details class="more">
           <summary data-i18n>가져오는 항목 보기</summary>
@@ -682,7 +773,7 @@
   </footer>
 
   <script src="./assets/js/i18n.js?v=7"></script>
-  <script src="./assets/js/page-i18n.js?v=2"></script>
+  <script src="./assets/js/page-i18n.js?v=4"></script>
   <script src="./assets/js/ottsub-icons.js?v=7"></script>
   <script>
     (function () {

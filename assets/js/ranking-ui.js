@@ -888,12 +888,18 @@
       if (k) activeDays[k] = true;
       if (k === today) todayQuizQ += Math.max(1, Number(q.total) || 1);
     });
-    var now = new Date();
     var streak = 0;
-    for (var off = 0; off < 90; off++) {
-      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - off);
-      if (activeDays[formatLocalDay(d)]) streak++;
-      else if (off > 0) break;
+    var Lab = global.OttSubLab;
+    if (Lab && typeof Lab.computeStreak === 'function') {
+      // 통계의 연속 물결과 같은 값 (카드 복습한 날 · 보호권 포함)
+      streak = Lab.computeStreak(data).streak;
+    } else {
+      var now = new Date();
+      for (var off = 0; off < 90; off++) {
+        var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - off);
+        if (activeDays[formatLocalDay(d)]) streak++;
+        else if (off > 0) break;
+      }
     }
     return { todaySaves: todaySaves, todayQuizQ: todayQuizQ, streakDays: streak };
   }

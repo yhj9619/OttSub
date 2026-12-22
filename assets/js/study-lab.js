@@ -1359,24 +1359,63 @@
     }
     var earnedFreezes = Math.min(3, Math.floor(totalActive / 7));
     var freezesLeft = earnedFreezes;
+    // 연속 = 실제로 공부한 날 수. 보호권은 하루 빈 날을 건너 그 전에 공부한 날로 이어 줄 때만 쓰고, 빈 날은 세지 않음.
+    // (예전엔 연속이 끝난 뒤의 빈 날에도 보호권을 쓰며 하루씩 더해 3일 공부가 5일로 보였음 — 2026-12-22)
     var streak = 0;
     var usedFreezes = 0;
+    var pending = 0; // 아직 이어 줄 공부한 날을 못 찾은 빈 날
+    var pendingKeys = [];
+    var frozenDays = {}; // 보호권으로 이어진 빈 날 (통계 달력에 노란 칸)
     for (var off = 0; off < 90; off++) {
       var sd = new Date(today.getFullYear(), today.getMonth(), today.getDate() - off);
       var k = formatDayKey(sd);
       if (activeDayMap[k]) {
         streak++;
+        usedFreezes += pending;
+        freezesLeft -= pending;
+        pendingKeys.forEach(function (pk) { frozenDays[pk] = true; });
+        pending = 0;
+        pendingKeys = [];
       } else if (off === 0) {
-        continue;
-      } else if (freezesLeft > 0) {
-        freezesLeft--;
-        usedFreezes++;
-        streak++;
+        continue; // 오늘은 아직 안 했어도 어제까지의 연속을 그대로 보여 줌
+      } else if (streak > 0 && pending < freezesLeft) {
+        pending++;
+        pendingKeys.push(k);
       } else {
         break;
       }
     }
-    return { streak: streak, freezes: freezesLeft, usedFreezes: usedFreezes };
+    return { streak: streak, freezes: freezesLeft, usedFreezes: usedFreezes, frozenDays: frozenDays };
+  }
+
+  // '공부한 날' 지도: 단어 · 표현 저장, 퀴즈, 카드 복습 중 하나라도 한 날.
+  // 물결 달력 · 연속 물결 · 퀴즈 성과 · 배지 · 랭킹 카드가 모두 이 하나로 센다 (예전엔 곳마다 달라 숫자가 어긋났음 — 2026-12-22)
+  function computeActiveDayMap(data) {
+    var map = {};
+    var vocab = Array.isArray(data && data.vocab) ? data.vocab : [];
+    var sents = Array.isArray(data && data.sentences) ? data.sentences : [];
+    vocab.concat(sents).forEach(function (it) {
+      if (!it || !it.savedAt) return;
+      var dt = new Date(it.savedAt);
+      if (!isNaN(dt.getTime())) map[formatDayKey(dt)] = true;
+    });
+    (Array.isArray(data && data.quizLog) ? data.quizLog : []).forEach(function (q) {
+      if (!q) return;
+      var k = q.day ? String(q.day) : '';
+      if (!k && q.at) {
+        var qd = new Date(q.at);
+        if (!isNaN(qd.getTime())) k = formatDayKey(qd);
+      }
+      if (k) map[k] = true;
+    });
+    var cards = computeCardsByDay(data);
+    Object.keys(cards).forEach(function (k) { if (cards[k] > 0) map[k] = true; });
+    return map;
+  }
+
+  // 연속 물결(보호권 포함) — { streak, freezes, usedFreezes }
+  function computeStreak(data) {
+    return computeStreakWithFreeze(computeActiveDayMap(data));
   }
 
   function computeWaveLevel(data) {
@@ -1613,123 +1652,149 @@
     return wrap;
   }
 
-  function renderStatsOverviewCard(root, hostApi) {
-    var data = hostApi.getData();
-    var vocab = data.vocab || [];
-    var sents = data.sentences || [];
-    var allItems = vocab.concat(sents);
-    var totalAll = allItems.length;
-    var masteredAll = allItems.filter(function (x) { return x.mastered; }).length;
-    var pct = totalAll > 0 ? Math.round((masteredAll / totalAll) * 100) : 0;
+  // ===== 통계 화면 (2026-12-22 다시 짬) =====
+  // 개요(학습 현황 · 오늘 미션 · 학습 활동) / 퀴즈 / 단어장(언어 · 작품) / 배지 / AI 리포트.
+  // 숫자는 한 가지 글자색으로, 색은 막대 · 물결 칸 같은 그래프에만. 제목에는 이모지를 붙이지 않음 (AGENTS.md §6).
+  function buildStatHead(titleText, right) {
+    var head = document.createElement('div');
+    head.className = 'st-head';
+    var t = document.createElement('div');
+    t.className = 'st-title';
+    t.textContent = titleText;
+    head.appendChild(t);
+    if (right) {
+      if (typeof right === 'string') {
+        var r = document.createElement('div');
+        r.className = 'st-head-meta';
+        r.textContent = right;
+        head.appendChild(r);
+      } else {
+        head.appendChild(right);
+      }
+    }
+    return head;
+  }
 
-    var card = document.createElement('div');
-    card.className = 'lab-card is-speak-card stats-overview';
-
-    var h = document.createElement('div');
-    h.className = 'lab-section-title';
-    h.textContent = T('📊 학습 통계 한눈에 보기');
-    card.appendChild(h);
-
-    var wv = computeWaveLevel(data);
-    var hero = document.createElement('div');
-    hero.className = 'stats-hero';
-    hero.appendChild(buildRing(wv.progressPct, { size: 104, stroke: 10, big: 'Lv.' + wv.level, small: wv.progressPct + '%', cls: 'is-level' }));
-    var heroSide = document.createElement('div');
-    heroSide.className = 'stats-hero-side';
-    var heroTitle = document.createElement('div');
-    heroTitle.className = 'stats-hero-title';
-    heroTitle.textContent = wv.title;
-    var heroXp = document.createElement('div');
-    heroXp.className = 'stats-hero-xp';
-    heroXp.textContent = T('{xp} / {next} XP · 다음 레벨까지 {left} XP', { xp: wv.xp, next: wv.nextLvXp, left: Math.max(0, wv.nextLvXp - wv.xp) });
-    var heroChips = document.createElement('div');
-    heroChips.className = 'stats-hero-chips';
-    heroSide.appendChild(heroTitle);
-    heroSide.appendChild(heroXp);
-    heroSide.appendChild(heroChips);
-    hero.appendChild(heroSide);
-    card.appendChild(hero);
-
-    // 4-tile KPI grid
-    var kpiGrid = document.createElement('div');
-    kpiGrid.className = 'stats-kpi-grid';
-    [
-      { ico: '📦', tone: 'blue', val: T('{n}개', { n: totalAll }), lbl: T('전체 저장') },
-      { ico: '🎯', tone: 'green', val: pct + '%', lbl: T('암기율 ({n})', { n: masteredAll }) },
-      { ico: '📖', tone: 'violet', val: T('{n}개', { n: vocab.length }), lbl: T('단어장') },
-      { ico: '💬', tone: 'amber', val: T('{n}개', { n: sents.length }), lbl: T('표현 노트') }
-    ].forEach(function (k) {
+  // 숫자 줄: [{ lbl, val, sub }] — 칸마다 상자를 두지 않고 세로 구분선만
+  function buildKpiStrip(items) {
+    var wrap = document.createElement('div');
+    wrap.className = 'st-kpis';
+    items.forEach(function (k) {
       var box = document.createElement('div');
-      box.className = 'stats-kpi is-' + k.tone;
-      var icoEl = document.createElement('div');
-      icoEl.className = 'stats-kpi-ico';
-      icoEl.textContent = k.ico;
-      box.appendChild(icoEl);
-      var vEl = document.createElement('div');
-      vEl.className = 'stats-kpi-val';
-      vEl.textContent = k.val;
-      var lEl = document.createElement('div');
-      lEl.className = 'stats-kpi-lbl';
-      lEl.textContent = k.lbl;
-      box.appendChild(vEl);
-      box.appendChild(lEl);
-      kpiGrid.appendChild(box);
+      box.className = 'st-kpi';
+      var l = document.createElement('div');
+      l.className = 'st-kpi-lbl';
+      l.textContent = k.lbl;
+      var v = document.createElement('div');
+      v.className = 'st-kpi-val';
+      v.textContent = k.val;
+      box.appendChild(l);
+      box.appendChild(v);
+      if (k.sub) {
+        var s = document.createElement('div');
+        s.className = 'st-kpi-sub';
+        s.textContent = k.sub;
+        box.appendChild(s);
+      }
+      wrap.appendChild(box);
     });
-    card.appendChild(kpiGrid);
+    return wrap;
+  }
 
-    // 가로 2단 배치용 구역: [학습 물결 | 7일 막대], [언어 분포(도넛) | 작품별 암기율]. 좁은 화면에서는 CSS가 세로로 쌓는다.
-    var colsA = document.createElement('div');
-    colsA.className = 'stats-cols cols-a';
-    var secHm = document.createElement('div');
-    secHm.className = 'stats-sec sec-hm';
-    var secWeek = document.createElement('div');
-    secWeek.className = 'stats-sec sec-week';
-    colsA.appendChild(secHm);
-    colsA.appendChild(secWeek);
-    card.appendChild(colsA);
-    var colsB = document.createElement('div');
-    colsB.className = 'stats-cols cols-b';
-    var secLang = document.createElement('div');
-    secLang.className = 'stats-sec';
-    var secShows = document.createElement('div');
-    secShows.className = 'stats-sec';
-    colsB.appendChild(secLang);
-    colsB.appendChild(secShows);
-    card.appendChild(colsB);
-
-    // 28-day activity wave (saves + quiz activity)
-    var quizLog = Array.isArray(data.quizLog) ? data.quizLog : [];
-    var saveByDay = {};
-    allItems.forEach(function (it) {
-      if (!it.savedAt) return;
+  // 날짜별 활동 수: 저장 · 퀴즈(세트 · 문제) · 카드
+  function computeActivityByDay(data) {
+    var vocab = Array.isArray(data && data.vocab) ? data.vocab : [];
+    var sents = Array.isArray(data && data.sentences) ? data.sentences : [];
+    var saves = {};
+    vocab.concat(sents).forEach(function (it) {
+      if (!it || !it.savedAt) return;
       var dt = new Date(it.savedAt);
       if (isNaN(dt.getTime())) return;
       var key = formatDayKey(dt);
-      saveByDay[key] = (saveByDay[key] || 0) + 1;
+      saves[key] = (saves[key] || 0) + 1;
     });
-    var quizSetsByDay = {};
-    var quizQByDay = {};
-    quizLog.forEach(function (q) {
+    var sets = {};
+    var qs = {};
+    (Array.isArray(data && data.quizLog) ? data.quizLog : []).forEach(function (q) {
       var k = q && q.day ? String(q.day) : '';
       if (!k && q && q.at) {
         var qd = new Date(q.at);
         if (!isNaN(qd.getTime())) k = formatDayKey(qd);
       }
       if (!k) return;
-      quizSetsByDay[k] = (quizSetsByDay[k] || 0) + 1;
-      quizQByDay[k] = (quizQByDay[k] || 0) + Math.max(1, Number(q.total) || 1);
+      sets[k] = (sets[k] || 0) + 1;
+      qs[k] = (qs[k] || 0) + Math.max(1, Number(q.total) || 1);
     });
+    var cards = computeCardsByDay(data);
+    return {
+      saves: saves, sets: sets, qs: qs, cards: cards,
+      total: function (k) { return (saves[k] || 0) + (qs[k] || 0) + (cards[k] || 0); }
+    };
+  }
 
+  // 개요: 학습 현황 (숫자 넷 + 레벨)
+  function renderStatsOverviewCard(root, hostApi) {
+    var data = hostApi.getData();
+    var vocab = data.vocab || [];
+    var sents = data.sentences || [];
+    var allItems = vocab.concat(sents);
+    var totalAll = allItems.length;
+    var masteredAll = allItems.filter(function (x) { return x && x.mastered; }).length;
+    var pct = totalAll > 0 ? Math.round((masteredAll / totalAll) * 100) : 0;
+    var act = computeActivityByDay(data);
+    var st = computeStreak(data);
     var today = new Date();
-    var activeDayMap = {};
-    Object.keys(saveByDay).forEach(function (k) { if (saveByDay[k] > 0) activeDayMap[k] = true; });
-    Object.keys(quizSetsByDay).forEach(function (k) { if (quizSetsByDay[k] > 0) activeDayMap[k] = true; });
-    var cardDaysForStreak = computeCardsByDay(data);
-    Object.keys(cardDaysForStreak).forEach(function (k) { if (cardDaysForStreak[k] > 0) activeDayMap[k] = true; });
-    var stFreeze = computeStreakWithFreeze(activeDayMap);
-    var streakDays = stFreeze.streak;
+    var todayAct = act.total(formatDayKey(today));
+    var weekActive = 0;
+    for (var wo = 0; wo < 7; wo++) {
+      if (act.total(formatDayKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - wo))) > 0) weekActive++;
+    }
 
-    // 물결 짙기 = 그날 저장한 단어·표현 + 푼 퀴즈 문제 + 복습한 카드 수 (6단계)
+    var card = document.createElement('div');
+    card.className = 'lab-card st-card st-overview';
+    card.appendChild(buildStatHead(T('학습 현황')));
+    card.appendChild(buildKpiStrip([
+      { lbl: T('저장한 단어 · 표현'), val: String(totalAll), sub: T('단어 {v} · 표현 {s}', { v: vocab.length, s: sents.length }) },
+      { lbl: T('외운 비율'), val: pct + '%', sub: T('{n}개 외움', { n: masteredAll }) },
+      { lbl: T('연속 학습'), val: T('{n}일', { n: st.streak }), sub: st.usedFreezes > 0 ? T('보호권으로 {n}일 건너뜀', { n: st.usedFreezes }) : T('보호권 {n}개', { n: st.freezes }) },
+      { lbl: T('최근 7일'), val: T('{n} / 7일', { n: weekActive }), sub: todayAct > 0 ? T('오늘 {n}개 학습', { n: todayAct }) : T('오늘은 아직 학습 전') }
+    ]));
+
+    var wv = computeWaveLevel(data);
+    var lv = document.createElement('div');
+    lv.className = 'st-level';
+    var lvName = document.createElement('div');
+    lvName.className = 'st-level-name';
+    var lvNum = document.createElement('strong');
+    lvNum.textContent = 'Lv.' + wv.level;
+    var lvTitle = document.createElement('span');
+    lvTitle.textContent = plainLabel(wv.title);
+    lvName.appendChild(lvNum);
+    lvName.appendChild(lvTitle);
+    var lvBar = document.createElement('div');
+    lvBar.className = 'st-bar';
+    var lvFill = document.createElement('span');
+    lvFill.style.width = Math.max(0, Math.min(100, wv.progressPct)) + '%';
+    lvBar.appendChild(lvFill);
+    var lvXp = document.createElement('div');
+    lvXp.className = 'st-level-xp';
+    lvXp.textContent = T('{xp} / {next} XP', { xp: wv.xp, next: wv.nextLvXp });
+    lvXp.title = T('다음 레벨까지 {left} XP', { left: Math.max(0, wv.nextLvXp - wv.xp) });
+    lv.appendChild(lvName);
+    lv.appendChild(lvBar);
+    lv.appendChild(lvXp);
+    card.appendChild(lv);
+
+    root.appendChild(card);
+  }
+
+  // 학습 활동: 최근 4주 물결(요일 맞춘 달력) + 최근 7일 막대
+  function renderActivityCard(root, hostApi) {
+    var data = hostApi.getData();
+    var act = computeActivityByDay(data);
+    var st = computeStreak(data);
+    var today = new Date();
+
     var HM_STEPS = [1, 5, 15, 30, 50, 100];
     var HM_NAMES = [T('활동 없음'), T('잔물결'), T('물결'), T('너울'), T('큰 물결'), T('파도'), T('큰 파도')];
     var hmLevel = function (n) {
@@ -1742,224 +1807,188 @@
       var hi = li < HM_STEPS.length ? HM_STEPS[li] - 1 : 0;
       return hi ? (lo + '~' + hi) : (lo + '+');
     };
+    var DOW = [T('일'), T('월'), T('화'), T('수'), T('목'), T('금'), T('토')];
 
-    var hmTitle = document.createElement('div');
-    hmTitle.className = 'stats-sub-title stats-hm-title';
-    var hmTitleText = document.createElement('span');
-    hmTitleText.textContent = T('🌊 최근 28일 학습 물결');
-    hmTitle.appendChild(hmTitleText);
-    var hmHelpBtn = document.createElement('button');
-    hmHelpBtn.type = 'button';
-    hmHelpBtn.className = 'stats-help-btn';
-    hmHelpBtn.textContent = '?';
-    hmHelpBtn.setAttribute('aria-label', T('학습 물결 설명'));
-    hmHelpBtn.setAttribute('aria-expanded', 'false');
-    hmTitle.appendChild(hmHelpBtn);
-    secHm.appendChild(hmTitle);
+    // 이번 주 토요일까지 채운 4주 달력 (일요일 시작, 오늘 뒤 칸은 빈칸)
+    var end = new Date(today.getFullYear(), today.getMonth(), today.getDate() + (6 - today.getDay()));
+    var start = new Date(end.getFullYear(), end.getMonth(), end.getDate() - 27);
+    var activeDays = 0;
 
-    // 설명 상자 (? 누르면 펼침 — 휴대폰은 마우스 올리기가 없어서 누르기로)
-    var hmHelp = document.createElement('div');
-    hmHelp.className = 'stats-hm-help is-hidden';
-    var hmHelpP = document.createElement('div');
-    hmHelpP.className = 'stats-hm-help-text';
-    hmHelpP.textContent = T('하루 동안 저장한 단어·표현, 푼 퀴즈 문제, 복습한 카드 수를 모두 더한 만큼 칸이 짙어집니다. 칸을 누르면(PC는 마우스를 올려도) 그날 기록이 보입니다.');
-    hmHelp.appendChild(hmHelpP);
-    var hmScale = document.createElement('div');
-    hmScale.className = 'stats-hm-scale';
-    var helpTitleLines = [];
-    for (var li = 0; li <= HM_STEPS.length; li++) {
-      var stepEl = document.createElement('span');
-      stepEl.className = 'stats-hm-step';
-      var sw = document.createElement('span');
-      sw.className = 'hm-cell hm-swatch is-lvl-' + li;
-      var tx = document.createElement('span');
-      tx.textContent = HM_NAMES[li] + ' ' + hmRangeLabel(li);
-      stepEl.appendChild(sw);
-      stepEl.appendChild(tx);
-      hmScale.appendChild(stepEl);
-      helpTitleLines.push(HM_NAMES[li] + ': ' + hmRangeLabel(li));
-    }
-    hmHelp.appendChild(hmScale);
-    secHm.appendChild(hmHelp);
-    hmHelpBtn.title = T('하루 저장 + 퀴즈 문제 + 카드 복습 수만큼 짙어집니다\n') + helpTitleLines.join(' · ');
-    hmHelpBtn.addEventListener('click', function () {
-      var open = hmHelp.classList.toggle('is-hidden') === false;
-      hmHelpBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      hmHelpBtn.classList.toggle('is-open', open);
+    var card = document.createElement('div');
+    card.className = 'lab-card st-card st-activity';
+    var cols = document.createElement('div');
+    cols.className = 'st-cols';
+    card.appendChild(buildStatHead(T('학습 활동')));
+    card.appendChild(cols);
+
+    // 왼쪽: 물결 달력
+    var left = document.createElement('div');
+    left.className = 'st-sec';
+    var lt = document.createElement('div');
+    lt.className = 'st-sub';
+    var ltText = document.createElement('span');
+    ltText.textContent = T('최근 4주 학습 물결');
+    lt.appendChild(ltText);
+    var helpBtn = document.createElement('button');
+    helpBtn.type = 'button';
+    helpBtn.className = 'stats-help-btn';
+    helpBtn.textContent = '?';
+    helpBtn.setAttribute('aria-label', T('학습 물결 설명'));
+    helpBtn.setAttribute('aria-expanded', 'false');
+    lt.appendChild(helpBtn);
+    left.appendChild(lt);
+
+    var help = document.createElement('div');
+    help.className = 'st-help is-hidden';
+    help.textContent = T('하루 동안 저장한 단어·표현, 푼 퀴즈 문제, 복습한 카드 수를 모두 더한 만큼 칸이 짙어집니다. 칸을 누르면(PC는 마우스를 올려도) 그날 기록이 보입니다.');
+    var helpLines = [];
+    for (var hl = 1; hl <= HM_STEPS.length; hl++) helpLines.push(HM_NAMES[hl] + ' ' + hmRangeLabel(hl));
+    var helpScale = document.createElement('div');
+    helpScale.className = 'st-help-scale';
+    helpScale.textContent = helpLines.join(' · ');
+    help.appendChild(helpScale);
+    left.appendChild(help);
+    helpBtn.addEventListener('click', function () {
+      var open = help.classList.toggle('is-hidden') === false;
+      helpBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      helpBtn.classList.toggle('is-open', open);
     });
 
-    var cardsByDay = computeCardsByDay(data);
-    // 칸을 누르면 그날 기록을 아래 한 줄로 (휴대폰은 마우스 올리기 툴팁이 없어서)
-    var hmDay = document.createElement('div');
-    hmDay.className = 'stats-hm-day is-hidden';
-    var hmGrid = document.createElement('div');
-    hmGrid.className = 'stats-heatmap';
-    var activeDays = 0;
-    for (var offset = 27; offset >= 0; offset--) {
-      var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
-      var k = formatDayKey(d);
-      var sCnt = saveByDay[k] || 0;
-      var qSets = quizSetsByDay[k] || 0;
-      var qCnt = quizQByDay[k] || 0;
-      var cCnt = cardsByDay[k] || 0;
-      var totalAct = sCnt + qCnt + cCnt;
-      if (totalAct > 0) activeDays++;
-      var lvl = hmLevel(totalAct);
+    var cal = document.createElement('div');
+    cal.className = 'st-cal';
+    DOW.forEach(function (d) {
+      var h = document.createElement('div');
+      h.className = 'st-cal-dow';
+      h.textContent = d;
+      cal.appendChild(h);
+    });
+    var dayLine = document.createElement('div');
+    dayLine.className = 'st-day is-hidden';
+    for (var i = 0; i < 28; i++) {
+      var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
       var cell = document.createElement('div');
-      cell.className = 'hm-cell is-lvl-' + lvl + (offset === 0 ? ' is-today' : '');
-      cell.title = (offset === 0 ? T('오늘 ') : '') + (totalAct > 0
-        ? (k + ': ' + HM_NAMES[lvl] + T(' · 저장 {s} + 퀴즈 {q}문제({sets}세트) + 카드 {c}장 = {total}', { s: sCnt, q: qCnt, sets: qSets, c: cCnt, total: totalAct }))
-        : (k + T(': 활동 없음')));
+      var future = d > today;
+      var k = formatDayKey(d);
+      if (future) {
+        cell.className = 'st-cal-cell is-future';
+        cal.appendChild(cell);
+        continue;
+      }
+      var s = act.saves[k] || 0;
+      var q = act.qs[k] || 0;
+      var sets = act.sets[k] || 0;
+      var c = act.cards[k] || 0;
+      var tot = s + q + c;
+      if (tot > 0) activeDays++;
+      var lvl = hmLevel(tot);
+      var isToday = k === formatDayKey(today);
+      var frozen = tot === 0 && Boolean(st.frozenDays && st.frozenDays[k]);
+      cell.className = 'st-cal-cell is-lvl-' + lvl + (frozen ? ' is-frozen' : '') + (isToday ? ' is-today' : '');
+      cell.title = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + (tot > 0
+        ? HM_NAMES[lvl] + T(' · 저장 {s} + 퀴즈 {q}문제({sets}세트) + 카드 {c}장 = {total}', { s: s, q: q, sets: sets, c: c, total: tot })
+        : (frozen ? T('보호권으로 연속이 이어진 날') : T('활동 없음')));
       cell.addEventListener('click', (function (txt, el) {
         return function () {
-          hmDay.textContent = txt;
-          hmDay.classList.remove('is-hidden');
-          Array.prototype.forEach.call(hmGrid.children, function (c) { c.classList.toggle('is-picked', c === el); });
+          dayLine.textContent = txt;
+          dayLine.classList.remove('is-hidden');
+          Array.prototype.forEach.call(cal.querySelectorAll('.st-cal-cell'), function (x) { x.classList.toggle('is-picked', x === el); });
         };
       })(cell.title, cell));
-      hmGrid.appendChild(cell);
+      cal.appendChild(cell);
     }
-    secHm.appendChild(hmGrid);
-    secHm.appendChild(hmDay);
+    left.appendChild(cal);
+    left.appendChild(dayLine);
 
-    var hmFoot = document.createElement('div');
-    hmFoot.className = 'stats-hm-foot';
-    hmFoot.textContent = T('최근 4주 중 {days}일 학습 물결 · 연속 🌊 {streak}일 (🧊 보호권 {freezes}개)', { days: activeDays, streak: streakDays, freezes: stFreeze.freezes });
-    secHm.appendChild(hmFoot);
+    var foot = document.createElement('div');
+    foot.className = 'st-cal-foot';
+    var footText = document.createElement('span');
+    footText.textContent = T('4주 중 {days}일 · 연속 {streak}일', { days: activeDays, streak: st.streak });
+    foot.appendChild(footText);
+    var legend = document.createElement('span');
+    legend.className = 'st-legend';
+    var lgLess = document.createElement('span');
+    lgLess.textContent = T('적음');
+    legend.appendChild(lgLess);
+    [0, 1, 3, 5, 6].forEach(function (lv) {
+      var sw = document.createElement('span');
+      sw.className = 'st-cal-cell is-swatch is-lvl-' + lv;
+      legend.appendChild(sw);
+    });
+    var lgMore = document.createElement('span');
+    lgMore.textContent = T('많음');
+    legend.appendChild(lgMore);
+    if (st.usedFreezes > 0) {
+      var fzSw = document.createElement('span');
+      fzSw.className = 'st-cal-cell is-swatch is-frozen st-legend-frozen';
+      legend.appendChild(fzSw);
+      var fzTx = document.createElement('span');
+      fzTx.textContent = T('보호권');
+      legend.appendChild(fzTx);
+    }
+    foot.appendChild(legend);
+    left.appendChild(foot);
+    cols.appendChild(left);
 
-    // 히어로 칩: 연속 학습 · 오늘 활동 · 이번 주 학습일
-    var todayKey = formatDayKey(today);
-    var todayAct = (saveByDay[todayKey] || 0) + (quizQByDay[todayKey] || 0) + (cardsByDay[todayKey] || 0);
-    var weekActive = 0;
-    var weekVals = [];
-    var DOW = [T('일'), T('월'), T('화'), T('수'), T('목'), T('금'), T('토')];
+    // 오른쪽: 최근 7일 막대
+    var right = document.createElement('div');
+    right.className = 'st-sec';
+    var rt = document.createElement('div');
+    rt.className = 'st-sub';
+    rt.textContent = T('최근 7일 학습량');
+    right.appendChild(rt);
+    var week = [];
     for (var wo = 6; wo >= 0; wo--) {
       var wd = new Date(today.getFullYear(), today.getMonth(), today.getDate() - wo);
-      var wk = formatDayKey(wd);
-      var wn = (saveByDay[wk] || 0) + (quizQByDay[wk] || 0) + (cardsByDay[wk] || 0);
-      if (wn > 0) weekActive++;
-      weekVals.push({ n: wn, dow: DOW[wd.getDay()], isToday: wo === 0 });
+      week.push({ n: act.total(formatDayKey(wd)), dow: DOW[wd.getDay()], isToday: wo === 0 });
     }
-    [
-      { cls: 'is-streak', txt: T('🌊 연속 {n}일', { n: streakDays }) },
-      { cls: 'is-today', txt: todayAct > 0 ? T('✅ 오늘 {n}개 학습', { n: todayAct }) : T('⏳ 오늘 아직 학습 전') },
-      { cls: 'is-week', txt: T('📅 이번 주 {n}/7일', { n: weekActive }) }
-    ].forEach(function (c) {
-      var chip = document.createElement('span');
-      chip.className = 'ss-chip ' + c.cls;
-      chip.textContent = c.txt;
-      heroChips.appendChild(chip);
-    });
-
-    // 최근 7일 막대 차트
-    var wkTitle = document.createElement('div');
-    wkTitle.className = 'stats-sub-title';
-    wkTitle.textContent = T('📈 최근 7일 학습량');
-    secWeek.appendChild(wkTitle);
-    var wkMax = Math.max(1, Math.max.apply(null, weekVals.map(function (w) { return w.n; })));
-    var wkChart = document.createElement('div');
-    wkChart.className = 'stats-week';
-    weekVals.forEach(function (w) {
+    var max = Math.max(1, Math.max.apply(null, week.map(function (w) { return w.n; })));
+    var chart = document.createElement('div');
+    chart.className = 'st-week';
+    week.forEach(function (w) {
       var col = document.createElement('div');
-      col.className = 'stats-week-col' + (w.isToday ? ' is-today' : '');
+      col.className = 'st-week-col' + (w.isToday ? ' is-today' : '');
       col.title = T('{dow}요일: {n}개', { dow: w.dow, n: w.n });
       var val = document.createElement('div');
-      val.className = 'stats-week-val';
+      val.className = 'st-week-val';
       val.textContent = w.n > 0 ? String(w.n) : '';
-      var barWrap = document.createElement('div');
-      barWrap.className = 'stats-week-bar-wrap';
+      var wrap = document.createElement('div');
+      wrap.className = 'st-week-track';
       var bar = document.createElement('div');
-      bar.className = 'stats-week-bar' + (w.n === 0 ? ' is-empty' : '');
-      bar.style.height = (w.n === 0 ? 4 : Math.max(8, Math.round((w.n / wkMax) * 100))) + '%';
-      barWrap.appendChild(bar);
+      bar.className = 'st-week-bar' + (w.n === 0 ? ' is-empty' : '');
+      bar.style.height = (w.n === 0 ? 3 : Math.max(6, Math.round((w.n / max) * 100))) + '%';
+      wrap.appendChild(bar);
       var lab = document.createElement('div');
-      lab.className = 'stats-week-lab';
-      lab.textContent = w.dow;
+      lab.className = 'st-week-lab';
+      lab.textContent = w.isToday ? T('오늘') : w.dow;
       col.appendChild(val);
-      col.appendChild(barWrap);
+      col.appendChild(wrap);
       col.appendChild(lab);
-      wkChart.appendChild(col);
+      chart.appendChild(col);
     });
-    secWeek.appendChild(wkChart);
+    right.appendChild(chart);
+    cols.appendChild(right);
 
-    // Language breakdown pills
+    root.appendChild(card);
+  }
+
+  // 단어장 구성: 언어별 분포 (작품별 진행률 카드는 호스트가 바로 뒤에 붙임)
+  function renderLibraryCard(root, hostApi) {
+    var data = hostApi.getData();
+    var allItems = (data.vocab || []).concat(data.sentences || []);
+    if (!allItems.length) return;
     var langMap = {};
     allItems.forEach(function (it) {
-      var lk = it.lang || 'other';
+      var lk = (it && it.lang) || 'other';
       langMap[lk] = (langMap[lk] || 0) + 1;
     });
-    var langEntries = Object.keys(langMap).map(function (k) {
-      return { key: k, count: langMap[k] };
-    }).sort(function (a, b) { return b.count - a.count; });
-
-    if (langEntries.length > 0) {
-      var langTitle = document.createElement('div');
-      langTitle.className = 'stats-sub-title';
-      langTitle.textContent = T('🌐 언어별 분포');
-      secLang.appendChild(langTitle);
-      secLang.appendChild(buildPieChart(langEntries.map(function (le) {
-        return { label: LANG_NAMES[le.key] || le.key, value: le.count };
-      }), { unit: N_('{n}개'), centerLabel: T('전체') }));
-    }
-
-    // Top 5 shows mastery bars
-    var showMap = {};
-    allItems.forEach(function (it) {
-      var key = it.showTitle || T('작품 미지정');
-      if (!showMap[key]) showMap[key] = { total: 0, done: 0 };
-      showMap[key].total++;
-      if (it.mastered) showMap[key].done++;
-    });
-
-    var topShows = Object.keys(showMap).map(function (k) {
-      return { name: k, total: showMap[k].total, done: showMap[k].done };
-    }).sort(function (a, b) { return b.total - a.total; }).slice(0, 5);
-
-    if (topShows.length > 0) {
-      var showTitle = document.createElement('div');
-      showTitle.className = 'stats-sub-title';
-      showTitle.textContent = T('작품별 암기율 TOP 5');
-      secShows.appendChild(showTitle);
-
-      var bars = document.createElement('div');
-      bars.className = 'lab-show-bars';
-      topShows.forEach(function (sh) {
-        var row = document.createElement('div');
-        row.className = 'lab-show-row';
-        var labelRow = document.createElement('div');
-        labelRow.className = 'lab-show-labels';
-        var leftName = document.createElement('span');
-        leftName.style.cssText = 'display:inline-flex; align-items:center; gap:6px; min-width:0; flex-wrap:wrap;';
-        var nEl = document.createElement('span');
-        nEl.textContent = sh.name;
-        leftName.appendChild(nEl);
-        var spct = Math.round((sh.done / sh.total) * 100);
-        var isConquered = (sh.total >= 5 && spct >= 90) || (sh.total >= 3 && spct === 100);
-        if (isConquered) {
-          var cq = document.createElement('span');
-          cq.className = 'show-conquest-badge';
-          cq.textContent = T('🏆 정복 완료');
-          leftName.appendChild(cq);
-        }
-        var cEl = document.createElement('span');
-        cEl.textContent = sh.done + '/' + sh.total + ' (' + spct + '%)';
-        labelRow.appendChild(leftName);
-        labelRow.appendChild(cEl);
-
-        var track = document.createElement('div');
-        track.className = 'lab-bar-track';
-        var fill = document.createElement('div');
-        fill.className = 'lab-bar-fill' + (isConquered ? ' is-conquered' : '');
-        fill.style.width = spct + '%';
-        track.appendChild(fill);
-
-        row.appendChild(labelRow);
-        row.appendChild(track);
-        bars.appendChild(row);
-      });
-      secShows.appendChild(bars);
-    }
-
+    var entries = Object.keys(langMap).map(function (k) { return { key: k, count: langMap[k] }; })
+      .sort(function (a, b) { return b.count - a.count; });
+    var card = document.createElement('div');
+    card.className = 'lab-card st-card st-library';
+    card.appendChild(buildStatHead(T('언어별 분포'), T('{n}개 언어', { n: entries.length })));
+    card.appendChild(buildPieChart(entries.map(function (le) {
+      return { label: LANG_NAMES[le.key] || le.key, value: le.count };
+    }), { unit: N_('{n}개'), centerLabel: T('전체') }));
     root.appendChild(card);
   }
 
@@ -2028,6 +2057,11 @@
     { key: 'rain', label: T('🌧️ 단어 비') },
     { key: 'ai', label: T('✨ AI 심화'), retired: true } // 4지선다 탭 안의 칩 — 모드별 기록은 4지선다에 합침(최근 기록 이름 표시용)
   ];
+
+  // 통계 목록에서는 이름 앞 이모지를 떼고 글자만 (퀴즈 화면 버튼은 그대로)
+  function plainLabel(s) {
+    return String(s || '').replace(/^[^\p{L}\p{N}]+/u, '').trim() || String(s || '');
+  }
 
   function getQuizModeLabel(mode) {
     for (var i = 0; i < QUIZ_MODE_META.length; i++) {
@@ -2098,58 +2132,38 @@
       }
     });
 
-    var today = new Date();
-    var streakDays = 0;
-    for (var off = 0; off < 90; off++) {
-      var sd = new Date(today.getFullYear(), today.getMonth(), today.getDate() - off);
-      if (activeDayMap[formatDayKey(sd)]) streakDays++;
-      else if (off > 0) break;
-    }
+    var weekSets = 0;
+    var weekFrom = formatDayKey(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() - 6));
+    quizLog.forEach(function (q) {
+      var k = q && q.day ? String(q.day) : '';
+      if (!k && q && q.at) { var qd = new Date(q.at); if (!isNaN(qd.getTime())) k = formatDayKey(qd); }
+      if (k && k >= weekFrom) weekSets++;
+    });
 
     var avgScore = quizLog.length > 0 ? Math.round(scoreSum / quizLog.length) : 0;
 
     var card = document.createElement('div');
-    card.className = 'lab-card is-speak-card';
-
-    var h = document.createElement('div');
-    h.className = 'lab-section-title';
-    h.textContent = T('🎯 퀴즈 학습 성과');
-    card.appendChild(h);
-
-    var kpiGrid = document.createElement('div');
-    kpiGrid.className = 'stats-kpi-grid';
-    [
-      { val: T('{n}문제', { n: todayQ }), lbl: T('오늘 ({n}세트)', { n: todaySets }) },
-      { val: T('{n}세트', { n: quizLog.length }), lbl: T('누적 {n}문제', { n: totalQ }) },
-      { val: quizLog.length > 0 ? (avgScore + '%') : '-', lbl: T('평균 점수') },
-      { val: '🌊 ' + T('{n}일', { n: streakDays }), lbl: T('연속 물결') }
-    ].forEach(function (k) {
-      var box = document.createElement('div');
-      box.className = 'stats-kpi';
-      var vEl = document.createElement('div');
-      vEl.className = 'stats-kpi-val';
-      vEl.textContent = k.val;
-      var lEl = document.createElement('div');
-      lEl.className = 'stats-kpi-lbl';
-      lEl.textContent = k.lbl;
-      box.appendChild(vEl);
-      box.appendChild(lEl);
-      kpiGrid.appendChild(box);
-    });
-    card.appendChild(kpiGrid);
+    card.className = 'lab-card st-card st-quiz';
+    card.appendChild(buildStatHead(T('퀴즈 성과')));
+    card.appendChild(buildKpiStrip([
+      { lbl: T('오늘'), val: T('{n}문제', { n: todayQ }), sub: T('{n}세트', { n: todaySets }) },
+      { lbl: T('최근 7일'), val: T('{n}세트', { n: weekSets }) },
+      { lbl: T('누적'), val: T('{n}세트', { n: quizLog.length }), sub: T('{n}문제', { n: totalQ }) },
+      { lbl: T('평균 점수'), val: quizLog.length > 0 ? (avgScore + '%') : '-' }
+    ]));
 
     if (quizLog.length === 0) {
       var empty = document.createElement('div');
       empty.className = 'empty-box';
-      empty.textContent = T('아직 완료한 퀴즈 기록이 없습니다. ✏️ 퀴즈 탭에서 첫 세트를 완료하면 학습 물결이 채워집니다!');
+      empty.textContent = T('아직 푼 퀴즈가 없습니다. 퀴즈를 한 세트 풀면 여기에 기록이 쌓입니다.');
       card.appendChild(empty);
       root.appendChild(card);
       return;
     }
 
     var mTitle = document.createElement('div');
-    mTitle.className = 'stats-sub-title';
-    mTitle.textContent = T('모드별 풀이 기록');
+    mTitle.className = 'st-sub';
+    mTitle.textContent = T('종류별 기록');
     card.appendChild(mTitle);
 
     var mGrid = document.createElement('div');
@@ -2161,7 +2175,7 @@
       item.className = 'quiz-mode-stat-card';
       var lbl = document.createElement('div');
       lbl.className = 'quiz-mode-stat-name';
-      lbl.textContent = meta.label;
+      lbl.textContent = plainLabel(meta.label);
       var val = document.createElement('div');
       val.className = 'quiz-mode-stat-val';
       if (!st) {
@@ -2178,8 +2192,8 @@
     card.appendChild(mGrid);
 
     var rTitle = document.createElement('div');
-    rTitle.className = 'stats-sub-title';
-    rTitle.textContent = T('최근 퀴즈 기록 (최대 10건)');
+    rTitle.className = 'st-sub';
+    rTitle.textContent = T('최근 기록');
     card.appendChild(rTitle);
 
     var rList = document.createElement('div');
@@ -2191,7 +2205,7 @@
       left.className = 'quiz-log-left';
       var modeEl = document.createElement('span');
       modeEl.className = 'quiz-log-mode';
-      modeEl.textContent = getQuizModeLabel(q.mode);
+      modeEl.textContent = plainLabel(getQuizModeLabel(q.mode));
       var srcEl = document.createElement('span');
       srcEl.className = 'quiz-log-src';
       srcEl.textContent = q.source === 'sentences' ? T('표현 노트') : T('단어장');
@@ -2229,12 +2243,12 @@
     var card = document.createElement('div');
     card.className = 'lab-card is-speak-card';
 
+    card.classList.add('st-card');
     var head = document.createElement('div');
-    head.className = 'lab-head-row';
+    head.className = 'st-head';
     var title = document.createElement('div');
-    title.className = 'lab-section-title';
-    title.style.marginBottom = '0';
-    title.textContent = T('✨ AI 학습 성향 · 약점 리포트');
+    title.className = 'st-title';
+    title.textContent = T('AI 학습 리포트');
     head.appendChild(title);
 
     if (!hostApi.hasGeminiKey()) {
@@ -2433,13 +2447,7 @@
       }
     });
 
-    var today = new Date();
-    var streakDays = 0;
-    for (var off = 0; off < 90; off++) {
-      var sd = new Date(today.getFullYear(), today.getMonth(), today.getDate() - off);
-      if (activeDays[formatDayKey(sd)]) streakDays++;
-      else if (off > 0) break;
-    }
+    var streakDays = computeStreak(data).streak;
 
     return {
       totalSaved: allItems.length,
@@ -2458,19 +2466,19 @@
     var m = computeMotivationMetrics(hostApi.getData());
     var missions = [
       {
-        label: T('📖 오늘 단어·표현 3개 저장'),
+        label: T('단어 · 표현 3개 저장'),
         cur: Math.min(m.todaySaves, 3),
         goal: 3,
         done: m.todaySaves >= 3
       },
       {
-        label: T('✏️ 오늘 퀴즈 1세트 완료'),
+        label: T('퀴즈 1세트 풀기'),
         cur: Math.min(m.todayQuizSets, 1),
         goal: 1,
         done: m.todayQuizSets >= 1
       },
       {
-        label: T('🎙️ 말하기 도전 또는 오늘 10문제 풀기'),
+        label: T('말하기 퀴즈 또는 10문제 풀기'),
         cur: (m.todaySpeak > 0 || m.todayQuizQ >= 10) ? 1 : 0,
         goal: 1,
         done: m.todaySpeak > 0 || m.todayQuizQ >= 10
@@ -2479,14 +2487,17 @@
     var doneCount = missions.filter(function (x) { return x.done; }).length;
 
     var card = document.createElement('div');
-    card.className = 'lab-card';
+    card.className = 'lab-card st-card st-mission';
 
     var head = document.createElement('div');
-    head.className = 'lab-head-row';
+    head.className = 'st-head';
     var title = document.createElement('div');
-    title.className = 'lab-section-title';
-    title.style.marginBottom = '0';
-    title.textContent = T('🎯 오늘의 학습 미션 ({n}/3)', { n: doneCount });
+    title.className = 'st-title';
+    title.textContent = T('오늘의 미션');
+    var titleCnt = document.createElement('span');
+    titleCnt.className = 'st-title-cnt';
+    titleCnt.textContent = doneCount + ' / 3';
+    title.appendChild(titleCnt);
 
     if (global.OttSubRanking && typeof global.OttSubRanking.shareStudyCard === 'function') {
       var shareBtn = document.createElement('button');
@@ -2550,7 +2561,12 @@
       var row = document.createElement('div');
       row.className = 'mission-row' + (ms.done ? ' is-done' : '');
       var left = document.createElement('span');
-      left.textContent = (ms.done ? '✅ ' : '⬜ ') + ms.label;
+      left.className = 'mission-label';
+      var check = document.createElement('span');
+      check.className = 'mission-check';
+      check.setAttribute('aria-hidden', 'true');
+      left.appendChild(check);
+      left.appendChild(document.createTextNode(ms.label));
       var right = document.createElement('span');
       right.className = 'mission-cnt';
       right.textContent = ms.cur + ' / ' + ms.goal;
@@ -2563,7 +2579,7 @@
     if (doneCount === 3) {
       var banner = document.createElement('div');
       banner.className = 'mission-clear-banner';
-      banner.textContent = T('🎉 오늘의 미션 올클리어! 오공완 카드를 공유해 보세요.');
+      banner.textContent = T('오늘 미션을 모두 마쳤습니다. 오공완 카드로 기록을 남겨 보세요.');
       card.appendChild(banner);
     }
 
@@ -2908,7 +2924,7 @@
     }
     return {
       saved: b.saved || 0,
-      streak: best,
+      streak: Math.max(best, computeStreakWithFreeze(daySet).streak), // 통계의 연속 학습(보호권으로 이어진 것 포함)과 같은 값 이상
       days: st.d.length,
       quizq: b.quizq || 0,
       perfect: b.perfect || 0,
@@ -3190,14 +3206,13 @@
     });
 
     var card = document.createElement('div');
-    card.className = 'lab-card bdg-card';
+    card.className = 'lab-card st-card bdg-card';
 
     var head = document.createElement('div');
-    head.className = 'lab-head-row';
+    head.className = 'st-head';
     var title = document.createElement('div');
-    title.className = 'lab-section-title';
-    title.style.marginBottom = '0';
-    title.textContent = T('🏅 배지 컬렉션');
+    title.className = 'st-title';
+    title.textContent = T('배지');
     var cnt = document.createElement('span');
     cnt.className = 'bdg-count';
     cnt.textContent = earnedCount + ' / ' + totalCount;
@@ -3247,50 +3262,83 @@
         slot.appendChild(sn);
         if (b && b.tier) sl.insertBefore(tierEmblem(b.tier, true, 'bdg-feat-emblem'), sl.firstChild);
         if (b) slot.appendChild(sl);
+        if (b && !fl.auto) {
+          var x = document.createElement('button');
+          x.type = 'button';
+          x.className = 'bdg-feat-x';
+          x.textContent = '×';
+          x.title = T('대표에서 빼기');
+          x.setAttribute('aria-label', T('{badge} 대표에서 빼기', { badge: b.name }));
+          x.addEventListener('click', (function (key) { return function () { toggleFeatured(key); }; })(b.key));
+          slot.appendChild(x);
+        } else if (!b) {
+          slot.classList.add('is-pick');
+          slot.setAttribute('role', 'button');
+          slot.tabIndex = 0;
+          slot.title = T('배지 목록에서 ☆를 눌러 고르세요');
+          slot.addEventListener('click', openPicker);
+          slot.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); } });
+        }
         slots.appendChild(slot);
       }
       feat.appendChild(slots);
-      var tip = document.createElement('div');
-      tip.className = 'bdg-feat-tip';
-      tip.textContent = T('아래 전체 배지 보기에서 딴 배지를 눌러 대표로 고를 수 있어요 (최대 3개)');
-      feat.appendChild(tip);
+      featTip = document.createElement('div');
+      featTip.className = 'bdg-feat-tip';
+      featTip.textContent = T('딴 배지의 ☆를 누르면 대표 배지로 지정됩니다 (최대 3개, PC는 더블클릭도 됩니다)');
+      feat.appendChild(featTip);
     }
+    // 대표 배지 고르기: 딴 배지 칸 오른쪽 위 ☆(또는 더블클릭) — 목록은 펼친 채로 두고 바로 바뀜
+    var featTip = null;
+    var featTipTimer = null;
+    var starBtns = [];
+    function flashFeatTip(text) {
+      if (!featTip) return;
+      featTip.textContent = text;
+      featTip.classList.add('is-warn');
+      clearTimeout(featTipTimer);
+      featTipTimer = setTimeout(function () { drawFeat(); }, 2600);
+    }
+    function syncStars() {
+      var cur = chosenFeaturedKeys(st);
+      starBtns.forEach(function (sb) {
+        var on = cur.indexOf(sb.key) !== -1;
+        sb.btn.textContent = on ? '★' : '☆';
+        sb.btn.classList.toggle('is-on', on);
+        sb.btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        sb.btn.title = on ? T('대표에서 빼기') : T('대표 배지로 지정');
+      });
+    }
+    function toggleFeatured(key) {
+      var cur = chosenFeaturedKeys(st);
+      var at = cur.indexOf(key);
+      if (at !== -1) cur.splice(at, 1);
+      else if (cur.length >= BADGE_FEATURED_MAX) {
+        flashFeatTip(T('대표 배지는 3개까지예요. 먼저 하나를 빼 주세요.'));
+        return;
+      } else cur.push(key);
+      st.f = { ids: setFeaturedBadges(cur), t: Date.now() };
+      clearTimeout(featTipTimer);
+      drawFeat();
+      syncStars();
+      sfx('tick');
+    }
+    function starButton(key, name) {
+      var sb = document.createElement('button');
+      sb.type = 'button';
+      sb.className = 'bdg-star';
+      sb.setAttribute('aria-label', T('{badge} 대표 배지로 지정', { badge: name }));
+      sb.addEventListener('click', function (e) { e.stopPropagation(); toggleFeatured(key); });
+      sb.addEventListener('dblclick', function (e) { e.stopPropagation(); });
+      starBtns.push({ key: key, btn: sb });
+      return sb;
+    }
+    function openPicker() {
+      all.open = true;
+      try { all.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) { /* ignore */ }
+    }
+
     drawFeat();
     card.appendChild(feat);
-
-    // 배지 자세히 보기 안의 대표 배지 버튼
-    function featToggle(box, key) {
-      var wrap = document.createElement('div');
-      wrap.className = 'bdg-feat-act';
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'bdg-feat-btn';
-      var msg = document.createElement('span');
-      msg.className = 'bdg-feat-msg';
-      function sync() {
-        var on = chosenFeaturedKeys(st).indexOf(key) !== -1;
-        btn.textContent = on ? T('대표에서 빼기') : T('⭐ 대표 배지로');
-        btn.classList.toggle('is-on', on);
-      }
-      btn.addEventListener('click', function () {
-        var cur = chosenFeaturedKeys(st);
-        var at = cur.indexOf(key);
-        if (at !== -1) cur.splice(at, 1);
-        else if (cur.length >= BADGE_FEATURED_MAX) {
-          msg.textContent = T('대표 배지는 3개까지예요. 먼저 하나를 빼 주세요.');
-          return;
-        } else cur.push(key);
-        msg.textContent = '';
-        st.f = { ids: setFeaturedBadges(cur), t: Date.now() };
-        sync();
-        drawFeat();
-        sfx('tick');
-      });
-      sync();
-      wrap.appendChild(btn);
-      wrap.appendChild(msg);
-      box.appendChild(wrap);
-    }
 
     // 다음 목표: 가장 가까운 2개
     var nexts = [];
@@ -3376,6 +3424,13 @@
       btn.appendChild(ico);
       btn.appendChild(nm);
       btn.appendChild(lv);
+      var tileWrap = document.createElement('div');
+      tileWrap.className = 'bdg-tile-wrap';
+      tileWrap.appendChild(btn);
+      if (tier) {
+        tileWrap.appendChild(starButton(t.id, t.name));
+        btn.addEventListener('dblclick', function () { toggleFeatured(t.id); });
+      }
       btn.addEventListener('click', function () {
         showDetail(btn, function (box) {
           var h = document.createElement('div');
@@ -3397,10 +3452,9 @@
             row.appendChild(b2);
             box.appendChild(row);
           });
-          if (tier) featToggle(box, t.id);
         });
       });
-      grid.appendChild(btn);
+      grid.appendChild(tileWrap);
     });
 
     BADGE_HIDDEN.forEach(function (hb) {
@@ -3420,6 +3474,13 @@
       btn.appendChild(ico);
       btn.appendChild(nm);
       btn.appendChild(lv);
+      var hWrap = document.createElement('div');
+      hWrap.className = 'bdg-tile-wrap';
+      hWrap.appendChild(btn);
+      if (ts) {
+        hWrap.appendChild(starButton(hb.id, hb.name));
+        btn.addEventListener('dblclick', function () { toggleFeatured(hb.id); });
+      }
       btn.addEventListener('click', function () {
         showDetail(btn, function (box) {
           var h = document.createElement('div');
@@ -3430,39 +3491,40 @@
           p.textContent = ts ? ('✅ ' + hb.desc + ' · ' + formatBadgeDate(ts)) : T('힌트: {hint}', { hint: hb.hint });
           box.appendChild(h);
           box.appendChild(p);
-          if (ts) featToggle(box, hb.id);
         });
       });
-      grid.appendChild(btn);
+      grid.appendChild(hWrap);
     });
+    syncStars();
 
     all.appendChild(grid);
     all.appendChild(detail);
-    card.appendChild(all);
+    // 배지 묶음이 따로 있으니 펼친 채로, 대표 배지 바로 아래에 (다음 목표는 그 뒤)
+    all.open = true;
+    if (nextBox) card.insertBefore(all, nextBox);
+    else card.appendChild(all);
     root.appendChild(card);
   }
 
-  // 통계 카테고리: 한 번에 한 묶음만 보여 줌 (위쪽 칩 줄). 호스트가 뒤에 붙이는 카드(작품별 진행률)는 'shows'
+  // 통계 묶음: 한 번에 한 묶음만 보여 줌 (위쪽 칩 줄). 호스트가 뒤에 붙이는 카드(작품별 진행률)는 'library'
+  // 'activity'(학습 활동)는 PC에서는 개요에 함께, 휴대폰에서는 따로 ('기록')
   var STATS_CATS = [
-    ['summary', '📊', T('한눈에')],
-    ['mission', '🎯', T('오늘 미션')],
-    ['quiz', '✏️', T('퀴즈 성과')],
-    ['badge', '🏅', T('배지')],
-    ['shows', '🎬', T('작품')],
-    ['ai', '💡', T('AI 리포트')],
-    ['all', '📚', T('전체')]
+    ['summary', '', T('개요')],
+    ['quiz', '', T('퀴즈')],
+    ['library', '', T('단어장')],
+    ['badge', '', T('배지')],
+    ['ai', '', T('AI 리포트')]
   ];
   var LS_STATS_CAT = 'ottsub_stats_cat_v1';
 
   // 좁은 화면(휴대폰)은 한 화면에 들어오도록 더 잘게 나눔: 요약 카드를 요약·기록·언어·작품 세 보기로 (study.css 같은 조건)
   var STATS_CATS_MOBILE = [
-    ['summary', '📊', T('요약')],
-    ['wave', '🌊', T('기록')],
-    ['lang', '🎬', T('언어·작품')],
-    ['mission', '🎯', T('미션')],
-    ['quiz', '✏️', T('퀴즈')],
-    ['badge', '🏅', T('배지')],
-    ['ai', '💡', 'AI']
+    ['summary', '', T('개요')],
+    ['activity', '', T('기록')],
+    ['quiz', '', T('퀴즈')],
+    ['library', '', T('단어장')],
+    ['badge', '', T('배지')],
+    ['ai', '', 'AI']
   ];
   var STATS_MOBILE_QUERY = '(max-width: 680px), (pointer: coarse) and (max-height: 500px)';
 
@@ -3470,12 +3532,9 @@
     return Boolean(global.matchMedia && global.matchMedia(STATS_MOBILE_QUERY).matches);
   }
 
-  // 휴대폰에서는 'wave'·'lang'이 요약 카드의 일부를 보여 주고, 'lang'에는 작품별 진행률 카드도 함께
   function statsCardMatches(cardCat, cat) {
-    if (cat === 'all' || cardCat === cat) return true;
-    if (!isStatsMobile()) return false;
-    if (cardCat === 'summary') return cat === 'wave' || cat === 'lang';
-    return cardCat === 'shows' && cat === 'lang';
+    if (cardCat === cat) return true;
+    return !isStatsMobile() && cat === 'summary' && cardCat === 'activity';
   }
 
   function tagStatsCards(containerEl, from, cat) {
@@ -3487,7 +3546,7 @@
   }
 
   function applyStatsCategory(containerEl, bar, cat) {
-    containerEl.classList.toggle('is-cat-filtered', cat !== 'all');
+    containerEl.classList.add('is-cat-filtered');
     containerEl.setAttribute('data-stats-view', cat);
     Array.prototype.slice.call(containerEl.children).forEach(function (c) {
       var cc = c.getAttribute('data-stats-cat');
@@ -3502,7 +3561,7 @@
   }
 
   function buildStatsCategoryBar(containerEl, bar) {
-    tagStatsCards(containerEl, 0, 'shows');
+    tagStatsCards(containerEl, 0, 'library');
     var present = {};
     Array.prototype.slice.call(containerEl.children).forEach(function (c) {
       var cc = c.getAttribute('data-stats-cat');
@@ -3510,8 +3569,8 @@
     });
     clearEl(bar);
     var cats = isStatsMobile()
-      ? STATS_CATS_MOBILE.filter(function (c) { return present[c[0]] || c[0] === 'wave' || c[0] === 'lang'; })
-      : STATS_CATS.filter(function (c) { return c[0] === 'all' || present[c[0]]; });
+      ? STATS_CATS_MOBILE.filter(function (c) { return present[c[0]]; })
+      : STATS_CATS.filter(function (c) { return present[c[0]]; });
     var saved = '';
     try { saved = localStorage.getItem(LS_STATS_CAT) || ''; } catch (e) { /* ignore */ }
     var cur = cats.some(function (c) { return c[0] === saved; }) ? saved : 'summary';
@@ -3521,7 +3580,7 @@
       b.className = 'stats-cat-chip';
       b.setAttribute('role', 'tab');
       b.setAttribute('data-cat', c[0]);
-      b.textContent = c[1] + ' ' + c[2];
+      b.textContent = c[2]; // 묶음 이름만 (칩마다 이모지를 붙이면 지저분해 보여서 — AGENTS.md §6)
       b.addEventListener('click', function () {
         try { localStorage.setItem(LS_STATS_CAT, c[0]); } catch (e) { /* ignore */ }
         applyStatsCategory(containerEl, bar, c[0]);
@@ -3543,8 +3602,10 @@
     containerEl.appendChild(bar);
     var n = containerEl.children.length;
     renderStatsOverviewCard(containerEl, hostApi); tagStatsCards(containerEl, n, 'summary'); n = containerEl.children.length;
-    renderDailyMissionsCard(containerEl, hostApi); tagStatsCards(containerEl, n, 'mission'); n = containerEl.children.length;
+    renderDailyMissionsCard(containerEl, hostApi); tagStatsCards(containerEl, n, 'summary'); n = containerEl.children.length;
+    renderActivityCard(containerEl, hostApi); tagStatsCards(containerEl, n, 'activity'); n = containerEl.children.length;
     renderQuizStatsCard(containerEl, hostApi); tagStatsCards(containerEl, n, 'quiz'); n = containerEl.children.length;
+    renderLibraryCard(containerEl, hostApi); tagStatsCards(containerEl, n, 'library'); n = containerEl.children.length;
     renderBadgesCard(containerEl, hostApi); tagStatsCards(containerEl, n, 'badge'); n = containerEl.children.length;
     renderAiReportCard(containerEl, hostApi); tagStatsCards(containerEl, n, 'ai');
     buildStatsCategoryBar(containerEl, bar);
@@ -4206,6 +4267,7 @@
     buildProgressBar: buildProgressBar,
     buildRing: buildRing,
     computeWaveLevel: computeWaveLevel,
+    computeStreak: computeStreak,
     recordWrongItem: recordWrongItem,
     isWrongItem: isWrongItem,
     getItemScore: getItemScore,
