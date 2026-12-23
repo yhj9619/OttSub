@@ -260,9 +260,27 @@
     return out.map((p, i) => (i < out.length - 1 && !/[.!?…]$/.test(p) ? p + '.' : p)).join(' ').slice(0, 1200);
   }
 
+  // '내 언어'가 한국어가 아닌 학습자: 설명(영어 등)과 연습 문장(스페인어 등)이 같은 글자일 수 있어,
+  // 다음 줄에 (번역) 괄호가 붙은 문장 줄만 연습 문장으로 봄 (chat-core learnerLineRule 형식). 그런 줄이 없으면 null
+  function pairedLines(text) {
+    const lines = String(text || '').split('\n').map((l) => l.trim()).filter(Boolean);
+    const out = [];
+    lines.forEach((l, i) => {
+      const next = lines[i + 1] || '';
+      if (/^[(（]/.test(next) && !/^[(（-]/.test(l) && !/^[-*•]\s/.test(l)) out.push(l);
+    });
+    return out.length ? out : null;
+  }
+
   // 답 글에서 읽을 외국어 부분만 고름 (한국어 · 병음 · 이모지 · 마크다운 기호 제외)
   function foreignText(text, lang) {
     const b = baseLang(lang);
+    // 학습자 회화 · 작문 답은 chat-core formatLearnerReply가 늘 '문장 + (읽기 — 번역)' 짝으로 조립 → 그 문장 줄만
+    const I = globalThis.OttSubI18n;
+    if (I && I.learnsKorean && I.learnsKorean()) {
+      const paired = pairedLines(text);
+      if (paired) text = paired.join('\n');
+    }
     if (b === 'ko') return koreanText(text);
     const cjk = b === 'zh' || b === 'ja';
     const out = [];

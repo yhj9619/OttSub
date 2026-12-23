@@ -143,7 +143,7 @@
 
   async function askGemini(msg) {
     var C = Core();
-    // 한국어 학습자('내 언어'가 한국어가 아님)는 한국어 연습 · 설명은 내 언어로 (chat-core buildLearnerRequest)
+    // '내 언어'가 한국어가 아닌 학습자: 배우는 언어(연습 단어 · 문맥의 언어, 모르면 한국어)로 연습, 설명은 내 언어로 (chat-core buildLearnerRequest)
     var I = globalThis.OttSubI18n;
     var exL = I && I.learnsKorean && I.learnsKorean() && C.EXPLAIN_LANG_NAMES ? C.EXPLAIN_LANG_NAMES[I.lang()] : '';
     if (exL && msg && !msg.explainLang) msg = Object.assign({}, msg, { explainLang: exL });
@@ -861,9 +861,11 @@
     var say = button('wchat-sheet-btn', T('🔊 듣기'));
     say.addEventListener('click', function () { if (api.speak) api.speak(word, lang); });
     row.appendChild(say);
-    if (api.dictUrl) {
-      var a = el('a', 'wchat-sheet-btn', T('네이버 사전 ↗'));
-      a.href = api.dictUrl(word, lang);
+    // 배우는 언어 × 내 언어에 맞는 사전이 없으면 버튼 없음. 네이버가 아니면 사전 이름을 그대로
+    var dl = api.dictLink ? api.dictLink(word, lang) : (api.dictUrl ? { url: api.dictUrl(word, lang), provider: 'naver' } : null);
+    if (dl && dl.url) {
+      var a = el('a', 'wchat-sheet-btn', dl.provider === 'naver' ? T('네이버 사전 ↗') : dl.label + ' ↗');
+      a.href = dl.url;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
       row.appendChild(a);
@@ -1168,7 +1170,9 @@
       langSel.appendChild(g);
     };
     addGroup(T('내 단어장'), saved);
-    var others = COMMON_LANGS.filter(function (l) { return !saved.some(function (x) { return x[0] === l; }); }).map(function (l) { return [l, 0]; });
+    var I18 = globalThis.OttSubI18n;
+    var common = I18 && I18.learnsKorean && I18.learnsKorean() ? ['ko'].concat(COMMON_LANGS) : COMMON_LANGS; // '내 언어'가 한국어가 아니면 한국어도
+    var others = common.filter(function (l) { return !saved.some(function (x) { return x[0] === l; }); }).map(function (l) { return [l, 0]; });
     if (cur && !have[cur] && others.every(function (x) { return x[0] !== cur; })) others.unshift([cur, 0]);
     addGroup(T('다른 언어'), others);
     langSel.value = cur;

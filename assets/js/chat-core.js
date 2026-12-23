@@ -274,19 +274,22 @@
       Object.keys(LEVEL_GUIDE).filter(function (k) { return list.some(function (x) { return x.cefr === k; }); }).map(function (k) { return 'CEFR ' + k + ': ' + LEVEL_GUIDE[k]; }).join('\n') + '\n';
   }
 
-  // 한국어 학습자: 프로필의 한국어 수준(lang 'ko' — 보통 TOPIK)에 맞춰 한국어 난이도와 설명 양을 조절(설명 언어 L)
-  function learnerLevelNote(levels, L) {
-    var hit = (Array.isArray(levels) ? levels : []).filter(function (x) { return x && x.lang === 'ko' && LEVEL_GUIDE[x.cefr]; })[0];
+  // '내 언어'가 한국어가 아닌 학습자: 프로필의 연습 언어 P 수준(한국어면 보통 TOPIK)에 맞춰 난이도와 설명 양을 조절(설명 언어 L)
+  function learnerLevelNote(levels, L, P) {
+    P = P || 'ko';
+    var hit = (Array.isArray(levels) ? levels : []).filter(function (x) { return x && langBase(x.lang) === P && LEVEL_GUIDE[x.cefr]; })[0];
     if (!hit) return '';
+    var PN = LANG_NAMES[P] || P;
+    var ko = P === 'ko';
     var guide = {
-      A1: 'beginner — only very common words and very short, simple Korean sentences in polite 해요 style; give the ' + L + ' meaning for every Korean line and explain everything in ' + L + '.',
-      A2: 'elementary — short, simple everyday Korean sentences; give the ' + L + ' meaning for each Korean line; explain grammar simply in ' + L + '.',
-      B1: 'intermediate — everyday Korean with common grammar and endings; give ' + L + ' meanings for harder lines and new words.',
-      B2: 'upper-intermediate — natural Korean including common idioms and casual speech; translate only the hard parts into ' + L + '.',
-      C1: 'advanced — natural, rich Korean including slang, honorific nuance and idioms; use ' + L + ' only for subtle points.',
-      C2: 'near-native — speak like a native Korean speaker; keep ' + L + ' to a minimum.'
+      A1: 'beginner — only very common words and very short, simple ' + PN + ' sentences' + (ko ? ' in polite 해요 style' : '') + '; give the ' + L + ' meaning for every ' + PN + ' line and explain everything in ' + L + '.',
+      A2: 'elementary — short, simple everyday ' + PN + ' sentences; give the ' + L + ' meaning for each ' + PN + ' line; explain grammar simply in ' + L + '.',
+      B1: 'intermediate — everyday ' + PN + ' with common grammar' + (ko ? ' and endings' : '') + '; give ' + L + ' meanings for harder lines and new words.',
+      B2: 'upper-intermediate — natural ' + PN + ' including common idioms and casual speech; translate only the hard parts into ' + L + '.',
+      C1: 'advanced — natural, rich ' + PN + ' including slang, ' + (ko ? 'honorific nuance' : 'register') + ' and idioms; use ' + L + ' only for subtle points.',
+      C2: 'near-native — speak like a native ' + PN + ' speaker; keep ' + L + ' to a minimum.'
     }[hit.cefr];
-    return '\nLearner Korean level — ' + String(hit.exam || '').slice(0, 30) + ' ' + String(hit.level || '').slice(0, 30) + ' (about CEFR ' + hit.cefr + '). Adapt your Korean to this level: ' + guide + '\n';
+    return '\nLearner ' + PN + ' level — ' + String(hit.exam || '').slice(0, 30) + ' ' + String(hit.level || '').slice(0, 30) + ' (about CEFR ' + hit.cefr + '). Adapt your ' + PN + ' to this level: ' + guide + '\n';
   }
 
   // AI 퀴즈 출제용: 프로필의 언어 수준(learnerLevels)에 맞춰 빈칸 문장 · 오답 · 설명의 난이도를 조절.
@@ -536,20 +539,22 @@
       });
     }
     if (!req.json) return asText();
+    var fmt = typeof req.json.format === 'function' ? req.json.format : function (o) { return formatPracticeReply(o, req.lang); };
+    var repair = typeof req.json.repair === 'function' ? req.json.repair : practiceRepairNote;
     return Promise.resolve(call({ system: req.json.system, schema: req.json.schema, totalMs: left() })).then(function (r) {
       if (!r || !r.ok) {
         if (r && /^HTTP 400\b/.test(String(r.error || '')) && left() > 15000) return asText();
         return r;
       }
-      var f = formatPracticeReply(parseJsonLoose(r.text), req.lang);
+      var f = fmt(parseJsonLoose(r.text));
       if (!f) {
         if (left() > 15000) return asText();
         if (!/^\s*[{`]/.test(String(r.text || ''))) return done(r, r.text);
         return { ok: false, error: r.truncated ? '응답이 길어 중간에 잘렸습니다.' : '응답 JSON 파싱 실패' }; // 원문 그대로 — explainError가 이 글로 종류를 가림
       }
       if (!f.broken.length || left() <= 15000) return done(r, f.text);
-      return Promise.resolve(call({ system: req.json.system + practiceRepairNote(f.broken), schema: req.json.schema, totalMs: left() })).then(function (again) {
-        var g = again && again.ok ? formatPracticeReply(parseJsonLoose(again.text), req.lang) : null;
+      return Promise.resolve(call({ system: req.json.system + repair(f.broken), schema: req.json.schema, totalMs: left() })).then(function (again) {
+        var g = again && again.ok ? fmt(parseJsonLoose(again.text)) : null;
         if (g && g.broken.length < f.broken.length) return done(again, g.text);
         return done(r, f.text);
       });
@@ -610,80 +615,237 @@
     return contents;
   }
 
-  // ── 한국어 학습자('내 언어'가 한국어가 아님): 연습 언어 = 한국어, 설명 언어 = msg.explainLang(English · Japanese · …) ──
-  // 한국어 사용자 흐름(위 규칙 · JSON 칸 · 한글 섞임 검사)은 건드리지 않고 따로 만든다. 답은 글로 받음(json 없음, lang 'ko' → 섞임 검사 없음).
-  function koreanLineRule(L) {
-    return '- KOREAN SENTENCES: whenever you write an example, a model answer, a corrected sentence or a role-play line in Korean, ' +
-      'write the WHOLE sentence in Korean (Hangul) and never put ' + L + ' words inside it. Put the romanization (when useful for a beginner) and the ' + L +
+  // ── '내 언어'가 한국어가 아닌 학습자: 연습 언어 P = 배우는 언어(자막 · 연습 단어의 언어, 모르면 한국어), 설명 언어 = msg.explainLang(English · Japanese · …) ──
+  // 한국어 사용자 흐름(위 규칙 · JSON 칸 · 한글 섞임 검사)은 건드리지 않고 따로 만든다. 묻기는 글로, 회화 · 작문은 학습자용 칸(JSON)으로 받음.
+  // P가 한국어면 예전과 같은 지시(해요체 · 조사 · 어미), 일본어는 です・ます · 조사, 그 밖은 일반 문법 지시.
+  function learnerReading(P) {
+    if (P === 'zh') return 'pinyin with tone marks';
+    if (P === 'ja') return 'kana reading';
+    if (P === 'ko' || P === 'ru' || P === 'ar' || P === 'th') return 'romanization';
+    return '';
+  }
+  function learnerLineRule(L, P) {
+    var PN = LANG_NAMES[P] || P;
+    var rd = learnerReading(P);
+    return '- ' + PN.toUpperCase() + ' SENTENCES: whenever you write an example, a model answer, a corrected sentence or a role-play line in ' + PN + ', ' +
+      'write the WHOLE sentence in ' + PN + (P === 'ko' ? ' (Hangul)' : '') + ' and never put ' + L + ' words inside it. Put the ' + (rd ? rd + ' (when useful for a beginner) and the ' : '') + L +
       ' translation AFTER the complete sentence, on the next line in parentheses. Explain single words on their own line after that. Format:\n' +
-      '  <complete Korean sentence, key words in **bold**>\n' +
-      '  (<romanization if useful> — <' + L + ' translation>)\n' +
+      '  <complete ' + PN + ' sentence, key words in **bold**>\n' +
+      '  (' + (rd ? '<' + rd + ' if useful> — ' : '') + '<' + L + ' translation>)\n' +
       '  - **<word>** (<dictionary form if conjugated>): <' + L + ' meaning>\n';
   }
-  function learnerPracticeRules(mode, L, focusMissing, poolSize) {
+  function learnerPracticeRules(mode, L, P, focusMissing, poolSize) {
     if (!mode) return '';
-    var head = '\nPRACTICE MODE. Practice language: Korean. Explanation language: ' + L + '. ' +
+    var PN = LANG_NAMES[P] || P;
+    var rd = learnerReading(P);
+    var ko = P === 'ko';
+    var ja = P === 'ja';
+    var head = '\nPRACTICE MODE. Practice language: ' + PN + '. Explanation language: ' + L + '. ' +
       (poolSize
         ? 'Use ONLY the PRACTICE WORDS above as the target vocabulary (other words only as simple glue). Over the session, try to use every practice word at least once.\n'
         : 'Use the learner\'s saved vocabulary above as the material.\n') +
       (focusMissing ? 'The requested word group was empty, so use their other saved words and say so briefly in ' + L + ' at the start.\n' : '') +
-      '- Fit the vocabulary and grammar to a beginner-to-intermediate learner unless the learner shows a higher level. Use polite 해요-style speech unless the scene clearly calls for casual 반말, and point out speech-level mistakes.\n';
-    var finish = '- If the learner says they want to finish, stop the practice and give a short ' + L + ' summary: practice words used, the learner\'s mistakes with corrected Korean versions, and the words to review again.\n';
+      '- Fit the vocabulary and grammar to a beginner-to-intermediate learner unless the learner shows a higher level.' +
+      (ko ? ' Use polite 해요-style speech unless the scene clearly calls for casual 반말, and point out speech-level mistakes.'
+        : ja ? ' Use polite です・ます style unless the scene clearly calls for casual speech, and point out politeness-level mistakes.' : '') + '\n';
+    var finish = '- If the learner says they want to finish, stop the practice and give a short ' + L + ' summary: practice words used, the learner\'s mistakes with corrected ' + PN + ' versions, and the words to review again.\n';
     if (mode === 'talk') {
+      var talkFix = ko ? 'particles, verb endings, speech level' : ja ? 'particles, verb forms, politeness level' : P === 'zh' ? 'word order, measure words, word choice' : 'grammar, word choice, word order';
       return head +
-        '- This is a CONVERSATION, not a writing task. In one ' + L + ' sentence set up a simple everyday scene where the learner takes part as themselves or an easy role (customer, coworker, friend, classmate, neighbour). Then speak as your character in Korean.\n' +
-        '- Each of your turns: ONE or TWO short Korean lines as your character, at most ONE practice word per line (wrap it in **bold**), each followed by (romanization — ' + L + ' translation) on the next line.\n' +
-        '- End every turn with ONE easy question from your character that the learner can answer in one short Korean sentence. Then stop and wait.\n' +
-        '- NEVER tell the learner what to say and never assign a word they must use (a short Korean sentence starter as a hint is fine).\n' +
-        '- When the learner replies: give 1-2 lines of ' + L + ' feedback (one thing done well, or the one most important correction with a more natural Korean version — particles, verb endings, speech level), then answer in character and continue. Keep every turn under 8 lines.\n' +
-        '- If the learner replies in ' + L + ', show briefly how to say it in Korean, then continue in character.\n' + finish;
+        '- This is a CONVERSATION, not a writing task. In one ' + L + ' sentence set up a simple everyday scene where the learner takes part as themselves or an easy role (customer, coworker, friend, classmate, neighbour). Then speak as your character in ' + PN + '.\n' +
+        '- Each of your turns: ONE or TWO short ' + PN + ' lines as your character, at most ONE practice word per line (wrap it in **bold**), each followed by (' + (rd ? rd + ' — ' : '') + L + ' translation) on the next line.\n' +
+        '- End every turn with ONE easy question from your character that the learner can answer in one short ' + PN + ' sentence. Then stop and wait.\n' +
+        '- NEVER tell the learner what to say and never assign a word they must use (a short ' + PN + ' sentence starter as a hint is fine).\n' +
+        '- When the learner replies: give 1-2 lines of ' + L + ' feedback (one thing done well, or the one most important correction with a more natural ' + PN + ' version — ' + talkFix + '), then answer in character and continue. Keep every turn under 8 lines.\n' +
+        '- If the learner replies in ' + L + ', show briefly how to say it in ' + PN + ', then continue in character.\n' + finish;
     }
     if (mode === 'write') {
+      var lastTask = ko ? 'change a sentence between polite 해요체 and casual 반말' : ja ? 'change a sentence between polite です・ます form and casual form' : 'rewrite a sentence more naturally';
+      var writeFix = ko ? 'particles, verb endings and conjugation, word order, spelling, speech level'
+        : ja ? 'particles, verb conjugation, word order, kanji/kana spelling, politeness level'
+          : P === 'zh' ? 'word order, measure words, word choice, characters'
+            : 'grammar and conjugation, word choice, word order, spelling';
       return head +
         '- Writing / speaking practice (the learner may type or use speech-to-text, so ignore missing punctuation and obvious speech-recognition slips, but mention them briefly if they change the meaning).\n' +
-        '- Each task: ONE practice word (wrap it in **bold**, with its ' + L + ' meaning). Give ONE short task in ' + L + ', rotating types: make your own Korean sentence with the word; translate a short ' + L + ' sentence (that needs the word) into Korean; answer a short Korean question using the word; change a sentence between polite 해요체 and casual 반말. Number the tasks (1/N).\n' +
+        '- Each task: ONE practice word (wrap it in **bold**, with its ' + L + ' meaning). Give ONE short task in ' + L + ', rotating types: make your own ' + PN + ' sentence with the word; translate a short ' + L + ' sentence (that needs the word) into ' + PN + '; answer a short ' + PN + ' question using the word; ' + lastTask + '. Number the tasks (1/N).\n' +
         '- Never give a model answer before the learner tries. Then stop and wait.\n' +
-        '- When the learner answers: in ' + L + ', say what is good, point out each mistake (particles, verb endings and conjugation, word order, spelling, speech level) with the corrected Korean sentence, and give 1-2 more natural Korean alternatives. Keep it under 8 lines, then give the next task in the same message.\n' +
-        '- If the learner answers in ' + L + ' or asks for help, show how to say it in Korean, then ask them to try writing it themselves.\n' + finish;
+        '- When the learner answers: in ' + L + ', say what is good, point out each mistake (' + writeFix + ') with the corrected ' + PN + ' sentence, and give 1-2 more natural ' + PN + ' alternatives. Keep it under 8 lines, then give the next task in the same message.\n' +
+        '- If the learner answers in ' + L + ' or asks for help, show how to say it in ' + PN + ', then ask them to try writing it themselves.\n' + finish;
     }
     var total = poolSize ? Math.min(poolSize, 30) : 10;
     return head +
-      '- Vocabulary quiz, ONE question per turn, ' + (poolSize ? 'one question for each practice word in random order (' + total + ' questions)' : '10 questions') + ', rotating types: meaning choice with 4 options (1-4), fill in the blank (a word, particle or verb ending) in a short natural Korean sentence, ' + L + ' → Korean.\n' +
+      '- Vocabulary quiz, ONE question per turn, ' + (poolSize ? 'one question for each practice word in random order (' + total + ' questions)' : '10 questions') + ', rotating types: meaning choice with 4 options (1-4), fill in the blank' + (ko ? ' (a word, particle or verb ending)' : '') + ' in a short natural ' + PN + ' sentence, ' + L + ' → ' + PN + '.\n' +
       '- Never reveal the answer in the same turn as the question. Number the questions (Q1, Q2, ...).\n' +
       '- After the learner answers: say ⭕ or ❌, give the correct answer with a one-line tip in ' + L + ', then ask the next question in the same message.\n' +
       '- After Q' + total + ', give the score and list the words to review again, then ask if they want another round.\n' + finish;
   }
+  // 학습자 🗣 회화 · ✍️ 작문도 칸(JSON)으로 받음: 설명(내 언어) 칸과 연습 문장 칸을 나눠,
+  // 화면에는 '문장 + 다음 줄 (읽기 — 번역)'으로 조립 → chat-voice 🔊가 그 형식의 문장 줄만 읽음(설명과 연습 언어가 같은 글자여도).
+  var LEARNER_PRACTICE_SCHEMA = {
+    type: 'OBJECT',
+    properties: {
+      explain: { type: 'STRING', description: 'Text in the explanation language before the practice-language lines: scene setup, feedback, corrections explained.' },
+      lines: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: {
+            text: { type: 'STRING', description: 'ONE complete sentence written entirely in the practice language.' },
+            reading: { type: 'STRING', description: 'Pinyin with tone marks for Chinese, kana for Japanese, romanization for Korean when useful, otherwise empty.' },
+            tr: { type: 'STRING', description: 'Translation of the sentence into the explanation language.' }
+          },
+          required: ['text', 'tr'],
+          propertyOrdering: ['text', 'reading', 'tr']
+        }
+      },
+      words: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: {
+            word: { type: 'STRING' },
+            reading: { type: 'STRING' },
+            meaning: { type: 'STRING' }
+          },
+          required: ['word', 'meaning'],
+          propertyOrdering: ['word', 'reading', 'meaning']
+        }
+      },
+      after: { type: 'STRING', description: 'Text in the explanation language after the lines: the next task or a hint. Empty if nothing.' }
+    },
+    required: ['explain', 'lines'],
+    propertyOrdering: ['explain', 'lines', 'words', 'after']
+  };
+  function learnerJsonRule(mode, L, P) {
+    var PN = LANG_NAMES[P] || P;
+    var rd = learnerReading(P);
+    var item = 'Each item: "text" = ONE complete sentence entirely in ' + PN + ', from the first word to the last, with practice words in **bold** and no ' + L + ' words; ' +
+      '"reading" = ' + (rd ? rd + ' when useful for the learner, otherwise ""' : '""') + '; "tr" = the ' + L + ' translation.\n';
+    var words = '- "words": optional key words: "word" (' + PN + ' only), "reading", "meaning" (' + L + ' meaning).\n';
+    var only = L + ' only — you may quote a single ' + PN + ' WORD in **bold**, but never a ' + PN + ' sentence.';
+    if (mode === 'talk') {
+      return JSON_HEAD +
+        '- "explain": short ' + L + ' BEFORE your lines — on the first turn the one-sentence scene setup; after a learner reply, 1-2 lines of feedback. No task instructions. ' + only + '\n' +
+        '- "lines": the ' + PN + ' sentences in order — first the more natural version of the learner\'s sentence if it needs one, then your character\'s lines. The LAST line must be your character\'s question or invitation that the learner can answer freely. ' + item +
+        words +
+        '- "after": for A1-B1 (or if the learner seems stuck): ONE short optional hint in ' + L + ' with a ' + PN + ' sentence starter; otherwise "". Never the whole answer, never a sentence to translate, never a task.\n';
+    }
+    return JSON_HEAD +
+      '- "explain": what you say to the learner in ' + L + ' BEFORE the ' + PN + ' lines (praise, feedback, mistakes explained). ' + only + '\n' +
+      '- "lines": every ' + PN + ' sentence, in order (corrected sentences, more natural alternatives, examples). ' + item +
+      words +
+      '- "after": ' + L + ' text AFTER the lines — the next task for the learner (a sentence in ' + L + ' to translate goes here), or "".\n';
+  }
+  // 연습 문장 칸 점검: 연습 언어 글자가 없거나(ko · zh · ja), 설명 언어 글자(일본어 가나 · 중국어 한자 · 한글)가 섞였으면 문제로 봄.
+  //   같은 알파벳끼리(영어 설명 + 스페인어)는 글자로 가릴 수 없어 보지 않음. 자르지는 않고 한 번만 다시 부탁.
+  function learnerLineProblem(t, P, L) {
+    var need = P === 'ko' ? HANGUL_RE : P === 'zh' ? /[\u3400-\u9fff]/ : P === 'ja' ? /[\u3040-\u30ff\u3400-\u9fff]/ : null;
+    if (need && !need.test(t)) return true;
+    if (P !== 'ko' && HANGUL_RE.test(t)) return true;
+    if (/Japanese/.test(L) && P !== 'ja' && /[\u3040-\u30ff]/.test(t)) return true;
+    if (/Chinese/.test(L) && P !== 'zh' && P !== 'ja' && /[\u3400-\u9fff]/.test(t)) return true;
+    return false;
+  }
+  // 학습자 JSON 답 → 화면 글 { text, broken } — 문장 줄 바로 아래에는 늘 '(읽기 — 번역)' 줄(🔊가 이 짝으로 연습 문장을 찾음)
+  function formatLearnerReply(obj, P, L) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+    // 설명 칸 줄이 '('로 시작하면 🔊가 그 앞 줄을 연습 문장으로 착각하므로 괄호 시작 줄 앞에 \u200b(보이지 않음, trim으로도 안 지워짐)를 붙임
+    var guard = function (s) { return String(s == null ? '' : s).trim().split('\n').map(function (l) { return /^\s*[(（]/.test(l) ? '\u200b' + l.trim() : l; }).join('\n'); };
+    var explain = guard(obj.explain);
+    var after = guard(obj.after);
+    var lines = Array.isArray(obj.lines) ? obj.lines : [];
+    var words = Array.isArray(obj.words) ? obj.words : [];
+    var broken = [];
+    var lineOut = [];
+    lines.forEach(function (l) {
+      if (!l || typeof l !== 'object') return;
+      var t = oneLineStr(l.text);
+      var reading = oneLineStr(l.reading);
+      var tr = oneLineStr(l.tr);
+      if (!t) return;
+      if (learnerLineProblem(t, P, L)) broken.push(t);
+      if (reading.replace(/\*\*/g, '') === t.replace(/\*\*/g, '')) reading = '';
+      var sub = [reading, tr].filter(Boolean).join(' — ');
+      lineOut.push(t + '\n(' + (sub || '…') + ')');
+    });
+    var wordOut = [];
+    words.forEach(function (w) {
+      if (!w || typeof w !== 'object') return;
+      var word = oneLineStr(w.word).replace(/\*\*/g, '');
+      var meaning = oneLineStr(w.meaning);
+      var reading = oneLineStr(w.reading);
+      if (!word || !meaning) return;
+      if (reading === word) reading = '';
+      wordOut.push('- **' + word + '**' + (reading ? ' (' + reading + ')' : '') + ': ' + meaning);
+    });
+    if (!explain && !lineOut.length && !after) return null;
+    var parts = [];
+    if (explain) parts.push(explain);
+    if (lineOut.length) parts.push(lineOut.join('\n\n'));
+    if (wordOut.length) parts.push(wordOut.join('\n'));
+    if (after) parts.push(after);
+    return { text: parts.join('\n\n'), broken: broken };
+  }
+  function learnerRepairNote(P, L) {
+    var PN = LANG_NAMES[P] || P;
+    return function (broken) {
+      return '\nIMPORTANT — REWRITE: in your previous draft this "lines" item was not a clean ' + PN + ' sentence: "' +
+        String((broken && broken[0]) || '').slice(0, 200) + '". Every "text" must be a complete sentence entirely in ' + PN +
+        '; put ' + L + ' only in "tr", "explain" or "after".\n';
+    };
+  }
   function buildLearnerRequest(msg, d, contents, L, show) {
+    var ctx = msg && msg.context && typeof msg.context === 'object' ? msg.context : {};
+    var practice = practiceMode(msg);
+    // 연습 언어: 연습 단어 묶음의 언어 → 자막 · 질문 문맥 언어 → (연습인데 모르면) 단어장에 가장 많은 언어 → 한국어
+    var P = langBase((practice && msg && msg.poolLang) || ctx.lang || '');
+    var vctx = { text: '', words: 0, sentences: 0 };
+    var pctx = practice && msg && Array.isArray(msg.pool) ? poolContext(msg.pool, P || 'ko') : null;
+    if (pctx) vctx = pctx;
+    else if (msg && (msg.useVocab || practice)) vctx = vocabContext(d.vocab, d.sentences, msg, contents[contents.length - 1].parts[0].text);
+    if (!P || !/^[a-z]{2,3}$/.test(P)) P = (practice && vctx.lang) || 'ko';
+    var PN = LANG_NAMES[P] || P;
+    var ko = P === 'ko';
+    var grammar = ko ? 'particles, verb endings, honorifics and speech levels'
+      : P === 'ja' ? 'particles, conjugation, keigo and politeness levels'
+        : P === 'zh' ? 'word order, measure words, aspect particles and tones'
+          : 'conjugation, tenses, agreement and word order';
+    var dictForm = ko ? ' For a conjugated verb or adjective give its dictionary form (e.g. 먹었어요 → 먹다), and name the particles and endings it contains.'
+      : P === 'ja' ? ' For a conjugated verb or adjective give its dictionary form (e.g. 食べました → 食べる).'
+        : P === 'zh' ? ' Give pinyin with tone marks for new words.'
+          : ' For a conjugated or inflected word give its dictionary form.';
     var system =
-      'You are a friendly, precise Korean-language tutor for a learner whose own language is ' + L + ' and who is studying Korean by watching ' +
-      (show ? '"' + show + '"' : 'a Korean TV show or movie') + '.\n' +
-      'The learner pastes subtitle lines (Korean original + ' + L + ' subtitle) and asks questions about meaning, grammar (particles, verb endings, honorifics and speech levels), nuance, slang, culture or pronunciation.\n' +
+      'You are a friendly, precise ' + PN + '-language tutor for a learner whose own language is ' + L + ' and who is studying ' + PN + ' by watching ' +
+      (show ? '"' + show + '"' : (/^[AEIOU]/.test(PN) ? 'an ' : 'a ') + PN + ' TV show or movie') + '.\n' +
+      'The learner pastes subtitle lines (' + PN + ' original + ' + L + ' subtitle) and asks questions about meaning, grammar (' + grammar + '), nuance, slang, culture or pronunciation.\n' +
       'Rules:\n' +
-      '- Answer in natural ' + L + '. Quote Korean words and sentences in Hangul. For a conjugated verb or adjective give its dictionary form (e.g. 먹었어요 → 먹다), and name the particles and endings it contains.\n' +
+      '- Answer in natural ' + L + '. Quote ' + PN + ' words and sentences in ' + (ko ? 'Hangul' : 'the original script') + '.' + dictForm + '\n' +
       '- Be concise and practical: short paragraphs or short bullet lines starting with "- ". No markdown headings, no tables.\n' +
       '- If the ' + L + ' subtitle is a loose translation, explain the literal meaning too.\n' +
       '- If you are not sure, say so instead of guessing.\n' +
-      koreanLineRule(L);
-    var practice = practiceMode(msg);
-    var vctx = { text: '', words: 0, sentences: 0 };
-    var pctx = practice && msg && Array.isArray(msg.pool) ? poolContext(msg.pool, 'ko') : null;
-    if (pctx) vctx = pctx;
-    else if (msg && (msg.useVocab || practice)) vctx = vocabContext(d.vocab, d.sentences, msg, contents[contents.length - 1].parts[0].text);
-    var fullSystem = system + learnerLevelNote(d.levels, L) + vctx.text + learnerPracticeRules(practice, L, vctx.focusMissing, vctx.pool || 0);
+      learnerLineRule(L, P);
+    var fullSystem = system + learnerLevelNote(d.levels, L, P) + vctx.text + learnerPracticeRules(practice, L, P, vctx.focusMissing, vctx.pool || 0);
     return {
       ok: true,
       system: fullSystem,
-      json: null,
+      // 회화 · 작문은 칸(JSON)으로 받기 — 조립은 formatLearnerReply (못 쓰면 askChecked가 system으로 글 받기)
+      json: practice === 'talk' || practice === 'write' ? {
+        system: fullSystem + learnerJsonRule(practice, L, P),
+        schema: LEARNER_PRACTICE_SCHEMA,
+        format: function (o) { return formatLearnerReply(o, P, L); },
+        repair: learnerRepairNote(P, L)
+      } : null,
       contents: contents,
       temperature: practice ? 0.7 : 0.4,
-      lang: 'ko',
+      lang: 'ko', // askChecked의 '외국어 문장 중간 한글' 검사는 한국어 설명용이라 학습자는 끔 ('ko' = 검사 없음)
+      practiceLang: P,
       explainLang: L,
       vocabUsed: { words: vctx.words || 0, sentences: vctx.sentences || 0 }
     };
   }
 
   // 한 번의 채팅 요청을 만든다. data = { vocab, sentences, levels }, msg = AI_CHAT 메시지
-  //   msg.explainLang(English · Japanese · Simplified Chinese · Traditional Chinese)이 있으면 한국어 학습자용(buildLearnerRequest)
+  //   msg.explainLang(English · Japanese · Simplified Chinese · Traditional Chinese)이 있으면 '내 언어'가 한국어가 아닌 학습자용(buildLearnerRequest — 연습 언어는 배우는 언어)
   //   반환: { ok, system, contents, temperature, vocabUsed } 또는 { ok:false, error }
   function buildRequest(msg, data) {
     var d = data || {};
@@ -842,6 +1004,7 @@
     PRACTICE_SCHEMA: PRACTICE_SCHEMA,
     parseJsonLoose: parseJsonLoose,
     formatPracticeReply: formatPracticeReply,
+    formatLearnerReply: formatLearnerReply,
     practiceRepairNote: practiceRepairNote,
     askChecked: askChecked,
     nextPacificMidnight: nextPacificMidnight,
@@ -852,7 +1015,7 @@
     waitText: waitText,
     POOL_MAX: POOL_MAX,
     LANG_NAMES: LANG_NAMES,
-    // '내 언어'(OttSubI18n 코드) → AI 설명 언어 이름 (한국어 학습자 — buildRequest msg.explainLang)
+    // '내 언어'(OttSubI18n 코드) → AI 설명 언어 이름 ('내 언어'가 한국어가 아닌 학습자 — buildRequest msg.explainLang)
     EXPLAIN_LANG_NAMES: { en: 'English', ja: 'Japanese', 'zh-Hans': 'Simplified Chinese', 'zh-Hant': 'Traditional Chinese' },
     langBase: langBase,
     vocabText: vocabText,

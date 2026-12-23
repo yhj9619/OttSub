@@ -98,6 +98,14 @@
     es: T('스페인어'),
     fr: T('프랑스어'),
     de: T('독일어'),
+    ko: T('한국어'),
+    it: T('이탈리아어'),
+    pt: T('포르투갈어'),
+    ru: T('러시아어'),
+    vi: T('베트남어'),
+    th: T('태국어'),
+    id: T('인도네시아어'),
+    ar: T('아랍어'),
     other: T('기타')
   };
 
@@ -114,7 +122,12 @@
     de: 'de-DE',
     it: 'it-IT',
     pt: 'pt-BR',
-    ru: 'ru-RU'
+    ru: 'ru-RU',
+    ko: 'ko-KR',
+    vi: 'vi-VN',
+    th: 'th-TH',
+    id: 'id-ID',
+    ar: 'ar-SA'
   };
 
   var state = {
@@ -499,11 +512,21 @@
     return { ok: false, error: busyDetail || timeoutDetail || lastDetail };
   }
 
-  // 한국어 학습자('내 언어'가 한국어가 아님): 한국어 사용자용으로 쓴 해설 · 점검 · 퀴즈 지시 앞에 붙여 설명 언어를 바꿈
-  function learnerAiNote() {
+  // '내 언어'가 한국어가 아닌 학습자: 한국어 사용자용으로 쓴 해설 · 점검 · 퀴즈 지시 앞에 붙여 설명 언어를 바꿈
+  // studyLang: 다룰 단어 · 문장의 언어 — 한국어면 한국어를 배운다고, 다른 언어면 그 언어를, 모르면(여러 언어) 항목의 언어를 배운다고 알림 (확장 getLearnerAiNote와 같은 글)
+  function learnerAiNote(studyLang) {
     var I = globalThis.OttSubI18n;
     if (!I || !I.learnsKorean || !I.learnsKorean()) return '';
     var L = ({ en: 'English', ja: 'Japanese', 'zh-Hans': 'Simplified Chinese', 'zh-Hant': 'Traditional Chinese' })[I.lang()] || 'English';
+    var sl = String(studyLang || '').trim();
+    if (sl && sl !== 'auto' && !/^ko\b/i.test(sl)) {
+      return 'LEARNER NOTE (overrides any language choice below): the learner\'s own language is ' + L + ' and they are learning the language of the items (' + sl + '), NOT Korean. ' +
+        'Write every explanation, meaning, hint and translation in ' + L + ' (not Korean), keep the example words and sentences in their original language, and treat any instruction to answer in Korean as ' + L + '.\n\n';
+    }
+    if (!sl) {
+      return 'LEARNER NOTE (overrides any language choice below): the learner\'s own language is ' + L + ' and they are learning the language of the items (Korean or another language). ' +
+        'Write every explanation, meaning, hint and translation in ' + L + ' (not Korean), keep the example words and sentences in their original language, and treat any instruction to answer in Korean as ' + L + '.\n\n';
+    }
     return 'LEARNER NOTE (overrides any language choice below): the learner\'s own language is ' + L + ' and they are learning KOREAN, so the words and sentences to explain are Korean. ' +
       'Write every explanation, meaning, hint and translation in ' + L + ' (not Korean), keep Korean examples in Korean, and treat any instruction to answer in Korean as ' + L + '.\n\n';
   }
@@ -551,8 +574,8 @@
   }
 
   // 예전 호출 방식(글 하나 → 답 글, 실패하면 던짐) — 오류 문구는 사용자 말로 (무료 키 한도 · 붐빔 · 시간 초과)
-  async function callGeminiApi(prompt, jsonMode) {
-    var r = await geminiRequest({ prompt: learnerAiNote() + prompt, jsonMode: jsonMode });
+  async function callGeminiApi(prompt, jsonMode, studyLang) {
+    var r = await geminiRequest({ prompt: learnerAiNote(studyLang) + prompt, jsonMode: jsonMode });
     if (r.ok) return r.text;
     var Core = window.OttSubChatCore;
     throw new Error(Core && Core.describeError ? Core.describeError(r).line : r.error);
@@ -1222,10 +1245,14 @@
       var s = typeof el.selectionStart === 'number' ? v.slice(el.selectionStart, el.selectionEnd).trim() : '';
       var q = s || v.trim();
       if (!q) { e.preventDefault(); showToast(T('원문을 먼저 입력하세요')); return; }
-      dict.href = Cards && typeof Cards.dictUrl === 'function'
+      var url = Cards && typeof Cards.dictUrl === 'function'
         ? Cards.dictUrl(q, item.lang)
         : 'https://dict.naver.com/search.dict?query=' + encodeURIComponent(q);
+      if (url) dict.href = url;
+      else e.preventDefault();
     });
+    // 이 언어에 맞는 사전이 없으면 버튼을 숨김
+    if (Cards && typeof Cards.dictUrl === 'function' && !Cards.dictUrl('a', item.lang)) dict.style.display = 'none';
 
     var aiBtn = document.createElement('button');
     aiBtn.type = 'button';
@@ -1362,7 +1389,7 @@
       aiBtn.textContent = T('점검 중…');
       boxMessage(T('Gemini가 살펴보는 중입니다…'));
       try {
-        var text = await callGeminiApi(buildAiReviewPrompt(kind, item.lang, promptFields), true);
+        var text = await callGeminiApi(buildAiReviewPrompt(kind, item.lang, promptFields), true, item.lang);
         if (!isAlive()) return;
         var data = parseAiJson(text);
         if (!data) throw new Error(T('AI 응답을 읽지 못했습니다'));
@@ -1762,7 +1789,7 @@
             var prompt = '한국인 학습자를 위해 아래 ' + (LANG_LABELS[it.lang] || it.lang) + ' 표현을 아주 간결하게 해설해 주세요. (**이나 # 같은 마크다운 기호 없이 각 항목 1줄로 작성)\n' +
               '대상: ' + targetTxt + (it.pinyin ? ' [' + it.pinyin + ']' : '') + '\n뜻: ' + (meanTxt || '미입력') + ctxTxt +
               '\n\n형식:\n1. 핵심 의미·어감: (1문장)\n2. 문법/표현 포인트: (1문장)\n3. 짧은 활용 예문: 원문 — 한국어 해석';
-            var reply = await callGeminiApi(prompt, false);
+            var reply = await callGeminiApi(prompt, false, it.lang);
             state.aiExplainCache[it.id] = reply || T('응답이 비어 있습니다.');
             renderFormattedAiText(aiBox, state.aiExplainCache[it.id]);
             aiBox.dataset.loaded = '1';
@@ -2860,12 +2887,25 @@
           var m = src === 'sentences' ? it.translation : it.korean;
           return (idx + 1) + '. ' + w + ' — 뜻: ' + m + (it.sentenceZh ? ' (예문: ' + it.sentenceZh + ')' : '');
         }).join('\n');
-        // 한국어 학습자('내 언어'가 한국어가 아님): 한국어 퀴즈, 설명은 내 언어로 (돌려받는 칸은 같음)
+        // '내 언어'가 한국어가 아닌 학습자: 항목이 한국어(또는 모름)면 한국어 퀴즈, 다른 언어면 그 언어 퀴즈 — 설명은 내 언어로 (돌려받는 칸은 같음)
         var I18 = globalThis.OttSubI18n;
         var exL = I18 && I18.learnsKorean && I18.learnsKorean()
           ? ({ en: 'English', ja: 'Japanese', 'zh-Hans': 'Simplified Chinese', 'zh-Hant': 'Traditional Chinese' })[I18.lang()] || 'English'
           : '';
-        var prompt = exL
+        var quizLangs = [];
+        sample.forEach(function (it) { var l = String(it.lang || '').split('-')[0]; if (l && l !== 'auto' && quizLangs.indexOf(l) < 0) quizLangs.push(l); });
+        var learnKo = !quizLangs.length || (quizLangs.length === 1 && quizLangs[0] === 'ko');
+        var prompt = exL && !learnKo
+          ? 'You write a nuance and context quiz for a learner whose own language is ' + exL + '. Each item is in the language the learner is studying (' + quizLangs.join(', ') + ').\n' +
+            'Write ONE 4-choice review question for each item below (' + sample.length + ' questions in all) and return JSON only.\n' +
+            'Rules:\n' +
+            '1. "question": a natural sentence in the item\'s own language with a blank (____) where the target word or expression belongs (in the form the sentence needs), or a short real-life situation question; you may add a short ' + exL + ' hint in parentheses.\n' +
+            '2. "choices": 4 options in the same language and part of speech (or sentence form) as the target. The 3 wrong ones must be genuinely confusing: synonyms with a different nuance or collocation, look-alike or sound-alike words, or options that seem plausible but fail the context.\n' +
+            '3. "answerIndex": index of the correct option (0-3).\n' +
+            '4. "explanation": 1-2 ' + exL + ' sentences on why the answer is right and how it differs from the most confusing wrong option.\n' +
+            'Return JSON: {"questions":[{"question":"...","choices":["a","b","c","d"],"answerIndex":0,"explanation":"...","speak":"text in the item\'s language","lang":"language code such as es"}]}\n' +
+            'Items (word — meaning):\n' + rows
+          : exL
           ? 'You write a Korean nuance and context quiz for a learner of Korean whose own language is ' + exL + '.\n' +
             'Write ONE 4-choice review question for each item below (' + sample.length + ' questions in all) and return JSON only.\n' +
             'Rules:\n' +
@@ -2889,9 +2929,9 @@
         var CC = globalThis.OttSubChatCore;
         if (CC && typeof CC.quizLevelNote === 'function') {
           var lvList = loadJson(LS_LEARNER_LEVELS, []);
-          prompt += CC.quizLevelNote(Array.isArray(lvList) ? lvList : [], exL ? ['ko'] : sample.map(function (it) { return it.lang; }));
+          prompt += CC.quizLevelNote(Array.isArray(lvList) ? lvList : [], exL && learnKo ? ['ko'] : sample.map(function (it) { return it.lang; }));
         }
-        var raw = await callGeminiApi(prompt, true);
+        var raw = await callGeminiApi(prompt, true, quizLangs.length === 1 ? quizLangs[0] : '');
         var cleaned = String(raw || '').trim()
           .replace(/^```(?:json)?\s*/i, '')
           .replace(/\s*```$/i, '')
@@ -4072,6 +4112,7 @@
       renderText: renderFormattedAiText,
       speak: function (text, lang) { speakText(text, lang); },
       dictUrl: Cards && typeof Cards.dictUrl === 'function' ? function (w, lang) { return Cards.dictUrl(w, lang); } : null,
+      dictLink: Cards && typeof Cards.dictLink === 'function' ? function (w, lang) { return Cards.dictLink(w, lang); } : null,
       toast: showToast,
       openAiSettings: function () { window.location.href = './settings.html#ai'; }
     });

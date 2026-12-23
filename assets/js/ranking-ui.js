@@ -43,15 +43,26 @@
     '🐯', '🐸', '🦄', '🐝'
   ];
 
+  // 학습 언어 칸: 팝업 '배우는 언어'의 언어 모두 (2026-12-23 — 예전엔 zh · en · ja · es · fr뿐이라 한국어 · 독일어 등은 '기타'로 묶였음)
   var LANG_FILTERS = [
     { key: 'all', label: T('🌐 전체') },
-    { key: 'zh', label: T('🇨🇳 중국어') },
+    { key: 'ko', label: T('🇰🇷 한국어') },
     { key: 'en', label: T('🇺🇸 영어') },
     { key: 'ja', label: T('🇯🇵 일본어') },
+    { key: 'zh', label: T('🇨🇳 중국어') },
     { key: 'es', label: T('🇪🇸 스페인어') },
     { key: 'fr', label: T('🇫🇷 프랑스어') },
+    { key: 'de', label: T('🇩🇪 독일어') },
+    { key: 'it', label: T('🇮🇹 이탈리아어') },
+    { key: 'pt', label: T('🇧🇷 포르투갈어') },
+    { key: 'ru', label: T('🇷🇺 러시아어') },
+    { key: 'vi', label: T('🇻🇳 베트남어') },
+    { key: 'th', label: T('🇹🇭 태국어') },
+    { key: 'id', label: T('🇮🇩 인도네시아어') },
+    { key: 'ar', label: T('🇸🇦 아랍어') },
     { key: 'other', label: T('🌍 기타') }
   ];
+  var RANK_LANG_KEYS = LANG_FILTERS.map(function (x) { return x.key; }).filter(function (k) { return k !== 'all' && k !== 'other'; });
 
   var CATEGORY_FILTERS = [
     { key: 'total', label: T('🏆 토탈'), unit: N_('{n}점') },
@@ -125,12 +136,10 @@
   function normalizeBaseLang(raw) {
     var s = String(raw || '').trim().toLowerCase();
     if (!s || s === 'auto' || s === 'other') return 'other';
-    if (s === 'zh' || s.indexOf('zh-') === 0 || s.indexOf('zh_') === 0) return 'zh';
-    if (s === 'en' || s.indexOf('en-') === 0) return 'en';
-    if (s === 'ja' || s.indexOf('ja-') === 0) return 'ja';
-    if (s === 'es' || s.indexOf('es-') === 0) return 'es';
-    if (s === 'fr' || s.indexOf('fr-') === 0) return 'fr';
-    return 'other';
+    var base = s.split(/[-_]/)[0];
+    if (base === 'in' || base === 'ms') base = 'id'; // 인도네시아어 · 말레이어는 팝업 코드 id로
+    if (base === 'cmn' || base === 'yue') base = 'zh';
+    return RANK_LANG_KEYS.indexOf(base) >= 0 ? base : 'other';
   }
 
   function getCategoryUnit(catKey) {
@@ -1183,29 +1192,10 @@
     { key: 30, label: T('최근 30일') },
     { key: 90, label: T('최근 90일') }
   ];
-  // group: foreign = 외국어 배우는 사람들(저장한 단어가 한국어가 아님), korean = 한국어 배우는 사람들(한국어 단어를 저장)
-  // 국적은 모르므로 저장한 단어의 언어로 나눔 (schema.sql popular_shows의 p_lang notko · ko). 처음엔 내 언어에 맞춰 엶
-  var popState = { platform: 'all', lang: 'all', group: '', days: 30, rows: [], loading: false, error: '', seq: 0 };
-  // 이름은 보는 사람 기준: 한국어 화면 = 한국인 · 외국인, 그 밖의 화면(한국어 학습자) = 한국어 학습자 · 한국인. 내 쪽이 앞
-  function popViewerLearnsKorean() {
-    var I = globalThis.OttSubI18n;
-    return Boolean(I && typeof I.learnsKorean === 'function' && I.learnsKorean());
-  }
-  function popGroups() {
-    return popViewerLearnsKorean()
-      ? [{ key: 'korean', label: T('한국어 학습자에게 인기 있는 한국 작품'), lead: T('한국어 학습자에게 인기 있는'), main: T('한국 작품') },
-        { key: 'foreign', label: T('한국인에게 인기 있는 외국 작품'), lead: T('한국인에게 인기 있는'), main: T('외국 작품') }]
-      : [{ key: 'foreign', label: T('한국인에게 인기 있는 외국 작품'), lead: T('한국인에게 인기 있는'), main: T('외국 작품') },
-        { key: 'korean', label: T('외국인에게 인기 있는 한국 작품'), lead: T('외국인에게 인기 있는'), main: T('한국 작품') }];
-  }
-  function popGroup() {
-    if (!popState.group) popState.group = popViewerLearnsKorean() ? 'korean' : 'foreign';
-    return popState.group;
-  }
-  function popLangParam() {
-    if (popGroup() === 'korean') return 'ko';
-    return popState.lang === 'all' ? 'notko' : popState.lang;
-  }
+  // 학습 언어로만 거름 (2026-12-23 — 예전 '한국인 · 외국인(한국어 학습자)' 두 무리 나누기는 뺌). 'all'은 모든 언어.
+  // '기타'는 서버(schema.sql popular_shows p_lang other)가 zh · en · ja · es · fr · ko 밖 전부라 이 칸에서는 뺌
+  var POPULAR_LANGS = LANG_FILTERS.filter(function (x) { return x.key !== 'other'; });
+  var popState = { platform: 'all', lang: 'all', days: 30, rows: [], loading: false, error: '', seq: 0 };
 
   function platformLabel(key) {
     var p = PLATFORM_FILTERS.filter(function (x) { return x.key === key; })[0];
@@ -1282,34 +1272,6 @@
       : T('OttSub 사용자들이 단어·표현을 많이 저장한 작품이에요. 3명 이상이 저장한 작품만 보이고, 누가 저장했는지는 보이지 않아요.');
     card.appendChild(hint);
 
-    var gSeg = document.createElement('div');
-    gSeg.className = 'rank-group-seg';
-    gSeg.setAttribute('role', 'group');
-    gSeg.setAttribute('aria-label', T('누가 많이 보는 작품인지'));
-    popGroups().forEach(function (g) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      // 두 줄: 작게 '누구에게 인기 있는' · 크게 '어떤 작품' (읽어 주는 이름은 한 문장)
-      b.className = 'rank-group-btn' + (popGroup() === g.key ? ' is-active' : '');
-      b.setAttribute('aria-pressed', popGroup() === g.key ? 'true' : 'false');
-      b.setAttribute('aria-label', g.label);
-      var lead = document.createElement('span');
-      lead.className = 'rank-group-lead';
-      lead.textContent = g.lead;
-      var main = document.createElement('span');
-      main.className = 'rank-group-main';
-      main.textContent = g.main;
-      b.appendChild(lead);
-      b.appendChild(main);
-      b.addEventListener('click', function () {
-        if (popGroup() === g.key) return;
-        popState.group = g.key;
-        loadPopularShows(card, hostApi);
-      });
-      gSeg.appendChild(b);
-    });
-    card.appendChild(gSeg);
-
     var pickRow = document.createElement('div');
     pickRow.className = 'rank-pick-row';
     card.appendChild(pickRow);
@@ -1317,7 +1279,7 @@
       popState.platform = k;
       loadPopularShows(card, hostApi);
     });
-    var langPick = buildPick(card, T('학습 언어'), LANG_FILTERS, popState.lang, function (k) {
+    var langPick = buildPick(card, T('학습 언어'), POPULAR_LANGS, popState.lang, function (k) {
       popState.lang = k;
       loadPopularShows(card, hostApi);
     });
@@ -1326,8 +1288,7 @@
       loadPopularShows(card, hostApi);
     });
     pickRow.appendChild(platPick.wrap);
-    if (popGroup() === 'korean') pickRow.classList.add('is-two');
-    else pickRow.appendChild(langPick.wrap);
+    pickRow.appendChild(langPick.wrap);
     pickRow.appendChild(dayPick.wrap);
     card.appendChild(platPick.list);
     card.appendChild(langPick.list);
@@ -1402,7 +1363,7 @@
     popState.error = '';
     renderPopularShowsCard(card, hostApi);
     try {
-      var res = await hostApi.fetchPopularShows({ platform: popState.platform, lang: popLangParam(), days: popState.days, limit: 30 });
+      var res = await hostApi.fetchPopularShows({ platform: popState.platform, lang: popState.lang, days: popState.days, limit: 30 });
       if (mySeq !== popState.seq) return;
       if (res && res.ok) {
         // 유튜브 영상 제목은 '작품' 랭킹에서 제외하고 순위를 다시 매김

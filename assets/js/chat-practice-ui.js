@@ -17,7 +17,7 @@
   const HAS_CHROME = typeof chrome !== 'undefined' && Boolean(chrome && chrome.storage && chrome.storage.local);
   const LANG_KO = {
     zh: N_('중국어'), ja: N_('일본어'), en: N_('영어'), es: N_('스페인어'), fr: N_('프랑스어'), de: N_('독일어'), pt: N_('포르투갈어'),
-    ar: N_('아랍어'), ms: N_('인도네시아어·말레이어'), vi: N_('베트남어'), ru: N_('러시아어'), it: N_('이탈리아어'), th: N_('태국어'), ko: N_('한국어')
+    ar: N_('아랍어'), ms: N_('인도네시아어·말레이어'), vi: N_('베트남어'), ru: N_('러시아어'), it: N_('이탈리아어'), th: N_('태국어'), ko: N_('한국어'), id: N_('인도네시아어')
   };
   const SCOPES = [
     ['all', N_('전체'), N_('이 작품 · 언어의 모든 단어')],

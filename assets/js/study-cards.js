@@ -10,11 +10,21 @@
   // 화면 다국어 (i18n.js — 없으면 원문 그대로, {이름} 자리만 채움)
   var T = function (s, v) { var I = globalThis.OttSubI18n; return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s); };
   var N_ = function (s) { return s; };
-  // 한국어 학습자('내 언어'가 한국어가 아님): 한국어 사용자용으로 쓴 해설 · 점검 · 퀴즈 지시 앞에 붙여 설명 언어를 바꿈
-  function learnerAiNote() {
+  // '내 언어'가 한국어가 아닌 학습자: 한국어 사용자용으로 쓴 해설 · 점검 · 퀴즈 지시 앞에 붙여 설명 언어를 바꿈
+  // studyLang: 다룰 단어 · 문장의 언어 — 한국어면 한국어를 배운다고, 다른 언어면 그 언어를, 모르면(여러 언어) 항목의 언어를 배운다고 알림 (확장 getLearnerAiNote와 같은 글)
+  function learnerAiNote(studyLang) {
     var I = globalThis.OttSubI18n;
     if (!I || !I.learnsKorean || !I.learnsKorean()) return '';
     var L = ({ en: 'English', ja: 'Japanese', 'zh-Hans': 'Simplified Chinese', 'zh-Hant': 'Traditional Chinese' })[I.lang()] || 'English';
+    var sl = String(studyLang || '').trim();
+    if (sl && sl !== 'auto' && !/^ko\b/i.test(sl)) {
+      return 'LEARNER NOTE (overrides any language choice below): the learner\'s own language is ' + L + ' and they are learning the language of the items (' + sl + '), NOT Korean. ' +
+        'Write every explanation, meaning, hint and translation in ' + L + ' (not Korean), keep the example words and sentences in their original language, and treat any instruction to answer in Korean as ' + L + '.\n\n';
+    }
+    if (!sl) {
+      return 'LEARNER NOTE (overrides any language choice below): the learner\'s own language is ' + L + ' and they are learning the language of the items (Korean or another language). ' +
+        'Write every explanation, meaning, hint and translation in ' + L + ' (not Korean), keep the example words and sentences in their original language, and treat any instruction to answer in Korean as ' + L + '.\n\n';
+    }
     return 'LEARNER NOTE (overrides any language choice below): the learner\'s own language is ' + L + ' and they are learning KOREAN, so the words and sentences to explain are Korean. ' +
       'Write every explanation, meaning, hint and translation in ' + L + ' (not Korean), keep Korean examples in Korean, and treat any instruction to answer in Korean as ' + L + '.\n\n';
   }
@@ -72,43 +82,16 @@
     ru: 'ru-RU', vi: 'vi-VN', th: 'th-TH', id: 'id-ID', ar: 'ar-SA'
   };
 
-  // 네이버 사전이 따로 있는 언어 → 그 언어 사전 (확장 languages.js NAVER_DICT_LIST와 같은 목록 유지)
-  var NK = 'https://dict.naver.com/';
-  var NQ = '/#/search?query=';
-  var NAVER_DICT_BASE = {
-    en: 'https://en.dict.naver.com' + NQ, ja: 'https://ja.dict.naver.com' + NQ,
-    zh: 'https://zh.dict.naver.com' + NQ, yue: 'https://zh.dict.naver.com' + NQ,
-    fr: NK + 'frkodict' + NQ, de: NK + 'dekodict' + NQ, es: NK + 'eskodict' + NQ,
-    ru: NK + 'rukodict' + NQ, it: NK + 'itkodict' + NQ, pt: 'https://ptdic.naver.com' + NQ,
-    th: NK + 'thkodict' + NQ, vi: NK + 'vikodict' + NQ, id: NK + 'idkodict' + NQ,
-    ms: NK + 'idkodict' + NQ, ar: NK + 'arkodict' + NQ, ne: NK + 'nekodict' + NQ,
-    lo: NK + 'lokodict' + NQ, mn: NK + 'mnkodict' + NQ, my: NK + 'mykodict' + NQ,
-    sw: NK + 'swkodict' + NQ, ur: NK + 'urkodict' + NQ, uz: NK + 'uzkodict' + NQ,
-    kk: NK + 'kkkodict' + NQ, km: NK + 'kmkodict' + NQ, tl: NK + 'tlkodict' + NQ,
-    tet: NK + 'tetkodict' + NQ, fa: NK + 'fakodict' + NQ, ha: NK + 'hakodict' + NQ,
-    he: NK + 'hekodict' + NQ, hbo: NK + 'hbokodict' + NQ, hi: NK + 'hikodict' + NQ,
-    el: NK + 'elkodict' + NQ, grc: NK + 'elkodict' + NQ, nl: NK + 'nlkodict' + NQ,
-    no: NK + 'nokodict' + NQ, da: NK + 'dakodict' + NQ, la: NK + 'lakodict' + NQ,
-    ro: NK + 'rokodict' + NQ, sv: 'https://svdic.naver.com' + NQ, sq: 'https://sqdic.naver.com' + NQ,
-    uk: NK + 'ukkodict' + NQ, ka: NK + 'kakodict' + NQ, cs: 'https://csdic.naver.com' + NQ,
-    hr: 'https://hrdic.naver.com' + NQ, tr: 'https://trdic.naver.com' + NQ,
-    pl: 'https://pldic.naver.com' + NQ, fi: 'https://fidic.naver.com' + NQ, hu: 'https://hudic.naver.com' + NQ
-  };
-  // 예전 코드·3글자 코드 → 사전 목록의 코드
-  var NAVER_DICT_ALIAS = {
-    iw: 'he', 'in': 'id', nb: 'no', nn: 'no', fil: 'tl', tgl: 'tl', zsm: 'ms', msa: 'ms', may: 'ms', cmn: 'zh', zho: 'zh', chi: 'zh',
-    eng: 'en', jpn: 'ja', spa: 'es', fra: 'fr', fre: 'fr', deu: 'de', ger: 'de', ita: 'it', por: 'pt', rus: 'ru',
-    tha: 'th', vie: 'vi', ind: 'id', ara: 'ar', hin: 'hi', tur: 'tr', nld: 'nl', dut: 'nl', pol: 'pl', swe: 'sv',
-    dan: 'da', nor: 'no', nob: 'no', fin: 'fi', ces: 'cs', cze: 'cs', hun: 'hu', ell: 'el', gre: 'el', heb: 'he',
-    ukr: 'uk', fas: 'fa', per: 'fa', urd: 'ur', ron: 'ro', rum: 'ro', hrv: 'hr', sqi: 'sq', alb: 'sq', kat: 'ka',
-    geo: 'ka', mon: 'mn', mya: 'my', bur: 'my', khm: 'km', lao: 'lo', nep: 'ne', swa: 'sw', uzb: 'uz', kaz: 'kk',
-    hau: 'ha', lat: 'la'
-  };
+  // 언어별 사전 링크(네이버 46종 등)는 dict-registry.js(StudySub.DictRegistry, 확장과 같은 파일) 한 곳에서 관리
+  // 배우는 언어(lang) × 내 언어(지금 화면 언어)에 맞는 1순위 사전 { url, label, provider } · 없으면 null(사전 버튼을 숨김)
+  function dictLink(word, lang) {
+    var R = window.StudySub && window.StudySub.DictRegistry;
+    if (R && typeof R.link === 'function') return R.link(String(word || ''), lang);
+    return { url: 'https://dict.naver.com/search.dict?query=' + encodeURIComponent(String(word || '')), label: '네이버 사전', provider: 'naver' };
+  }
   function naverDictUrl(word, lang) {
-    var raw = String(lang || '').trim().toLowerCase().split(/[-_]/)[0];
-    var key = NAVER_DICT_ALIAS[raw] || raw;
-    var base = Object.prototype.hasOwnProperty.call(NAVER_DICT_BASE, key) ? NAVER_DICT_BASE[key] : 'https://dict.naver.com/search.dict?query=';
-    return base + encodeURIComponent(String(word || ''));
+    var hit = dictLink(word, lang);
+    return hit ? hit.url : '';
   }
 
   function normalizeLangKey(lang) {
@@ -873,7 +856,7 @@
     var prompt = '한국인 학습자를 위해 아래 ' + (LANG_LABELS[item.lang] || item.lang) + ' 표현을 아주 간결하게 해설해 주세요. (**이나 # 같은 마크다운 기호 없이 각 항목 1줄로 작성)\n' +
       '대상: ' + targetTxt + (item.pinyin ? ' [' + item.pinyin + ']' : '') + '\n뜻: ' + (meanTxt || '미입력') + ctxTxt +
       '\n\n형식:\n1. 핵심 의미·어감: (1문장)\n2. 문법/표현 포인트: (1문장)\n3. 짧은 활용 예문: 원문 — 한국어 해석';
-    prompt = learnerAiNote() + prompt;
+    prompt = learnerAiNote(item.lang) + prompt;
     var queue = [];
     if (cfg.model && cfg.model !== 'auto') queue.push(cfg.model);
     if (cfg.working && cfg.working !== 'gemini-2.5-flash-lite' && queue.indexOf(cfg.working) === -1) queue.push(cfg.working);
@@ -1427,13 +1410,14 @@
       spk.addEventListener('click', function (e) { e.stopPropagation(); speakText(origText, item.lang); });
       row.appendChild(spk);
 
-      if (state.prefs.dictLink && !isSent) {
+      var dl = state.prefs.dictLink && !isSent ? dictLink(cleanDictQuery(origText), item.lang) : null;
+      if (dl) {
         var a = document.createElement('a');
         a.className = 'ott-mini-btn';
-        a.href = naverDictUrl(cleanDictQuery(origText), item.lang);
+        a.href = dl.url;
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
-        a.textContent = T('🌐 네이버 사전');
+        a.textContent = dl.provider === 'naver' ? T('🌐 네이버 사전') : '🌐 ' + dl.label;
         a.addEventListener('click', function (e) { e.stopPropagation(); });
         row.appendChild(a);
       }
@@ -2018,8 +2002,12 @@
       var dl = normalizeDaily(state.daily);
       return { srs: state.srs || {}, today: (Number(dl.newDone) || 0) + (Number(dl.reviewDone) || 0) };
     },
+    // 맞는 사전이 없으면 '' (dictUrl) · null (dictLink)
     dictUrl: function (word, lang) {
       return naverDictUrl(word, lang);
+    },
+    dictLink: function (word, lang) {
+      return dictLink(word, lang);
     },
     LOCAL_KEYS: [LS_PREFS, LS_SRS, LS_LEGACY_SRS, LS_DAILY, LS_UID]
   };
