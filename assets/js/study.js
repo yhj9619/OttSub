@@ -55,26 +55,44 @@
   }
 
   // 줄 아이콘 (편집 · 삭제) — 이모지 그림 대신 말하기 버튼과 같은 선 그림
-  function createLineIcon(kind) {
+  // 단어 카드의 편집 · 삭제 아이콘 — 확장 단어장 표(vocab.js ROW_ICON_SHAPES)와 같은 색 SVG (2026-12-24, 예전 회색 선 아이콘은 잘 안 보였음)
+  var ROW_ICON_NAVY = '#1e2a4a';
+  var ROW_ICON_SHAPES = {
+    edit: [
+      ['g', { transform: 'rotate(-45 12 12)' }, [
+        ['path', { d: 'M1.8 12 6.8 7.8v8.4Z', fill: '#fde6bd' }],
+        ['path', { d: 'M1.8 12 3.9 10.2v3.6Z', fill: ROW_ICON_NAVY }],
+        ['rect', { x: '6.8', y: '7.8', width: '9.6', height: '8.4', fill: '#f59e0b' }],
+        ['rect', { x: '6.8', y: '7.8', width: '9.6', height: '2.8', fill: '#fbbf24' }],
+        ['rect', { x: '16.4', y: '7.8', width: '2.2', height: '8.4', fill: '#94a3b8' }],
+        ['path', { d: 'M18.6 7.8h1.8a2 2 0 0 1 2 2v4.4a2 2 0 0 1-2 2h-1.8Z', fill: '#f472b6' }]
+      ]]
+    ],
+    delete: [
+      ['rect', { x: '9', y: '2.6', width: '6', height: '3', rx: '1.2', fill: ROW_ICON_NAVY }],
+      ['rect', { x: '3.5', y: '5', width: '17', height: '3', rx: '1.5', fill: '#ef4444' }],
+      ['path', { d: 'M5.6 9h12.8l-1.1 11.3a1.9 1.9 0 0 1-1.9 1.7H8.6a1.9 1.9 0 0 1-1.9-1.7Z', fill: '#f87171' }],
+      ['rect', { x: '9', y: '11.5', width: '1.6', height: '7.5', rx: '0.8', fill: '#fecaca' }],
+      ['rect', { x: '13.4', y: '11.5', width: '1.6', height: '7.5', rx: '0.8', fill: '#fecaca' }]
+    ]
+  };
+  function appendSvgShapes(parent, shapes) {
     var ns = 'http://www.w3.org/2000/svg';
-    var svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('width', '16');
-    svg.setAttribute('height', '16');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-width', '2');
-    svg.setAttribute('stroke-linecap', 'round');
-    svg.setAttribute('stroke-linejoin', 'round');
-    svg.setAttribute('aria-hidden', 'true');
-    var ds = kind === 'edit'
-      ? ['M12 20h9', 'M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z']
-      : ['M3 6h18', 'M8 6V4h8v2', 'M19 6l-1 14H6L5 6', 'M10 11v6', 'M14 11v6'];
-    for (var i = 0; i < ds.length; i++) {
-      var p = document.createElementNS(ns, 'path');
-      p.setAttribute('d', ds[i]);
-      svg.appendChild(p);
+    for (var i = 0; i < shapes.length; i++) {
+      var n = document.createElementNS(ns, shapes[i][0]);
+      var attrs = shapes[i][1];
+      for (var k in attrs) n.setAttribute(k, attrs[k]);
+      if (shapes[i][2]) appendSvgShapes(n, shapes[i][2]);
+      parent.appendChild(n);
     }
+  }
+  function createLineIcon(kind) {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', '18');
+    svg.setAttribute('height', '18');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    appendSvgShapes(svg, ROW_ICON_SHAPES[kind === 'edit' ? 'edit' : 'delete']);
     return svg;
   }
 

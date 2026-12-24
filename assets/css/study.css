@@ -3880,7 +3880,8 @@ html[data-theme="dark"] .lang-chip.is-active { border-color: rgba(96, 165, 250, 
 }
 .item-card .card-actions .icon-btn:hover { background: var(--soft); color: var(--text); }
 .item-card .card-actions .icon-btn.is-danger:hover { background: var(--red-soft, #fef2f2); color: var(--red, #dc2626); }
-.item-card .card-actions .icon-btn svg { display: block; }
+.item-card .card-actions .icon-btn svg { display: block; opacity: 0.82; transition: opacity 0.12s, transform 0.12s; }
+.item-card .card-actions .icon-btn:hover svg, .item-card .card-actions .icon-btn:focus-visible svg { opacity: 1; transform: scale(1.08); }
 .item-card .card-actions .status-toggle-btn { height: 28px; margin: 0 4px; }
 
 @media (min-width: 681px) {
