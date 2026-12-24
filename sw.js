@@ -1,6 +1,6 @@
 'use strict';
 
-var CACHE_NAME = 'ottsub-pwa-v177';
+var CACHE_NAME = 'ottsub-pwa-v178';
 // 내장 사전(assets/dict/*.json, 1MB 안팎)은 따로 둬서 CACHE_NAME을 올려도 다시 받지 않게 — 사전을 바꾸면 builtin-dict.js DICT_VER(?v=)를 올림
 var DICT_CACHE = 'ottsub-dict-v1';
 var APP_SHELL = [

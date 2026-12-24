@@ -1251,7 +1251,7 @@
     });    syncDeckOptsSummary();
   }
 
-  // 휴대폰 카드 탭: 작품 · 범위 · 학습 방향을 '학습 조건' 버튼 하나로 접음 — 버튼에는 지금 조건 요약
+  // 휴대폰 카드 탭: 작품 · 범위 · 학습 방향을 '카드 조회 조건' 버튼 하나로 접음 — 버튼에는 지금 조건 요약
   function syncDeckOptsSummary() {
     var sum = document.getElementById('deck-opts-sum');
     if (!sum) return;

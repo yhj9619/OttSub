@@ -3888,15 +3888,18 @@ html[data-theme="dark"] .lang-chip.is-active { border-color: rgba(96, 165, 250, 
   .stats-heatmap .hm-cell:not(.hm-swatch) { aspect-ratio: 2 / 1; }
 }
 
-/* 휴대폰 카드 탭: 작품 · 범위 · 학습 방향 · 카드 설정을 '학습 조건' 버튼으로 접음 (study-cards.js syncDeckOptsSummary) */
+/* 휴대폰 카드 탭: 작품 · 범위 · 학습 방향 · 카드 설정을 '카드 조회 조건' 버튼으로 접음 (study-cards.js syncDeckOptsSummary) */
 .deck-opts-btn, .deck-opts-settings { display: none; }
 @media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
   #tab-cards .deck-opts-btn {
     display: inline-flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; max-width: 58%;
-    height: 34px; padding: 0 10px 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+    min-height: 38px; padding: 3px 10px 3px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
     color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
   }
-  #tab-cards .deck-opts-sum { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #tab-cards .deck-opts-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; line-height: 1.2; }
+  #tab-cards .deck-opts-label { font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  #tab-cards .deck-opts-sum { max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #tab-cards.opts-open .deck-opts-label { color: inherit; opacity: 0.8; }
   #tab-cards .deck-opts-caret { flex-shrink: 0; color: var(--muted); font-size: 11px; transition: transform 0.14s ease; }
   #tab-cards.opts-open .deck-opts-btn { border-color: #93c5fd; background: var(--cobalt-soft); color: var(--cobalt); }
   #tab-cards.opts-open .deck-opts-caret { transform: rotate(180deg); color: inherit; }
