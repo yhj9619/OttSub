@@ -1267,7 +1267,7 @@ a:hover { text-decoration: underline; }
 }
 .rank-nick-input:focus { border-color: var(--cobalt); }
 .rank-avatar-grid {
-  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px;
+  display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 5px;
   padding: 8px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); margin-bottom: 8px;
 }
 .rank-avatar-opt {

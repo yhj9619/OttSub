@@ -27,7 +27,8 @@
     '🐳': 'av_whale', '🐬': 'av_dolphin', '🦦': 'av_otter', '🦊': 'av_fox',
     '🐼': 'av_panda', '🐱': 'av_cat', '🐶': 'av_dog', '🐰': 'av_rabbit',
     '🦉': 'av_owl', '🐧': 'av_penguin', '🐻': 'av_bear', '🦁': 'av_lion',
-    '🐯': 'av_tiger', '🐸': 'av_frog', '🦄': 'av_unicorn', '🐝': 'av_bee'
+    '🐯': 'av_tiger', '🐸': 'av_frog', '🦄': 'av_unicorn', '🐝': 'av_bee',
+    '🐩': 'av_maltese'
   };
 
   var THEMES = ['default', 'flashcard', 'sticky', 'forest', 'paper', 'pastel', 'dark', 'chalk', 'ocean', 'sheet',
