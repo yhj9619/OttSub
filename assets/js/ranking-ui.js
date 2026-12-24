@@ -933,7 +933,7 @@
 
     var shareBtn = document.createElement('button');
     shareBtn.type = 'button';
-    shareBtn.className = 'btn btn-ai btn-sm';
+    shareBtn.className = 'btn btn-sm'; // 새로고침 · 내 설정과 같은 모양 (2026-12-24 — 파란 AI 버튼이라 혼자 튀었음)
     shareBtn.textContent = T('📸 인증 카드');
     shareBtn.title = T('내 순위와 오늘 학습 기록을 이미지로 공유·저장');
     shareBtn.addEventListener('click', async function () {
@@ -975,7 +975,7 @@
     var refBtn = document.createElement('button');
     refBtn.type = 'button';
     refBtn.className = 'btn btn-sm';
-    refBtn.textContent = T('↻ 새로고침');
+    refBtn.textContent = T('🔄 새로고침');
     refBtn.addEventListener('click', function () {
       loadBoardData(containerEl, hostApi, boardHost, true);
     });
@@ -1260,7 +1260,7 @@
     var refBtn = document.createElement('button');
     refBtn.type = 'button';
     refBtn.className = 'btn btn-sm';
-    refBtn.textContent = T('↻ 새로고침');
+    refBtn.textContent = T('🔄 새로고침');
     refBtn.addEventListener('click', function () { loadPopularShows(card, hostApi); });
     head.appendChild(title);
     head.appendChild(refBtn);
