@@ -14,9 +14,9 @@
   <link rel="icon" type="image/png" href="./assets/icon.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./assets/css/dark-mode.css?v=50" />
+  <link rel="stylesheet" href="./assets/css/dark-mode.css?v=52" />
   <script src="./assets/js/dark-mode.js?v=35"></script>
-  <link rel="stylesheet" href="./assets/css/study.css?v=118" />
+  <link rel="stylesheet" href="./assets/css/study.css?v=121" />
 </head>
 <body>
   <header class="app-header">
@@ -124,9 +124,9 @@
 
       <!-- 공부 탭: 퀴즈 · 카드 · AI 대화 전환 -->
       <div class="study-sub-seg is-hidden" id="study-sub-seg" role="tablist" aria-label="공부 방식" data-i18n-attr="aria-label">
-        <button type="button" class="study-sub-btn" data-sub="quiz" role="tab" data-i18n>✏️ 퀴즈</button>
-        <button type="button" class="study-sub-btn" data-sub="cards" role="tab" data-i18n>🗂️ 카드</button>
-        <button type="button" class="study-sub-btn" data-sub="chat" role="tab" data-i18n>💬 AI 대화</button>
+        <button type="button" class="study-sub-btn" data-sub="quiz" role="tab" data-i18n>퀴즈</button>
+        <button type="button" class="study-sub-btn" data-sub="cards" role="tab" data-i18n>카드</button>
+        <button type="button" class="study-sub-btn" data-sub="chat" role="tab" data-i18n>AI 대화</button>
       </div>
 
       <!-- List Filter Controls (used on vocab & sentences tabs) -->
@@ -136,16 +136,17 @@
           <select class="select" id="show-filter" aria-label="작품 필터" data-i18n-attr="aria-label">
             <option value="all" data-i18n>전체 작품</option>
           </select>
-          <select class="select" id="mastery-filter" aria-label="암기 상태 필터" data-i18n-attr="aria-label">
+          <select class="select" id="mastery-filter" aria-label="외움 상태 필터" data-i18n-attr="aria-label">
             <option value="all" data-i18n>전체 상태</option>
             <option value="due" data-i18n>오늘의 복습 (SRS)</option>
-            <option value="learning" data-i18n>복습 중 (미암기)</option>
-            <option value="mastered" data-i18n>외움 ✓</option>
+            <option value="learning" data-i18n>안 외움</option>
+            <option value="mastered" data-i18n>외움</option>
           </select>
         </div>
         <div class="filter-search-row">
           <input type="search" class="input" id="search-input" placeholder="단어, 뜻, 예문, 작품명 검색..." data-i18n-attr="placeholder" />
           <button type="button" class="btn btn-sm is-hidden" id="reset-filter-btn" data-i18n>초기화</button>
+          <button type="button" class="filter-toggle-btn" id="filter-toggle-btn" aria-expanded="false" aria-controls="list-controls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span data-i18n>필터</span><span class="filter-badge is-hidden" id="filter-badge"></span></button>
         </div>
         <div class="study-toggles" id="study-toggles">
           <button type="button" class="btn btn-sm" id="mask-orig-btn" data-i18n>원문 가리기</button>
@@ -206,7 +207,7 @@
             <a class="btn btn-sm" href="./settings.html?from=cards#study" data-i18n>⚙️ 설정</a>
             <button type="button" class="btn btn-sm" id="shuffle-btn" data-i18n>🔀 섞기</button>
             <button type="button" class="btn btn-sm" id="undo-btn" disabled data-i18n>↩ 되돌리기</button>
-            <button type="button" class="btn btn-sm" id="master-btn" data-i18n>✓ 외움</button>
+            <button type="button" class="btn btn-sm mastery-toggle" id="master-btn" aria-pressed="false" data-i18n>외움</button>
           </div>
           <span class="stage-progress" id="queue-progress">0 / 0</span>
         </div>
@@ -313,7 +314,7 @@
             </div>
           </div>
         </div>
-        <button type="button" class="btn btn-primary quiz-start-btn" id="quiz-start-btn" data-i18n>▶ 시작하기</button>
+        <button type="button" class="btn btn-primary quiz-start-btn" id="quiz-start-btn" data-i18n>시작하기</button>
         <div id="quiz-stage"></div>
       </div>
 
@@ -383,12 +384,12 @@
   <script src="./assets/js/tts.js?v=47"></script>
   <script src="./assets/js/quiz-sfx.js?v=47"></script>
   <script src="./assets/js/stt-shadowing.js?v=44"></script>
-  <script src="./assets/js/ottsub-icons.js?v=8"></script>
-  <script src="./assets/js/study-lab.js?v=83"></script>
+  <script src="./assets/js/ottsub-icons.js?v=9"></script>
+  <script src="./assets/js/study-lab.js?v=84"></script>
   <script src="./assets/js/ranking-ui.js?v=67"></script>
   <script src="./assets/js/auth-core.js?v=61"></script>
-  <script src="./assets/js/dict-registry.js?v=2"></script>
-  <script src="./assets/js/study-cards.js?v=69"></script>
+  <script src="./assets/js/dict-registry.js?v=3"></script>
+  <script src="./assets/js/study-cards.js?v=71"></script>
   <script src="./assets/js/chat-core.js?v=12"></script>
   <script src="./assets/js/chat-practice-ui.js?v=7"></script>
   <script src="./assets/js/chat-voice.js?v=6"></script>
@@ -400,6 +401,6 @@
   <script src="./assets/js/ja-function-words.js?v=1"></script>
   <script src="./assets/js/builtin-dict.js?v=9"></script>
   <script src="./assets/js/study-chat.js?v=20"></script>
-  <script src="./assets/js/study.js?v=100"></script>
+  <script src="./assets/js/study.js?v=104"></script>
 </body>
 </html>

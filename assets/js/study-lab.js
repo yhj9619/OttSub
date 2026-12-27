@@ -124,12 +124,13 @@
       if (r.item && hostApi && typeof hostApi.toggleMastered === 'function') {
         var mBtn = document.createElement('button');
         mBtn.type = 'button';
-        mBtn.className = 'status-toggle-btn' + (r.item.mastered ? ' is-done' : '');
-        mBtn.textContent = r.item.mastered ? T('외움 ✓') : T('외움');
+        mBtn.className = 'status-toggle-btn mastery-toggle' + (r.item.mastered ? ' is-done' : '');
+        mBtn.setAttribute('aria-pressed', r.item.mastered ? 'true' : 'false');
+        mBtn.textContent = T('외움');
         mBtn.addEventListener('click', function () {
           hostApi.toggleMastered(r.kind || 'vocab', r.item);
-          mBtn.className = 'status-toggle-btn' + (r.item.mastered ? ' is-done' : '');
-          mBtn.textContent = r.item.mastered ? T('외움 ✓') : T('외움');
+          mBtn.className = 'status-toggle-btn mastery-toggle' + (r.item.mastered ? ' is-done' : '');
+          mBtn.setAttribute('aria-pressed', r.item.mastered ? 'true' : 'false');
         });
         row.appendChild(mBtn);
       }

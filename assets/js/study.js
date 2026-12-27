@@ -58,6 +58,21 @@
   // 단어 카드의 편집 · 삭제 아이콘 — 확장 단어장 표(vocab.js ROW_ICON_SHAPES)와 같은 색 SVG (2026-12-24, 예전 회색 선 아이콘은 잘 안 보였음)
   var ROW_ICON_NAVY = '#1e2a4a';
   var ROW_ICON_SHAPES = {
+    // 발음 듣기 — 편집 · 삭제와 같은 색 그림체 (2026-12-28, 혼자 회색 선이라 어색했음)
+    speaker: [
+      ['rect', { x: '2.5', y: '9', width: '5', height: '6', rx: '1.2', fill: ROW_ICON_NAVY }],
+      ['path', { d: 'M7 9.2 12.6 4.8a0.8 0.8 0 0 1 1.3 0.6v13.2a0.8 0.8 0 0 1-1.3 0.6L7 14.8Z', fill: '#3b82f6' }],
+      ['path', { d: 'M16.6 9a4.2 4.2 0 0 1 0 6', fill: 'none', stroke: '#60a5fa', 'stroke-width': '2.4', 'stroke-linecap': 'round' }],
+      ['path', { d: 'M19.4 6.4a8 8 0 0 1 0 11.2', fill: 'none', stroke: '#93c5fd', 'stroke-width': '2.4', 'stroke-linecap': 'round' }]
+    ],
+    // 질문 — 확장 단어장 표(vocab.js ROW_ICON_SHAPES.ask)와 같은 말풍선
+    ask: [
+      ['path', { d: 'M7 3.5h10a4.5 4.5 0 0 1 4.5 4.5v5a4.5 4.5 0 0 1-4.5 4.5h-6.2L6 21v-3.6A4.5 4.5 0 0 1 2.5 13V8A4.5 4.5 0 0 1 7 3.5Z', fill: '#3b82f6' }],
+      ['path', { d: 'M7 3.5h10a4.5 4.5 0 0 1 4.5 4.5v1H2.5V8A4.5 4.5 0 0 1 7 3.5Z', fill: '#60a5fa' }],
+      ['circle', { cx: '8', cy: '11', r: '1.5', fill: '#ffffff' }],
+      ['circle', { cx: '12', cy: '11', r: '1.5', fill: '#ffffff' }],
+      ['circle', { cx: '16', cy: '11', r: '1.5', fill: '#ffffff' }]
+    ],
     edit: [
       ['g', { transform: 'rotate(-45 12 12)' }, [
         ['path', { d: 'M1.8 12 6.8 7.8v8.4Z', fill: '#fde6bd' }],
@@ -92,7 +107,7 @@
     svg.setAttribute('height', '18');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('aria-hidden', 'true');
-    appendSvgShapes(svg, ROW_ICON_SHAPES[kind === 'edit' ? 'edit' : 'delete']);
+    appendSvgShapes(svg, ROW_ICON_SHAPES[kind] || ROW_ICON_SHAPES['delete']);
     return svg;
   }
 
@@ -1024,6 +1039,10 @@
     document.getElementById('reset-filter-btn').classList.toggle('is-hidden', !hasFilter);
     document.getElementById('mask-orig-btn').classList.toggle('is-active', state.maskOrig);
     document.getElementById('mask-ko-btn').classList.toggle('is-active', state.maskKo);
+    // 휴대폰 목록: 작품 · 상태 · 가리기를 '필터' 버튼으로 접음 — 켜 둔 거르기 수를 버튼에 표시
+    var nOn = (state.showFilter !== 'all' ? 1 : 0) + (state.masteryFilter !== 'all' ? 1 : 0) + (state.maskOrig ? 1 : 0) + (state.maskKo ? 1 : 0);
+    var badge = document.getElementById('filter-badge');
+    if (badge) { badge.textContent = nOn ? String(nOn) : ''; badge.classList.toggle('is-hidden', !nOn); }
   }
 
   async function toggleMastered(kind, item) {
@@ -1056,7 +1075,7 @@
       return;
     }
     if (res.data[0] && res.data[0].id) item.rowId = String(res.data[0].id);
-    showToast(nextVal ? T('외움 상태로 변경됨 ✓') : T('복습 중으로 변경됨'));
+    showToast(nextVal ? T('외움으로 표시했어요') : T('외움 표시를 해제했어요'));
   }
 
   // ===== ✏️ 항목 편집 (모달에서 여러 칸을 한 번에 저장) =====
@@ -1670,15 +1689,16 @@
       spkBtn.type = 'button';
       spkBtn.className = 'icon-btn';
       spkBtn.title = T('발음 듣기');
-      setSpeakerButtonContent(spkBtn, '');
+      spkBtn.setAttribute('aria-label', T('발음 듣기'));
+      spkBtn.appendChild(createLineIcon('speaker'));
       spkBtn.addEventListener('click', function () { speakText(mainText, it.lang); });
 
       var doneBtn = document.createElement('button');
       doneBtn.type = 'button';
-      doneBtn.className = 'status-toggle-btn' + (it.mastered ? ' is-done' : '');
-      doneBtn.title = it.mastered ? T('클릭하여 복습 중으로 변경') : T('클릭하여 외움으로 변경');
+      doneBtn.className = 'status-toggle-btn mastery-toggle' + (it.mastered ? ' is-done' : '');
+      doneBtn.title = it.mastered ? T('외움 표시 해제') : T('외움으로 표시');
       doneBtn.setAttribute('aria-pressed', it.mastered ? 'true' : 'false');
-      doneBtn.textContent = it.mastered ? T('외움 ✓') : T('외움');
+      doneBtn.textContent = T('외움');
       doneBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         toggleMastered(kind, it);
@@ -1706,9 +1726,24 @@
         openEditModal(kind, it);
       });
 
+      // 위 줄은 아이콘만 (듣기 · 질문 · 편집 · 삭제 — 확장 표와 같은 순서), 외움은 아래 줄 오른쪽 끝 (2026-12-28, 아이콘 사이에 글자 버튼이 끼면 어색해서)
       acts.appendChild(spkBtn);
+      // 이 항목을 붙여 공부 › AI 대화의 질문 탭으로
+      if (window.OttSubStudyChat) {
+        var askBtn = document.createElement('button');
+        askBtn.type = 'button';
+        askBtn.className = 'icon-btn';
+        askBtn.title = (kind === 'sentences' ? T('이 문장을 붙여 Gemini에게 질문 (공부 › AI 대화)') : T('이 단어를 붙여 Gemini에게 질문 (공부 › AI 대화)'));
+        askBtn.setAttribute('aria-label', askBtn.title);
+        askBtn.appendChild(createLineIcon('ask'));
+        askBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          switchTab('chat');
+          window.OttSubStudyChat.askAbout([{ kind: kind, item: it }]);
+        });
+        acts.appendChild(askBtn);
+      }
       acts.appendChild(editBtn);
-      acts.appendChild(doneBtn);
       acts.appendChild(delBtn);
 
       top.appendChild(head);
@@ -1819,20 +1854,8 @@
         });
         metaRight.appendChild(aiExpBtn);
       }
-      // 이 항목을 붙여 공부 › AI 대화의 질문 탭으로
-      if (window.OttSubStudyChat) {
-        var askBtn = document.createElement('button');
-        askBtn.type = 'button';
-        askBtn.className = 'ai-chip-btn';
-        askBtn.textContent = T('💬 질문');
-        askBtn.title = (kind === 'sentences' ? T('이 문장을 붙여 Gemini에게 질문 (공부 › AI 대화)') : T('이 단어를 붙여 Gemini에게 질문 (공부 › AI 대화)'));
-        askBtn.addEventListener('click', function () {
-          switchTab('chat');
-          window.OttSubStudyChat.askAbout([{ kind: kind, item: it }]);
-        });
-        metaRight.appendChild(askBtn);
-      }
 
+      metaRight.appendChild(doneBtn);
       meta.appendChild(metaRight);
       card.appendChild(meta);
 
@@ -2071,12 +2094,13 @@
       if (r.item) {
         var mBtn = document.createElement('button');
         mBtn.type = 'button';
-        mBtn.className = 'status-toggle-btn' + (r.item.mastered ? ' is-done' : '');
-        mBtn.textContent = r.item.mastered ? T('외움 ✓') : T('외움');
+        mBtn.className = 'status-toggle-btn mastery-toggle' + (r.item.mastered ? ' is-done' : '');
+        mBtn.setAttribute('aria-pressed', r.item.mastered ? 'true' : 'false');
+        mBtn.textContent = T('외움');
         mBtn.addEventListener('click', function () {
           toggleMastered(r.kind || src, r.item);
-          mBtn.className = 'status-toggle-btn' + (r.item.mastered ? ' is-done' : '');
-          mBtn.textContent = r.item.mastered ? T('외움 ✓') : T('외움');
+          mBtn.className = 'status-toggle-btn mastery-toggle' + (r.item.mastered ? ' is-done' : '');
+          mBtn.setAttribute('aria-pressed', r.item.mastered ? 'true' : 'false');
         });
         row.appendChild(mBtn);
       }
@@ -2208,8 +2232,8 @@
     var title = document.createElement('div');
     title.className = 'daily3-title';
     title.textContent = doneToday
-      ? (cur.kind === 'sentences' ? T('☀️ 오늘의 3표현 끝 ✓ · {seenCount}개 복습했어요', { seenCount: cur.d.seen.length }) : T('☀️ 오늘의 3단어 끝 ✓ · {seenCount}개 복습했어요', { seenCount: cur.d.seen.length }))
-      : (cur.kind === 'sentences' ? T('☀️ 오늘의 3표현') : T('☀️ 오늘의 3단어'));
+      ? (cur.kind === 'sentences' ? T('오늘의 3표현 끝 · {seenCount}개 복습했어요', { seenCount: cur.d.seen.length }) : T('오늘의 3단어 끝 · {seenCount}개 복습했어요', { seenCount: cur.d.seen.length }))
+      : (cur.kind === 'sentences' ? T('오늘의 3표현') : T('오늘의 3단어'));
     var close = document.createElement('button');
     close.type = 'button';
     close.className = 'daily3-close';
@@ -2247,7 +2271,7 @@
     var go = document.createElement('button');
     go.type = 'button';
     go.className = 'btn ' + (doneToday ? 'btn-sm' : 'btn-primary') + ' daily3-go';
-    go.textContent = doneToday ? T('🔁 3개 더') : T('▶ 시작');
+    go.textContent = doneToday ? T('3개 더') : T('시작');
     go.title = doneToday ? T('3개 더 풀어요') : (cur.kind === 'sentences' ? T('헷갈렸던 표현 3개, 1분이면 끝나요') : T('헷갈렸던 단어 3개, 1분이면 끝나요'));
     go.addEventListener('click', function () { startDaily3(doneToday); });
     card.appendChild(go);
@@ -2303,7 +2327,7 @@
     if (pool.length < 4 || Object.keys(meanings).length < 2) {
       var few = document.createElement('div');
       few.className = 'speed-desc';
-      few.textContent = T('뜻이 있는 미암기 항목이 4개 이상 있어야 시작할 수 있어요.');
+      few.textContent = T('뜻이 있는 안 외운 항목이 4개 이상 있어야 시작할 수 있어요.');
       card.appendChild(few);
       stage.appendChild(card);
       return;
@@ -2311,7 +2335,7 @@
     var start = document.createElement('button');
     start.type = 'button';
     start.className = 'btn btn-primary speed-start';
-    start.textContent = T('▶ 시작');
+    start.textContent = T('시작');
     start.title = T('단어와 뜻이 맞으면 ⭕, 틀리면 ❌ (키보드 ← ❌ · → ⭕)');
     start.addEventListener('click', function () { runSpeed(stage, src, pool, best); });
     card.appendChild(start);
@@ -3100,7 +3124,7 @@
       }
       var empty = document.createElement('div');
       empty.className = 'empty-box';
-      empty.textContent = state.quizEmptyMsg || T('복습할 미암기 항목이 없습니다. (외움 처리된 항목은 퀴즈에서 제외됩니다)');
+      empty.textContent = state.quizEmptyMsg || T('복습할 안 외운 항목이 없습니다. (외움 표시한 항목은 퀴즈에서 빠집니다)');
       stage.appendChild(empty);
       return;
     }
@@ -3125,7 +3149,7 @@
       var title = document.createElement('div');
       title.className = 'lab-done-title';
       title.textContent = isDaily
-        ? (src === 'sentences' ? T('☀️ 오늘의 3표현 완료! ({correct} / {shuffledCount})', { correct: state.quizCorrect, shuffledCount: qs.length }) : T('☀️ 오늘의 3단어 완료! ({correct} / {shuffledCount})', { correct: state.quizCorrect, shuffledCount: qs.length }))
+        ? (src === 'sentences' ? T('오늘의 3표현 완료! ({correct} / {shuffledCount})', { correct: state.quizCorrect, shuffledCount: qs.length }) : T('오늘의 3단어 완료! ({correct} / {shuffledCount})', { correct: state.quizCorrect, shuffledCount: qs.length }))
         : T('🎉 퀴즈 세트 완료! ({correct} / {total} · {pct}%)', { correct: state.quizCorrect, total: qs.length, pct: pct });
       var subMsg = document.createElement('div');
       subMsg.className = 'lab-done-sub';
@@ -3143,7 +3167,7 @@
       again.type = 'button';
       again.className = 'btn btn-primary';
       again.style.marginTop = '12px';
-      again.textContent = isDaily ? T('🔁 3개 더') : T('🔄 새 문제');
+      again.textContent = isDaily ? T('3개 더') : T('🔄 새 문제');
       again.addEventListener('click', function () {
         if (isDaily) startDaily3(true);
         else buildQuiz(state.quizMode === 'ai');
@@ -3267,7 +3291,7 @@
     var clozeOpts = qType === 'cloze' ? clozeDistractors(q) : [];
     if (qType === 'cloze' && clozeOpts.length < 3) qType = 'meaning';
     if (qType === 'listen' && !canSpeakAloud()) qType = 'meaning';
-    meta.textContent = (state.quizSetTag === 'daily3' ? (src === 'sentences' ? T('☀️ 오늘의 3표현') : T('☀️ 오늘의 3단어')) + ' · ' : '') +
+    meta.textContent = (state.quizSetTag === 'daily3' ? (src === 'sentences' ? T('오늘의 3표현') : T('오늘의 3단어')) + ' · ' : '') +
       T('문제 {i} / {total}', { i: state.quizIdx + 1, total: qs.length }) +
       (qType && qType !== 'meaning' ? ' · ' + QUIZ_TYPE_LABEL[qType] : '') +
       (q.showTitle ? ' · ' + q.showTitle : '');
@@ -3648,6 +3672,7 @@
     if (window.OttSubLab && tab !== 'quiz') window.OttSubLab.stop();
     if (tab !== 'quiz') stopSpeed();
     state.activeTab = tab;
+    document.body.classList.toggle('list-on', tab === 'vocab' || tab === 'sentences');
     state.quizScreen = (tab === 'quiz' && playQuiz) ? 'play' : 'setup';
     syncQuizScreen();
     // 주소창 #탭을 현재 탭과 맞춰 새로고침해도 같은 탭이 열리게 함 (replaceState는 hashchange를 일으키지 않음)
@@ -3983,6 +4008,14 @@
     renderAll();
   });
 
+  var filterToggleBtn = document.getElementById('filter-toggle-btn');
+  if (filterToggleBtn) {
+    filterToggleBtn.addEventListener('click', function () {
+      var open = !document.body.classList.contains('filters-open');
+      document.body.classList.toggle('filters-open', open);
+      filterToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
   document.getElementById('reset-filter-btn').addEventListener('click', function () {
     state.langFilter = 'all';
     state.showFilter = 'all';

@@ -3906,3 +3906,53 @@ html[data-theme="dark"] .lang-chip.is-active { border-color: rgba(96, 165, 250, 
   #tab-cards.opts-open .deck-opts-settings { display: inline-flex; order: 4; align-self: flex-end; border-color: transparent; background: transparent; color: var(--muted); }
 }
 html[data-theme="dark"] #tab-cards.opts-open .deck-opts-btn { border-color: rgba(96, 165, 250, 0.5); color: #93c5fd; }
+
+/* ===== UI 정돈 A안 1차 (2026-12-28) — 파랑 하나 + 회색, 모서리 8 · 10 · 12, 그림자는 아주 옅게 =====
+ * 강조색은 --cobalt 하나만. 상태색(초록 · 빨강)은 맞음 · 틀림 · 삭제에만. 장식 이모지는 쓰지 않음(AGENTS.md 디자인 규칙). */
+:root { --r-sm: 8px; --r-md: 10px; --r-lg: 12px; --shadow-1: 0 1px 2px rgba(15, 23, 42, 0.06); --faint: #94a3b8; }
+
+/* 오늘의 3단어: 노랑 그라데이션 대신 흰 카드 + 연파랑 단어 칩 */
+.daily3-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-1); }
+.daily3-chip { background: var(--cobalt-soft); border: 0; border-radius: var(--r-sm); color: var(--text); }
+
+/* 퀴즈 · 카드 · AI 대화 전환: 꽉 찬 파랑 대신 흰 칸(단어장 · 표현 노트 전환과 같은 모양) */
+.study-sub-seg { border-radius: var(--r-md); }
+.study-sub-btn { border-radius: var(--r-sm); font-weight: 700; }
+.study-sub-btn.is-active { background: var(--surface); color: var(--text); font-weight: 800; box-shadow: var(--shadow-1); }
+
+/* 퀴즈 종류 칸: 고른 칸은 그라데이션 대신 파란 테두리 + 연파랑 */
+.quiz-mode-tab { border-radius: var(--r-lg); box-shadow: none; color: var(--text); }
+.quiz-mode-tab.is-active { background: var(--cobalt-soft); border: 2px solid var(--cobalt); color: var(--cobalt-dark); box-shadow: none; }
+@media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
+  #tab-quiz.is-setup .quiz-mode-tab { border-radius: var(--r-lg); }
+}
+
+/* 카드 탭 오늘 숫자: 색 칸 넷 대신 회색 칸 + 숫자 색만 */
+#tab-cards .stat-pill, #tab-cards .stat-pill.is-new, #tab-cards .stat-pill.is-due, #tab-cards .stat-pill.is-done { background: var(--soft); color: var(--muted); }
+#tab-cards .stat-pill.is-due { color: var(--cobalt-dark); }
+
+/* 휴대폰 단어 · 표현 목록: 작품 · 상태 · 가리기를 '필터' 버튼으로 접음 (study.js filter-toggle-btn) */
+.filter-toggle-btn { display: none; }
+@media (max-width: 680px) {
+  body.list-on .filter-toggle-btn {
+    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 44px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--text);
+    font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  body.list-on .filter-toggle-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  body.list-on.filters-open .filter-toggle-btn { border-color: #93c5fd; background: var(--cobalt-soft); color: var(--cobalt-dark); }
+  body.list-on .filter-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--cobalt); color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; }
+  body.list-on .filter-badge.is-hidden { display: none; }
+  body.list-on:not(.filters-open) #list-controls .filter-grid,
+  body.list-on:not(.filters-open) #study-toggles { display: none; }
+  body.list-on #search-input { height: 44px; border-radius: var(--r-md); }
+}
+
+/* 단어 카드 아래 줄의 외움 — 옆 칩(질문 · AI 해설)과 같은 높이 */
+.card-meta-right .status-toggle-btn { height: 26px; padding: 0 10px; font-size: 11.5px; }
+
+/* 외움 토글 (2026-12-28): 글자는 늘 '외움', 꺼짐 = 빈 동그라미, 켜짐 = 초록 체크 */
+.mastery-toggle { display: inline-flex; align-items: center; gap: 5px; }
+.mastery-toggle::before { content: ''; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0.55; box-sizing: border-box; flex-shrink: 0; }
+.mastery-toggle[aria-pressed="true"] { background: var(--green-soft); border-color: #86efac; color: var(--green); }
+.mastery-toggle[aria-pressed="true"]::before { opacity: 1; border: 0; background: #16a34a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6.2l2 2 4-4.4' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 9px no-repeat; }

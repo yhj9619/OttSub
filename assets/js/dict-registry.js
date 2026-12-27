@@ -15,7 +15,8 @@
  * ■ 내용
  * - 내 언어 ko: 네이버 언어별 사전 46종 + 그 밖의 언어는 네이버 통합 검색(예전과 같음).
  * - 내 언어 en · ja · zh-Hans · zh-Hant(설계 4단계, 2026-12-23): 한국어는 국립국어원 한국어기초사전(그 언어판) → 네이버,
- *   그 밖은 조합마다 1~2개(Jisho · MDBG · WordReference · Weblio · 有道 · Cambridge). 맞는 게 없으면 링크 없음 → 사전 버튼을 숨김.
+ *   그 밖은 조합마다 1~2개(Jisho · MDBG · WordReference · Weblio · 有道 · Cambridge). 맞는 게 없으면 내 언어판 위키낱말사전
+ *   (Wiktionary, 2026-12-25 추가, 우선순위 100 = 맨 뒤). 내 언어가 en · ja · zh-Hans · zh-Hant가 아니면 링크 없음 → 사전 버튼을 숨김.
  * - URL은 2026-12-23에 실제로 열어 확인(WordReference는 자동 요청을 막아 fren 형식으로 확인, 네이버 #/search는 한국어 사용자용과 같은 형식).
  * - native를 넘기지 않으면 지금 화면 언어(OttSubI18n.lang(), 없으면 ko).
  */
@@ -130,7 +131,12 @@
     // 중국어 사용자
     { id: 'youdao-en', study: ['en'], native: ['zh-Hans'], provider: 'youdao', label: '有道词典', url: 'https://dict.youdao.com/result?word={q}&lang=en', priority: 10 },
     { id: 'cambridge-en-zh-hans', study: ['en'], native: ['zh-Hans'], provider: 'cambridge', label: 'Cambridge 英汉', url: CAM + 'english-chinese-simplified/{q}', priority: 20 },
-    { id: 'cambridge-en-zh-hant', study: ['en'], native: ['zh-Hant'], provider: 'cambridge', label: 'Cambridge 英漢', url: CAM + 'english-chinese-traditional/{q}', priority: 10 }
+    { id: 'cambridge-en-zh-hant', study: ['en'], native: ['zh-Hant'], provider: 'cambridge', label: 'Cambridge 英漢', url: CAM + 'english-chinese-traditional/{q}', priority: 10 },
+    // 맞는 사전이 없는 조합의 마지막 대체: 내 언어판 위키낱말사전 검색(표제어가 있으면 바로 그 쪽으로 감). 중국어판은 간체 · 번체를 브라우저 설정대로 보여 줌
+    { id: 'wiktionary-en', study: ['*'], native: ['en'], provider: 'wiktionary', label: 'Wiktionary', url: 'https://en.wiktionary.org/wiki/Special:Search?search={q}', priority: 100 },
+    { id: 'wiktionary-ja', study: ['*'], native: ['ja'], provider: 'wiktionary', label: 'ウィクショナリー', url: 'https://ja.wiktionary.org/wiki/Special:Search?search={q}', priority: 100 },
+    { id: 'wiktionary-zh-hans', study: ['*'], native: ['zh-Hans'], provider: 'wiktionary', label: '维基词典', url: 'https://zh.wiktionary.org/w/index.php?search={q}&variant=zh-hans', priority: 100 },
+    { id: 'wiktionary-zh-hant', study: ['*'], native: ['zh-Hant'], provider: 'wiktionary', label: '維基詞典', url: 'https://zh.wiktionary.org/w/index.php?search={q}&variant=zh-tw', priority: 100 }
   ]);
 
   // 예전 코드 · 다른 표기 · 3글자 코드 → 목록의 코드 (YouTube 'iw', Netflix 'nb', 'fil' 등)

@@ -3,6 +3,9 @@
  * window.OttSubIcons
  *  - 화면 글자 속 이모지(FILES 목록)를 직접 만든 아이콘 PNG로 바꿔 그림 (MutationObserver)
  *    · 퀴즈 보기 버튼(.quiz-opt, .ai-choice-btn)과 [data-no-ico] 안쪽, 입력칸·select·canvas는 제외
+ *  - 버튼 · 탭 · 칩(CTRL_SEL) 글자 맨 앞의 장식 이모지는 아이콘으로 바꾸지 않고 아예 지움 (UI 정돈 A안, 2026-12-28 —
+ *    버튼마다 그림이 붙으면 화면이 어수선해서). 예외: ✨(AI 표시), 이모지만 있는 버튼(🔊 등), 하단 메뉴 · 메뉴 탭 · 퀴즈 종류 칸(KEEP_SEL),
+ *    [data-keep-ico] 안쪽. 번역 키 · 원문은 그대로 두고 그릴 때만 지움
  *  - avatar(emoji): 랭킹 캐릭터 16종(3D 점토 그림) / theme(id): 카드 테마 21종
  * 아이콘 폴더: <html data-icon-base="…/">가 있으면 그 경로, 없으면 이 스크립트 옆 icons/
  */
@@ -36,6 +39,10 @@
 
   var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1, OPTION: 1, CANVAS: 1, svg: 1, SVG: 1, NOSCRIPT: 1 };
   var SKIP_SEL = '.quiz-opt, .ai-choice-btn, [data-no-ico], [contenteditable="true"]';
+  var CTRL_SEL = 'button, .btn, [role="tab"], .chip, .lang-chip, .ott-mini-btn';
+  var KEEP_SEL = '.nav-tab, .view-tab, .quiz-mode-tab, .bottom-nav, [data-keep-ico]';
+  // 글자 맨 앞 이모지(+ 이음 · 변형 선택자) 뒤에 띄어쓰기와 다른 글자가 이어질 때
+  var RE_LEAD = /^(\s*)((?:\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*))\s+(?=\S)/u;
 
   var scriptBase = '';
   try {
@@ -117,9 +124,25 @@
     return false;
   }
 
+  // 버튼 · 탭 · 칩 맨 앞 장식 이모지 지우기 — 지웠으면 true
+  function stripLead(node) {
+    var p = node.parentNode;
+    if (!p || !p.closest) return false;
+    var ctl = p.closest(CTRL_SEL);
+    if (!ctl || p.closest(KEEP_SEL)) return false;
+    var m = RE_LEAD.exec(node.nodeValue || '');
+    if (!m || stripVs(m[2]) === '✨') return false;
+    // 버튼 글자 전체의 맨 앞일 때만 (문장 중간 이모지는 그대로)
+    if (String(ctl.textContent || '').replace(/^\s+/, '').indexOf(m[2]) !== 0) return false;
+    node.nodeValue = m[1] + node.nodeValue.slice(m[0].length);
+    return true;
+  }
+
   function convertText(node) {
+    if (!node.nodeValue || skipped(node)) return;
+    stripLead(node);
     var text = node.nodeValue;
-    if (!text || !RE_ANY.test(text) || skipped(node)) return;
+    if (!text || !RE_ANY.test(text)) return;
     RE_ALL.lastIndex = 0;
     var frag = document.createDocumentFragment();
     var last = 0;
@@ -150,7 +173,7 @@
     var list = [];
     var n;
     while ((n = walker.nextNode())) {
-      if (RE_ANY.test(n.nodeValue)) list.push(n);
+      if (RE_ANY.test(n.nodeValue) || RE_LEAD.test(n.nodeValue)) list.push(n);
     }
     for (var i = 0; i < list.length; i++) convertText(list[i]);
   }

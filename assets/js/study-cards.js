@@ -1337,7 +1337,8 @@
     var item = state.queue[state.qIndex];
     masterBtn.disabled = false;
     masterBtn.classList.toggle('is-active', Boolean(item.mastered));
-    masterBtn.textContent = item.mastered ? T('✓ 외움됨') : T('✓ 외움');
+    masterBtn.setAttribute('aria-pressed', item.mastered ? 'true' : 'false');
+    masterBtn.textContent = T('외움');
 
     var box = document.createElement('div');
     var look = applyCanvasAndBoxTheme(canvas, box, theme, Boolean(state.prefs.night), state.prefs.cardFont);
@@ -1355,7 +1356,7 @@
       badge.className = 'ott-show-badge';
       badge.style.backgroundColor = hexToRgba(look.accent, look.surfaceDark || look.isNight ? 0.24 : 0.12);
       badge.style.color = look.accent;
-      badge.textContent = '🎬 ' + item.showTitle;
+      badge.textContent = item.showTitle; // 장식 이모지 없이 작품명만 (UI 정돈 A안)
       topRow.appendChild(badge);
     } else {
       var langTag = document.createElement('span');
@@ -1788,7 +1789,7 @@
       return;
     }
     if (res.data[0] && res.data[0].id) item.rowId = String(res.data[0].id);
-    showToast(nextVal ? T('외움 상태로 변경됨 ✓') : T('복습 중으로 변경됨'));
+    showToast(nextVal ? T('외움으로 표시했어요') : T('외움 표시를 해제했어요'));
   }
 
   function renderAll() {

@@ -343,3 +343,12 @@ html[data-theme="dark"] .wchat-err.cp-err-busy,
 html[data-theme="dark"] .wchat-err.cp-err-timeout,
 html[data-theme="dark"] .wchat-err.cp-err-network { background: rgba(234, 179, 8, 0.14); border-color: rgba(234, 179, 8, 0.45); color: #fde68a; }
 html[data-theme="dark"] .wchat-sheet { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+
+/* UI 정돈 A안 1차 (2026-12-28) — study.css 끝 블록의 다크 짝 */
+html[data-theme="dark"] .daily3-card { background: var(--surface); border-color: var(--line); }
+html[data-theme="dark"] .daily3-chip { background: rgba(59, 130, 246, 0.16); color: var(--text); }
+html[data-theme="dark"] .study-sub-btn.is-active { background: #334155; color: #f1f5f9; box-shadow: none; }
+html[data-theme="dark"] .quiz-mode-tab.is-active { background: rgba(59, 130, 246, 0.14); border-color: #60a5fa; color: #bfdbfe; box-shadow: none; }
+html[data-theme="dark"] #tab-cards .stat-pill.is-due { color: #93c5fd; }
+html[data-theme="dark"] body.list-on.filters-open .filter-toggle-btn { border-color: rgba(96, 165, 250, 0.5); background: rgba(59, 130, 246, 0.14); color: #bfdbfe; }
+html[data-theme="dark"] .mastery-toggle[aria-pressed="true"] { background: var(--green-soft); border-color: rgba(74, 222, 128, 0.45); color: var(--green); }
